@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 330" width="1100" height="330">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .blk { fill: #eaf1fa; stroke: #1f5fa8; stroke-width: 2; }
+    .next { fill: #ffffff; stroke: #4a5a6b; stroke-width: 2; stroke-dasharray: 6 5; }
+    .sens { fill: #fbe3d4; stroke: #d55e00; stroke-width: 2; }
+    .wire { stroke: #16202c; stroke-width: 2; fill: none; }
+    .fb { stroke: #1f5fa8; stroke-width: 2; fill: none; }
+    .t { font-size: 18px; font-weight: 600; }
+    .lbl { font-size: 15px; fill: #4a5a6b; }
+  </style>
+  <defs>
+    <marker id="fc-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+    <marker id="fc-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f5fa8"/></marker>
+  </defs>
+  <rect class="blk" x="60" y="90" width="220" height="100" rx="6"/>
+  <text x="170" y="130" text-anchor="middle" class="t">predict</text>
+  <text x="170" y="158" text-anchor="middle" class="lbl">gap + T·rate;  P grows by Q</text>
+  <rect class="blk" x="380" y="90" width="220" height="100" rx="6"/>
+  <text x="490" y="130" text-anchor="middle" class="t">radar range update</text>
+  <text x="490" y="158" text-anchor="middle" class="lbl">gain k = s·p11 / (p11 + R)</text>
+  <rect class="next" x="700" y="90" width="220" height="100" rx="6"/>
+  <text x="810" y="130" text-anchor="middle" class="t" style="fill:#4a5a6b">next sensor's update</text>
+  <text x="810" y="158" text-anchor="middle" class="lbl">camera, range rate, lidar</text>
+  <path class="wire" d="M280 140 H380" marker-end="url(#fc-ink)"/>
+  <path class="wire" d="M600 140 H700" marker-end="url(#fc-ink)"/>
+  <text x="330" y="128" text-anchor="middle" class="lbl">prior</text>
+  <text x="650" y="128" text-anchor="middle" class="lbl">estimate</text>
+  <path class="fb" d="M920 140 H1000 V40 H30 V140 H60" marker-end="url(#fc-blue)"/>
+  <text x="515" y="30" text-anchor="middle" class="lbl" style="fill:#1f5fa8">gap, rate, p11, p12, p22: read one filter tick later</text>
+  <path class="wire" d="M1000 140 V230 H1060" marker-end="url(#fc-ink)"/>
+  <text x="1060" y="255" text-anchor="end" class="lbl">to ACC</text>
+  <rect class="sens" x="380" y="250" width="220" height="60" rx="6"/>
+  <text x="490" y="286" text-anchor="middle" class="t">radar, 20 Hz</text>
+  <path class="wire" d="M490 250 V190" marker-end="url(#fc-ink)"/>
+  <text x="500" y="225" class="lbl">z, sample time, valid → s</text>
+  <text x="170" y="240" text-anchor="middle" class="lbl">every 10 ms filter tick</text>
+</svg>
