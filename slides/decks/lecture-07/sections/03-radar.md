@@ -169,8 +169,10 @@ routeAlias: radar-subtypes
 | long range, front | up to 300 m | narrow, ±9°…±60° | ACC, emergency braking |
 | mid / short range, corners | about 100 m | wide, up to ±90° | blind spot, lane change, cross traffic |
 | 4-D imaging | 300 m | ±60°, plus elevation | keeps a stopped car, drops a bridge |
+| in-cabin, 60 GHz | the cabin | seats, footwells | child-presence detection: breathing and heartbeat micro-motion |
 
-<div class="caption text-left">Continental ARS 408 / ARS 540, SRR52x; Bosch front and corner radar.</div>
+<div class="caption text-left">Continental ARS 408 / ARS 540, SRR52x; Bosch front and corner radar. Child
+presence: Euro NCAP Safe Driving Occupant Monitoring Protocol v1.2 (direct sensing required); TI, Infineon 60 GHz parts.</div>
 
 </div>
 <div>
@@ -200,6 +202,11 @@ spot, lane change and cross traffic.
 4-D imaging radars, like Continental's ARS 540, add elevation to range, speed and azimuth. That is
 what lets a radar keep a stopped car under a bridge and ignore the bridge. Older radars could not
 tell them apart.
+
+Inside the cabin, a 60 gigahertz radar in the roof liner sees the tiny chest motion of breathing
+and heartbeat, even of a sleeping child in a rear seat or a footwell. Euro NCAP's occupant
+monitoring protocol scores child-presence detection only with such direct sensing of signs of life,
+and expects a warning within seconds of locking a car with a child left inside.
 
 On the right, the mode of operation: each type runs its own chirp setting. Long, shallow chirps
 reach far; steep chirps over a wide band separate close targets finely. Radars alternate several

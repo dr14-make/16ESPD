@@ -165,9 +165,10 @@ update, the alpha-beta link) live in the speaker notes and the hands-on guide, n
    cross-echo trilateration; parking vs side park-assist sensors.
 3. Radar: chirp and beat in words, two-way Doppler (the formula, per km/h with the factor 2);
    chain from ADC samples to the object list, the range–Doppler map and CFAR; long/short range,
-   corner, 4-D imaging, chirp settings; the 76–81 GHz band and the 24 GHz closure.
-4. Infrared: active NIR vs passive FIR night vision; the rain and light sensor as the worked
-   example (S7); driver monitoring.
+   corner, 4-D imaging, 60 GHz in-cabin child presence, chirp settings; the 76–81 GHz band and
+   the 24 GHz closure.
+4. Infrared: active NIR vs passive FIR night vision; thermal chain to a pedestrian warning; the
+   rain and light sensor as the worked example (S7); driver monitoring.
 5. Lidar: pulsed time of flight and point clouds; chain to boxes (ground removal, clustering);
    localization against an HD map by scan matching, the Farnsworth frame joke, the cost of maps
    (forward to L9); beam steering subtypes; 905 vs 1550 nm; fog, cost; Waymo, DRIVE PILOT.

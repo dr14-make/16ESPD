@@ -46,6 +46,31 @@ That difference is the two kinds of night vision on the slide, next.
 -->
 
 ---
+routeAlias: infrared-to-objects
+---
+
+## From raw data to objects
+
+<div class="diagram-wide">
+
+<img src="/diagrams/04-thermal-chain.svg" alt="Block chain for thermal night vision: thermal image, a heat value per pixel; hot spots, regions warmer than the road; classifier, is it a pedestrian or animal shape; distance and path, from the flat-ground row and whether it is crossing the lane; warning, a highlight on the display and a chime."/>
+
+</div>
+
+Night vision does not just show a picture: it marks the pedestrian on the display and warns when
+one is in or heading for the car's path.
+
+<!--
+The chain of a thermal night-vision system. The raw data is the thermal image: one heat value per
+pixel. Regions clearly warmer than the road are hot spots: people, animals, but also engines,
+exhausts and street lamps. A classifier keeps those with the shape of a pedestrian or an animal.
+Their distance comes from where they stand in the image, the same flat-ground geometry as the
+camera's, and following them over a few frames says whether they are crossing into the car's path.
+What leaves the chain is a warning: the pedestrian highlighted on the display, and a chime when the
+car is heading for them.
+-->
+
+---
 routeAlias: infrared-subtypes
 ---
 
