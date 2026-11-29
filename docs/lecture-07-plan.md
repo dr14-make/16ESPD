@@ -22,8 +22,8 @@ Spec #278. Build slices: #279 radar-only tracking, #280 camera fusion, #281 drop
 as follows:
 
 - **L7** takes the sensor overview of deck 5 (10–18: microwave radar, Doppler, ultrasonic,
-  infrared, smart sensors) and the inverse-perspective slide (26), plus three perception slides
-  from the rest: adaptive high beam (4/37), the rain sensor (5/8), occupant classification (4/16–17).
+  infrared, smart sensors, the spectrum chart 11) and the inverse-perspective slide (26), plus two
+  perception slides from the rest: adaptive high beam (4/37) and the rain sensor (5/8) (S7).
 - **L8** takes cruise control, ACC, LDW/LKS and ISA (5/19–27), and the pretensioner (4/7) as the
   pre-crash handover from AEB.
 - **Dropped:** headlamp optics and light physics (4/23–36, 38), HVAC and auxiliary heaters (5/3–7),
@@ -93,9 +93,11 @@ ONNXRunTime.jl on CPU, about 16 ms a frame. Ultralytics is out: AGPL, and a Pyth
 machine. One CC0 dashcam still now; a CARLA sequence with ground truth once CARLA runs. The
 `detect(model, img)` function is the one the CARLA chain calls.
 
-**S7 — Old perception slides survive as one slide each**: adaptive high beam, rain sensor and
-occupant classification as "sensors the car already has". Everything else from deck 4 is dropped
-(see Source and scope).
+**S7 — Old perception slides are folded into the sensor sections.** The rain and light sensor
+(5/8) is the infrared section's worked example of an optical IR sensor. Adaptive high beam (4/37)
+is a usage example in the camera section, not a slide of its own. Seat belt, buckle and occupant
+classification (4/16–17) are dropped, as is everything else from deck 4 (see Source and scope).
+The spectrum slide (5/11) is redrawn for the car's sensors and opens the deck.
 
 **S8 — CARLA builds on dyad-carla and stays out of the critical path.** The CARLA work reuses
 `~/Projects/carla` (CarlaLink through PythonCall, CameraGeometry, LaneDetection, the UE5
@@ -136,20 +138,29 @@ run only through a Dyad `TransientAnalysis`.
 
 ## Theory deck
 
-A Slidev deck in `slides/decks/lecture-07/`, build steps interleaved.
+A Slidev deck in `slides/decks/lecture-07/`, sensor by sensor, the build at the end. Each sensor
+section follows one template so students can compare: **theory** (the physics in words and one
+diagram, at most one formula, and only where it explains a behavior), **subtypes**, **advantages
+and disadvantages** (two columns) and **where it is used** (named systems and cars). Derivations
+(FMCW chirp and beat, the range–Doppler map, the Kalman predict and update, the alpha-beta link)
+live in the speaker notes and the hands-on guide, not on the slides.
 
-1. What the car must know: the gap, the closing speed, the lane; why one sensor is not enough.
-2. Sensors the car already has: adaptive high beam, rain sensor, occupant classification (S7).
-3. Radar: time of flight, Doppler, FMCW, range-Doppler; what it cannot say (deck 5/14–15
-   corrected). → step 1
-4. Ultrasonic and infrared, briefly (deck 5/16–18).
-5. Lidar: time of flight, scanning, point clouds, cost. → step 5
-6. Camera: the pinhole chain, calibration, flat-ground depth and its d² error, inverse
-   perspective mapping, surround-view stitching (notebook 1).
-7. Detection: features to CNNs, what the detector hands over (notebook 2).
-8. Tracking: the alpha-beta filter, then the Kalman filter, predict and update, fusion by gain.
-   → steps 2–4
-9. CARLA showcase (link to the Cockpit tab) and wrap-up: what L8 does with the belief.
+1. What the car must know: the spectrum each sensor works in (deck 5/11 redrawn: ultrasonic as
+   a separate acoustic strip, radar 76–81 GHz, far-IR thermal, near-IR lidar and rain sensor,
+   visible camera), and a top-down car with where each sensor sits and what it is for.
+2. Ultrasonic: echo time of flight (R = a·t/2, temperature); parking vs side park-assist sensors.
+3. Radar: chirp and beat in words, two-way Doppler (the formula, per km/h with the factor 2);
+   long/short range, corner, 4-D imaging, in-cabin; the 76–81 GHz band and the 24 GHz closure.
+4. Infrared: active NIR vs passive FIR night vision; the rain and light sensor as the worked
+   example (S7); driver monitoring.
+5. Lidar: pulsed time of flight and point clouds; spinning, rotating mirror, MEMS, flash, FMCW;
+   905 vs 1550 nm; fog, cost; Waymo, DRIVE PILOT.
+6. Camera: flat-ground depth (d ≈ f·h/Δv) and its d² error; mono, stereo, surround fisheye,
+   in-cabin; usage incl. detection (one line, full section with #285) and adaptive high beam (S7).
+7. No sensor sees everything: the five compared (range, distance, speed, weather, light,
+   resolution, classification, cost); tracking as a belief and its uncertainty, the gain as trust
+   (k = P/(P+R)), with the model's figures. → steps 1–2 (later steps join here)
+8. Wrap-up: what L8 does with the belief. The CARLA showcase link joins here (#288).
 
 ## Open for the build
 
@@ -176,8 +187,8 @@ A Slidev deck in `slides/decks/lecture-07/`, build steps interleaved.
 - **Coinciding ticks**: a radar sample taken at a time that is also a filter tick is sometimes
   applied one filter tick (10 ms) later, as the two clocks' tick times round apart. Harmless for
   the estimate; visible as a slightly larger gain on those samples.
-- **Deck**: only sections 03 (radar) and 08 (tracking) exist so far, numbered as in the full
-  plan. The guide's tag `lecture-07-dyad-3.5-r1` does not exist yet; create it at release.
+- **Deck**: sensor by sensor, one template per sensor (see Theory deck). The
+  guide's tag `lecture-07-dyad-3.5-r1` does not exist yet; create it at release.
 - Sensor rates and noise levels start from the theory notes and are confirmed on the reference
   model: radar σ_r 0.4 m and σ_v 0.1 m/s at 20 Hz (Continental ARS 408 scale); camera
   f ≈ 1100 px, h = 1.22 m, σ_px 1 px at 30 Hz; lidar σ_r 0.05 m at 10 Hz; filter 100 Hz.
