@@ -5,7 +5,7 @@ layout: cover
 
 # Sensors and tracking
 
-<h1 class="!text-5xl !-mt-4 opacity-70">What the car knows about the car in front</h1>
+<h1 class="!text-5xl !-mt-4 opacity-70">What the car knows about the world around it</h1>
 
 Vehicle Systems &amp; Components — Lecture 7
 
@@ -22,15 +22,15 @@ presenter mode from the nav bar, bottom left
 
 <!--
 Welcome to Lecture 7. Up to now the car knew everything about itself: its speed, its wheel speeds,
-its yaw rate. Today it looks out of the windshield, at the car in front.
+its yaw rate. Today it looks outward: at the car in front, the lane, the pedestrian, the parking
+post.
 
-The sentence on the slide is the whole lecture. No sensor sees the world. A radar measures how far
-away the car in front is and how fast the gap changes, and it gets both a little wrong every time.
-A camera sees what the object is, but not how far away. Tracking is the step that turns these noisy
-measurements into one estimate the car can act on, together with how sure it is.
+The sentence on the slide is the whole lecture. No sensor sees the world. Each one measures one
+slice of it, with its own errors. Tracking is how the car turns those noisy slices into one belief
+it can act on, together with how sure it is.
 
-Today you build that step yourself, for the radar: a Kalman filter written in plain Dyad
-equations.
+We go sensor by sensor, and every sensor gets the same four slides, so you can compare them: how it
+works, which kinds exist, what it is good and bad at, and where it is used in cars today.
 -->
 
 ---
@@ -39,16 +39,26 @@ equations.
 
 | # | Section | What it covers | Build |
 |---|---|---|---|
-| <Link to="radar">03</Link> | Radar | time of flight, two-way Doppler, FMCW, 76–81 GHz; what radar cannot say | 01 radar against the true gap |
-| <Link to="tracking">08</Link> | Tracking | the alpha-beta filter, then the Kalman filter: predict and update | 02 write the predict and the radar update |
+| <Link to="what-the-car-must-know">01</Link> | What the car must know | the spectrum the sensors work in; where they sit on the car | |
+| <Link to="ultrasonic">02</Link> | Ultrasonic | sound echoes for parking | |
+| <Link to="radar">03</Link> | Radar | range and closing speed, in any weather | |
+| <Link to="infrared">04</Link> | Infrared | night vision; the rain and light sensor | |
+| <Link to="lidar">05</Link> | Lidar | a laser point cloud of the scene | |
+| <Link to="camera">06</Link> | Camera | meaning: lanes, signs, lamps, classes | |
+| <Link to="no-sensor-sees-everything">07</Link> | No sensor sees everything | the five compared; fusion and tracking as a belief | 01 radar against the truth · 02 a Kalman filter |
+| <Link to="wrap-up">08</Link> | Wrap-up | what Lecture 8 does with the belief | |
 
 <!--
-This version of the deck has two sections: radar and tracking. Their numbers are the places they
-take in the full lecture, which adds the camera, lidar, detection and fusion around them.
+Here is the plan. Section 01 sets the scene: where on the spectrum each sensor works, and where on
+the car it sits.
 
-In section 03 you learn what a radar measures and how. At its end, build 01: you run the radar on
-our scene and see its samples scatter around the true gap.
+Sections 02 to 06 are the five sensors, in the order of the spectrum: ultrasonic, which is sound,
+then radar, infrared, lidar and the camera. Each section has the same four parts: theory, subtypes,
+advantages and disadvantages, and where it is used.
 
-In section 08 you learn how to turn those samples into an estimate. At its end, build 02: you write
-the two steps of a Kalman filter yourself and see the estimate beat the raw radar.
+Section 07 puts them side by side, and shows that none of them sees everything. That is where
+fusion and tracking come in, and where you build: first you look at a noisy radar against the
+truth, then you write a Kalman filter that beats it.
+
+Section 08 closes with what Lecture 8 does with the result.
 -->

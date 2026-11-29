@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 0 1170 420" width="1170" height="420">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .axis { stroke: #16202c; stroke-width: 2; fill: none; }
+    .tick { stroke: #16202c; stroke-width: 1.5; }
+    .lead { stroke: #16202c; stroke-width: 1.5; fill: none; }
+    .t { font-size: 17px; font-weight: 600; }
+    .band { font-size: 15px; font-weight: 600; }
+    .lbl { font-size: 14px; fill: #4a5a6b; }
+    .frame { fill: #f6f8fa; stroke: #c9d1d9; stroke-width: 1; }
+  </style>
+  <defs>
+    <linearGradient id="sp-vis" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#d7263d"/><stop offset="0.25" stop-color="#f4a100"/>
+      <stop offset="0.45" stop-color="#f2e30b"/><stop offset="0.65" stop-color="#2bb24c"/>
+      <stop offset="0.85" stop-color="#1f5fa8"/><stop offset="1" stop-color="#6a3fb5"/>
+    </linearGradient>
+    <linearGradient id="sp-ir" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#f7e1d3"/><stop offset="1" stop-color="#e98b6a"/>
+    </linearGradient>
+  </defs>
+
+  <text x="-62" y="138" class="lbl">EM waves</text>
+  <rect x="100" y="120" width="300" height="30" fill="#dbe7f5"/>
+  <rect x="400" y="120" width="469" height="30" fill="url(#sp-ir)"/>
+  <rect x="869" y="120" width="44" height="30" fill="url(#sp-vis)"/>
+  <rect x="913" y="120" width="87" height="30" fill="#e6dcf3"/>
+  <text x="250" y="141" text-anchor="middle" class="band">microwaves</text>
+  <text x="560" y="141" text-anchor="middle" class="band">infrared</text>
+  <text x="956" y="141" text-anchor="middle" class="band">UV</text>
+
+  <rect x="313" y="114" width="4" height="42" fill="#1f5fa8"/>
+  <path class="lead" d="M315 114 V58"/>
+  <text x="315" y="50" text-anchor="middle" class="t" style="fill:#1f5fa8">radar, 76–81 GHz (λ ≈ 4 mm)</text>
+
+  <rect x="678" y="114" width="36" height="42" fill="#d55e00" opacity="0.8"/>
+  <path class="lead" d="M696 114 V58"/>
+  <text x="700" y="50" text-anchor="end" class="t" style="fill:#d55e00">thermal (far IR), 8–14 µm</text>
+
+  <rect x="820" y="114" width="3" height="42" fill="#16202c"/>
+  <rect x="855" y="114" width="3" height="42" fill="#16202c"/>
+  <path class="lead" d="M821 114 V104 H857 M856 114 V104"/>
+  <text x="838" y="78" text-anchor="middle" class="t">lidar 1550 / 905 nm,</text>
+  <text x="838" y="97" text-anchor="middle" class="t">rain-sensor IR LED</text>
+
+  <path class="lead" d="M891 114 V108 H1000 V30"/>
+  <text x="1095" y="22" text-anchor="end" class="t" style="fill:#2b8a3e">camera and the eye: visible, 380–750 nm</text>
+
+  <path class="axis" d="M100 160 H1000"/>
+  <g class="tick">
+    <line x1="100" y1="160" x2="100" y2="168"/><line x1="250" y1="160" x2="250" y2="168"/>
+    <line x1="400" y1="160" x2="400" y2="168"/><line x1="550" y1="160" x2="550" y2="168"/>
+    <line x1="700" y1="160" x2="700" y2="168"/><line x1="850" y1="160" x2="850" y2="168"/>
+    <line x1="1000" y1="160" x2="1000" y2="168"/>
+  </g>
+  <g class="lbl" text-anchor="middle">
+    <text x="100" y="185">10 cm</text><text x="250" y="185">1 cm</text><text x="400" y="185">1 mm</text>
+    <text x="550" y="185">100 µm</text><text x="700" y="185">10 µm</text><text x="850" y="185">1 µm</text>
+    <text x="1000" y="185">100 nm</text>
+    <text x="100" y="205">3 GHz</text><text x="250" y="205">30 GHz</text><text x="400" y="205">300 GHz</text>
+    <text x="550" y="205">3 THz</text><text x="700" y="205">30 THz</text><text x="850" y="205">300 THz</text>
+    <text x="1000" y="205">3 PHz</text>
+  </g>
+  <text x="-62" y="185" class="lbl">wavelength</text>
+  <text x="-62" y="205" class="lbl">frequency</text>
+
+  <rect class="frame" x="-68" y="250" width="1166" height="150" rx="6"/>
+  <text x="-56" y="276" class="band">sound in air: a pressure wave, not electromagnetic, 343 m/s instead of 300 000 km/s</text>
+  <rect x="154" y="300" width="540" height="30" fill="#e6e9ee"/>
+  <text x="424" y="321" text-anchor="middle" class="band">what the ear hears, 20 Hz – 20 kHz</text>
+  <rect x="754" y="294" width="26" height="42" fill="#009e73"/>
+  <text x="790" y="322" class="t" style="fill:#009e73">ultrasonic, 43–60 kHz</text>
+  <path class="axis" d="M100 340 H1000"/>
+  <g class="tick">
+    <line x1="100" y1="340" x2="100" y2="348"/><line x1="280" y1="340" x2="280" y2="348"/>
+    <line x1="460" y1="340" x2="460" y2="348"/><line x1="640" y1="340" x2="640" y2="348"/>
+    <line x1="820" y1="340" x2="820" y2="348"/><line x1="1000" y1="340" x2="1000" y2="348"/>
+  </g>
+  <g class="lbl" text-anchor="middle">
+    <text x="112" y="365"></text><text x="280" y="365">100 Hz</text><text x="460" y="365">1 kHz</text>
+    <text x="640" y="365">10 kHz</text><text x="820" y="365">100 kHz</text><text x="1000" y="365">1 MHz</text>
+  </g>
+  <text x="-62" y="365" class="lbl">frequency</text>
+  <text x="550" y="392" text-anchor="middle" class="lbl">Both axes logarithmic. Redrawn for the car's sensors from the source deck's "Position within electromagnetic spectrum".</text>
+</svg>

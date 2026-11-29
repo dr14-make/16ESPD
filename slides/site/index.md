@@ -62,7 +62,7 @@ features:
     details: "Alongside the lecture<br>The Lecture 4 car's ECUs moved from wires onto one CAN bus, with the pedal, wheel-speed and caliper loops kept local. Build the regen message by hand, repair two transmitters on one slot, then measure what the message period costs the ABS stopping distance and how full the bus is at two bitrates."
     link: /lecture/lecture-06/
   - title: "Sensors and tracking: radar and the Kalman filter"
-    details: "In progress · two sections so far<br>No sensor sees the world. Radar from time of flight, two-way Doppler and FMCW to the 76–81 GHz band and what it cannot say; tracking from the alpha-beta filter to the Kalman filter's predict and update."
+    details: "Built along in Dyad Studio<br>No sensor sees the world. Where each sensor sits on the spectrum and on the car, then ultrasonic, radar, infrared, lidar and the camera one by one: how each works, its kinds, what it is good and bad at, where it is used. Then the five compared, and tracking as a belief with its uncertainty."
     link: /lecture-07/index.html
     target: _self
   - title: "Lecture 7 build guide: track the car in front with a radar"
@@ -195,12 +195,16 @@ measure what the bus costs the ABS in a hard stop. They follow the
 
 ## Lecture 7: sensors and tracking
 
-Two sections so far; the camera, lidar, detection and fusion sections follow.
+1. [**What the car must know**](./lecture-07/index.html#/what-the-car-must-know){target="_self"} — the spectrum each sensor works in, and where it sits on the car
+2. [**Ultrasonic**](./lecture-07/index.html#/ultrasonic){target="_self"} — sound echoes for the last meters
+3. [**Radar**](./lecture-07/index.html#/radar){target="_self"} — range and closing speed at 76–81 GHz, in any weather
+4. [**Infrared**](./lecture-07/index.html#/infrared){target="_self"} — thermal night vision; the rain and light sensor
+5. [**Lidar**](./lecture-07/index.html#/lidar){target="_self"} — a laser point cloud, at a price
+6. [**Camera**](./lecture-07/index.html#/camera){target="_self"} — meaning, with distance inferred
+7. [**No sensor sees everything**](./lecture-07/index.html#/no-sensor-sees-everything){target="_self"} — the five compared; tracking as a belief and its uncertainty
+8. [**Wrap-up**](./lecture-07/index.html#/wrap-up){target="_self"} — what Lecture 8 does with the belief
 
-3. [**Radar**](./lecture-07/index.html#/radar){target="_self"} — time of flight, two-way Doppler, FMCW, 76–81 GHz, and what radar cannot say
-8. [**Tracking**](./lecture-07/index.html#/tracking){target="_self"} — the alpha-beta filter, then the Kalman filter's predict and update
-
-The students write the filter along with the lecture: the radar against the true gap, then the
+The students write a Kalman filter along with section 7: the radar against the true gap, then the
 predict step and the radar update. They follow the [build guide](./lecture/lecture-07/).
 
 ## For the lecturer

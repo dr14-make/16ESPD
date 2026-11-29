@@ -5,11 +5,11 @@ Writes the Lecture 7 deck's radar and tracking figures into `slides/decks/lectur
 
 Each figure runs a `HandsOn07` reference analysis, so the deck shows what the hands-on builds:
 
-- `03-radar-samples`: `RadarSceneTransient`, the 20 Hz radar range against the true gap over the
+- `07-radar-samples`: `RadarSceneTransient`, the 20 Hz radar range against the true gap over the
   whole run, a zoom on four seconds of it, and the range rate against the true gap rate;
-- `08-tracker`: `RadarTrackingTransient`, the tracker's gap against the radar samples and the
+- `07-tracker`: `RadarTrackingTransient`, the tracker's gap against the radar samples and the
   truth over two seconds, and the filter's own standard deviation √p11 as a sawtooth;
-- `08-gain-settles`: `RadarTrackingTransient`, the radar update's gap gain k1 at each radar
+- `07-gain-settles`: `RadarTrackingTransient`, the radar update's gap gain k1 at each radar
   sample, settling to the fixed gain of an alpha-beta filter.
 
 With no arguments it writes all three.
@@ -126,8 +126,8 @@ function gain_settles()
     return plot(p; size = (1280, 520), STYLE...)
 end
 
-const FIGURES = Dict("03-radar-samples" => radar_samples, "08-tracker" => tracker,
-    "08-gain-settles" => gain_settles)
+const FIGURES = Dict("07-radar-samples" => radar_samples, "07-tracker" => tracker,
+    "07-gain-settles" => gain_settles)
 
 function main(wanted = String[])
     wanted = isempty(wanted) ? sort!(collect(keys(FIGURES))) : wanted

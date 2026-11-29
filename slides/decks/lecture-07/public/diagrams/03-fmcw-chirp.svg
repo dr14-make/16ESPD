@@ -28,10 +28,10 @@
   <path class="dim" d="M320 180 H400" marker-start="url(#fm-ink)" marker-end="url(#fm-ink)"/>
   <text x="360" y="203" text-anchor="middle" class="t">τ</text>
   <path class="dim" d="M400 140 V180" marker-start="url(#fm-ink)" marker-end="url(#fm-ink)"/>
-  <text x="410" y="165" class="t">f<tspan baseline-shift="sub" font-size="75%">b</tspan> = S·τ</text>
+  <text x="410" y="165" class="t" style="fill:#009e73">beat</text>
   <path class="dim" d="M120 345 H520" marker-start="url(#fm-ink)" marker-end="url(#fm-ink)"/>
-  <text x="320" y="370" text-anchor="middle" class="lbl">one chirp, T<tspan baseline-shift="sub" font-size="75%">c</tspan>; slope S = B / T<tspan baseline-shift="sub" font-size="75%">c</tspan></text>
-  <text x="700" y="345" class="t">mix TX with RX → one tone per target, at f<tspan baseline-shift="sub" font-size="75%">b</tspan></text>
-  <text x="700" y="375" class="t">R = c·f<tspan baseline-shift="sub" font-size="75%">b</tspan> / (2S)</text>
-  <text x="700" y="405" class="lbl">range FFT over one chirp: a peak per target</text>
+  <text x="320" y="370" text-anchor="middle" class="lbl">one chirp: the frequency ramps up by B</text>
+  <text x="700" y="345" class="t">mix the echo with what is being sent:</text>
+  <text x="700" y="375" class="t">one beat tone per target,</text>
+  <text x="700" y="405" class="t">higher the farther away</text>
 </svg>

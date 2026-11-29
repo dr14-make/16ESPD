@@ -140,7 +140,7 @@ COMPONENTS shows `HandsOn07` with `Step1RadarScene` and `Step2RadarTracking`, an
 
 ## 1 · Radar against the true gap — 15 min {#step-1}
 
-Lecture deck: [our radar, against the true gap](../../lecture-07/index.html#/our-radar){target="_self"}
+Lecture deck: [our radar against the truth](../../lecture-07/index.html#/our-radar){target="_self"}
 
 #### Goal
 
@@ -204,9 +204,9 @@ matches your neighbor's.
 
 ## 2 · Predict and the radar update — 35 min {#step-2}
 
-Lecture deck: [predict](../../lecture-07/index.html#/kalman-predict){target="_self"}
-· [update](../../lecture-07/index.html#/kalman-update){target="_self"}
-· [the estimate beats the radar](../../lecture-07/index.html#/tracking-result){target="_self"}
+Lecture deck: [a belief, and how sure it is](../../lecture-07/index.html#/belief){target="_self"}
+· [the gain is trust](../../lecture-07/index.html#/gain-as-trust){target="_self"}
+· [the belief beats the radar](../../lecture-07/index.html#/tracking-result){target="_self"}
 
 #### Goal
 
