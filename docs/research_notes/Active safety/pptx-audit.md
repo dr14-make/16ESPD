@@ -151,7 +151,7 @@ Slides that feed L7/L8 first; dropped slides after, kept short because they will
 
 - **5:15 "10 GHz … 19 Hz/km, 24 GHz … 44 Hz/km"** — unit wrong: the shift is per km/h. Two-way
   Doppler f_d = 2·v·f₀/c gives 19.5 Hz per km/h at 10.525 GHz, 44.7 Hz per km/h at 24.125 GHz,
-  and 142.6 Hz per km/h at 76.5 GHz (current automotive band). The speaker-note formula (wave
+  and 141.8 Hz per km/h at 76.5 GHz (current automotive band). The speaker-note formula (wave
   speed, source/receiver velocity) is the one-way acoustic Doppler form and lacks the factor 2
   of a reflected signal. Source: Iovescu & Rao, TI, *The fundamentals of millimeter wave radar
   sensors*, https://www.ti.com/lit/pdf/spyy005. Typo "angel" → angle.
@@ -163,7 +163,8 @@ Slides that feed L7/L8 first; dropped slides after, kept short because they will
   And Ranging" → Radio Detection And Ranging.
 - **5:14–5:15 frequencies 10/24 GHz** — outdated for vehicles. Long-range automotive radar uses
   76–77 GHz, short/medium range 77–81 GHz. The EU 24 GHz UWB short-range-radar band was closed
-  to new installations on 30 June 2013 (21.65–24.25 GHz) and 1 January 2018 (24.25–26.65 GHz).
+  to new installations on 30 June 2013 (21.65–24.25 GHz) and 1 January 2018 (24.25–26.65 GHz), with four more years for
+  vehicles type-approved before that date.
   Source: Commission Implementing Decision 2011/485/EU, https://eur-lex.europa.eu/eli/dec_impl/2011/485/oj.
 - **5:18 "Frequency 10¹³ Hz, near infrared ~0.85 µm"** — inconsistent: 0.85 µm is
   3.5 × 10¹⁴ Hz; 10¹³ Hz is 30 µm (far infrared). Automotive lidar uses 905 nm (silicon
@@ -196,7 +197,7 @@ Slides that feed L7/L8 first; dropped slides after, kept short because they will
   folded in. Same source.
 - **5:22 "Cooperates with ABS system"** — ACC requests deceleration through the ESC/brake
   control unit (active brake pressure build-up), not ABS; ISO 15622 also lets a system ignore
-  stationary targets if the owner's manual says so (§6.2.1), which explains classic ACC not
+  stationary targets if the owner's manual says so (§6.2.2), which explains classic ACC not
   braking for standing cars.
 - **5:22 laser ACC** — historically correct (Mitsubishi 1995, Toyota 1997 lidar ACC) but
   obsolete; current ACC uses 77 GHz radar fused with a front camera.
