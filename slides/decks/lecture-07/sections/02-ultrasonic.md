@@ -67,6 +67,52 @@ In a car they sit in the bumper and look out a few meters.
 -->
 
 ---
+routeAlias: ultrasonic-to-objects
+---
+
+## From raw data to objects
+
+<div class="diagram-wide">
+
+<img src="/diagrams/02-ultrasonic-chain.svg" alt="Block chain: echo signal, the microphone voltage after each burst; threshold, the time of the first echo above the noise; distances, from the sensor's own echo and its neighbors' cross-echoes; trilateration, where the circles of two sensors cross; nearest obstacle, position and distance, to the beeper and the display."/>
+
+</div>
+
+The sensor itself delivers only a time; the parking ECU turns the times of several sensors into an
+obstacle and a distance to show.
+
+<!--
+From here on every sensor gets a slide on its processing chain: how the raw signal becomes an
+object the car can use. Orange is raw data, blue is processing, green is what leaves the chain.
+
+For ultrasonic the chain is short. The raw signal is the microphone voltage after each burst. A
+threshold above the noise finds the first echo and its time, and the time gives a distance. Each
+sensor hears its own echo, and its neighbors hear the same burst reflected, the cross-echo. From
+several distances the ECU works out where the obstacle is, and passes the nearest one to the beeper
+and the display.
+-->
+
+---
+routeAlias: ultrasonic-trilateration
+---
+
+## Where is the obstacle? Two circles
+
+<div class="diagram-wide">
+
+<img src="/diagrams/02-cross-echo.svg" alt="Two sensors A and B in a front bumper. A's distance is a circle around A, B's distance a circle around B; the circles cross at the post. B also hears A's burst, the cross-echo, as a third check."/>
+
+</div>
+
+<!--
+One sensor gives one distance, which is a circle around it: the post could be anywhere on that
+circle. A second sensor gives a second circle, and the two cross at the post. That is
+trilateration. The cross-echo, B hearing the burst A sent, gives a third measurement that checks
+the first two. This is why parking sensors come in rows of four to six: one sensor alone can only
+say how far, not where.
+-->
+
+---
 routeAlias: ultrasonic-subtypes
 ---
 
@@ -77,20 +123,16 @@ routeAlias: ultrasonic-subtypes
 
 ### Parking sensors
 
-4 to 6 per bumper, front and rear. Each measures its own echo, and neighbors listen to each
-other's bursts, so the ECU can triangulate where the obstacle is.
-
-Bosch generation 6: 43–60 kHz, from 15 cm up to 2.5, 4.5 or 5.5 m depending on the variant.
+4 to 6 per bumper, front and rear; neighbors listen to each other's bursts. Bosch generation 6:
+43–60 kHz, 15 cm up to 2.5–5.5 m.
 
 </div>
 <div>
 
 ### Side sensors: park assist
 
-One or two on each side, at the bumper corners. Driving past a row of parked cars, they measure
-the gap between them, so the car can say whether a space is long enough, and steer into it.
-
-The same side sensors warn about a post or a wall alongside while maneuvering.
+At the bumper corners: measure the gap between parked cars while driving past, so the car can tell
+whether a space fits and steer into it.
 
 </div>
 </div>

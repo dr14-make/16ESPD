@@ -27,6 +27,8 @@ routeAlias: what-lecture-8-does
 - five sensors, five slices of the world: sound, radio, heat, laser, light
 - radar measures range and **closing speed** directly, in any weather
 - the camera reads **meaning** but infers distance, worse with d²
+- each sensor's chain ends in an **object list**; the camera also gives the **lane**, the lidar the
+  car's **position** on a map
 - a tracker keeps a **belief** and its **uncertainty**; the gain is trust
 
 </div>
@@ -39,7 +41,9 @@ The tracker's `gap`, `gap_rate` and `p11` become the inputs of driver assistance
 - **ACC** holds a time gap to the car in front
 - **AEB** brakes when the time to collision gets short, and uses √p11 to judge whether the belief
   is good enough to act on
-- **lane keeping** steers on the camera's lane lines
+- **lane keeping** steers on the lane's offset and heading
+
+Lecture 8 treats these as ideal sensors, with a one-slide recap of today.
 
 </div>
 </div>

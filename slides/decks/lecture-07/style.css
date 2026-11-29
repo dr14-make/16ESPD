@@ -74,3 +74,13 @@ html.dark .slidev-layout img[src^="data:image/svg+xml"] {
 .slidev-layout .fw-steps li:has(.slidev-vclick-hidden) {
   opacity: 0;
 }
+
+/* A named slot for a figure a notebook will produce; it stands in until that figure exists. */
+.slidev-layout .figure-slot {
+  border: 2px dashed #9aa6b2;
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.2rem;
+  opacity: 0.8;
+}

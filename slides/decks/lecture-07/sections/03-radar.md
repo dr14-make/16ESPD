@@ -81,6 +81,81 @@ those give the direction.
 -->
 
 ---
+routeAlias: radar-to-objects
+---
+
+## From raw data to objects
+
+<div class="diagram-wide">
+
+<img src="/diagrams/03-radar-chain.svg" alt="Block chain in two rows. ADC samples of the beat signal per chirp and antenna; range FFT, one tone per target gives range; Doppler FFT across the chirps gives radial speed; the range–Doppler map, a cell per range and speed. Then CFAR detection, cells clearly above their neighbors; angle from the phase across the antenna array; clustering, detections of one object grouped; object list with range, speed, angle and radar cross-section per object."/>
+
+</div>
+
+The radar's own chip runs this chain every cycle (50–70 ms) and sends the car an **object list**
+over CAN or Ethernet, not raw echoes.
+
+<!--
+The radar's processing chain. The raw data are the samples of the beat signal from the mixer, for
+every chirp and every receive antenna.
+
+A first Fourier transform over the samples of one chirp, the range FFT, turns each target's beat
+tone into a peak at its range. A second transform across the chirps, the Doppler FFT, turns the
+phase rotation from chirp to chirp into radial speed. Together they give the range-Doppler map.
+
+On that map, CFAR detection picks the cells that stand clearly above their surroundings. For each
+detection the phase differences across the antennas give the angle. A car returns many detections,
+from its bumper, wheels and mirrors, so clustering groups them into one object. What leaves the
+radar, every 50 to 70 milliseconds, is an object list: per object a range, a speed, an angle and a
+radar cross-section. That is what the car's ECUs receive, and what our radar block models: one
+object's range and range rate.
+-->
+
+---
+routeAlias: range-doppler-cfar
+---
+
+## The range–Doppler map and CFAR
+
+<div class="diagram-wide">
+
+<img src="/diagrams/03-range-doppler-cfar.svg" alt="Left: a range–Doppler map sketch with range across and radial speed up; a lead car and an overtaking car at the same range sit in different speed cells, a sign at another. Right: the cells along one row of the map, a noisy floor with two peaks, and a dashed threshold that follows the local noise level; only the two peaks cross it."/>
+
+</div>
+
+<div class="grid grid-cols-[1.4fr_1fr] gap-8 items-start">
+<div>
+
+- two cars at the same range separate by **speed**
+- **CFAR** (constant false-alarm rate): each cell is compared with its neighbors, so the threshold
+  rises where clutter is high
+- the map is also where a stopped car and a bridge look alike: both close at our own speed
+
+</div>
+<div class="figure-slot">Figure slot <code>03-range-doppler-cfar</code>: a notebook-simulated
+range–Doppler map of three targets with its CFAR detections (radar notebook, separate ticket).</div>
+</div>
+
+<!--
+The range-Doppler map, sketched. Range runs across, radial speed up. Each target is a bright cell.
+The lead car and a car overtaking it are at the same range, but at different speeds, so they land
+in different cells: the radar separates them by speed even when it cannot by range.
+
+On the right, how detections are picked. A fixed threshold would either miss weak targets or flood
+the radar with false ones where there is clutter, a guardrail or rain. CFAR, constant false-alarm
+rate, compares each cell with the average of its neighbors and only accepts it when it stands
+clearly above them. The threshold, dashed, follows the noise.
+
+The figure slot will hold a real map computed in a notebook from simulated chirps; until then the
+sketch carries the idea.
+
+Notes on the numbers behind the map, for questions: speed comes from the phase step 4 pi v_r T_c
+over lambda between chirps; the largest unambiguous speed is lambda over 4 T_c, about 92 km/h in
+TI's example with 38 microsecond chirps, and the speed resolution lambda over twice the frame time,
+about 0.2 m/s with 256 chirps.
+-->
+
+---
 routeAlias: radar-subtypes
 ---
 
@@ -94,20 +169,21 @@ routeAlias: radar-subtypes
 | long range, front | up to 300 m | narrow, ±9°…±60° | ACC, emergency braking |
 | mid / short range, corners | about 100 m | wide, up to ±90° | blind spot, lane change, cross traffic |
 | 4-D imaging | 300 m | ±60°, plus elevation | keeps a stopped car, drops a bridge |
-| in-cabin, 60 GHz | the cabin | — | child left in the car (breathing) |
 
 <div class="caption text-left">Continental ARS 408 / ARS 540, SRR52x; Bosch front and corner radar.</div>
 
 </div>
 <div>
 
+### Mode of operation
+
+Each type runs its own chirp setting: long, shallow chirps for long range, steep wide-band chirps
+(up to 4 GHz) for fine short range; several settings alternate to undo speed aliasing.
+
 ### The band: 76–81 GHz
 
-- **76–77 GHz**: long range
-- **77–81 GHz**: short range; 4 GHz of bandwidth separates targets 4 cm apart
-- **24 GHz** (the source deck's band) is closed to new cars in the EU: 21.65–24.25 GHz since
-  30 June 2013, 24.25–26.65 GHz since 1 January 2018 (four more years for cars type-approved
-  before)
+76–77 GHz long range, 77–81 GHz short range. **24 GHz** is closed to new cars in the EU (from
+2013 and 2018).
 
 </div>
 </div>
@@ -125,9 +201,11 @@ spot, lane change and cross traffic.
 what lets a radar keep a stopped car under a bridge and ignore the bridge. Older radars could not
 tell them apart.
 
-Inside the cabin, 60 gigahertz radars can sense a child's breathing in a locked car.
+On the right, the mode of operation: each type runs its own chirp setting. Long, shallow chirps
+reach far; steep chirps over a wide band separate close targets finely. Radars alternate several
+settings so that a speed that folds over in one is resolved by another.
 
-On the right, the band. Today's car radars use 76 to 81 gigahertz: 76 to 77 for long range, 77 to
+Then the band. Today's car radars use 76 to 81 gigahertz: 76 to 77 for long range, 77 to
 81 for short range, where 4 gigahertz of bandwidth separates targets 4 centimeters apart. The
 source deck still showed 10 and 24 gigahertz. The 24 gigahertz wideband band is closed to new cars
 in the European Union, the lower part since 2013 and the upper part since 2018, with four more

@@ -197,10 +197,10 @@ measure what the bus costs the ABS in a hard stop. They follow the
 
 1. [**What the car must know**](./lecture-07/index.html#/what-the-car-must-know){target="_self"} — the spectrum each sensor works in, and where it sits on the car
 2. [**Ultrasonic**](./lecture-07/index.html#/ultrasonic){target="_self"} — sound echoes for the last meters
-3. [**Radar**](./lecture-07/index.html#/radar){target="_self"} — range and closing speed at 76–81 GHz, in any weather
+3. [**Radar**](./lecture-07/index.html#/radar){target="_self"} — range and closing speed at 76–81 GHz; the range–Doppler map and CFAR
 4. [**Infrared**](./lecture-07/index.html#/infrared){target="_self"} — thermal night vision; the rain and light sensor
-5. [**Lidar**](./lecture-07/index.html#/lidar){target="_self"} — a laser point cloud, at a price
-6. [**Camera**](./lecture-07/index.html#/camera){target="_self"} — meaning, with distance inferred
+5. [**Lidar**](./lecture-07/index.html#/lidar){target="_self"} — point clouds to objects, and localization against an HD map
+6. [**Camera**](./lecture-07/index.html#/camera){target="_self"} — object detection and lane detection, with distance inferred
 7. [**No sensor sees everything**](./lecture-07/index.html#/no-sensor-sees-everything){target="_self"} — the five compared; tracking as a belief and its uncertainty
 8. [**Wrap-up**](./lecture-07/index.html#/wrap-up){target="_self"} — what Lecture 8 does with the belief
 
