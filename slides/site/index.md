@@ -61,6 +61,13 @@ features:
   - title: "Lecture 6 build guide: the electric car on one CAN bus"
     details: "Alongside the lecture<br>The Lecture 4 car's ECUs moved from wires onto one CAN bus, with the pedal, wheel-speed and caliper loops kept local. Build the regen message by hand, repair two transmitters on one slot, then measure what the message period costs the ABS stopping distance and how full the bus is at two bitrates."
     link: /lecture/lecture-06/
+  - title: "Sensors and tracking: radar and the Kalman filter"
+    details: "In progress · two sections so far<br>No sensor sees the world. Radar from time of flight, two-way Doppler and FMCW to the 76–81 GHz band and what it cannot say; tracking from the alpha-beta filter to the Kalman filter's predict and update."
+    link: /lecture-07/index.html
+    target: _self
+  - title: "Lecture 7 build guide: track the car in front with a radar"
+    details: "Alongside the lecture<br>A lead car brakes and pulls away in front of a 20 Hz radar with seeded noise. Plot the radar against the true gap, then write a Kalman filter's predict step and range update in plain Dyad and beat the raw radar."
+    link: /lecture/lecture-07/
 ---
 
 ## Lecture 1, in two sessions
@@ -185,6 +192,16 @@ Extra material that closes the electric and hybrid block: a theory deck with no 
 The students move the battery-electric car's ECUs onto one CAN bus along with the lecture and
 measure what the bus costs the ABS in a hard stop. They follow the
 [build guide](./lecture/lecture-06/).
+
+## Lecture 7: sensors and tracking
+
+Two sections so far; the camera, lidar, detection and fusion sections follow.
+
+3. [**Radar**](./lecture-07/index.html#/radar){target="_self"} — time of flight, two-way Doppler, FMCW, 76–81 GHz, and what radar cannot say
+8. [**Tracking**](./lecture-07/index.html#/tracking){target="_self"} — the alpha-beta filter, then the Kalman filter's predict and update
+
+The students write the filter along with the lecture: the radar against the true gap, then the
+predict step and the radar update. They follow the [build guide](./lecture/lecture-07/).
 
 ## For the lecturer
 
