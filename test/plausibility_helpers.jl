@@ -224,3 +224,33 @@ function canvas_audit(definitions, connectors)
     end
     (; canvas, resolve_type, bases, declarations, members)
 end
+
+rms(x) = sqrt(sum(abs2, x) / length(x))
+
+"""
+    radar_errors(sol, m; window = (2.0, 30.0), period = 0.05) -> (; range, range_rate)
+
+Errors of the radar samples taken inside `window`, each against the scene's truth at the time
+that sample was taken. `m` is the run's symbolic container, with `scene` and `radar` at its top.
+The held outputs are read half a period after each tick, so every value read is one sample.
+"""
+function radar_errors(sol, m; window = (2.0, 30.0), period = 0.05)
+    t = collect(window[1]:period:window[2] - period / 2) .+ period / 2
+    taken = sol(t; idxs = m.radar.sample_time).u
+    (range = sol(t; idxs = m.radar.range).u .- sol(taken; idxs = m.scene.gap).u,
+        range_rate = sol(t; idxs = m.radar.range_rate).u .- sol(taken; idxs = m.scene.gap_rate).u)
+end
+
+"""
+    tracker_errors(sol, m; window = (2.0, 30.0), period = 0.01) -> (; gap, gap_rate, p11)
+
+Errors of the tracker's estimate on every filter tick inside `window` against the scene's truth
+at that tick, with the filter's own gap variance. The held outputs are read half a tick later.
+"""
+function tracker_errors(sol, m; window = (2.0, 30.0), period = 0.01)
+    t = collect(window[1]:period:window[2] - period / 2)
+    held = t .+ period / 2
+    (gap = sol(held; idxs = m.tracker.gap).u .- sol(t; idxs = m.scene.gap).u,
+        gap_rate = sol(held; idxs = m.tracker.gap_rate).u .- sol(t; idxs = m.scene.gap_rate).u,
+        p11 = sol(held; idxs = m.tracker.p11).u)
+end

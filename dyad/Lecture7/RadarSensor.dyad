@@ -1,0 +1,105 @@
+"""
+Clocked radar core: adds the noise samples to the actual range and range rate, stamps each sample
+with its time, and flags it invalid inside the dropout window `[drop_start, drop_stop)`.
+"""
+component RadarCore@[input clk extends Discrete]
+  target_range = RealInput@[clk]() {^target_range}
+  target_range_rate = RealInput@[clk]() {^target_range_rate}
+  range_noise = RealInput@[clk]() {^range_noise}
+  range_rate_noise = RealInput@[clk]() {^range_rate_noise}
+  "Sampled simulation time"
+  time_in = RealInput@[clk]() {^time_in}
+  range = RealOutput@[clk]() {^range}
+  range_rate = RealOutput@[clk]() {^range_rate}
+  sample_time = RealOutput@[clk]() {^sample_time}
+  valid = RealOutput@[clk]() {^valid}
+  parameter drop_start::Time = 0.0
+  parameter drop_stop::Time = 0.0
+relations
+  range@clk = target_range@clk + range_noise@clk
+  range_rate@clk = target_range_rate@clk + range_rate_noise@clk
+  sample_time@clk = time_in@clk
+  valid@clk = ifelse(time_in@clk >= drop_start and time_in@clk < drop_stop, 0.0, 1.0)
+end
+
+"""
+Forward radar on its own clock: range and range rate of the lead car with seeded Gaussian noise.
+
+Every output is a sample on the radar clock (`period`). `range_rate` is the rate of change of
+the range, positive while the target pulls away; a closing target reads negative. `sample_time`
+is the time the sample was taken, and `valid` is 1 for a usable sample and 0 inside the dropout
+window `[drop_start, drop_stop)`. The default window is empty.
+
+The same `seed` gives the same noise on every run; the range-rate noise uses `seed + 1`.
+"""
+component RadarSensor
+  "Actual range to the target"
+  target_range = RealInput() {^target_range}
+  "Actual range rate of the target"
+  target_range_rate = RealInput() {^target_range_rate}
+  "Measured range"
+  range = RealOutput() {^range}
+  "Measured range rate"
+  range_rate = RealOutput() {^range_rate}
+  "Time the sample was taken"
+  sample_time = RealOutput() {^sample_time}
+  "1 for a usable sample, 0 for a missing one"
+  valid = RealOutput() {^valid}
+  "Sample period"
+  structural parameter period::Time = 0.05
+  "Range noise, one standard deviation"
+  parameter sigma_r::Length = 0.4
+  "Range-rate noise, one standard deviation"
+  parameter sigma_v::Velocity = 0.1
+  "Noise seed"
+  parameter seed::Integer = 1
+  "Start of the dropout window"
+  parameter drop_start::Time = 0.0
+  "End of the dropout window"
+  parameter drop_stop::Time = 0.0
+  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
+  range_sampler = DiscreteComponents.Sampler() {^range_sampler}
+  rate_sampler = DiscreteComponents.Sampler() {^rate_sampler}
+  time_sampler = DiscreteComponents.Sampler() {^time_sampler}
+  rate_clock = DiscreteComponents.ClockPropagator() {^rate_clock}
+  time_clock = DiscreteComponents.ClockPropagator() {^time_clock}
+  sim_time = BlockComponents.Sources.ContinuousClock() {^sim_time}
+  range_noise = DiscreteComponents.NormalNoise(sigma = sigma_r, seed = seed) {^range_noise}
+  range_rate_noise = DiscreteComponents.NormalNoise(sigma = sigma_v, seed = seed + 1) {^range_rate_noise}
+  core = RadarCore(drop_start = drop_start, drop_stop = drop_stop) {^core}
+relations
+  connect(target_range, range_sampler.u)
+  connect(target_range_rate, rate_sampler.u)
+  connect(sim_time.y, time_sampler.u)
+  # One clock output may drive only one sampler path; the propagators carry it to the others.
+  connect(range_sampler.y, core.target_range, clock.y)
+  connect(clock.y, rate_clock.u, time_clock.u)
+  connect(rate_sampler.y, core.target_range_rate, rate_clock.y)
+  connect(time_sampler.y, core.time_in, time_clock.y)
+  connect(range_noise.y, core.range_noise)
+  connect(range_rate_noise.y, core.range_rate_noise)
+  connect(core.range, range)
+  connect(core.range_rate, range_rate)
+  connect(core.sample_time, sample_time)
+  connect(core.valid, valid)
+metadata {
+  "_links": {
+    "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}, "diagram": {"x1": -50, "x2": 50, "y1": 150, "y2": 250}}}},
+    "target_range_rate": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 650, "y2": 750}, "diagram": {"x1": -50, "x2": 50, "y1": 350, "y2": 450}}}},
+    "range": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 100, "y2": 200}, "diagram": {"x1": 950, "x2": 1050, "y1": 200, "y2": 300}}}},
+    "range_rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 330, "y2": 430}, "diagram": {"x1": 950, "x2": 1050, "y1": 320, "y2": 420}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 560, "y2": 660}, "diagram": {"x1": 950, "x2": 1050, "y1": 440, "y2": 540}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 790, "y2": 890}, "diagram": {"x1": 950, "x2": 1050, "y1": 560, "y2": 660}}}},
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 170, "x2": 230, "y1": 640, "y2": 700}}}},
+    "range_sampler": {"Dyad": {"placement": {"diagram": {"x1": 150, "x2": 230, "y1": 160, "y2": 240}}}},
+    "rate_sampler": {"Dyad": {"placement": {"diagram": {"x1": 150, "x2": 230, "y1": 360, "y2": 440}}}},
+    "time_sampler": {"Dyad": {"placement": {"diagram": {"x1": 150, "x2": 230, "y1": 520, "y2": 600}}}},
+    "rate_clock": {"Dyad": {"placement": {"diagram": {"x1": 300, "x2": 360, "y1": 640, "y2": 700}}}},
+    "time_clock": {"Dyad": {"placement": {"diagram": {"x1": 300, "x2": 360, "y1": 740, "y2": 800}}}},
+    "sim_time": {"Dyad": {"placement": {"diagram": {"x1": 20, "x2": 80, "y1": 530, "y2": 590}}}},
+    "range_noise": {"Dyad": {"placement": {"diagram": {"x1": 420, "x2": 500, "y1": 20, "y2": 100}}}},
+    "range_rate_noise": {"Dyad": {"placement": {"diagram": {"x1": 560, "x2": 640, "y1": 20, "y2": 100}}}},
+    "core": {"Dyad": {"placement": {"diagram": {"x1": 450, "x2": 750, "y1": 180, "y2": 680}}}}
+  }
+}
+end

@@ -1,0 +1,50 @@
+"""
+Step 1 reference: the lead-car scene with the radar wired to it. Plot `radar.range` against
+`scene.gap`.
+"""
+component RadarScene
+  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+relations
+  connect(scene.gap, radar.target_range)
+  connect(scene.gap_rate, radar.target_range_rate)
+metadata {
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 100, "x2": 300, "y1": 400, "y2": 600}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 400, "y2": 600}}}}
+  }
+}
+end
+
+analysis RadarSceneTransient
+  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+  model = RadarScene()
+end
+
+"""
+Step 2 reference: the radar feeding the Kalman tracker. Plot `tracker.gap` and `radar.range`
+against `scene.gap`.
+"""
+component RadarTracking
+  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+  tracker = VehicleSystemsComponents.Lecture7.RadarTracker() {^tracker}
+relations
+  connect(scene.gap, radar.target_range)
+  connect(scene.gap_rate, radar.target_range_rate)
+  connect(radar.range, tracker.range)
+  connect(radar.sample_time, tracker.sample_time)
+  connect(radar.valid, tracker.valid)
+metadata {
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 50, "x2": 250, "y1": 400, "y2": 600}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 400, "x2": 600, "y1": 400, "y2": 600}}}},
+    "tracker": {"Dyad": {"placement": {"diagram": {"x1": 750, "x2": 950, "y1": 400, "y2": 600}}}}
+  }
+}
+end
+
+analysis RadarTrackingTransient
+  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+  model = RadarTracking()
+end

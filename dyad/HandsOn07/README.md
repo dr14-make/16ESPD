@@ -1,0 +1,33 @@
+# Hands-on 07: radar-only tracking
+
+Open `VehicleSystemsComponents.HandsOn07`. Every step builds on `Lecture7.LeadCarScene`: a
+straight road, the ego car at 15 m/s, and a lead car that starts 64 m ahead, brakes at 1.5 m/s²
+from 2 s, accelerates from 8 s, cruises from 20 s and brakes again from 24 s. The gap closes to
+10 m at 14 s and opens to 100 m at 30 s.
+
+`Lecture7.RadarSensor` samples the gap and its rate at 20 Hz with seeded Gaussian noise
+(σ_r = 0.4 m, σ_v = 0.1 m/s, `seed = 1`). Its outputs are `range`, `range_rate`, `sample_time`
+and `valid`.
+
+Checkpoints are RMS errors over 2–30 s: each radar sample against the true gap at its sample
+time, and the tracker's estimate on every 10 ms filter tick against the true gap at that tick.
+The tests check each to within 1 mm.
+
+## 1: radar against the true gap
+
+Starter: `Step1RadarScene`, analysis `Step1RadarSceneTransient`. Plot `radar.range` against
+`scene.gap`, then change `radar.seed` and run again.
+
+Reference: `RadarScene`, analysis `RadarSceneTransient`. Radar range RMS error **0.406 m**.
+
+## 2: predict and radar update
+
+Starter: `Step2RadarTracking`, analysis `Step2RadarTrackingTransient`. Write the predict step in
+`Step2Predict` and the Kalman gains in `Step2RangeUpdate`. As shipped the update uses fixed gains
+`k1_fixed = 1`, `k2_fixed = 0`, so the estimate is the last radar sample, held: RMS **0.430 m**.
+
+Reference: `RadarTracking`, analysis `RadarTrackingTransient`, with `Lecture7.RadarTracker`.
+Tracker gap RMS error **0.226 m** against the radar's 0.406 m; the filter's own
+√mean(p11) is 0.193 m.
+
+Run the `handson07` and `lecture07` test groups after compiling to check every number above.

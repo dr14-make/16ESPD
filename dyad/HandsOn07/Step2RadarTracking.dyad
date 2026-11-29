@@ -1,0 +1,221 @@
+"""
+Hands-on 07 step 2: the predict step to write. As shipped it only holds the previous estimate.
+Replace the five equations marked below with the constant-rate predict and its covariance.
+"""
+component Step2Predict@[input clk extends Discrete]
+  gap_in = RealInput@[clk]() {^gap_in}
+  rate_in = RealInput@[clk]() {^rate_in}
+  p11_in = RealInput@[clk]() {^p11_in}
+  p12_in = RealInput@[clk]() {^p12_in}
+  p22_in = RealInput@[clk]() {^p22_in}
+  gap = RealOutput@[clk]() {^gap}
+  rate = RealOutput@[clk]() {^rate}
+  p11 = RealOutput@[clk]() {^p11}
+  p12 = RealOutput@[clk]() {^p12}
+  p22 = RealOutput@[clk]() {^p22}
+  "Process-noise intensity"
+  parameter q::Real = 1.0
+  "Gap estimate before the first tick"
+  parameter gap0::Length = 60.0
+  "Gap-rate estimate before the first tick"
+  parameter rate0::Velocity = 0.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
+  "Gap-rate variance before the first tick"
+  parameter p22_0::Real = 25.0
+  "Filter tick, taken from the clock"
+  structural parameter Ts::Real = SampleTime()
+relations
+  initial gap_in@(clk-1) = gap0
+  initial rate_in@(clk-1) = rate0
+  initial p11_in@(clk-1) = p11_0
+  initial p12_in@(clk-1) = 0.0
+  initial p22_in@(clk-1) = p22_0
+  # Step 2: replace these five equations with the predict step.
+  gap@clk = gap_in@(clk-1)
+  rate@clk = rate_in@(clk-1)
+  p11@clk = p11_in@(clk-1)
+  p12@clk = p12_in@(clk-1)
+  p22@clk = p22_in@(clk-1)
+metadata {
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 50, "y2": 150}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 650, "y2": 750}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 850, "y2": 950}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 50, "y2": 150}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 250, "y2": 350}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 650, "y2": 750}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 850, "y2": 950}}}}
+  }
+}
+end
+
+"""
+Hands-on 07 step 2: the radar range update to write. As shipped its gains are fixed numbers,
+`k1_fixed = 1` and `k2_fixed = 0`: the gap jumps to each fresh radar sample. Replace them with
+the Kalman gains. The gate `s` is given: 1 on a tick with a fresh, valid radar sample, else 0.
+"""
+component Step2RangeUpdate@[input clk extends Discrete]
+  gap_in = RealInput@[clk]() {^gap_in}
+  rate_in = RealInput@[clk]() {^rate_in}
+  p11_in = RealInput@[clk]() {^p11_in}
+  p12_in = RealInput@[clk]() {^p12_in}
+  p22_in = RealInput@[clk]() {^p22_in}
+  "Measured range"
+  z = RealInput@[clk]() {^z}
+  "Time the measurement was taken"
+  sample_time = RealInput@[clk]() {^sample_time}
+  "1 for a usable measurement"
+  valid = RealInput@[clk]() {^valid}
+  gap = RealOutput@[clk]() {^gap}
+  rate = RealOutput@[clk]() {^rate}
+  p11 = RealOutput@[clk]() {^p11}
+  p12 = RealOutput@[clk]() {^p12}
+  p22 = RealOutput@[clk]() {^p22}
+  "Measurement noise, one standard deviation"
+  parameter sigma::Length = 0.4
+  "Fixed gap gain, in place of the Kalman gain k1"
+  parameter k1_fixed::Real = 1.0
+  "Fixed rate gain [1/s], in place of the Kalman gain k2"
+  parameter k2_fixed::Real = 0.0
+  "1 on a tick that applies a measurement, 0 otherwise"
+  variable s::Real
+relations
+  initial sample_time@(clk-1) = -1.0
+  s@clk = ifelse(sample_time@clk > sample_time@(clk-1), valid@clk, 0.0)
+  # Step 2: replace the fixed gains in these five equations with the Kalman gains.
+  gap@clk = gap_in@clk + s@clk * k1_fixed * (z@clk - gap_in@clk)
+  rate@clk = rate_in@clk + s@clk * k2_fixed * (z@clk - gap_in@clk)
+  p11@clk = (1 - s@clk * k1_fixed) * p11_in@clk
+  p12@clk = (1 - s@clk * k1_fixed) * p12_in@clk
+  p22@clk = p22_in@clk - s@clk * k2_fixed * p12_in@clk
+metadata {
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 50, "y2": 150}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 200, "y2": 300}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 350, "y2": 450}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 500, "y2": 600}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 650, "y2": 750}}}},
+    "z": {"Dyad": {"placement": {"icon": {"x1": 250, "x2": 350, "y1": 950, "y2": 1050}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 950, "y2": 1050}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 650, "x2": 750, "y1": 950, "y2": 1050}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 50, "y2": 150}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 200, "y2": 300}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 350, "y2": 450}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 500, "y2": 600}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 650, "y2": 750}}}}
+  }
+}
+end
+
+"""
+Hands-on 07 step 2: the tracker around your predict and update, wired as
+`Lecture7.RadarTracker`: radar samples cross to the 100 Hz filter clock through `Latest`
+blocks, and the estimate is held between ticks.
+"""
+component Step2Tracker
+  "Radar range"
+  range = RealInput() {^range}
+  "Time the radar sample was taken"
+  sample_time = RealInput() {^sample_time}
+  "1 for a usable radar sample"
+  valid = RealInput() {^valid}
+  "Gap estimate"
+  gap = RealOutput() {^gap}
+  "Gap-rate estimate"
+  gap_rate = RealOutput() {^gap_rate}
+  "Gap variance"
+  p11 = RealOutput() {^p11}
+  "Filter tick"
+  structural parameter period::Time = 0.01
+  "Process-noise intensity"
+  parameter q::Real = 1.0
+  "Radar range noise the filter assumes"
+  parameter sigma_r::Length = 0.4
+  "Gap estimate before the first tick"
+  parameter gap0::Length = 60.0
+  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
+  latest_range = DiscreteComponents.Latest(init = gap0) {^latest_range}
+  latest_time = DiscreteComponents.Latest(init = -1.0) {^latest_time}
+  latest_valid = DiscreteComponents.Latest(init = 0.0) {^latest_valid}
+  predict = Step2Predict(q = q, gap0 = gap0) {^predict}
+  radar_update = Step2RangeUpdate(sigma = sigma_r) {^radar_update}
+  hold_gap = DiscreteComponents.ZeroOrderHold(initial_condition = gap0) {^hold_gap}
+  hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
+  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = 100.0) {^hold_p11}
+relations
+  connect(range, latest_range.u)
+  connect(sample_time, latest_time.u)
+  connect(valid, latest_valid.u)
+  connect(latest_range.y, radar_update.z, clock.y)
+  connect(latest_time.y, radar_update.sample_time)
+  connect(latest_valid.y, radar_update.valid)
+  connect(predict.gap, radar_update.gap_in)
+  connect(predict.rate, radar_update.rate_in)
+  connect(predict.p11, radar_update.p11_in)
+  connect(predict.p12, radar_update.p12_in)
+  connect(predict.p22, radar_update.p22_in)
+  connect(radar_update.gap, predict.gap_in, hold_gap.u)
+  connect(radar_update.rate, predict.rate_in, hold_rate.u)
+  connect(radar_update.p11, predict.p11_in, hold_p11.u)
+  connect(radar_update.p12, predict.p12_in)
+  connect(radar_update.p22, predict.p22_in)
+  connect(hold_gap.y, gap)
+  connect(hold_rate.y, gap_rate)
+  connect(hold_p11.y, p11)
+metadata {
+  "_links": {
+    "range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 150, "y2": 250}, "diagram": {"x1": -50, "x2": 50, "y1": 700, "y2": 800}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}, "diagram": {"x1": -50, "x2": 50, "y1": 800, "y2": 900}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 750, "y2": 850}, "diagram": {"x1": -50, "x2": 50, "y1": 900, "y2": 1000}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}, "diagram": {"x1": 950, "x2": 1050, "y1": 160, "y2": 260}}}},
+    "gap_rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}, "diagram": {"x1": 950, "x2": 1050, "y1": 280, "y2": 380}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}, "diagram": {"x1": 950, "x2": 1050, "y1": 400, "y2": 500}}}},
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 330, "x2": 390, "y1": 600, "y2": 660}}}},
+    "latest_range": {"Dyad": {"placement": {"diagram": {"x1": 150, "x2": 210, "y1": 720, "y2": 780}}}},
+    "latest_time": {"Dyad": {"placement": {"diagram": {"x1": 150, "x2": 210, "y1": 820, "y2": 880}}}},
+    "latest_valid": {"Dyad": {"placement": {"diagram": {"x1": 150, "x2": 210, "y1": 920, "y2": 980}}}},
+    "predict": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 400, "y1": 150, "y2": 450}}}},
+    "radar_update": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 150, "y2": 450}}}},
+    "hold_gap": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 880, "y1": 180, "y2": 240}}}},
+    "hold_rate": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 880, "y1": 300, "y2": 360}}}},
+    "hold_p11": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 880, "y1": 420, "y2": 480}}}}
+  }
+}
+end
+
+"""
+Hands-on 07 step 2 starter: the scene and the radar feeding your tracker. Until you write the
+predict and the update, `tracker.gap` is the last radar sample, held.
+"""
+component Step2RadarTracking
+  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+  tracker = Step2Tracker() {^tracker}
+relations
+  connect(scene.gap, radar.target_range) {^gap_wire}
+  connect(scene.gap_rate, radar.target_range_rate) {^rate_wire}
+  connect(radar.range, tracker.range) {^range_wire}
+  connect(radar.sample_time, tracker.sample_time) {^time_wire}
+  connect(radar.valid, tracker.valid) {^valid_wire}
+metadata {
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 50, "x2": 250, "y1": 400, "y2": 600}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 400, "x2": 600, "y1": 400, "y2": 600}}}},
+    "tracker": {"Dyad": {"placement": {"diagram": {"x1": 750, "x2": 950, "y1": 400, "y2": 600}}}},
+    "gap_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "rate_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "range_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "time_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "valid_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end
+
+analysis Step2RadarTrackingTransient
+  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+  model = Step2RadarTracking()
+end
