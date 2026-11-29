@@ -43,3 +43,37 @@ end
     @test rms(est.gap) > sqrt(sum(est.p11) / length(est.p11))
     @test rms(est.gap_rate) < 1.0
 end
+
+@testset "Lecture 7 camera fusion" begin
+    fused, repeated = _H07.RadarCameraTrackingTransient(), _H07.RadarCameraTrackingTransient()
+    s, m = fused.sol, symbolic_container(fused)
+    sr, mr = repeated.sol, symbolic_container(repeated)
+    @test string(s.retcode) == "Success"
+    @test string(sr.retcode) == "Success"
+
+    camera_times = (0:899) ./ 30 .+ 1 / 60
+    camera_samples = s(camera_times; idxs = m.camera.pixel_row).u
+    taken = s(camera_times; idxs = m.camera.sample_time).u
+    @test taken ≈ (0:899) ./ 30 atol = 1e-9
+    @test camera_samples == sr(camera_times; idxs = mr.camera.pixel_row).u
+    @test all(==(1.0), s(camera_times; idxs = m.camera.valid).u)
+    pixel_noise = camera_samples .- (1100 * 1.22) ./ s(taken; idxs = m.scene.gap).u
+    @test 0.9 < rms(pixel_noise) < 1.1
+    radar_times = 0.025:0.05:30.0
+    @test s(radar_times; idxs = m.radar.range).u == sr(radar_times; idxs = mr.radar.range).u
+    @test s(radar_times; idxs = m.radar.range_rate).u == sr(radar_times; idxs = mr.radar.range_rate).u
+
+    ticks = 2.0:0.01:29.99
+    gap = s(ticks; idxs = m.scene.gap).u
+    gain = s(ticks .+ 0.005; idxs = m.tracker.camera_k1).u
+    active = gain .> 0
+    near, far = gain[active .& (gap .< 15)], gain[active .& (gap .> 40)]
+    @test !isempty(near) && !isempty(far) && sum(near) / length(near) > sum(far) / length(far)
+
+    radar = _H07.RadarTrackingTransient()
+    @test string(radar.sol.retcode) == "Success"
+    e_fused = tracker_errors(s, m).gap
+    e_radar = tracker_errors(radar.sol, symbolic_container(radar)).gap
+    close = gap .< 20
+    @test rms(e_fused[close]) < rms(e_radar[close])
+end

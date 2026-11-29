@@ -203,8 +203,12 @@ component.
 end
 
 
+include("CameraCore_definition.jl")
+include("CameraSensor_definition.jl")
+include("CameraUpdate_definition.jl")
 include("KalmanPredict_definition.jl")
 include("LeadCarScene_definition.jl")
+include("RadarCameraTracker_definition.jl")
 include("RadarCore_definition.jl")
 include("RadarSensor_definition.jl")
 include("RadarTracker_definition.jl")

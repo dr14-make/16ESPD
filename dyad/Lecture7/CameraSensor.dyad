@@ -1,0 +1,100 @@
+"""Clocked flat-ground projection and camera sample stamping."""
+component CameraCore@[input clk extends Discrete]
+  target_range = RealInput@[clk]() {^target_range}
+  pixel_noise = RealInput@[clk]() {^pixel_noise}
+  "Sampled simulation time"
+  time_in = RealInput@[clk]() {^time_in}
+  pixel_row = RealOutput@[clk]() {^pixel_row}
+  sample_time = RealOutput@[clk]() {^sample_time}
+  valid = RealOutput@[clk]() {^valid}
+  parameter f::Real = 1100.0
+  parameter h::Length = 1.22
+  parameter drop_start::Time = 0.0
+  parameter drop_stop::Time = 0.0
+relations
+  pixel_row@clk = f * h / max(target_range@clk, 0.1) + pixel_noise@clk
+  sample_time@clk = time_in@clk
+  valid@clk = ifelse(time_in@clk >= drop_start and time_in@clk < drop_stop, 0.0, 1.0)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "_links": {
+    "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 200, "y2": 300}}}},
+    "time_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}}}},
+    "pixel_noise": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 700, "y2": 800}}}},
+    "pixel_row": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 200, "y2": 300}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 700, "y2": 800}}}}
+  }
+}
+end
+
+"""
+Forward camera on its own clock. `pixel_row` is the lead car's contact point below the horizon
+on flat ground, with seeded Gaussian noise. `valid` drops to zero in `[drop_start, drop_stop)`.
+"""
+component CameraSensor
+  "Actual gap to the lead car"
+  target_range = RealInput() {^target_range}
+  "Measured row relative to the horizon, positive downward (pixels)"
+  pixel_row = RealOutput() {^pixel_row}
+  "Time the sample was taken"
+  sample_time = RealOutput() {^sample_time}
+  "1 for a usable sample, 0 inside the dropout window"
+  valid = RealOutput() {^valid}
+  "Sample period (30 Hz by default)"
+  structural parameter period::Time = 1.0 / 30.0
+  "Vertical focal length (pixels)"
+  parameter f::Real = 1100.0
+  "Camera height above the road"
+  parameter h::Length = 1.22
+  "Pixel noise standard deviation (pixels)"
+  parameter sigma_px::Real = 1.0
+  "Noise seed, distinct from both radar channels"
+  parameter seed::Integer = 3
+  "Start of the dropout window"
+  parameter drop_start::Time = 0.0
+  "End of the dropout window"
+  parameter drop_stop::Time = 0.0
+  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
+  range_sampler = DiscreteComponents.Sampler() {^range_sampler}
+  time_sampler = DiscreteComponents.Sampler() {^time_sampler}
+  time_clock = DiscreteComponents.ClockPropagator() {^time_clock}
+  sim_time = BlockComponents.Sources.ContinuousClock() {^sim_time}
+  pixel_noise = DiscreteComponents.NormalNoise(sigma = sigma_px, seed = seed) {^pixel_noise}
+  core = CameraCore(f = f, h = h, drop_start = drop_start, drop_stop = drop_stop) {^core}
+relations
+  connect(target_range, range_sampler.u) {^w_range}
+  connect(sim_time.y, time_sampler.u) {^w_sim_time}
+  connect(range_sampler.y, core.target_range, clock.y) {^w_sample_range}
+  connect(clock.y, time_clock.u) {^w_clock}
+  connect(time_sampler.y, core.time_in, time_clock.y) {^w_sample_time}
+  connect(pixel_noise.y, core.pixel_noise) {^w_noise}
+  connect(core.pixel_row, pixel_row) {^w_pixel}
+  connect(core.sample_time, sample_time) {^w_stamp}
+  connect(core.valid, valid) {^w_valid}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraSensor.svg"}},
+  "_links": {
+    "target_range": {"Dyad": {"placement": {"diagram": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}, "icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}}}},
+    "pixel_row": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}, "icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}}}},
+    "sample_time": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}, "icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
+    "valid": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}, "icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}}}},
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 405, "x2": 475, "y1": 125, "y2": 195}}}},
+    "range_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 260, "y2": 340}}}},
+    "time_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 460, "y2": 540}}}},
+    "time_clock": {"Dyad": {"placement": {"diagram": {"x1": 400, "x2": 480, "y1": 680, "y2": 760}}}},
+    "sim_time": {"Dyad": {"placement": {"diagram": {"x1": 64, "x2": 136, "y1": 464, "y2": 536}}}},
+    "pixel_noise": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 660, "y2": 740}}}},
+    "core": {"Dyad": {"placement": {"diagram": {"x1": 610, "x2": 790, "y1": 300, "y2": 700}}}},
+    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sim_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 560, "y": 300}, {"x": 560, "y": 400}], "E": 2}, {"S": -1, "M": [{"x": 360, "y": 160}], "E": 3}], "junctions": [{"x": 360, "y": 300}]}},
+    "w_clock": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 325, "y": 160}, {"x": 325, "y": 692}], "E": 2}]}},
+    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 530, "y": 805}, {"x": 370, "y": 805}, {"x": 370, "y": 748}], "E": 3}], "junctions": [{"x": 530, "y": 500}]}},
+    "w_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 305, "y": 700}, {"x": 305, "y": 640}, {"x": 565, "y": 640}, {"x": 565, "y": 600}], "E": 2}]}},
+    "w_pixel": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 865, "y": 400}, {"x": 865, "y": 200}], "E": 2}]}},
+    "w_stamp": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 890, "y": 600}, {"x": 890, "y": 800}], "E": 2}]}}
+  }
+}
+end

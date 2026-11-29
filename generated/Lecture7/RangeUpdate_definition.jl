@@ -35,6 +35,7 @@ for independent sensors.
  * `p11` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `p12` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `p22` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `k1` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 
 ## Variables
 
@@ -43,7 +44,6 @@ for independent sensors.
 | `s`         | 1 on a tick that applies a measurement, 0 otherwise                         | --  |
 | `nu`         | Innovation: measurement minus predicted gap                         | --  |
 | `S`         | Innovation variance                         | --  |
-| `k1`         | Gap gain                         | --  |
 | `k2`         | Rate gain                         | --  |
 """
 @component function RangeUpdate(; name = nothing, var"sigma"=0.4, __overrides = Dict{String, Any}())
@@ -100,12 +100,12 @@ for independent sensors.
   append!(__vars, @variables (p11(t)::Real), [output = true])
   append!(__vars, @variables (p12(t)::Real), [output = true])
   append!(__vars, @variables (p22(t)::Real), [output = true])
+  append!(__vars, @variables (k1(t)::Real), [output = true])
 
   ### Variables (declarations)
   append!(__vars, @variables (s(t)::Real), [description = "1 on a tick that applies a measurement, 0 otherwise"])
   append!(__vars, @variables (nu(t)::Real), [description = "Innovation: measurement minus predicted gap"])
   append!(__vars, @variables (S(t)::Real), [description = "Innovation variance"])
-  append!(__vars, @variables (k1(t)::Real), [description = "Gap gain"])
   append!(__vars, @variables (k2(t)::Real), [description = "Rate gain"])
 
   ### Variables (assignments)
@@ -118,9 +118,6 @@ for independent sensors.
   __ovr_S = pop!(__overrides, "S", nothing); isnothing(__ovr_S) || push!(__eqs, S ~ __ovr_S)
   __ovr_S__initial = pop!(__overrides, "S.initial", nothing); isnothing(__ovr_S__initial) || (__initial_conditions[S] = __ovr_S__initial)
   __ovr_S__guess = pop!(__overrides, "S.guess", nothing)
-  __ovr_k1 = pop!(__overrides, "k1", nothing); isnothing(__ovr_k1) || push!(__eqs, k1 ~ __ovr_k1)
-  __ovr_k1__initial = pop!(__overrides, "k1.initial", nothing); isnothing(__ovr_k1__initial) || (__initial_conditions[k1] = __ovr_k1__initial)
-  __ovr_k1__guess = pop!(__overrides, "k1.guess", nothing)
   __ovr_k2 = pop!(__overrides, "k2", nothing); isnothing(__ovr_k2) || push!(__eqs, k2 ~ __ovr_k2)
   __ovr_k2__initial = pop!(__overrides, "k2.initial", nothing); isnothing(__ovr_k2__initial) || (__initial_conditions[k2] = __ovr_k2__initial)
   __ovr_k2__guess = pop!(__overrides, "k2.guess", nothing)
@@ -137,7 +134,6 @@ for independent sensors.
   isnothing(__ovr_s__guess) || (__guesses[s] = __ovr_s__guess)
   isnothing(__ovr_nu__guess) || (__guesses[nu] = __ovr_nu__guess)
   isnothing(__ovr_S__guess) || (__guesses[S] = __ovr_S__guess)
-  isnothing(__ovr_k1__guess) || (__guesses[k1] = __ovr_k1__guess)
   isnothing(__ovr_k2__guess) || (__guesses[k2] = __ovr_k2__guess)
 
   ### Initialization Equations

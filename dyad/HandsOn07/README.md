@@ -1,4 +1,4 @@
-# Hands-on 07: radar-only tracking
+# Hands-on 07: radar and camera tracking
 
 Open `VehicleSystemsComponents.HandsOn07`. Every step builds on `Lecture7.LeadCarScene`: a
 straight road, the ego car at 15 m/s, and a lead car that starts 64 m ahead, brakes at 1.5 m/s²
@@ -29,5 +29,14 @@ Starter: `Step2RadarTracking`, analysis `Step2RadarTrackingTransient`. Write the
 Reference: `RadarTracking`, analysis `RadarTrackingTransient`, with `Lecture7.RadarTracker`.
 Tracker gap RMS error **0.226 m** against the radar's 0.406 m; the filter's own
 √mean(p11) is 0.193 m.
+
+## 3: camera range update
+
+| Reference | Checkpoints (2–30 s) |
+| --- | --- |
+| `VehicleSystemsComponents.HandsOn07.RadarCameraTracking`, analysis `RadarCameraTrackingTransient` | Fused gap RMS **0.183 m** overall; **0.073 m** below 20 m vs **0.225 m** radar-only. Camera gap gain is about **0.32** near 10 m, **0.14** near 20 m, and averages **0.005** above 40 m. Mean gains cross near **23 m**. |
+
+Plot `tracker.camera_k1` and `tracker.radar_k1` against `scene.gap`. Compare each sensor's gain
+on its own update ticks, not the zeros between samples.
 
 Run the `handson07` and `lecture07` test groups after compiling to check every number above.

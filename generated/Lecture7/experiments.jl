@@ -9,8 +9,12 @@ if isfile(joinpath((@__DIR__) |> Base.dirname |> Base.dirname, "dyad", "Lecture7
 end
 
 
+include("CameraCore_experiment.jl")
+include("CameraSensor_experiment.jl")
+include("CameraUpdate_experiment.jl")
 include("KalmanPredict_experiment.jl")
 include("LeadCarScene_experiment.jl")
+include("RadarCameraTracker_experiment.jl")
 include("RadarCore_experiment.jl")
 include("RadarSensor_experiment.jl")
 include("RadarTracker_experiment.jl")

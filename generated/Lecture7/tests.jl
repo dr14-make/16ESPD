@@ -16,8 +16,12 @@ end
 
 
 @testset "`VehicleSystemsComponents.Lecture7`" begin
+include("CameraCore_test.jl")
+include("CameraSensor_test.jl")
+include("CameraUpdate_test.jl")
 include("KalmanPredict_test.jl")
 include("LeadCarScene_test.jl")
+include("RadarCameraTracker_test.jl")
 include("RadarCore_test.jl")
 include("RadarSensor_test.jl")
 include("RadarTracker_test.jl")

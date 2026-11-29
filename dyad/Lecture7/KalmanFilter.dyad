@@ -89,7 +89,7 @@ component RangeUpdate@[input clk extends Discrete]
   "Innovation variance"
   variable S::Real
   "Gap gain"
-  variable k1::Real
+  k1 = RealOutput@[clk]() {^k1}
   "Rate gain"
   variable k2::Real
 relations
@@ -118,7 +118,8 @@ metadata {
     "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 200, "y2": 300}}}},
     "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 350, "y2": 450}}}},
     "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 500, "y2": 600}}}},
-    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 650, "y2": 750}}}}
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 650, "y2": 750}}}},
+    "k1": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 800, "y2": 900}}}}
   }
 }
 end
@@ -198,6 +199,81 @@ metadata {
     "hold_gap": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 880, "y1": 180, "y2": 240}}}},
     "hold_rate": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 880, "y1": 300, "y2": 360}}}},
     "hold_p11": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 880, "y1": 420, "y2": 480}}}}
+  }
+}
+end
+
+"""
+Scalar camera range update (H = [1 0]). Invert the measured pixel row for the innovation, but
+evaluate the projection's range noise at the incoming gap estimate (after the radar update if
+one ran). This keeps the noisy pixel sample from choosing its own weight.
+"""
+component CameraUpdate@[input clk extends Discrete]
+  gap_in = RealInput@[clk]() {^gap_in}
+  rate_in = RealInput@[clk]() {^rate_in}
+  p11_in = RealInput@[clk]() {^p11_in}
+  p12_in = RealInput@[clk]() {^p12_in}
+  p22_in = RealInput@[clk]() {^p22_in}
+  "Measured row below the horizon (pixels)"
+  pixel_row = RealInput@[clk]() {^pixel_row}
+  "Time the measurement was taken"
+  sample_time = RealInput@[clk]() {^sample_time}
+  "1 for a usable measurement"
+  valid = RealInput@[clk]() {^valid}
+  gap = RealOutput@[clk]() {^gap}
+  rate = RealOutput@[clk]() {^rate}
+  p11 = RealOutput@[clk]() {^p11}
+  p12 = RealOutput@[clk]() {^p12}
+  p22 = RealOutput@[clk]() {^p22}
+  "Vertical focal length (pixels)"
+  parameter f::Real = 1100.0
+  "Camera height above the road"
+  parameter h::Length = 1.22
+  "Pixel noise standard deviation (pixels)"
+  parameter sigma_px::Real = 1.0
+  "Range measurement variance linearized at the gap entering this update"
+  variable R::Real
+  "1 on a tick that applies a measurement, 0 otherwise"
+  variable s::Real
+  "Innovation: measurement minus predicted gap"
+  variable nu::Real
+  "Innovation variance"
+  variable S::Real
+  "Gap gain"
+  k1 = RealOutput@[clk]() {^k1}
+  "Rate gain"
+  variable k2::Real
+relations
+  initial sample_time@(clk-1) = -1.0
+  s@clk = ifelse(sample_time@clk > sample_time@(clk-1) and pixel_row@clk > 0.0, valid@clk, 0.0)
+  # At or above the horizon there is no finite forward range. Guard even on gated ticks.
+  nu@clk = f * h / ifelse(pixel_row@clk > 0.0, pixel_row@clk, 1.0) - gap_in@clk
+  R@clk = (sigma_px * max(gap_in@clk, 0.1)^2 / (f * h))^2
+  S@clk = p11_in@clk + R@clk
+  k1@clk = s@clk * p11_in@clk / S@clk
+  k2@clk = s@clk * p12_in@clk / S@clk
+  gap@clk = gap_in@clk + k1@clk * nu@clk
+  rate@clk = rate_in@clk + k2@clk * nu@clk
+  p11@clk = (1 - k1@clk) * p11_in@clk
+  p12@clk = (1 - k1@clk) * p12_in@clk
+  p22@clk = p22_in@clk - k2@clk * p12_in@clk
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 50, "y2": 150}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 200, "y2": 300}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 350, "y2": 450}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 500, "y2": 600}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 650, "y2": 750}}}},
+    "pixel_row": {"Dyad": {"placement": {"icon": {"x1": 250, "x2": 350, "y1": 950, "y2": 1050}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 950, "y2": 1050}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 650, "x2": 750, "y1": 950, "y2": 1050}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 50, "y2": 150}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 200, "y2": 300}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 350, "y2": 450}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 500, "y2": 600}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 650, "y2": 750}}}},
+    "k1": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 800, "y2": 900}}}}
   }
 }
 end
