@@ -40,17 +40,21 @@ relations
   p12@clk = p12_in@(clk-1) + Ts * p22_in@(clk-1) + q * Ts^2 / 2
   p22@clk = p22_in@(clk-1) + q * Ts
 metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/KalmanPredict.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
   "_links": {
-    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 50, "y2": 150}}}},
-    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}}}},
-    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}}}},
-    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 650, "y2": 750}}}},
-    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 850, "y2": 950}}}},
-    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 50, "y2": 150}}}},
-    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 250, "y2": 350}}}},
-    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
-    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 650, "y2": 750}}}},
-    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 850, "y2": 950}}}}
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}}
   }
 }
 end
@@ -105,21 +109,25 @@ relations
   p12@clk = (1 - k1@clk) * p12_in@clk
   p22@clk = p22_in@clk - k2@clk * p12_in@clk
 metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RangeUpdate.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
   "_links": {
-    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 50, "y2": 150}}}},
-    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 200, "y2": 300}}}},
-    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 350, "y2": 450}}}},
-    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 500, "y2": 600}}}},
-    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 650, "y2": 750}}}},
-    "z": {"Dyad": {"placement": {"icon": {"x1": 250, "x2": 350, "y1": 950, "y2": 1050}}}},
-    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 950, "y2": 1050}}}},
-    "valid": {"Dyad": {"placement": {"icon": {"x1": 650, "x2": 750, "y1": 950, "y2": 1050}}}},
-    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 50, "y2": 150}}}},
-    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 200, "y2": 300}}}},
-    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 350, "y2": 450}}}},
-    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 500, "y2": 600}}}},
-    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 650, "y2": 750}}}},
-    "k1": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 800, "y2": 900}}}}
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "z": {"Dyad": {"placement": {"icon": {"x1": 150, "x2": 250, "y1": 985, "y2": 1015}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 985, "y2": 1015}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 750, "x2": 850, "y1": 985, "y2": 1015}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}},
+    "k1": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 885, "y2": 915}}}}
   }
 }
 end
@@ -163,26 +171,27 @@ component RadarTracker
   hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
   hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = 100.0) {^hold_p11}
 relations
-  connect(range, latest_range.u)
-  connect(sample_time, latest_time.u)
-  connect(valid, latest_valid.u)
-  connect(latest_range.y, radar_update.z, clock.y)
-  connect(latest_time.y, radar_update.sample_time)
-  connect(latest_valid.y, radar_update.valid)
-  connect(predict.gap, radar_update.gap_in)
-  connect(predict.rate, radar_update.rate_in)
-  connect(predict.p11, radar_update.p11_in)
-  connect(predict.p12, radar_update.p12_in)
-  connect(predict.p22, radar_update.p22_in)
-  connect(radar_update.gap, predict.gap_in, hold_gap.u)
-  connect(radar_update.rate, predict.rate_in, hold_rate.u)
-  connect(radar_update.p11, predict.p11_in, hold_p11.u)
-  connect(radar_update.p12, predict.p12_in)
-  connect(radar_update.p22, predict.p22_in)
-  connect(hold_gap.y, gap)
-  connect(hold_rate.y, gap_rate)
-  connect(hold_p11.y, p11)
+  connect(range, latest_range.u) {^w1}
+  connect(sample_time, latest_time.u) {^w2}
+  connect(valid, latest_valid.u) {^w3}
+  connect(latest_range.y, radar_update.z, clock.y) {^w4}
+  connect(latest_time.y, radar_update.sample_time) {^w5}
+  connect(latest_valid.y, radar_update.valid) {^w6}
+  connect(predict.gap, radar_update.gap_in) {^w7}
+  connect(predict.rate, radar_update.rate_in) {^w8}
+  connect(predict.p11, radar_update.p11_in) {^w9}
+  connect(predict.p12, radar_update.p12_in) {^w10}
+  connect(predict.p22, radar_update.p22_in) {^w11}
+  connect(radar_update.gap, predict.gap_in, hold_gap.u) {^w12}
+  connect(radar_update.rate, predict.rate_in, hold_rate.u) {^w13}
+  connect(radar_update.p11, predict.p11_in, hold_p11.u) {^w14}
+  connect(radar_update.p12, predict.p12_in) {^w15}
+  connect(radar_update.p22, predict.p22_in) {^w16}
+  connect(hold_gap.y, gap) {^w17}
+  connect(hold_rate.y, gap_rate) {^w18}
+  connect(hold_p11.y, p11) {^w19}
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarTracker.svg"}},
   "_links": {
     "range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 150, "y2": 250}, "diagram": {"x1": -50, "x2": 50, "y1": 700, "y2": 800}}}},
     "sample_time": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}, "diagram": {"x1": -50, "x2": 50, "y1": 800, "y2": 900}}}},
@@ -190,15 +199,34 @@ metadata {
     "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}, "diagram": {"x1": 950, "x2": 1050, "y1": 160, "y2": 260}}}},
     "gap_rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}, "diagram": {"x1": 950, "x2": 1050, "y1": 280, "y2": 380}}}},
     "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}, "diagram": {"x1": 950, "x2": 1050, "y1": 400, "y2": 500}}}},
-    "clock": {"Dyad": {"placement": {"diagram": {"x1": 330, "x2": 390, "y1": 600, "y2": 660}}}},
-    "latest_range": {"Dyad": {"placement": {"diagram": {"x1": 150, "x2": 210, "y1": 720, "y2": 780}}}},
-    "latest_time": {"Dyad": {"placement": {"diagram": {"x1": 150, "x2": 210, "y1": 820, "y2": 880}}}},
-    "latest_valid": {"Dyad": {"placement": {"diagram": {"x1": 150, "x2": 210, "y1": 920, "y2": 980}}}},
-    "predict": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 400, "y1": 150, "y2": 450}}}},
-    "radar_update": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 150, "y2": 450}}}},
-    "hold_gap": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 880, "y1": 180, "y2": 240}}}},
-    "hold_rate": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 880, "y1": 300, "y2": 360}}}},
-    "hold_p11": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 880, "y1": 420, "y2": 480}}}}
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 230, "y1": 785, "y2": 815}}}},
+    "latest_range": {"Dyad": {"placement": {"diagram": {"x1": 120, "x2": 150, "y1": 735, "y2": 765}}}},
+    "latest_time": {"Dyad": {"placement": {"diagram": {"x1": 120, "x2": 150, "y1": 835, "y2": 865}}}},
+    "latest_valid": {"Dyad": {"placement": {"diagram": {"x1": 120, "x2": 150, "y1": 935, "y2": 965}}}},
+    "predict": {"Dyad": {"placement": {"diagram": {"x1": 280, "x2": 430, "y1": 200, "y2": 700}}}},
+    "radar_update": {"Dyad": {"placement": {"diagram": {"x1": 520, "x2": 670, "y1": 200, "y2": 700}}}},
+    "hold_gap": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 856, "y1": 282, "y2": 318}}}},
+    "hold_rate": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 856, "y1": 352, "y2": 388}}}},
+    "hold_p11": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 856, "y1": 422, "y2": 458}}}},
+    "w1": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w7": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w8": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w9": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w10": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w4": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 550, "y": 750}], "E": 2}, {"S": -1, "M": [{"x": 185, "y": 800}], "E": 3}], "junctions": [{"x": 185, "y": 750}]}},
+    "w5": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 595, "y": 850}], "E": 2}]}},
+    "w6": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 640, "y": 950}], "E": 2}]}},
+    "w12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 695, "y": 130}, {"x": 265, "y": 130}, {"x": 265, "y": 300}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 695, "y": 300}]}},
+    "w13": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 707, "y": 115}, {"x": 253, "y": 115}, {"x": 253, "y": 370}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 707, "y": 370}]}},
+    "w14": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 719, "y": 100}, {"x": 241, "y": 100}, {"x": 241, "y": 440}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 719, "y": 440}]}},
+    "w15": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 731, "y": 510}, {"x": 731, "y": 85}, {"x": 229, "y": 85}, {"x": 229, "y": 510}], "E": 2}]}},
+    "w16": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 743, "y": 580}, {"x": 743, "y": 70}, {"x": 217, "y": 70}, {"x": 217, "y": 580}], "E": 2}]}},
+    "w17": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 900, "y": 300}, {"x": 900, "y": 210}], "E": 2}]}},
+    "w18": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 910, "y": 370}, {"x": 910, "y": 330}], "E": 2}]}},
+    "w19": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 920, "y": 440}, {"x": 920, "y": 450}], "E": 2}]}}
   }
 }
 end
@@ -258,22 +286,25 @@ relations
   p12@clk = (1 - k1@clk) * p12_in@clk
   p22@clk = p22_in@clk - k2@clk * p12_in@clk
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraUpdate.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
   "_links": {
-    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 50, "y2": 150}}}},
-    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 200, "y2": 300}}}},
-    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 350, "y2": 450}}}},
-    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 500, "y2": 600}}}},
-    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 650, "y2": 750}}}},
-    "pixel_row": {"Dyad": {"placement": {"icon": {"x1": 250, "x2": 350, "y1": 950, "y2": 1050}}}},
-    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 950, "y2": 1050}}}},
-    "valid": {"Dyad": {"placement": {"icon": {"x1": 650, "x2": 750, "y1": 950, "y2": 1050}}}},
-    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 50, "y2": 150}}}},
-    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 200, "y2": 300}}}},
-    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 350, "y2": 450}}}},
-    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 500, "y2": 600}}}},
-    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 650, "y2": 750}}}},
-    "k1": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 800, "y2": 900}}}}
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "pixel_row": {"Dyad": {"placement": {"icon": {"x1": 150, "x2": 250, "y1": 985, "y2": 1015}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 985, "y2": 1015}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 750, "x2": 850, "y1": 985, "y2": 1015}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}},
+    "k1": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 885, "y2": 915}}}}
   }
 }
 end
