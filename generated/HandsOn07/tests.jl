@@ -16,6 +16,7 @@ end
 
 
 @testset "`VehicleSystemsComponents.HandsOn07`" begin
+include("RadarCameraRangeRateTracking_test.jl")
 include("RadarCameraTracking_test.jl")
 include("RadarScene_test.jl")
 include("RadarTracking_test.jl")

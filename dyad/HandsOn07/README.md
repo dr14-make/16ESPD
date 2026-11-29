@@ -39,4 +39,13 @@ Tracker gap RMS error **0.226 m** against the radar's 0.406 m; the filter's own
 Plot `tracker.camera_k1` and `tracker.radar_k1` against `scene.gap`. Compare each sensor's gain
 on its own update ticks, not the zeros between samples.
 
-Run the `handson07` and `lecture07` test groups after compiling to check every number above.
+## 4: radar range-rate update
+
+| Reference | Checkpoints (2–30 s) |
+| --- | --- |
+| `VehicleSystemsComponents.HandsOn07.RadarCameraRangeRateTracking`, analysis `RadarCameraRangeRateTrackingTransient` | With Doppler, mean camera gap gain from 10 to 20 m drops from **0.257** to **0.042** (6.2× lower, on camera update ticks). Gap RMS drops from **0.183 m** to **0.040 m** and gap-rate RMS from **0.586 m/s** to **0.094 m/s**. |
+
+Plot `tracker.camera_k1` against `scene.gap` for both steps. Plot `tracker.rate_k2` on radar
+update ticks to see how much weight the filter gives Doppler, which measures gap rate directly.
+
+Run the `handson07` and `lecture07` test groups after compiling to check the tracking checkpoints.

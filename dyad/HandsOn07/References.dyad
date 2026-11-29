@@ -95,3 +95,46 @@ analysis RadarCameraTrackingTransient
   extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
   model = RadarCameraTracking()
 end
+"""
+Step 4 reference: add radar Doppler before the camera update. Compare the camera's gap gain
+and the estimated gap and gap rate with the step 3 reference.
+"""
+component RadarCameraRangeRateTracking
+  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Lecture7.CameraSensor() {^camera}
+  tracker = VehicleSystemsComponents.Lecture7.RadarCameraRangeRateTracker() {^tracker}
+relations
+  connect(scene.gap, radar.target_range, camera.target_range) {^w_radar_target_range}
+  connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
+  connect(radar.range, tracker.range) {^w_tracker_range}
+  connect(radar.range_rate, tracker.range_rate) {^w_tracker_range_rate}
+  connect(radar.sample_time, tracker.sample_time) {^w_tracker_sample_time}
+  connect(radar.valid, tracker.valid) {^w_tracker_valid}
+  connect(camera.pixel_row, tracker.pixel_row) {^w_tracker_pixel_row}
+  connect(camera.sample_time, tracker.camera_sample_time) {^w_tracker_camera_sample_time}
+  connect(camera.valid, tracker.camera_valid) {^w_tracker_camera_valid}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraRangeRateTracker.svg"}},
+  "_links": {
+    "scene": {"Dyad":{"placement":{"diagram":{"x1":60,"x2":260,"y1":150,"y2":350}}}},
+    "radar": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":580,"y1":150,"y2":350}}}},
+    "camera": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":580,"y1":550,"y2":750}}}},
+    "tracker": {"Dyad":{"placement":{"diagram":{"x1":740,"x2":980,"y1":200,"y2":800}}}},
+    "w_radar_target_range": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[{"x":320,"y":610}],"E":3}],"junctions":[{"x":320,"y":210}]}},
+    "w_radar_target_range_rate": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_tracker_range": {"Dyad":{"edges":[{"S":1,"M":[{"x":710,"y":180},{"x":710,"y":335}],"E":2}]}},
+    "w_tracker_range_rate": {"Dyad":{"edges":[{"S":1,"M":[{"x":675,"y":226},{"x":675,"y":389}],"E":2}]}},
+    "w_tracker_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":645,"y":272},{"x":645,"y":443}],"E":2}]}},
+    "w_tracker_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":615,"y":318},{"x":615,"y":497}],"E":2}]}},
+    "w_tracker_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":700,"y":590},{"x":700,"y":572}],"E":2}]}},
+    "w_tracker_camera_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":670,"y":650},{"x":670,"y":644}],"E":2}]}},
+    "w_tracker_camera_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":640,"y":710},{"x":640,"y":716}],"E":2}]}}
+  }
+}
+end
+
+analysis RadarCameraRangeRateTrackingTransient
+  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+  model = RadarCameraRangeRateTracking()
+end

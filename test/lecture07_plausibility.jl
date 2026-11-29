@@ -76,4 +76,23 @@ end
     e_radar = tracker_errors(radar.sol, symbolic_container(radar)).gap
     close = gap .< 20
     @test rms(e_fused[close]) < rms(e_radar[close])
+
+    doppler = _H07.RadarCameraRangeRateTrackingTransient()
+    sd, md = doppler.sol, symbolic_container(doppler)
+    @test string(sd.retcode) == "Success"
+    # Compare only camera update ticks in the same true-gap bin, not zeros between updates.
+    middle = 10 .<= gap .< 20
+    doppler_gain = sd(ticks .+ 0.005; idxs = md.tracker.camera_k1).u
+    @test (doppler_gain .> 0) == active
+    step3 = gain[middle .& active]
+    step4 = doppler_gain[middle .& active]
+    @test !isempty(step3)
+    @test sum(step4) / length(step4) <= sum(step3) / length(step3) / 5
+
+    e_doppler = tracker_errors(sd, md)
+    @test rms(e_doppler.gap) < rms(e_fused)
+    @test rms(e_doppler.gap_rate) < rms(tracker_errors(s, m).gap_rate)
+    rate_gain = sd(ticks .+ 0.005; idxs = md.tracker.rate_k2).u
+    radar_gain = sd(ticks .+ 0.005; idxs = md.tracker.radar_k1).u
+    @test (rate_gain .> 0) == (radar_gain .> 0)
 end

@@ -133,6 +133,75 @@ metadata {
 end
 
 """
+Scalar Kalman update for radar Doppler (H = [0 1]). The measurement is a signed gap rate.
+Apply it only when the radar timestamp advances and the sample is valid.
+"""
+component RangeRateUpdate@[input clk extends Discrete]
+  gap_in = RealInput@[clk]() {^gap_in}
+  rate_in = RealInput@[clk]() {^rate_in}
+  p11_in = RealInput@[clk]() {^p11_in}
+  p12_in = RealInput@[clk]() {^p12_in}
+  p22_in = RealInput@[clk]() {^p22_in}
+  "Measured gap rate (positive when opening)"
+  z = RealInput@[clk]() {^z}
+  "Time the measurement was taken"
+  sample_time = RealInput@[clk]() {^sample_time}
+  "1 for a usable measurement"
+  valid = RealInput@[clk]() {^valid}
+  gap = RealOutput@[clk]() {^gap}
+  rate = RealOutput@[clk]() {^rate}
+  p11 = RealOutput@[clk]() {^p11}
+  p12 = RealOutput@[clk]() {^p12}
+  p22 = RealOutput@[clk]() {^p22}
+  "Measurement noise, one standard deviation"
+  parameter sigma::Velocity = 0.1
+  "1 on a tick that applies a measurement, 0 otherwise"
+  variable s::Real
+  "Innovation: measurement minus incoming gap rate"
+  variable nu::Real
+  "Innovation variance"
+  variable S::Real
+  "Gap gain"
+  variable k1::Real
+  "Rate gain"
+  k2 = RealOutput@[clk]() {^k2}
+relations
+  initial sample_time@(clk-1) = -1.0
+  s@clk = ifelse(sample_time@clk > sample_time@(clk-1), valid@clk, 0.0)
+  nu@clk = z@clk - rate_in@clk
+  S@clk = p22_in@clk + sigma^2
+  k1@clk = s@clk * p12_in@clk / S@clk
+  k2@clk = s@clk * p22_in@clk / S@clk
+  gap@clk = gap_in@clk + k1@clk * nu@clk
+  rate@clk = rate_in@clk + k2@clk * nu@clk
+  p11@clk = p11_in@clk - k1@clk * p12_in@clk
+  p12@clk = (1 - k2@clk) * p12_in@clk
+  p22@clk = (1 - k2@clk) * p22_in@clk
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RangeRateUpdate.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "z": {"Dyad": {"placement": {"icon": {"x1": 150, "x2": 250, "y1": 985, "y2": 1015}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 985, "y2": 1015}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 750, "x2": 850, "y1": 985, "y2": 1015}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}},
+    "k2": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 885, "y2": 915}}}}
+  }
+}
+end
+
+"""
 Gap tracker on its own clock: Kalman predict, then the radar range update.
 
 Radar samples arrive on the radar's clock and reach the filter clock (`period`) through `Latest`
