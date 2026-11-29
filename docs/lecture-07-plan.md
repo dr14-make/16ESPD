@@ -109,14 +109,19 @@ depend on it. The ZMQ link proposed in the detector note is superseded by CarlaL
 
 | Step | Students do | Checkpoint |
 |---|---|---|
-| 1 | open the starter (lead-car scene, radar and camera wired); plot raw radar range against the true gap | radar error spread, by eye |
-| 2 | write the predict step and the radar range update into the filter skeleton | gap RMS error below the raw radar's |
+| 1 | open the starter (lead-car scene, radar wired); plot raw radar range against the true gap; change the seed | radar range RMS error 0.406 m (seed 1); range rate about 0.1 m/s |
+| 2 | write the predict step and the radar range update into the filter skeleton | tracker gap RMS error 0.226 m against the radar's 0.406 m; √mean(p11) 0.193 m; k1 settles at 0.208 |
 | 3 | add the camera update with its distance-squared `R`; plot the two gains against range; tweak Q and R | camera gain falls with range; RMS improves at short range |
 | 4 | add the radar range-rate update | camera gain collapses at every range |
 | 5 | switch on the camera dropout inside 25 m | `p11` grows during the dropout and recovers after |
 | 6 (extension) | switch the lidar block in | RMS with three sensors |
 
 Checkpoint numbers are measured on the reference model during the build and written here then.
+Steps 1–2 are measured on `HandsOn07.RadarScene` and `RadarTracking` (#279): RMS over 2–30 s, each
+radar sample against the true gap at its sample time, the tracker on every 10 ms tick. The step-2
+starter as shipped scores 0.430 m (the held radar sample). The filter's error exceeds its own σ
+because the lead car's 1.5 m/s² outruns q = 1 and the estimate lags while the gap closes; the
+filter's σ itself matches the worked scenario's 0.18–0.19 m.
 Pitfalls the probe hit, for the guide: one `clock.y` into two sampler paths fails to compile (use
 `ClockPropagator`); a clocked equation that reads no clocked input gets no clock; clocked models
 run only through a Dyad `TransientAnalysis`.
@@ -148,8 +153,31 @@ A Slidev deck in `slides/decks/lecture-07/`, build steps interleaved.
 
 ## Open for the build
 
-- Ego car in L7: a scripted speed profile is enough for tracking; whether it is the L4 planar car
-  or a kinematic point is decided when the starter is built.
+- **Ego car: a kinematic point at constant speed** (decided in #279). Tracking needs only the gap
+  and its rate; the planar car would add a driver loop and compile time and teach nothing about
+  sensors. `Lecture7.LeadCarScene`: ego at 15 m/s, lead car 64 m ahead, braking and accelerating
+  at 1.5 m/s² so the gap runs 64 → 10 m (14 s) → 100 m (30 s), crossing every range once each
+  way; the camera dropout can sit at 11–17 s, inside 25 m.
+- **Radar ports** (the contract): inputs `target_range`, `target_range_rate`; outputs `range`,
+  `range_rate` (positive while the gap opens), `sample_time`, `valid`; parameters `period`
+  (structural, 0.05 s), `sigma_r`, `sigma_v`, `seed` (range-rate noise uses `seed + 1`),
+  `drop_start`/`drop_stop` (empty by default). Inputs cannot be called `true_…`: the Dyad parser
+  reads the prefix as the keyword `true`.
+- **Filter as a chain of blocks**: `KalmanPredict` → `RangeUpdate` → feedback into the predict,
+  read at `@(clk-1)`; `RadarTracker` wraps it with the 100 Hz clock, the `Latest` blocks and the
+  holds (outputs `gap`, `gap_rate`, `p11`). Camera, range rate and lidar are further update
+  blocks in the chain. The gate is sample freshness × `valid`.
+- **Step-2 starter compiles as a fixed-gain filter** (`k1_fixed = 1`, `k2_fixed = 0`) with a
+  hold-only predict. Pass-through placeholders such as `p22 = p22_in` read no clocked input and
+  lose their clock (pitfall 2), so every placeholder state is routed through the gate.
+- **Same seed, same run**: radar samples are bit-identical between runs; the filter output can
+  differ by ~1e-13 because each run recompiles and may order the arithmetic differently. The test
+  holds the filter to 1e-9.
+- **Coinciding ticks**: a radar sample taken at a time that is also a filter tick is sometimes
+  applied one filter tick (10 ms) later, as the two clocks' tick times round apart. Harmless for
+  the estimate; visible as a slightly larger gain on those samples.
+- **Deck**: only sections 03 (radar) and 08 (tracking) exist so far, numbered as in the full
+  plan. The guide's tag `lecture-07-dyad-3.5-r1` does not exist yet; create it at release.
 - Sensor rates and noise levels start from the theory notes and are confirmed on the reference
   model: radar σ_r 0.4 m and σ_v 0.1 m/s at 20 Hz (Continental ARS 408 scale); camera
   f ≈ 1100 px, h = 1.22 m, σ_px 1 px at 30 Hz; lidar σ_r 0.05 m at 10 Hz; filter 100 Hz.
