@@ -66,6 +66,14 @@ also outputs its sample time and a valid flag. Lidar is an optional block: accur
 multiplied by its sensor's valid flag. The camera's `R` grows as `(σ_px·d²/(f·h))²`. The
 `AlphaBetaFilter` in DiscreteComponents is the lead-in: a Kalman filter that stopped adapting.
 
+**S3a — Range rate comes in after fusion, as its own step.** Radar's range rate is so precise
+that once it is in the filter the camera's gain falls to about 0.01 at every range
+(`research_notes/Lecture 7 theory/detection-tracking.md`). Step 3 therefore fuses radar range
+with the camera, so the gains visibly shift with distance; step 4 adds range rate and the camera
+gain collapses. The lesson: radar's Doppler measures speed directly, which is why radar runs ACC,
+and it is the sensor a camera-only car gives up (Lecture 9). The camera dropout sits inside 25 m,
+where the camera carries weight.
+
 **S4 — Camera geometry: the full chain in the deck, one line in the model.** The deck and a
 Pluto notebook teach intrinsics K, extrinsics (mounting height, pitch, yaw), projection of a 3D
 point, checkerboard calibration, and inverse perspective mapping to the bird's-eye view. The Dyad
@@ -102,10 +110,11 @@ depend on it. The ZMQ link proposed in the detector note is superseded by CarlaL
 | Step | Students do | Checkpoint |
 |---|---|---|
 | 1 | open the starter (lead-car scene, radar and camera wired); plot raw radar range against the true gap | radar error spread, by eye |
-| 2 | write the predict step and the radar update into the filter skeleton | gap RMS error below the raw radar's |
+| 2 | write the predict step and the radar range update into the filter skeleton | gap RMS error below the raw radar's |
 | 3 | add the camera update with its distance-squared `R`; plot the two gains against range; tweak Q and R | camera gain falls with range; RMS improves at short range |
-| 4 | switch on the camera dropout | `p11` grows during the dropout and recovers after |
-| 5 (extension) | switch the lidar block in | RMS with three sensors |
+| 4 | add the radar range-rate update | camera gain collapses at every range |
+| 5 | switch on the camera dropout inside 25 m | `p11` grows during the dropout and recovers after |
+| 6 (extension) | switch the lidar block in | RMS with three sensors |
 
 Checkpoint numbers are measured on the reference model during the build and written here then.
 Pitfalls the probe hit, for the guide: one `clock.y` into two sampler paths fails to compile (use
@@ -141,8 +150,9 @@ A Slidev deck in `slides/decks/lecture-07/`, build steps interleaved.
 
 - Ego car in L7: a scripted speed profile is enough for tracking; whether it is the L4 planar car
   or a kinematic point is decided when the starter is built.
-- Sensor rates, noise levels and the dropout window: start from the probe (radar 20 Hz,
-  camera 30 Hz, filter 100 Hz) and set them from datasheet values in the audit.
+- Sensor rates and noise levels start from the theory notes and are confirmed on the reference
+  model: radar σ_r 0.4 m and σ_v 0.1 m/s at 20 Hz (Continental ARS 408 scale); camera
+  f ≈ 1100 px, h = 1.22 m, σ_px 1 px at 30 Hz; lidar σ_r 0.05 m at 10 Hz; filter 100 Hz.
 - The probes behind both feasibility notes live in a session scratchpad and are not kept; the
   notes quote the code that matters.
 
