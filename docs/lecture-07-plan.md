@@ -107,6 +107,18 @@ tracker against CARLA's ground truth. The end state — the Dyad car running in 
 CARLA only rendering and sensing — is in `lecture-09-plan.md` § CARLA. The lecture does not
 depend on it. The ZMQ link proposed in the detector note is superseded by CarlaLink.
 
+**S9 — All perception in L7, all control in L8.** Every sensor section shows its chain from raw
+data to objects as block diagrams without math: ultrasonic echo → threshold → cross-echo
+trilateration → nearest obstacle; radar ADC samples → range FFT → Doppler FFT → range–Doppler map
+→ CFAR → angle → clustering → object list; lidar point cloud → ground removal → clustering → box
+fit → object list; camera image → lens correction → detector (YOLOX) → distance by flat ground or
+stereo → object list. Object detection, lane detection (bird's-eye view → lane-line fit → lateral
+offset and heading at the look-ahead) and lidar localization against an HD map (scan matching,
+ICP/NDT) are taught here. L8 consumes these outputs as ideal sensors and opens with a one-slide
+recap. Figures for the range–Doppler map with CFAR, lidar clustering, scan matching, the lane fit
+and the detector's boxes come from notebooks under their own tickets; until then the deck uses
+hand-made diagrams beside named figure slots.
+
 ## Live build (students, about 90 minutes, starters in `dyad/HandsOn07/`)
 
 | Step | Students do | Checkpoint |
@@ -140,27 +152,33 @@ run only through a Dyad `TransientAnalysis`.
 
 A Slidev deck in `slides/decks/lecture-07/`, sensor by sensor, the build at the end. Each sensor
 section follows one template so students can compare: **theory** (the physics in words and one
-diagram, at most one formula, and only where it explains a behavior), **subtypes**, **advantages
-and disadvantages** (two columns) and **where it is used** (named systems and cars). Derivations
-(FMCW chirp and beat, the range–Doppler map, the Kalman predict and update, the alpha-beta link)
-live in the speaker notes and the hands-on guide, not on the slides.
+diagram, at most one formula, and only where it explains a behavior), **from raw data to objects**
+(the processing chain as block diagrams, S9), **subtypes** (short, with the mode of operation),
+**advantages and disadvantages** (two columns) and **where it is used** (named systems and cars).
+Derivations (FMCW chirp and beat, the range–Doppler map's speed limits, the Kalman predict and
+update, the alpha-beta link) live in the speaker notes and the hands-on guide, not on the slides.
 
 1. What the car must know: the spectrum each sensor works in (deck 5/11 redrawn: ultrasonic as
    a separate acoustic strip, radar 76–81 GHz, far-IR thermal, near-IR lidar and rain sensor,
    visible camera), and a top-down car with where each sensor sits and what it is for.
-2. Ultrasonic: echo time of flight (R = a·t/2, temperature); parking vs side park-assist sensors.
+2. Ultrasonic: echo time of flight (R = a·t/2, temperature); chain to the nearest obstacle with
+   cross-echo trilateration; parking vs side park-assist sensors.
 3. Radar: chirp and beat in words, two-way Doppler (the formula, per km/h with the factor 2);
-   long/short range, corner, 4-D imaging, in-cabin; the 76–81 GHz band and the 24 GHz closure.
+   chain from ADC samples to the object list, the range–Doppler map and CFAR; long/short range,
+   corner, 4-D imaging, chirp settings; the 76–81 GHz band and the 24 GHz closure.
 4. Infrared: active NIR vs passive FIR night vision; the rain and light sensor as the worked
    example (S7); driver monitoring.
-5. Lidar: pulsed time of flight and point clouds; spinning, rotating mirror, MEMS, flash, FMCW;
-   905 vs 1550 nm; fog, cost; Waymo, DRIVE PILOT.
-6. Camera: flat-ground depth (d ≈ f·h/Δv) and its d² error; mono, stereo, surround fisheye,
-   in-cabin; usage incl. detection (one line, full section with #285) and adaptive high beam (S7).
+5. Lidar: pulsed time of flight and point clouds; chain to boxes (ground removal, clustering);
+   localization against an HD map by scan matching, the Farnsworth frame joke, the cost of maps
+   (forward to L9); beam steering subtypes; 905 vs 1550 nm; fog, cost; Waymo, DRIVE PILOT.
+6. Camera: flat-ground depth (d ≈ f·h/Δv) and its d² error; chain through the detector to the
+   object list (YOLOX, full detection notebook with #285); lane detection to lateral offset and
+   heading, the two numbers L8's lane keeping uses; mono, stereo, surround fisheye, in-cabin;
+   usage incl. adaptive high beam (S7).
 7. No sensor sees everything: the five compared (range, distance, speed, weather, light,
    resolution, classification, cost); tracking as a belief and its uncertainty, the gain as trust
    (k = P/(P+R)), with the model's figures. → steps 1–2 (later steps join here)
-8. Wrap-up: what L8 does with the belief. The CARLA showcase link joins here (#288).
+8. Wrap-up: what L8 does with the belief and the lane. The CARLA showcase link joins here (#288).
 
 ## Open for the build
 

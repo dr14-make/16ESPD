@@ -20,7 +20,8 @@ from perception (`lecture-09-plan.md` § CARLA).
 
 **S2 — Ideal sensors in the hands-on; the L7 tracker is a switch.** The functions read true gap,
 closing speed and lane offset. One switch swaps in L7's radar, camera and Kalman filter, to show
-how gap control degrades.
+how gap control degrades. Lane detection (offset and heading at the look-ahead) is taught in L7;
+L8 opens with a one-slide recap of L7's perception outputs and then treats them as ideal sensors.
 
 **S3 — ACC holds a constant time gap.** Desired gap = standstill distance + time gap × speed
 (for example 2 m + 1.8 s × v), and the command is the lower of the set-speed and gap commands.
