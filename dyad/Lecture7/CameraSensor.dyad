@@ -16,14 +16,14 @@ relations
   sample_time@clk = time_in@clk
   valid@clk = ifelse(time_in@clk >= drop_start and time_in@clk < drop_stop, 0.0, 1.0)
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraCore.svg"}},
   "_links": {
-    "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 200, "y2": 300}}}},
-    "time_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}}}},
-    "pixel_noise": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 700, "y2": 800}}}},
-    "pixel_row": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 200, "y2": 300}}}},
-    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
-    "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 700, "y2": 800}}}}
+    "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 225, "y2": 275}}}},
+    "time_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 725, "y2": 775}}}},
+    "pixel_noise": {"Dyad": {"placement": {"icon": {"rot": 270, "x1": 150, "x2": 250, "y1": 975, "y2": 1025}}}},
+    "pixel_row": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 225, "y2": 275}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 475, "y2": 525}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 725, "y2": 775}}}}
   }
 }
 end
@@ -75,26 +75,26 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraSensor.svg"}},
   "_links": {
-    "target_range": {"Dyad": {"placement": {"diagram": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}, "icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}}}},
-    "pixel_row": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}, "icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}}}},
-    "sample_time": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}, "icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
-    "valid": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}, "icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}}}},
-    "clock": {"Dyad": {"placement": {"diagram": {"x1": 405, "x2": 475, "y1": 125, "y2": 195}}}},
-    "range_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 260, "y2": 340}}}},
-    "time_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 460, "y2": 540}}}},
-    "time_clock": {"Dyad": {"placement": {"diagram": {"x1": 400, "x2": 480, "y1": 680, "y2": 760}}}},
-    "sim_time": {"Dyad": {"placement": {"diagram": {"x1": 64, "x2": 136, "y1": 464, "y2": 536}}}},
-    "pixel_noise": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 660, "y2": 740}}}},
-    "core": {"Dyad": {"placement": {"diagram": {"x1": 610, "x2": 790, "y1": 300, "y2": 700}}}},
+    "target_range": {"Dyad": {"placement": {"diagram": {"x1": -30, "x2": 30, "y1": 370, "y2": 430}, "icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}}}},
+    "pixel_row": {"Dyad": {"placement": {"diagram": {"x1": 970, "x2": 1030, "y1": 370, "y2": 430}, "icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}}}},
+    "sample_time": {"Dyad": {"placement": {"diagram": {"x1": 970, "x2": 1030, "y1": 470, "y2": 530}, "icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
+    "valid": {"Dyad": {"placement": {"diagram": {"x1": 970, "x2": 1030, "y1": 570, "y2": 630}, "icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}}}},
+    "sim_time": {"Dyad": {"placement": {"diagram": {"x1": 80, "x2": 160, "y1": 560, "y2": 640}}}},
+    "range_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 360, "y2": 440}}}},
+    "time_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 560, "y2": 640}}}},
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 320, "x2": 400, "y1": 140, "y2": 220}}}},
+    "time_clock": {"Dyad": {"placement": {"diagram": {"x1": 450, "x2": 530, "y1": 88, "y2": 168}}}},
+    "core": {"Dyad": {"placement": {"diagram": {"x1": 620, "x2": 820, "y1": 300, "y2": 700}}}},
+    "pixel_noise": {"Dyad": {"placement": {"diagram": {"x1": 480, "x2": 560, "y1": 780, "y2": 860}}}},
     "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
     "w_sim_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 560, "y": 300}, {"x": 560, "y": 400}], "E": 2}, {"S": -1, "M": [{"x": 360, "y": 160}], "E": 3}], "junctions": [{"x": 360, "y": 300}]}},
-    "w_clock": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 325, "y": 160}, {"x": 325, "y": 692}], "E": 2}]}},
-    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 530, "y": 805}, {"x": 370, "y": 805}, {"x": 370, "y": 748}], "E": 3}], "junctions": [{"x": 530, "y": 500}]}},
-    "w_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 305, "y": 700}, {"x": 305, "y": 640}, {"x": 565, "y": 640}, {"x": 565, "y": 600}], "E": 2}]}},
-    "w_pixel": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 865, "y": 400}, {"x": 865, "y": 200}], "E": 2}]}},
+    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 300, "y": 180}], "E": 3}], "junctions": [{"x": 300, "y": 400}]}},
+    "w_clock": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 300, "y": 180}, {"x": 300, "y": 100}], "E": 2}]}},
+    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 420, "y": 156}], "E": 3}], "junctions": [{"x": 420, "y": 600}]}},
+    "w_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 660, "y": 820}], "E": 2}]}},
+    "w_pixel": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
     "w_stamp": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 890, "y": 600}, {"x": 890, "y": 800}], "E": 2}]}}
+    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
   }
 }
 end
