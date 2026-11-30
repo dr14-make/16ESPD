@@ -31,4 +31,5 @@ include("RadarSensor_test.jl")
 include("RadarTracker_test.jl")
 include("RangeRateUpdate_test.jl")
 include("RangeUpdate_test.jl")
+include("SensorFrontEnd_test.jl")
 end

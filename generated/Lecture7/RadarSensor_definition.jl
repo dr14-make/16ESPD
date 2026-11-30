@@ -109,27 +109,15 @@ The same `seed` gives the same noise on every run; the range-rate noise uses `se
   __constants = Any[]
 
   ### Components
-  # Subcomponent clock of type DiscreteComponents.PeriodicClock
-  clock_overrides = __pop_subcomponent_overrides!(__overrides, "clock")
-  push!(__systems, @named clock = DiscreteComponents.PeriodicClock(; dt=period, __symbol_overrides(clock_overrides)...))
-  # Subcomponent range_sampler of type DiscreteComponents.Sampler
-  range_sampler_overrides = __pop_subcomponent_overrides!(__overrides, "range_sampler")
-  push!(__systems, @named range_sampler = DiscreteComponents.Sampler(; __overrides = range_sampler_overrides))
+  # Subcomponent front_end of type VehicleSystemsComponents.Lecture7.SensorFrontEnd
+  front_end_overrides = __pop_subcomponent_overrides!(__overrides, "front_end")
+  push!(__systems, @named front_end = VehicleSystemsComponents.Lecture7.SensorFrontEnd(; period=period, __overrides = front_end_overrides))
   # Subcomponent rate_sampler of type DiscreteComponents.Sampler
   rate_sampler_overrides = __pop_subcomponent_overrides!(__overrides, "rate_sampler")
   push!(__systems, @named rate_sampler = DiscreteComponents.Sampler(; __overrides = rate_sampler_overrides))
-  # Subcomponent time_sampler of type DiscreteComponents.Sampler
-  time_sampler_overrides = __pop_subcomponent_overrides!(__overrides, "time_sampler")
-  push!(__systems, @named time_sampler = DiscreteComponents.Sampler(; __overrides = time_sampler_overrides))
   # Subcomponent rate_clock of type DiscreteComponents.ClockPropagator
   rate_clock_overrides = __pop_subcomponent_overrides!(__overrides, "rate_clock")
   push!(__systems, @named rate_clock = DiscreteComponents.ClockPropagator(; __overrides = rate_clock_overrides))
-  # Subcomponent time_clock of type DiscreteComponents.ClockPropagator
-  time_clock_overrides = __pop_subcomponent_overrides!(__overrides, "time_clock")
-  push!(__systems, @named time_clock = DiscreteComponents.ClockPropagator(; __overrides = time_clock_overrides))
-  # Subcomponent sim_time of type BlockComponents.Sources.ContinuousClock
-  sim_time_overrides = __pop_subcomponent_overrides!(__overrides, "sim_time")
-  push!(__systems, @named sim_time = BlockComponents.Sources.ContinuousClock(; __overrides = sim_time_overrides))
   # Subcomponent range_noise of type DiscreteComponents.NormalNoise
   range_noise_overrides = __pop_subcomponent_overrides!(__overrides, "range_noise")
   push!(__systems, @named range_noise = DiscreteComponents.NormalNoise(; sigma=sigma_r, seed=seed, __overrides = range_noise_overrides))
@@ -151,13 +139,11 @@ The same `seed` gives the same noise on every run; the range-rate noise uses `se
   __assertions = []
 
   ### Equations
-  push!(__eqs, connect(target_range, range_sampler.u))
+  push!(__eqs, connect(target_range, front_end.target_range))
+  push!(__eqs, connect(front_end.sampled_range, core.target_range, rate_clock.u))
+  push!(__eqs, connect(front_end.sampled_time, core.time_in))
   push!(__eqs, connect(target_range_rate, rate_sampler.u))
-  push!(__eqs, connect(sim_time.y, time_sampler.u))
-  push!(__eqs, connect(range_sampler.y, core.target_range, clock.y))
-  push!(__eqs, connect(clock.y, rate_clock.u, time_clock.u))
   push!(__eqs, connect(rate_sampler.y, core.target_range_rate, rate_clock.y))
-  push!(__eqs, connect(time_sampler.y, core.time_in, time_clock.y))
   push!(__eqs, connect(range_noise.y, core.range_noise))
   push!(__eqs, connect(range_rate_noise.y, core.range_rate_noise))
   push!(__eqs, connect(core.range, range))

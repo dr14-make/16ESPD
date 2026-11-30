@@ -62,19 +62,13 @@ component Step2Camera
   parameter drop_start::Time = 0.0
   "End of the dropout window"
   parameter drop_stop::Time = 0.0
-  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
-  range_sampler = DiscreteComponents.Sampler() {^range_sampler}
-  time_sampler = DiscreteComponents.Sampler() {^time_sampler}
-  time_clock = DiscreteComponents.ClockPropagator() {^time_clock}
-  sim_time = BlockComponents.Sources.ContinuousClock() {^sim_time}
+  front_end = VehicleSystemsComponents.Lecture7.SensorFrontEnd(period = period) {^front_end}
   pixel_noise = DiscreteComponents.NormalNoise(sigma = sigma_px, seed = seed) {^pixel_noise}
   core = Step2CameraCore(f = f, h = h, drop_start = drop_start, drop_stop = drop_stop) {^core}
 relations
-  connect(target_range, range_sampler.u) {^w_range}
-  connect(sim_time.y, time_sampler.u) {^w_sim_time}
-  connect(range_sampler.y, core.target_range, clock.y) {^w_sample_range}
-  connect(clock.y, time_clock.u) {^w_clock}
-  connect(time_sampler.y, core.time_in, time_clock.y) {^w_sample_time}
+  connect(target_range, front_end.target_range) {^w_range}
+  connect(front_end.sampled_range, core.target_range) {^w_sample_range}
+  connect(front_end.sampled_time, core.time_in) {^w_sample_time}
   connect(pixel_noise.y, core.pixel_noise) {^w_noise}
   connect(core.pixel_row, pixel_row) {^w_pixel}
   connect(core.range, range) {^w_recovered_range}
@@ -88,23 +82,17 @@ metadata {
     "range": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 430, "y2": 470}, "icon": {"x1": 950, "x2": 1050, "y1": 300, "y2": 400}}}},
     "sample_time": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 480, "y2": 520}, "icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
     "valid": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 580, "y2": 620}, "icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}}}},
-    "sim_time": {"Dyad": {"placement": {"diagram": {"x1": 80, "x2": 160, "y1": 560, "y2": 640}}}},
-    "range_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 360, "y2": 440}}}},
-    "time_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 560, "y2": 640}}}},
-    "clock": {"Dyad": {"placement": {"diagram": {"x1": 320, "x2": 400, "y1": 140, "y2": 220}}}},
-    "time_clock": {"Dyad": {"placement": {"diagram": {"x1": 450, "x2": 530, "y1": 88, "y2": 168}}}},
+    "front_end": {"Dyad": {"placement": {"diagram": {"x1": 130, "x2": 330, "y1": 334, "y2": 664}}}},
     "core": {"Dyad": {"placement": {"diagram": {"x1": 620, "x2": 820, "y1": 300, "y2": 700}}}},
     "pixel_noise": {"Dyad": {"placement": {"diagram": {"x1": 480, "x2": 560, "y1": 780, "y2": 860}}}},
-    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_sim_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 300, "y": 180}], "E": 3}], "junctions": [{"x": 300, "y": 400}]}},
-    "w_clock": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 300, "y": 180}, {"x": 300, "y": 100}], "E": 2}]}},
-    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 420, "y": 156}], "E": 3}], "junctions": [{"x": 420, "y": 600}]}},
     "w_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 660, "y": 820}], "E": 2}]}},
     "w_pixel": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
     "w_recovered_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
     "w_stamp": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
+    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 450, "y": 598}, {"x": 450, "y": 600}], "E": 2}]}}
   }
 }
 end

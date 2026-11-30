@@ -1,4 +1,7 @@
-# Derived metrics shared by the plausibility suites. Each takes a time vector and a signal.
+# Derived metrics shared by the plausibility suites.
+
+using DyadInterface: symbolic_container
+using Statistics: mean
 
 """
     rise_time(t, y, frac; t0 = first(t)) -> Float64
@@ -225,20 +228,33 @@ function canvas_audit(definitions, connectors)
     (; canvas, resolve_type, bases, declarations, members)
 end
 
-rms(x) = sqrt(sum(abs2, x) / length(x))
+rms(x) = sqrt(mean(abs2, x))
+
+filter_ticks(window = (2.0, 30.0), period = 0.01) = window[1]:period:(window[2] - period / 2)
+held_ticks(window, period) = filter_ticks(window, period) .+ period / 2
+
+const H07_TICKS = filter_ticks()
+const H07_HELD = held_ticks((2.0, 30.0), 0.01)
+
+h07_output(run, port) = run.sol(H07_HELD; idxs = getproperty(symbolic_container(run).tracker, port)).u
+h07_gain(gain, mask) = mean(gain[mask .& (gain .> 0)])
 
 """
-    radar_errors(sol, m; window = (2.0, 30.0), period = 0.05) -> (; range, range_rate)
+    sensor_range_errors(sol, scene, sensor, period; window = (2.0, 30.0)) -> (; gap, error)
 
-Errors of the radar samples taken inside `window`, each against the scene's truth at the time
-that sample was taken. `m` is the run's symbolic container, with `scene` and `radar` at its top.
-The held outputs are read half a period after each tick, so every value read is one sample.
+Range errors against the scene's gap at the sensor's own sample stamps. Read held values
+half a period after each tick so that each value is one sample.
 """
-function radar_errors(sol, m; window = (2.0, 30.0), period = 0.05)
-    t = collect(window[1]:period:window[2] - period / 2) .+ period / 2
-    taken = sol(t; idxs = m.radar.sample_time).u
-    (range = sol(t; idxs = m.radar.range).u .- sol(taken; idxs = m.scene.gap).u,
-        range_rate = sol(t; idxs = m.radar.range_rate).u .- sol(taken; idxs = m.scene.gap_rate).u)
+function sensor_range_errors(sol, scene, sensor, period; window = (2.0, 30.0))
+    held = held_ticks(window, period)
+    taken = sol(held; idxs = sensor.sample_time).u
+    gap = sol(taken; idxs = scene.gap).u
+    return (; gap, error = sol(held; idxs = sensor.range).u .- gap)
+end
+
+function step2_range_rms(sol, scene, sensor, period)
+    (; gap, error) = sensor_range_errors(sol, scene, sensor, period)
+    return (close = rms(error[gap .< 20.0]), far = rms(error[gap .> 40.0]))
 end
 
 """
@@ -248,7 +264,7 @@ Errors of the tracker's estimate on every filter tick inside `window` against th
 at that tick, with the filter's own gap variance. The held outputs are read half a tick later.
 """
 function tracker_errors(sol, m; window = (2.0, 30.0), period = 0.01)
-    t = collect(window[1]:period:window[2] - period / 2)
+    t = filter_ticks(window, period)
     held = t .+ period / 2
     (gap = sol(held; idxs = m.tracker.gap).u .- sol(t; idxs = m.scene.gap).u,
         gap_rate = sol(held; idxs = m.tracker.gap_rate).u .- sol(t; idxs = m.scene.gap_rate).u,

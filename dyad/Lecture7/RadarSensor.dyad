@@ -24,7 +24,7 @@ metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCore.svg"}},
   "_links": {
     "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 175, "y2": 225}}}},
-    "target_range_rate": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 475, "y2": 525}}}},
+    "target_range_rate": {"Dyad": {"placement": {"icon": {"rot": 90, "x1": 775, "x2": 825, "y1": -50, "y2": 50}}}},
     "time_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 775, "y2": 825}}}},
     "range_noise": {"Dyad": {"placement": {"icon": {"rot": 270, "x1": 150, "x2": 250, "y1": 975, "y2": 1025}}}},
     "range_rate_noise": {"Dyad": {"placement": {"icon": {"rot": 270, "x1": 750, "x2": 850, "y1": 975, "y2": 1025}}}},
@@ -71,25 +71,18 @@ component RadarSensor
   parameter drop_start::Time = 0.0
   "End of the dropout window"
   parameter drop_stop::Time = 0.0
-  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
-  range_sampler = DiscreteComponents.Sampler() {^range_sampler}
+  front_end = SensorFrontEnd(period = period) {^front_end}
   rate_sampler = DiscreteComponents.Sampler() {^rate_sampler}
-  time_sampler = DiscreteComponents.Sampler() {^time_sampler}
   rate_clock = DiscreteComponents.ClockPropagator() {^rate_clock}
-  time_clock = DiscreteComponents.ClockPropagator() {^time_clock}
-  sim_time = BlockComponents.Sources.ContinuousClock() {^sim_time}
   range_noise = DiscreteComponents.NormalNoise(sigma = sigma_r, seed = seed) {^range_noise}
   range_rate_noise = DiscreteComponents.NormalNoise(sigma = sigma_v, seed = seed + 1) {^range_rate_noise}
   core = RadarCore(drop_start = drop_start, drop_stop = drop_stop) {^core}
 relations
-  connect(target_range, range_sampler.u) {^w_range}
+  connect(target_range, front_end.target_range) {^w_range}
+  connect(front_end.sampled_range, core.target_range, rate_clock.u) {^w_sample_range}
+  connect(front_end.sampled_time, core.time_in) {^w_sample_time}
   connect(target_range_rate, rate_sampler.u) {^w_rate}
-  connect(sim_time.y, time_sampler.u) {^w_sim_time}
-  # One clock output may drive only one sampler path; the propagators carry it to the others.
-  connect(range_sampler.y, core.target_range, clock.y) {^w_sample_range}
-  connect(clock.y, rate_clock.u, time_clock.u) {^w_clock}
   connect(rate_sampler.y, core.target_range_rate, rate_clock.y) {^w_sample_rate}
-  connect(time_sampler.y, core.time_in, time_clock.y) {^w_sample_time}
   connect(range_noise.y, core.range_noise) {^w_range_noise}
   connect(range_rate_noise.y, core.range_rate_noise) {^w_rate_noise}
   connect(core.range, range) {^w_range_out}
@@ -100,34 +93,28 @@ metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarSensor.svg"}},
   "_links": {
     "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}, "diagram": {"x1": -30, "x2": 30, "y1": 350, "y2": 410}}}},
-    "target_range_rate": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 650, "y2": 750}, "diagram": {"x1": -30, "x2": 30, "y1": 500, "y2": 560}}}},
+    "target_range_rate": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 650, "y2": 750}, "diagram": {"x1": -30, "x2": 30, "y1": 170, "y2": 230}}}},
     "range": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 100, "y2": 200}, "diagram": {"x1": 970, "x2": 1030, "y1": 350, "y2": 410}}}},
     "range_rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 330, "y2": 430}, "diagram": {"x1": 970, "x2": 1030, "y1": 450, "y2": 510}}}},
     "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 560, "y2": 660}, "diagram": {"x1": 970, "x2": 1030, "y1": 550, "y2": 610}}}},
     "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 790, "y2": 890}, "diagram": {"x1": 970, "x2": 1030, "y1": 650, "y2": 710}}}},
-    "sim_time": {"Dyad": {"placement": {"diagram": {"x1": 80, "x2": 160, "y1": 640, "y2": 720}}}},
-    "range_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 340, "y2": 420}}}},
-    "rate_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 490, "y2": 570}}}},
-    "time_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 640, "y2": 720}}}},
-    "clock": {"Dyad": {"placement": {"diagram": {"x1": 320, "x2": 400, "y1": 140, "y2": 220}}}},
-    "rate_clock": {"Dyad": {"placement": {"diagram": {"x1": 450, "x2": 530, "y1": 88, "y2": 168}}}},
-    "time_clock": {"Dyad": {"placement": {"diagram": {"x1": 580, "x2": 660, "y1": 88, "y2": 168}}}},
+    "front_end": {"Dyad": {"placement": {"diagram": {"x1": 100, "x2": 320, "y1": 340, "y2": 540}}}},
+    "rate_sampler": {"Dyad": {"placement": {"diagram": {"x1": 220, "x2": 300, "y1": 160, "y2": 240}}}},
+    "rate_clock": {"Dyad": {"placement": {"diagram": {"rot": 180, "x1": 485, "x2": 565, "y1": 272, "y2": 352}}}},
     "core": {"Dyad": {"placement": {"diagram": {"x1": 620, "x2": 870, "y1": 280, "y2": 780}}}},
     "range_noise": {"Dyad": {"placement": {"diagram": {"x1": 480, "x2": 560, "y1": 860, "y2": 940}}}},
     "range_rate_noise": {"Dyad": {"placement": {"diagram": {"x1": 720, "x2": 800, "y1": 860, "y2": 940}}}},
-    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_rate": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_sim_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 300, "y": 180}], "E": 3}], "junctions": [{"x": 300, "y": 380}]}},
-    "w_clock": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 300, "y": 180}, {"x": 300, "y": 100}], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 430, "y": 50}, {"x": 570, "y": 50}, {"x": 570, "y": 100}], "E": 3}], "junctions": [{"x": 430, "y": 100}]}},
-    "w_sample_rate": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 420, "y": 156}], "E": 3}], "junctions": [{"x": 420, "y": 530}]}},
-    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 555, "y": 156}], "E": 3}], "junctions": [{"x": 555, "y": 680}]}},
     "w_range_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 670, "y": 900}], "E": 2}]}},
     "w_rate_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 820, "y": 900}], "E": 2}]}},
     "w_range_out": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
     "w_rate_out": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
     "w_stamp": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
+    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 595, "y": 340}], "E": 3}], "junctions": [{"x": 595, "y": 380}]}},
+    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 370, "y": 500}, {"x": 370, "y": 680}], "E": 2}]}},
+    "w_rate": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_rate": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 820, "y": 200}], "E": 2}, {"S": -1, "M": [{"x": 595, "y": 284}], "E": 3}], "junctions": [{"x": 595, "y": 200}]}}
   }
 }
 end

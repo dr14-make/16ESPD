@@ -45,19 +45,13 @@ component LidarSensor
   parameter seed::Integer = 4
   parameter drop_start::Time = 0.0
   parameter drop_stop::Time = 0.0
-  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
-  range_sampler = DiscreteComponents.Sampler() {^range_sampler}
-  time_sampler = DiscreteComponents.Sampler() {^time_sampler}
-  time_clock = DiscreteComponents.ClockPropagator() {^time_clock}
-  sim_time = BlockComponents.Sources.ContinuousClock() {^sim_time}
+  front_end = SensorFrontEnd(period = period) {^front_end}
   range_noise = DiscreteComponents.NormalNoise(sigma = sigma_r, seed = seed) {^range_noise}
   core = LidarCore(drop_start = drop_start, drop_stop = drop_stop) {^core}
 relations
-  connect(target_range, range_sampler.u) {^w_range}
-  connect(sim_time.y, time_sampler.u) {^w_sim_time}
-  connect(range_sampler.y, core.target_range, clock.y) {^w_sample_range}
-  connect(clock.y, time_clock.u) {^w_clock}
-  connect(time_sampler.y, core.time_in, time_clock.y) {^w_sample_time}
+  connect(target_range, front_end.target_range) {^w_range}
+  connect(front_end.sampled_range, core.target_range) {^w_sample_range}
+  connect(front_end.sampled_time, core.time_in) {^w_sample_time}
   connect(range_noise.y, core.range_noise) {^w_range_noise}
   connect(core.range, range) {^w_range_out}
   connect(core.sample_time, sample_time) {^w_stamp}
@@ -69,22 +63,16 @@ metadata {
     "range": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}, "diagram": {"x1": 970, "x2": 1030, "y1": 350, "y2": 410}}}},
     "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}, "diagram": {"x1": 970, "x2": 1030, "y1": 550, "y2": 610}}}},
     "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}, "diagram": {"x1": 970, "x2": 1030, "y1": 650, "y2": 710}}}},
-    "sim_time": {"Dyad": {"placement": {"diagram": {"x1": 80, "x2": 160, "y1": 640, "y2": 720}}}},
-    "range_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 340, "y2": 420}}}},
-    "time_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 640, "y2": 720}}}},
-    "clock": {"Dyad": {"placement": {"diagram": {"x1": 320, "x2": 400, "y1": 140, "y2": 220}}}},
-    "time_clock": {"Dyad": {"placement": {"diagram": {"x1": 580, "x2": 660, "y1": 140, "y2": 220}}}},
+    "front_end": {"Dyad": {"placement": {"diagram": {"x1": 130, "x2": 350, "y1": 280, "y2": 780}}}},
     "core": {"Dyad": {"placement": {"diagram": {"x1": 620, "x2": 870, "y1": 280, "y2": 780}}}},
     "range_noise": {"Dyad": {"placement": {"diagram": {"x1": 480, "x2": 560, "y1": 860, "y2": 940}}}},
-    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_sim_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 300, "y": 180}], "E": 3}], "junctions": [{"x": 300, "y": 380}]}},
-    "w_clock": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 300, "y": 180}, {"x": 300, "y": 152}], "E": 2}]}},
-    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 555, "y": 208}], "E": 3}], "junctions": [{"x": 555, "y": 680}]}},
     "w_range_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 670, "y": 900}], "E": 2}]}},
     "w_range_out": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
     "w_stamp": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
+    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
   }
 }
 end
