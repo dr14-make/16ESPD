@@ -57,8 +57,8 @@ Each pixel tells a direction, not a distance. To get distance from one camera yo
 assumption. The simplest: the road is flat. The camera sits at height h. A car's wheels touch the
 road, and on a flat road the farther the car, the closer its wheels sit to the horizon in the image.
 That is the one formula: distance is about focal length in pixels times camera height, divided by
-how many pixels below the horizon the wheels are. The camera block in a later build step is
-exactly this line.
+how many pixels below the horizon the wheels are. In build 02 you write this line, forward and
+backward, into the camera block.
 
 The formula explains the camera's big weakness, on the right. A far car sits just below the
 horizon, so one pixel there spans many meters. Differentiate it and you get an error that grows

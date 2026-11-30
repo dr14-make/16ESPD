@@ -85,6 +85,56 @@ speed directly and well.
 Build 01 starts here: run this model, plot the radar against the true gap, and change the noise
 seed to see different noise of the same size.
 -->
+---
+routeAlias: our-camera
+---
+
+## Our camera against the truth
+
+<div class="grid grid-cols-[1fr_1.2fr] gap-8 items-start">
+<div>
+
+You write the camera's two lines: where the wheels land in the image, and the range read back from
+that pixel, noise and all.
+
+```text
+pixel_row = f * h / gap + noise
+range = f * h / pixel_row
+```
+
+<div class="tight">
+
+| range RMS error | gap < 20 m | gap > 40 m |
+|---|---:|---:|
+| camera | **0.159 m** | **4.449 m** |
+| radar | 0.383 m | 0.407 m |
+
+</div>
+
+</div>
+<div class="figure-slot">Figure slot <code>07-camera-error-vs-gap</code>: the camera's and the
+radar's range errors against the true gap, from the hands-on reference <code>CameraScene</code>;
+the radar a flat band, the camera tight near and fanning out far.</div>
+</div>
+
+<div class="handson">Build 02: write the camera's projection and its inverse; plot both errors against the gap.
+<a href="../lecture/lecture-07/#step-2">page: step 2</a> · reference <code>HandsOn07.CameraScene</code></div>
+
+<!--
+The second sensor of the build is the camera, with the flat-ground formula from the camera section.
+
+You write it twice. Forward: a lead car at a given gap puts its wheels f times h over the gap pixels
+below the horizon, and the frame adds a pixel of noise. Backward: from that noisy row, the range,
+f times h over the row. That is all a mono camera knows about distance.
+
+The table is the consequence. Near the car, below 20 meters, the camera misses by 16 centimeters,
+better than the radar's 38. Beyond 40 meters it misses by four and a half meters, ten times worse
+than the radar, which stays at 0.4 everywhere. One pixel near the horizon is many meters: the error
+grows with the square of the distance.
+
+So which sensor should the car believe? Near, the camera; far, the radar. The next slides are how a
+tracker makes that choice by itself.
+-->
 
 ---
 routeAlias: belief
@@ -92,29 +142,30 @@ routeAlias: belief
 
 ## Tracking: a belief, and how sure it is
 
+<div class="diagram-band">
+
+<img src="/diagrams/07-predict-update.svg" alt="The gap along a horizontal axis. Left: the belief, a narrow bell. An arrow labeled predict moves it ahead with the rate to a wider dashed bell. Right: the predicted bell and a radar sample's bell side by side; the new belief is a narrower bell between them, closer to whichever of the two is narrower."/>
+
+</div>
+
 <div class="grid grid-cols-2 gap-8 items-start">
 <div>
 
-Using each sample as it comes is noisy, and differencing two samples for speed is hopeless:
-√2·0.4 m / 0.05 s ≈ 11 m/s of noise.
+A tracker keeps a **belief**: the gap, its rate, and how unsure it is about them. Every 10 ms:
 
-A tracker keeps a **belief** instead: the gap, its rate, and its **uncertainty** about both. Every
-filter tick it does two things:
-
-1. **Predict**: move the belief ahead with the rate; the uncertainty grows.
-2. **Update**: when a sample arrives, pull the belief toward it, by a fraction; the uncertainty
-   shrinks.
+1. **Predict**: move the belief ahead with the rate. The lead car may brake without telling us,
+   so the belief grows wider.
+2. **Update**: when a sample arrives, pull the belief toward it. The new belief is narrower than
+   either.
 
 </div>
 <div>
 
-### What the fraction should be
+How far to pull is the **gain**:
 
-- an unsure belief, or a good sensor → lean on the sample
-- a confident belief, or a noisy sensor → lean on the prediction
-- no sample this tick, or a sensor marked invalid → predict only, uncertainty keeps growing
-
-That rule is the **Kalman filter**. The alpha-beta filter is the same idea with the fraction fixed.
+- unsure belief, or a good sensor → move most of the way to the sample
+- confident belief, or a noisy sensor → barely move
+- no sample, or one marked invalid → predict only; the belief keeps widening
 
 </div>
 </div>
@@ -124,19 +175,21 @@ Why not use each sample as it comes? It misses by 0.4 meters. And the closing sp
 samples 50 milliseconds apart has a noise of root 2 times 0.4 divided by 0.05: 11 meters per
 second. Useless.
 
-A tracker keeps a belief instead: the gap, its rate, and how unsure it is about both. Every filter
-tick, 100 times a second, it predicts: it moves the gap ahead by the rate, and since the lead car
-may brake without telling us, its uncertainty grows. When a radar sample arrives it updates: it
-pulls the belief toward the sample by a fraction, and its uncertainty shrinks.
+A tracker keeps a belief instead. Draw it as a bell: its peak is the best guess of the gap, its
+width how unsure the tracker is. Every filter tick, 100 times a second, it predicts: the bell
+slides ahead by the rate, and since the lead car may brake without telling us, it gets wider. When
+a radar sample arrives, the sample is a bell too, as wide as the radar's noise. The update puts the
+two together: the new belief lies between them, closer to the narrower one, and it is narrower than
+both. Two uncertain opinions that agree make a more certain one.
 
-The right column is the whole intelligence of the filter: how big the fraction is. Unsure belief or
-good sensor: lean on the sample. Confident belief or noisy sensor: lean on the prediction. No
-sample, or a sample marked invalid: predict only, and the uncertainty keeps growing. That rule,
-done optimally, is the Kalman filter.
+How far the belief moves toward the sample is the gain, the right column. Unsure belief or good
+sensor: move most of the way. Confident belief or noisy sensor: barely move. No sample, or a sample
+marked invalid: predict only, and the bell keeps widening. That rule, done optimally, is the
+Kalman filter. You do not derive it today; the trackers in the build are given.
 
-For the record, the equations students write in build 02, also in the guide. The state is the gap
-d and its rate d-dot; the covariance P is kept as three numbers p11, p12, p22. Predict over one tick
-T, with continuous white-acceleration process noise of intensity q:
+For the record, the equations behind them, which the guide's extension 6b has students write. The
+state is the gap d and its rate d-dot; the covariance P is kept as three numbers p11, p12, p22.
+Predict over one tick T, with continuous white-acceleration process noise of intensity q:
 d-minus = d + T d-dot; d-dot-minus = d-dot;
 p11-minus = p11 + 2 T p12 + T squared p22 + q T cubed over 3;
 p12-minus = p12 + T p22 + q T squared over 2;
@@ -163,26 +216,25 @@ class: big-figure
 
 <img src="/figures/07-gain-settles.svg" alt="The radar update's gap gain k1 at each radar sample over the first 3 s of the reference run: 1 at the first sample, then falling through 0.5 and 0.3 to settle at about 0.21 after one second."/>
 
-$$k = \frac{P}{P + R}$$
-
-*P*: how unsure the belief is · *R*: how unsure the sensor is. With one sensor at a steady rate the
-gain settles, here at 0.21: that fixed value is the alpha-beta filter's α.
+**gain** = how unsure the belief is, as a share of the belief's and the sensor's unsureness
+together. With one sensor at a steady rate it settles, here at 0.21: that fixed value is the
+alpha-beta filter's α.
 
 <!--
-The fraction from the last slide has a name, the gain, and one formula: the belief's uncertainty P
-divided by the belief's plus the sensor's uncertainty R. If the belief is unsure, P is large and
-the gain approaches one: trust the sample. If the sensor is noisy, R is large and the gain
-approaches zero: trust the prediction. The gain is trust.
+The fraction from the last slide has a name, the gain. It is the belief's uncertainty as a share of
+the belief's plus the sensor's. If the belief is unsure, the gain approaches one: trust the sample.
+If the sensor is noisy, the gain approaches zero: trust the prediction. The gain is trust. In
+symbols, k = P over P plus R, with P the belief's variance and R the sensor's.
 
-The figure is the gain of our filter at each radar sample. At the start the filter knows nothing,
-its P is huge, and it takes the first sample nearly as it is: gain one. Each sample shrinks P, and
-the gain falls, until after about a second it settles at 0.21. Theory for our numbers predicts
+The figure is the gain of the radar-only tracker at each radar sample. At the start the filter
+knows nothing, and it takes the first sample nearly as it is: gain one. Each sample makes it surer,
+and the gain falls, until after about a second it settles at 0.21. Theory for our numbers predicts
 0.211; the model gives 0.208.
 
 That settled value is the alpha of an alpha-beta filter: an alpha-beta filter is a Kalman filter
 that stopped adapting. The Kalman gain moves again as soon as something changes: a second sensor
-at another rate, a camera whose noise grows with distance, a sensor that drops out. That is fusion
-by gain: nobody writes "trust the radar far away"; it falls out of each sensor's R.
+at another rate, a camera whose noise grows with distance, a sensor that drops out. That is what
+the build shows from step 3 on.
 -->
 
 ---
@@ -199,7 +251,8 @@ class: big-figure
 | gap RMS error | 0.406 m | **0.226 m** | 0.193 m |
 
 <!--
-And this is the result, from the reference model of build 02.
+And this is the result of the radar-only tracker, Lecture7.RadarTracker, on our scene. It is where
+build 03 starts.
 
 Top: two seconds near the closest point. Gray is the true gap, orange the radar samples, blue the
 Kalman estimate. It follows the truth far more closely than any single sample.
@@ -210,14 +263,14 @@ millisecond predict and drops at each radar sample, around 0.19 meters, half the
 The table: the raw radar misses by 0.406 meters RMS, the estimate by 0.226, and the filter believes
 0.193. Why is the real error a bit larger than the belief? While the gap closes, the estimate lags
 slightly below the truth: the lead car brakes at 1.5 meters per second squared, harder than the
-filter's process noise expects. Tuning that is a later step.
+filter's process noise expects.
 -->
 
 ---
 routeAlias: kalman-in-dyad
 ---
 
-## Build 02: the filter in Dyad
+## The tracker in Dyad: one update per sensor
 
 <div class="diagram-wide">
 
@@ -228,9 +281,9 @@ routeAlias: kalman-in-dyad
 <div class="grid grid-cols-2 gap-8 tight">
 <div>
 
-- you write the **predict** and the **radar update** as equations; the guide has them
-- a second sensor is one more update block in the chain
-- check: your gap RMS against **0.226 m**
+- the trackers are **given** in `Lecture7`; you wire the sensors into them
+- each sensor adds one update block to the chain: radar, camera, Doppler, lidar
+- each sensor's `valid` flag gates its update; no sample, no pull
 
 </div>
 <div>
@@ -244,21 +297,169 @@ routeAlias: kalman-in-dyad
 </div>
 </div>
 
-<div class="handson">Build 02: write the predict and the radar update.
-<a href="../lecture/lecture-07/#step-2">page: step 2</a> · reference <code>HandsOn07.RadarTracking</code></div>
+<div class="handson">Extensions: 6a wires the lidar as a third sensor; 6b writes the predict and the
+radar update yourself. <a href="../lecture/lecture-07/#step-6a">page: step 6a</a> ·
+<a href="../lecture/lecture-07/#step-6b">step 6b</a> · references <code>HandsOn07.RadarCameraLidarTracking</code>,
+<code>HandsOn07.RadarTracking</code></div>
 
 <!--
-Build 02. The filter runs on its own clock, 100 hertz; the radar on its own, 20 hertz. Radar samples
-cross to the filter's clock through Latest blocks, together with their sample time and valid flag,
-which the update turns into the gate. The chain: predict, then the radar update, and the result
-goes back into predict, read one tick later. The dashed box is where the next sensor goes: adding
-the camera later is one more update block in the chain.
+What the tracker looks like inside. It runs on its own clock, 100 hertz; each sensor on its own,
+the radar at 20 hertz, the camera at 30. A sensor's samples cross to the filter's clock together
+with their sample time and valid flag, which the update turns into a gate: a fresh, valid sample
+pulls the belief; anything else leaves the prediction alone. The chain: predict, then one update
+per sensor, and the result goes back into predict, read one tick later.
 
-You write the predict and the radar update into the starter's two blocks; the guide gives the
-equations line by line. You check your result against 0.226 meters.
+So a second sensor is one more block in the chain. The library has the chain built four ways:
+radar only, radar and camera, plus Doppler, plus lidar. In the build you wire your sensors into
+them; you do not write the filter. If you finish early, extension 6a adds the lidar, and 6b has
+you write the predict and the radar update yourself, equations given in the guide.
 
-On the right, three pitfalls that cost time. One: a clock source connected to two sampler paths
-does not compile; fan it out with a ClockPropagator. Two: an equation on a clock must read at least
-one clocked input, or it loses its clock. Three: a model with clocks only runs through a Dyad
-transient analysis, so every model today comes with one.
+On the right, three pitfalls that cost time with clocked models, already in step 2's camera. One: a
+clock source connected to two sampler paths does not compile; fan it out with a ClockPropagator.
+Two: an equation on a clock must read at least one clocked input, or it loses its clock. Three: a
+model with clocks only runs through a Dyad transient analysis, so every model today comes with one.
+-->
+
+---
+routeAlias: fusion-by-gain
+---
+
+## Fusion by gain: radar and camera
+
+<div class="diagram-band">
+
+<img src="/diagrams/07-fusion-by-gain.svg" alt="Two panels. Lead car near, 10 m: the predicted belief, a radar bell of medium width, and a very narrow camera bell; the camera wins. Lead car far, 50 m: the same prediction and radar bell, and the camera's bell spread almost flat across the panel; the radar carries the update."/>
+
+</div>
+
+<div class="grid grid-cols-2 gap-8 items-start tight">
+<div>
+
+Nobody writes "trust the camera near, the radar far". Each update's gain comes from that sensor's
+noise **at this gap**, and the choice falls out.
+
+| gap RMS error, gap < 20 m | |
+|---|---:|
+| radar only | 0.225 m |
+| **radar and camera** | **0.073 m** |
+
+</div>
+<div>
+
+| true gap | 10–11 m | 20–21 m | > 40 m |
+|---|---:|---:|---:|
+| camera gain | **0.32** | **0.14** | **0.005** |
+
+The camera's and the radar's gains cross near **23 m**.
+
+</div>
+</div>
+
+<div class="handson">Build 03: wire the camera into <code>RadarCameraTracker</code>; plot both gains against the gap.
+<a href="../lecture/lecture-07/#step-3">page: step 3</a> · reference <code>HandsOn07.RadarCameraTracking</code></div>
+
+<!--
+Now the camera joins the radar. Picture both as bells around the prediction. The radar's bell has
+the same width at every gap. The camera's is very narrow near and spreads out far, because its
+error grows with the square of the gap.
+
+Near, at 10 meters, the camera's bell is the narrowest thing on the slide, and the update moves the
+belief most of the way to it: a camera gain of about a third. Far, at 50 meters, the camera's bell
+is nearly flat; its gain is half a percent, and the radar carries the estimate.
+
+Nobody programmed that rule. The tracker knows each sensor's noise, and for the camera how that
+noise grows with distance, and the gain does the rest. The two gains cross near 23 meters. Below
+20 meters the fused error is 7 centimeters, a third of the radar-only tracker's.
+
+In build 03 you wire the camera's three outputs into the given RadarCameraTracker and plot both
+gains against the gap yourself.
+-->
+
+---
+routeAlias: doppler
+---
+
+## Doppler changes the trust
+
+<div class="grid grid-cols-[1fr_1.2fr] gap-8 items-start">
+<div>
+
+Give the tracker the radar's measured closing speed, and its prediction becomes so good that a
+camera sample adds little.
+
+<div class="tight">
+
+| | radar + camera | **+ Doppler** |
+|---|---:|---:|
+| gap RMS error | 0.183 m | **0.040 m** |
+| gap-rate RMS error | 0.586 m/s | **0.094 m/s** |
+| camera gain, gap 10–20 m | 0.257 | **0.042** |
+
+</div>
+
+> Radar measures speed directly: that is why radar runs ACC, and what a camera-only car gives up.
+
+</div>
+<div class="figure-slot">Figure slot <code>07-camera-gain-doppler</code>: the camera's gap gain
+against the true gap, with and without Doppler, from the references
+<code>RadarCameraTracking</code> and <code>RadarCameraRangeRateTracking</code>.</div>
+</div>
+
+<div class="handson">Build 04: wire the radar's range rate and valid flag into <code>RadarCameraRangeRateTracker</code>.
+<a href="../lecture/lecture-07/#step-4">page: step 4</a> · reference <code>HandsOn07.RadarCameraRangeRateTracking</code></div>
+
+<!--
+One more update: the radar's range rate, from the Doppler shift, with only 0.1 meters per second of
+noise. The tracker no longer has to guess the closing speed from changing ranges; it is told.
+
+The prediction becomes so good that its bell is narrower than the camera's even near the car, so the
+camera's gain drops about six times, from a quarter to four percent. The gap error falls from 18
+centimeters to 4, and the error in the closing speed from 0.6 meters per second to under 0.1.
+
+That is the lesson of build 04: radar measures speed directly, which is why radar runs adaptive
+cruise control, and it is the sensor a camera-only car gives up. Lecture 9 comes back to that.
+-->
+
+---
+routeAlias: camera-dropout
+---
+
+## When a sensor drops out
+
+<div class="grid grid-cols-[1fr_1.2fr] gap-8 items-start">
+<div>
+
+Blind the camera from 12 to 14.5 s, at the closest approach. The tracker keeps going on the radar,
+and **knows it knows less**: the belief widens.
+
+<div class="tight">
+
+| gap σ, √p11 | |
+|---|---:|
+| just before the dropout | 0.071 m |
+| just before it ends | **0.201 m** |
+| at 16.5 s | 0.073 m |
+
+</div>
+
+</div>
+<div class="figure-slot">Figure slot <code>07-dropout-sigma</code>: √p11 and the camera's gain
+against time around the dropout, from the reference <code>RadarCameraDropoutTracking</code>.</div>
+</div>
+
+<div class="handson">Build 05: set the camera's dropout window; plot √p11.
+<a href="../lecture/lecture-07/#step-5">page: step 5</a> · reference <code>HandsOn07.RadarCameraDropoutTracking</code></div>
+
+<!--
+Last build step: what happens when a sensor stops. We blind the camera for two and a half seconds,
+from 12 to 14.5, while the lead car is 10 to 13 meters away, exactly where the camera carried the
+most weight. Doppler is left out here so the effect shows.
+
+The camera's valid flag goes to zero, its gain goes to zero, and the tracker carries on with the
+radar alone. It does not pretend: its own standard deviation, the width of the belief, nearly
+triples, from 7 to 20 centimeters. When the camera comes back, the first samples pull hard and the
+belief narrows again within two seconds.
+
+That width is what driver assistance reads in Lecture 8: emergency braking uses it to judge whether
+the belief is good enough to act on.
 -->

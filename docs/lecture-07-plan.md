@@ -45,8 +45,8 @@ the car turns noisy slices into a belief it can act on.**
 Radar measures range and closing speed directly, works in rain and fog, and is poor at what and
 where laterally. Lidar gives exact geometry, no speed in one scan, at a price. The camera gives
 meaning (lanes, signs, classes) but no depth; depth is inferred through the projection, and its
-error grows with distance squared. Students build the filter that fuses them and watch the gain
-move between sensors with range. L9's argument — Tesla bets the missing depth can be learned —
+error grows with distance squared. Students build the camera's projection, wire the sensors into
+a given tracker that fuses them, and watch the gain move between sensors with range. L9's argument — Tesla bets the missing depth can be learned —
 is the same trade, measured.
 
 ## Settled decisions
@@ -61,10 +61,14 @@ on its own `PeriodicClock` with `DiscreteComponents` noise seeded for repeatable
 also outputs its sample time and a valid flag. Lidar is an optional block: accurate range, about
 10 Hz, no velocity. The ports are the contract CARLA's middle layer will honor later (S8).
 
-**S3 — Students write a 2-state Kalman filter in plain Dyad.** Scalar states `gap`, `rate`,
-`p11`, `p12`, `p22`; sequential scalar updates, so no matrix inverse; each update's gain is
-multiplied by its sensor's valid flag. The camera's `R` grows as `(σ_px·d²/(f·h))²`. The
-`AlphaBetaFilter` in DiscreteComponents is the lead-in: a Kalman filter that stopped adapting.
+**S3 — Students build the sensors; the tracker is given.** The trackers in `Lecture7` are
+2-state Kalman filters in plain Dyad: scalar states `gap`, `rate`, `p11`, `p12`, `p22`; sequential
+scalar updates, so no matrix inverse; each update's gain is multiplied by its sensor's valid flag.
+The camera's `R` grows as `(σ_px·d²/(f·h))²`. Students write the camera's projection and its
+inverse, wire the sensors into the trackers and read the gains; the deck explains predict, update
+and fusion by gain in pictures and words, without deriving the filter. Writing the predict and the
+radar update is extension 6b. The `AlphaBetaFilter` in DiscreteComponents is the lead-in: a Kalman
+filter that stopped adapting.
 
 **S3a — Range rate comes in after fusion, as its own step.** Radar's range rate is so precise
 that once it is in the filter the camera's gain falls to about 0.01 at every range
@@ -121,21 +125,24 @@ hand-made diagrams beside named figure slots.
 
 ## Live build (students, about 90 minutes, starters in `dyad/HandsOn07/`)
 
-| Step | Students do | Checkpoint |
+| Step | Students do (starter) | Checkpoint (reference) |
 |---|---|---|
-| 1 | open the starter (lead-car scene, radar wired); plot raw radar range against the true gap; change the seed | radar range RMS error 0.406 m (seed 1); range rate about 0.1 m/s |
-| 2 | write the predict step and the radar range update into the filter skeleton | tracker gap RMS error 0.226 m against the radar's 0.406 m; √mean(p11) 0.193 m; k1 settles at 0.208 |
-| 3 | add the camera update with its distance-squared `R`; plot the two gains against range; tweak Q and R | camera gain falls with range; RMS improves at short range |
-| 4 | add the radar range-rate update | camera gain collapses at every range |
-| 5 | switch on the camera dropout inside 25 m | `p11` grows during the dropout and recovers after |
-| 6 (extension) | switch the lidar block in | RMS with three sensors |
+| 1 | run the lead-car scene with the radar wired; plot raw radar range against the true gap; change the seed (`Step1RadarScene`) | radar range RMS error 0.406 m, seed 1; range rate about 0.1 m/s (`RadarScene`) |
+| 2 | write the camera's projection and its inverse, two equations in `Step2CameraCore`; plot camera and radar range error against the true gap (`Step2CameraScene`) | range RMS error below 20 m / above 40 m: camera 0.159 / 4.449 m, radar 0.383 / 0.407 m (`CameraScene`) |
+| 3 | wire the camera's pixel row, sample time and valid flag into the given `RadarCameraTracker`; plot both gains against the gap (`Step3RadarCameraTracking`) | gap RMS 0.183 m overall, 0.073 m below 20 m vs 0.225 m radar alone; mean camera gain 0.32 at 10–11 m, 0.14 at 20–21 m, 0.005 above 40 m; gains cross near 23 m (`RadarCameraTracking`) |
+| 4 | wire `radar.range_rate` and `radar.valid` → `tracker.rate_valid` into `RadarCameraRangeRateTracker` (`Step4RadarCameraRangeRateTracking`) | mean camera gain at 10–20 m 0.257 → 0.042 (about 6.2×); gap RMS 0.183 → 0.040 m; gap-rate RMS 0.586 → 0.094 m/s (`RadarCameraRangeRateTracking`) |
+| 5 | set the camera dropout to [12.0, 14.5) s on the step-3 tracker; plot √p11 and the camera gain (`Step5RadarCameraDropoutTracking`) | camera gain zero in the window, true gap 10–13 m; σ 0.071 → 0.201 m, back to 0.073 m at 16.50 s; gap RMS in the window 0.193 m vs 0.041 m in step 3 (`RadarCameraDropoutTracking`) |
+| 6a (extension) | wire the lidar into `RadarCameraLidarTracker` (`Step6aRadarCameraLidarTracking`) | gap RMS 0.0404 → 0.0212 m; gap-rate RMS stays near 0.0942 m/s; mean lidar gain 0.143 (`RadarCameraLidarTracking`) |
+| 6b (extension) | write the predict step and the radar range update in `Step6Predict` and `Step6RangeUpdate` (`Step6WriteFilter`) | gap RMS 0.226 m against the radar's 0.406 m; √mean(p11) 0.193 m; k1 settles at 0.208 (`RadarTracking`) |
 
-Checkpoint numbers are measured on the reference model during the build and written here then.
-Steps 1–2 are measured on `HandsOn07.RadarScene` and `RadarTracking` (#279): RMS over 2–30 s, each
-radar sample against the true gap at its sample time, the tracker on every 10 ms tick. The step-2
-starter as shipped scores 0.430 m (the held radar sample). The filter's error exceeds its own σ
-because the lead car's 1.5 m/s² outruns q = 1 and the estimate lags while the gap closes; the
-filter's σ itself matches the worked scenario's 0.18–0.19 m.
+`dyad/HandsOn07/README.md` is the source of truth for each step's edit and checkpoint; the
+`handson07` tests hold every number above. Errors are RMS over 2–30 s: each sensor sample against
+the true gap at its sample time, the tracker on every 10 ms filter tick against the true gap at
+that tick. Each wiring starter as shipped reproduces the step before it: step 3 the radar-only
+tracker's 0.226 m, step 4 step 3, step 6a step 4. The step-6b starter as shipped scores 0.430 m
+(the held radar sample). The radar-only filter's error exceeds its own σ because the lead car's
+1.5 m/s² outruns q = 1 and the estimate lags while the gap closes; the filter's σ itself matches
+the worked scenario's 0.18–0.19 m.
 Pitfalls the probe hit, for the guide: one `clock.y` into two sampler paths fails to compile (use
 `ClockPropagator`); a clocked equation that reads no clocked input gets no clock; clocked models
 run only through a Dyad `TransientAnalysis`.
@@ -178,7 +185,7 @@ update, the alpha-beta link) live in the speaker notes and the hands-on guide, n
    usage incl. adaptive high beam (S7).
 7. No sensor sees everything: the five compared (range, distance, speed, weather, light,
    resolution, classification, cost); tracking as a belief and its uncertainty, the gain as trust
-   (k = P/(P+R)), with the model's figures. → steps 1–2 (later steps join here)
+   (k = P/(P+R)), with the model's figures; fusion by gain, Doppler and a dropout. → steps 1–6b
 8. Wrap-up: what L8 does with the belief and the lane. The CARLA showcase link joins here (#288).
 
 ## Open for the build
@@ -197,7 +204,7 @@ update, the alpha-beta link) live in the speaker notes and the hands-on guide, n
   read at `@(clk-1)`; `RadarTracker` wraps it with the 100 Hz clock, the `Latest` blocks and the
   holds (outputs `gap`, `gap_rate`, `p11`). Camera, range rate and lidar are further update
   blocks in the chain. The gate is sample freshness × `valid`.
-- **Step-2 starter compiles as a fixed-gain filter** (`k1_fixed = 1`, `k2_fixed = 0`) with a
+- **Step-6b starter compiles as a fixed-gain filter** (`k1_fixed = 1`, `k2_fixed = 0`) with a
   hold-only predict. Pass-through placeholders such as `p22 = p22_in` read no clocked input and
   lose their clock (pitfall 2), so every placeholder state is routed through the gate.
 - **Same seed, same run**: radar samples are bit-identical between runs; the filter output can
