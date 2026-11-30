@@ -71,8 +71,8 @@ radar update is extension 6b. The `AlphaBetaFilter` in DiscreteComponents is the
 filter that stopped adapting.
 
 **S3a — Range rate comes in after fusion, as its own step.** Radar's range rate is so precise
-that once it is in the filter the camera's gain falls to about 0.01 at every range
-(`research_notes/Lecture 7 theory/detection-tracking.md`). Step 3 therefore fuses radar range
+that once it is in the filter the camera's gain collapses at every range: from 0.257 to 0.042
+at 10–20 m on the reference model (`dyad/HandsOn07/README.md`). Step 3 therefore fuses radar range
 with the camera, so the gains visibly shift with distance; step 4 adds range rate and the camera
 gain collapses. The lesson: radar's Doppler measures speed directly, which is why radar runs ACC,
 and it is the sensor a camera-only car gives up (Lecture 9). The camera dropout sits inside 25 m,
