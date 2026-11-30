@@ -96,3 +96,24 @@ end
     radar_gain = sd(ticks .+ 0.005; idxs = md.tracker.radar_k1).u
     @test (rate_gain .> 0) == (radar_gain .> 0)
 end
+
+@testset "Lecture 7 camera dropout" begin
+    r = _H07.RadarCameraDropoutTrackingTransient()
+    s, m = r.sol, symbolic_container(r)
+    @test string(s.retcode) == "Success"
+
+    # Query halfway between filter ticks to read their held outputs unambiguously.
+    drop_start, drop_stop = 12.0, 14.5
+    held = (drop_start:0.01:(drop_stop - 0.01)) .+ 0.005
+    @test all(iszero, s(held; idxs = m.tracker.camera_k1).u)
+    @test any(>(0), s(held; idxs = m.tracker.radar_k1).u)
+    after = (drop_stop:0.01:(drop_stop + 2.0 - 0.01)) .+ 0.005
+    @test any(>(0), s(after; idxs = m.tracker.camera_k1).u)
+
+    sigma(t) = sqrt(s(t; idxs = m.tracker.p11))
+    before = sigma(drop_start - 0.005)
+    at_end = sigma(drop_stop - 0.005) # last held value before the camera can return
+    @test at_end > before
+    # Radar and camera corrections cause a sawtooth; check re-entry into the band within 2 s.
+    @test any(t -> abs(sigma(t) / before - 1) <= 0.10, after)
+end

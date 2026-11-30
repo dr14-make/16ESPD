@@ -9,6 +9,7 @@ if isfile(joinpath((@__DIR__) |> Base.dirname |> Base.dirname, "dyad", "HandsOn0
 end
 
 
+include("RadarCameraDropoutTracking_experiment.jl")
 include("RadarCameraRangeRateTracking_experiment.jl")
 include("RadarCameraTracking_experiment.jl")
 include("RadarScene_experiment.jl")

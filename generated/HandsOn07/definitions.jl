@@ -205,6 +205,8 @@ component.
 end
 
 
+include("RadarCameraDropoutTrackingTransient_definition.jl")
+include("RadarCameraDropoutTracking_definition.jl")
 include("RadarCameraRangeRateTrackingTransient_definition.jl")
 include("RadarCameraRangeRateTracking_definition.jl")
 include("RadarCameraTrackingTransient_definition.jl")

@@ -48,4 +48,14 @@ on its own update ticks, not the zeros between samples.
 Plot `tracker.camera_k1` against `scene.gap` for both steps. Plot `tracker.rate_k2` on radar
 update ticks to see how much weight the filter gives Doppler, which measures gap rate directly.
 
+## 5: camera dropout
+
+| Reference | Checkpoints |
+| --- | --- |
+| `VehicleSystemsComponents.HandsOn07.RadarCameraDropoutTracking`, analysis `RadarCameraDropoutTrackingTransient` | Camera gain is zero during **[12.0, 14.5) s** (true gap **10–13 m**). Gap σ rises from **0.071 m** just before the dropout to **0.201 m** just before it ends, then falls to **0.073 m** at the 16.50 s filter tick. Gap RMS during the window is **0.193 m** vs **0.041 m** in step 3. |
+
+Plot `sqrt(tracker.p11)` and `tracker.camera_k1`. Use the step-3 tracker: radar range still
+updates it during the dropout, but radar Doppler is left out so the missing camera updates are
+visible in the uncertainty trace.
+
 Run the `handson07` and `lecture07` test groups after compiling to check the tracking checkpoints.
