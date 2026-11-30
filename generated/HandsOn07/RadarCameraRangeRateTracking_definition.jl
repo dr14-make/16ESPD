@@ -83,7 +83,7 @@ and the estimated gap and gap rate with the step 3 reference.
   push!(__eqs, connect(radar.range, tracker.range))
   push!(__eqs, connect(radar.range_rate, tracker.range_rate))
   push!(__eqs, connect(radar.sample_time, tracker.sample_time))
-  push!(__eqs, connect(radar.valid, tracker.valid))
+  push!(__eqs, connect(radar.valid, tracker.valid, tracker.rate_valid))
   push!(__eqs, connect(camera.pixel_row, tracker.pixel_row))
   push!(__eqs, connect(camera.sample_time, tracker.camera_sample_time))
   push!(__eqs, connect(camera.valid, tracker.camera_valid))

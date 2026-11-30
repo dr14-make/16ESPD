@@ -6,10 +6,11 @@
 <g font-family="sans-serif" fill="#333">
     <text x="200" y="61" text-anchor="middle" font-size="43" font-weight="bold">radar + camera</text>
     <text x="200" y="116" text-anchor="middle" font-size="43" font-weight="bold">with Doppler</text>
-    <text x="31" y="237" font-size="34">range</text>
-    <text x="31" y="327" font-size="34">Doppler</text>
-    <text x="31" y="417" font-size="34">t</text>
-    <text x="31" y="507" font-size="34">valid</text>
+    <text x="31" y="217" font-size="34">range</text>
+    <text x="31" y="287" font-size="34">Doppler</text>
+    <text x="31" y="357" font-size="34">Doppler ok</text>
+    <text x="31" y="427" font-size="34">t</text>
+    <text x="31" y="497" font-size="34">valid</text>
     <text x="31" y="632" font-size="34">row</text>
     <text x="31" y="752" font-size="34">t</text>
     <text x="31" y="872" font-size="34">valid</text>

@@ -151,7 +151,7 @@ export Step4RadarCameraRangeRateTrackingTransient__System
   var"specialization"::SpecializationLevel.Type = SpecializationLevel.Despecialize()
   var"verbose"::DEVerbosity.Type = DEVerbosity.Standard()
   var"log_file"::String = ""
-  # Step 4 starter: replace the placeholder connection with the radar range-rate wire.
+  # Step 4 starter: replace the placeholder connection with the radar range-rate and valid wires.
   var"model"::Union{Nothing, System} = VehicleSystemsComponents.HandsOn07.Step4RadarCameraRangeRateTracking(; name=:Step4RadarCameraRangeRateTracking)
   __system::System = Step4RadarCameraRangeRateTrackingTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file")
 end

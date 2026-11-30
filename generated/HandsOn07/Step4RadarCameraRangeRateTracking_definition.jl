@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    Step4RadarCameraRangeRateTracking(; name, __overrides)
 
-Step 4 starter: replace the placeholder connection with the radar range-rate wire.
+Step 4 starter: replace the placeholder connection with the radar range-rate and valid wires.
 """
 @component function Step4RadarCameraRangeRateTracking(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -88,7 +88,7 @@ Step 4 starter: replace the placeholder connection with the radar range-rate wir
   push!(__eqs, connect(camera.pixel_row, tracker.pixel_row))
   push!(__eqs, connect(camera.sample_time, tracker.camera_sample_time))
   push!(__eqs, connect(camera.valid, tracker.camera_valid))
-  push!(__eqs, connect(placeholder.y, tracker.range_rate))
+  push!(__eqs, connect(placeholder.y, tracker.range_rate, tracker.rate_valid))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

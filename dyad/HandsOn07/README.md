@@ -71,9 +71,9 @@ The mean camera and radar gains cross near **23 m** (compare adjacent 1 m gap bi
 Open [`Step4RadarCameraRangeRateTracking.dyad`](Step4RadarCameraRangeRateTracking.dyad) and run
 `Step4RadarCameraRangeRateTrackingTransient`. The starter has already swapped in
 `RadarCameraRangeRateTracker` and kept the step-3 wires. Delete the `placeholder` block and its
-connection, then add `connect(radar.range_rate, tracker.range_rate)`. The placeholder sends
-zero, which the tracker treats as a measurement. Compare with step 3, not the unedited
-step-4 starter, to see the effect of adding Doppler.
+connection, then wire `radar.range_rate` to `tracker.range_rate` and `radar.valid` to
+`tracker.rate_valid`. Until then the placeholder marks Doppler invalid, so the unedited starter
+reproduces step 3.
 
 **Reference:** `RadarCameraRangeRateTracking` (`RadarCameraRangeRateTrackingTransient`). On
 camera update ticks at gaps from 10 to 20 m, mean camera gap gain drops from **0.257** to

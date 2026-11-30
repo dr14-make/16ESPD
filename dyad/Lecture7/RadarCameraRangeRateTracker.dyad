@@ -12,6 +12,8 @@ component RadarCameraRangeRateTracker
   sample_time = RealInput() {^sample_time}
   "1 for a usable radar sample"
   valid = RealInput() {^valid}
+  "1 for a usable radar range-rate sample"
+  rate_valid = RealInput() {^rate_valid}
   "Measured camera row below the horizon (pixels)"
   pixel_row = RealInput() {^pixel_row}
   "Time the camera sample was taken"
@@ -51,6 +53,7 @@ component RadarCameraRangeRateTracker
   latest_rate = DiscreteComponents.Latest(init = 0.0) {^latest_rate}
   latest_time = DiscreteComponents.Latest(init = -1.0) {^latest_time}
   latest_valid = DiscreteComponents.Latest(init = 0.0) {^latest_valid}
+  latest_rate_valid = DiscreteComponents.Latest(init = 0.0) {^latest_rate_valid}
   latest_pixel = DiscreteComponents.Latest(init = 0.0) {^latest_pixel}
   latest_camera_time = DiscreteComponents.Latest(init = -1.0) {^latest_camera_time}
   latest_camera_valid = DiscreteComponents.Latest(init = 0.0) {^latest_camera_valid}
@@ -69,13 +72,15 @@ relations
   connect(range_rate, latest_rate.u) {^w_in_range_rate}
   connect(sample_time, latest_time.u) {^w_in_sample_time}
   connect(valid, latest_valid.u) {^w_in_valid}
+  connect(rate_valid, latest_rate_valid.u) {^w_in_rate_valid}
   connect(pixel_row, latest_pixel.u) {^w_in_pixel_row}
   connect(camera_sample_time, latest_camera_time.u) {^w_in_camera_sample_time}
   connect(camera_valid, latest_camera_valid.u) {^w_in_camera_valid}
   connect(latest_range.y, radar_update.z, clock.y) {^w_range}
   connect(latest_rate.y, rate_update.z) {^w_doppler}
   connect(latest_time.y, radar_update.sample_time, rate_update.sample_time) {^w_radar_sample_time}
-  connect(latest_valid.y, radar_update.valid, rate_update.valid) {^w_radar_valid}
+  connect(latest_valid.y, radar_update.valid) {^w_radar_valid}
+  connect(latest_rate_valid.y, rate_update.valid) {^w_rate_valid}
   connect(latest_pixel.y, camera_update.pixel_row) {^w_camera_pixel_row}
   connect(latest_camera_time.y, camera_update.sample_time) {^w_camera_sample_time}
   connect(latest_camera_valid.y, camera_update.valid) {^w_camera_valid}
@@ -111,18 +116,21 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraRangeRateTracker.svg"}},
   "_links": {
-    "range": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":60,"y2":140},"icon":{"x1":-35,"x2":35,"y1":211,"y2":239}}}},
+    "range": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":60,"y2":140},"icon":{"x1":-35,"x2":35,"y1":191,"y2":219}}}},
     "latest_range": {"Dyad":{"placement":{"diagram":{"x1":113,"x2":143,"y1":625,"y2":655}}}},
     "w_in_range": {"Dyad":{"edges":[{"S":1,"M":[{"x":105,"y":100},{"x":105,"y":640}],"E":2}]}},
-    "range_rate": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":185,"y2":265},"icon":{"x1":-35,"x2":35,"y1":301,"y2":329}}}},
+    "range_rate": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":185,"y2":265},"icon":{"x1":-35,"x2":35,"y1":261,"y2":289}}}},
     "latest_rate": {"Dyad":{"placement":{"diagram":{"x1":143,"x2":173,"y1":670,"y2":700}}}},
     "w_in_range_rate": {"Dyad":{"edges":[{"S":1,"M":[{"x":97,"y":225},{"x":97,"y":685}],"E":2}]}},
-    "sample_time": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":310,"y2":390},"icon":{"x1":-35,"x2":35,"y1":391,"y2":419}}}},
+    "sample_time": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":310,"y2":390},"icon":{"x1":-35,"x2":35,"y1":401,"y2":429}}}},
     "latest_time": {"Dyad":{"placement":{"diagram":{"x1":173,"x2":203,"y1":715,"y2":745}}}},
     "w_in_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":89,"y":350},{"x":89,"y":730}],"E":2}]}},
-    "valid": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":435,"y2":515},"icon":{"x1":-35,"x2":35,"y1":481,"y2":509}}}},
+    "valid": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":435,"y2":515},"icon":{"x1":-35,"x2":35,"y1":471,"y2":499}}}},
     "latest_valid": {"Dyad":{"placement":{"diagram":{"x1":203,"x2":233,"y1":760,"y2":790}}}},
     "w_in_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":81,"y":475},{"x":81,"y":775}],"E":2}]}},
+    "rate_valid": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":935,"y2":1015},"icon":{"x1":-35,"x2":35,"y1":331,"y2":359}}}},
+    "latest_rate_valid": {"Dyad":{"placement":{"diagram":{"x1":323,"x2":353,"y1":940,"y2":970}}}},
+    "w_in_rate_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":49,"y":975},{"x":49,"y":955}],"E":2}]}},
     "pixel_row": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":560,"y2":640},"icon":{"x1":-35,"x2":35,"y1":606,"y2":634}}}},
     "latest_pixel": {"Dyad":{"placement":{"diagram":{"x1":233,"x2":263,"y1":805,"y2":835}}}},
     "w_in_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":73,"y":600},{"x":73,"y":820}],"E":2}]}},
@@ -136,7 +144,8 @@ metadata {
     "w_range": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[{"x":351,"y":640}],"E":2},{"S":-1,"M":[{"x":159,"y":585}],"E":3}],"junctions":[{"x":159,"y":640}]}},
     "w_doppler": {"Dyad":{"edges":[{"S":1,"M":[{"x":491,"y":685}],"E":2}]}},
     "w_radar_sample_time": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[{"x":522.5,"y":730}],"E":3}],"junctions":[{"x":382.5,"y":730}]}},
-    "w_radar_valid": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[{"x":554,"y":775}],"E":3}],"junctions":[{"x":414,"y":775}]}},
+    "w_radar_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":414,"y":775}],"E":2}]}},
+    "w_rate_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":554,"y":955}],"E":2}]}},
     "w_camera_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":631.0,"y":820}],"E":2}]}},
     "w_camera_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":662.5,"y":865}],"E":2}]}},
     "w_camera_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":694.0,"y":910}],"E":2}]}},

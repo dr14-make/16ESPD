@@ -125,6 +125,8 @@ h07_gain(gain, mask) = h07_mean(gain[mask .& (gain .> 0)])
         starter = H07.Step4RadarCameraRangeRateTrackingTransient()
         @test all(run -> string(run.sol.retcode) == "Success", (starter, step4))
         @test all(iszero, h07_output(starter, :range_rate))
+        @test all(iszero, h07_output(starter, :rate_k2))
+        @test h07_output(starter, :gap) ≈ h07_output(step3, :gap) atol = 1e-8
         doppler_gain = h07_output(step4, :camera_k1)
         @test (camera_gain .> 0) == (doppler_gain .> 0)
         middle = 10 .<= gap .< 20
