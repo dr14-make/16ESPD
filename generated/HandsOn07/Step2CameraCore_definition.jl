@@ -109,10 +109,10 @@ Step 2 camera core: replace the two placeholder equations in `relations`.
   __assertions = []
 
   ### Equations
-  push!(__eqs, pixel_row ~ ifelse(target_range > 0.0, pixel_noise, 0.0))
-  push!(__eqs, range ~ max(-target_range, 0.0))
+  push!(__eqs, pixel_row ~ pixel_noise)
+  push!(__eqs, range ~ pixel_row)
   push!(__eqs, sample_time ~ time_in)
-  push!(__eqs, valid ~ ifelse((time_in >= drop_start) & (time_in < drop_stop), 0.0, 1.0))
+  push!(__eqs, valid ~ ifelse((pixel_row <= 1.0) | (((time_in >= drop_start) & (time_in < drop_stop))), 0.0, 1.0))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

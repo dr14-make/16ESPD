@@ -8,6 +8,8 @@ using ModelingToolkit
 import Markdown
 using ModelingToolkit: t_nounits as t
 using OrdinaryDiffEqDefault
+using DyadInterface: ODEAlg, DEVerbosity, OptimizationLevel, SpecializationLevel
+using ModelingToolkit: SymbolicT, toggle_namespacing
 using RuntimeGeneratedFunctions
 RuntimeGeneratedFunctions.init(@__MODULE__)
 
@@ -208,6 +210,7 @@ include("CameraSensor_definition.jl")
 include("CameraUpdate_definition.jl")
 include("KalmanPredict_definition.jl")
 include("LeadCarScene_definition.jl")
+include("LeadCarTransient_definition.jl")
 include("LidarCore_definition.jl")
 include("LidarSensor_definition.jl")
 include("RadarCameraLidarTracker_definition.jl")

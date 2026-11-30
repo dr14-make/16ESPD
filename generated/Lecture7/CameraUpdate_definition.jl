@@ -156,8 +156,8 @@ one ran). This keeps the noisy pixel sample from choosing its own weight.
   __assertions = []
 
   ### Equations
-  push!(__eqs, s ~ ifelse((sample_time > sample_time(ShiftIndex() -1)) & (pixel_row > 0.0), valid, 0.0))
-  push!(__eqs, nu ~ f * h / ifelse(pixel_row > 0.0, pixel_row, 1.0) - gap_in)
+  push!(__eqs, s ~ ifelse((sample_time > sample_time(ShiftIndex() -1)) & (pixel_row > 1.0), valid, 0.0))
+  push!(__eqs, nu ~ f * h / max(pixel_row, 1.0) - gap_in)
   push!(__eqs, R ~ (sigma_px * max(gap_in, 0.1) ^ 2 / (f * h)) ^ 2)
   push!(__eqs, S ~ p11_in + R)
   push!(__eqs, k1 ~ s * p11_in / S)

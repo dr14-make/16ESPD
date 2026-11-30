@@ -48,3 +48,8 @@ metadata {
   }
 }
 end
+
+"Transient settings for the scripted lead-car scene."
+partial analysis LeadCarTransient
+  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+end

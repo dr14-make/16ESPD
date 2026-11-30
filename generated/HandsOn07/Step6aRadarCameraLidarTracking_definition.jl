@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    Step6aRadarCameraLidarTracking(; name, __overrides)
 
-Step 6a starter: wire the parked lidar to the scene and the tracker.
+Step 6a starter: wire the lidar outputs to the tracker.
 """
 @component function Step6aRadarCameraLidarTracking(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -83,13 +83,12 @@ Step 6a starter: wire the parked lidar to the scene and the tracker.
   __assertions = []
 
   ### Equations
-  push!(__eqs, lidar.target_range ~ 0.0)
-  push!(__eqs, connect(scene.gap, radar.target_range, camera.target_range))
+  push!(__eqs, connect(scene.gap, radar.target_range, camera.target_range, lidar.target_range))
   push!(__eqs, connect(scene.gap_rate, radar.target_range_rate))
   push!(__eqs, connect(radar.range, tracker.range))
   push!(__eqs, connect(radar.range_rate, tracker.range_rate))
   push!(__eqs, connect(radar.sample_time, tracker.sample_time))
-  push!(__eqs, connect(radar.valid, tracker.valid))
+  push!(__eqs, connect(radar.valid, tracker.valid, tracker.rate_valid))
   push!(__eqs, connect(camera.pixel_row, tracker.pixel_row))
   push!(__eqs, connect(camera.sample_time, tracker.camera_sample_time))
   push!(__eqs, connect(camera.valid, tracker.camera_valid))

@@ -10,8 +10,10 @@ component RadarCameraLidarTracker
   range_rate = RealInput() {^range_rate}
   "Time the radar sample was taken"
   sample_time = RealInput() {^sample_time}
-  "1 for a usable radar sample"
+  "1 for a usable radar range sample"
   valid = RealInput() {^valid}
+  "1 for a usable radar Doppler sample"
+  rate_valid = RealInput() {^rate_valid}
   "Measured camera row below the horizon (pixels)"
   pixel_row = RealInput() {^pixel_row}
   "Time the camera sample was taken"
@@ -48,6 +50,8 @@ component RadarCameraLidarTracker
   parameter sigma_v::Velocity = 0.1
   "Gap estimate before the first tick"
   parameter gap0::Length = 60.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
   "Camera vertical focal length (pixels)"
   parameter f::Real = 1100.0
   "Height of the camera above the road"
@@ -61,13 +65,14 @@ component RadarCameraLidarTracker
   latest_rate = DiscreteComponents.Latest(init = 0.0) {^latest_rate}
   latest_time = DiscreteComponents.Latest(init = -1.0) {^latest_time}
   latest_valid = DiscreteComponents.Latest(init = 0.0) {^latest_valid}
+  latest_rate_valid = DiscreteComponents.Latest(init = 0.0) {^latest_rate_valid}
   latest_pixel = DiscreteComponents.Latest(init = 0.0) {^latest_pixel}
   latest_camera_time = DiscreteComponents.Latest(init = -1.0) {^latest_camera_time}
   latest_camera_valid = DiscreteComponents.Latest(init = 0.0) {^latest_camera_valid}
   latest_lidar_range = DiscreteComponents.Latest(init = gap0) {^latest_lidar_range}
   latest_lidar_time = DiscreteComponents.Latest(init = -1.0) {^latest_lidar_time}
   latest_lidar_valid = DiscreteComponents.Latest(init = 0.0) {^latest_lidar_valid}
-  predict = KalmanPredict(q = q, gap0 = gap0) {^predict}
+  predict = KalmanPredict(q = q, gap0 = gap0, p11_0 = p11_0) {^predict}
   radar_update = RangeUpdate(sigma = sigma_r) {^radar_update}
   rate_update = RangeRateUpdate(sigma = sigma_v) {^rate_update}
   camera_update = CameraUpdate(f = f, h = h, sigma_px = sigma_px) {^camera_update}
@@ -78,12 +83,13 @@ component RadarCameraLidarTracker
   hold_camera_k1 = DiscreteComponents.ZeroOrderHold() {^hold_camera_k1}
   hold_gap = DiscreteComponents.ZeroOrderHold(initial_condition = gap0) {^hold_gap}
   hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
-  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = 100.0) {^hold_p11}
+  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = p11_0) {^hold_p11}
 relations
   connect(range, latest_range.u) {^w_in_range}
   connect(range_rate, latest_rate.u) {^w_in_range_rate}
   connect(sample_time, latest_time.u) {^w_in_sample_time}
   connect(valid, latest_valid.u) {^w_in_valid}
+  connect(rate_valid, latest_rate_valid.u) {^w_in_rate_valid}
   connect(pixel_row, latest_pixel.u) {^w_in_pixel_row}
   connect(camera_sample_time, latest_camera_time.u) {^w_in_camera_sample_time}
   connect(camera_valid, latest_camera_valid.u) {^w_in_camera_valid}
@@ -93,7 +99,8 @@ relations
   connect(latest_range.y, radar_update.z, clock.y) {^w_range}
   connect(latest_rate.y, rate_update.z) {^w_doppler}
   connect(latest_time.y, radar_update.sample_time, rate_update.sample_time) {^w_radar_sample_time}
-  connect(latest_valid.y, radar_update.valid, rate_update.valid) {^w_radar_valid}
+  connect(latest_valid.y, radar_update.valid) {^w_radar_valid}
+  connect(latest_rate_valid.y, rate_update.valid) {^w_rate_valid}
   connect(latest_pixel.y, camera_update.pixel_row) {^w_camera_pixel_row}
   connect(latest_camera_time.y, camera_update.sample_time) {^w_camera_sample_time}
   connect(latest_camera_valid.y, camera_update.valid) {^w_camera_valid}
@@ -151,6 +158,9 @@ metadata {
     "valid": {"Dyad":{"placement":{"diagram":{"x1":-33,"x2":33,"y1":330,"y2":392},"icon":{"x1":-35,"x2":35,"y1":356,"y2":384}}}},
     "latest_valid": {"Dyad":{"placement":{"diagram":{"x1":188,"x2":216,"y1":712,"y2":740}}}},
     "w_in_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":80,"y":361},{"x":80,"y":726}],"E":2}]}},
+    "rate_valid": {"Dyad":{"placement":{"diagram":{"x1":-33,"x2":33,"y1":950,"y2":1000},"icon":{"x1":-35,"x2":35,"y1":396,"y2":424}}}},
+    "latest_rate_valid": {"Dyad":{"placement":{"diagram":{"x1":188,"x2":216,"y1":972,"y2":1000}}}},
+    "w_in_rate_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":44,"y":975},{"x":44,"y":986}],"E":2}]}},
     "pixel_row": {"Dyad":{"placement":{"diagram":{"x1":-33,"x2":33,"y1":422,"y2":484},"icon":{"x1":-35,"x2":35,"y1":446,"y2":474}}}},
     "latest_pixel": {"Dyad":{"placement":{"diagram":{"x1":213,"x2":241,"y1":751,"y2":779}}}},
     "w_in_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":74,"y":453},{"x":74,"y":765}],"E":2}]}},
@@ -173,7 +183,8 @@ metadata {
     "w_range": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[{"x":301,"y":609}],"E":2},{"S":-1,"M":[{"x":150,"y":550}],"E":3}],"junctions":[{"x":150,"y":609}]}},
     "w_doppler": {"Dyad":{"edges":[{"S":1,"M":[{"x":416,"y":648}],"E":2}]}},
     "w_radar_sample_time": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[{"x":447.5,"y":687}],"E":3}],"junctions":[{"x":332.5,"y":687}]}},
-    "w_radar_valid": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[{"x":479,"y":726}],"E":3}],"junctions":[{"x":364,"y":726}]}},
+    "w_radar_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":364,"y":726}],"E":2}]}},
+    "w_rate_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":479,"y":986}],"E":2}]}},
     "w_camera_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":531,"y":765}],"E":2}]}},
     "w_camera_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":562.5,"y":804}],"E":2}]}},
     "w_camera_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":594,"y":843}],"E":2}]}},

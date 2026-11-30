@@ -16,7 +16,7 @@ relations
   pixel_row@clk = f * h / max(target_range@clk, 0.1) + pixel_noise@clk
   range@clk = f * h / max(pixel_row@clk, 1.0)
   sample_time@clk = time_in@clk
-  valid@clk = ifelse(time_in@clk >= drop_start and time_in@clk < drop_stop, 0.0, 1.0)
+  valid@clk = ifelse(pixel_row@clk <= 1.0 or (time_in@clk >= drop_start and time_in@clk < drop_stop), 0.0, 1.0)
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraCore.svg"}, "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]},
   "_links": {
@@ -40,7 +40,7 @@ component CameraSensor
   target_range = RealInput() {^target_range}
   "Measured row relative to the horizon, positive downward (pixels)"
   pixel_row = RealOutput() {^pixel_row}
-  "Range recovered from the noisy pixel row (metres)"
+  "Range recovered from the noisy pixel row (meters)"
   range = RealOutput() {^range}
   "Time the sample was taken"
   sample_time = RealOutput() {^sample_time}

@@ -230,15 +230,17 @@ component RadarTracker
   parameter sigma_r::Length = 0.4
   "Gap estimate before the first tick"
   parameter gap0::Length = 60.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
   clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
   latest_range = DiscreteComponents.Latest(init = gap0) {^latest_range}
   latest_time = DiscreteComponents.Latest(init = -1.0) {^latest_time}
   latest_valid = DiscreteComponents.Latest(init = 0.0) {^latest_valid}
-  predict = KalmanPredict(q = q, gap0 = gap0) {^predict}
+  predict = KalmanPredict(q = q, gap0 = gap0, p11_0 = p11_0) {^predict}
   radar_update = RangeUpdate(sigma = sigma_r) {^radar_update}
   hold_gap = DiscreteComponents.ZeroOrderHold(initial_condition = gap0) {^hold_gap}
   hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
-  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = 100.0) {^hold_p11}
+  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = p11_0) {^hold_p11}
 relations
   connect(range, latest_range.u) {^w1}
   connect(sample_time, latest_time.u) {^w2}
@@ -342,9 +344,9 @@ component CameraUpdate@[input clk extends Discrete]
   variable k2::Real
 relations
   initial sample_time@(clk-1) = -1.0
-  s@clk = ifelse(sample_time@clk > sample_time@(clk-1) and pixel_row@clk > 0.0, valid@clk, 0.0)
-  # At or above the horizon there is no finite forward range. Guard even on gated ticks.
-  nu@clk = f * h / ifelse(pixel_row@clk > 0.0, pixel_row@clk, 1.0) - gap_in@clk
+  s@clk = ifelse(sample_time@clk > sample_time@(clk-1) and pixel_row@clk > 1.0, valid@clk, 0.0)
+  # Use the same denominator floor as CameraCore, even on gated ticks.
+  nu@clk = f * h / max(pixel_row@clk, 1.0) - gap_in@clk
   R@clk = (sigma_px * max(gap_in@clk, 0.1)^2 / (f * h))^2
   S@clk = p11_in@clk + R@clk
   k1@clk = s@clk * p11_in@clk / S@clk

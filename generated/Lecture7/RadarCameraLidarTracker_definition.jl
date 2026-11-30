@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   RadarCameraLidarTracker(; name, period, q, sigma_r, sigma_v, gap0, f, h, sigma_px, sigma_lidar, __overrides)
+   RadarCameraLidarTracker(; name, period, q, sigma_r, sigma_v, gap0, p11_0, f, h, sigma_px, sigma_lidar, __overrides)
 
 Gap tracker on a 100 Hz clock: predict, radar range, radar Doppler, camera, lidar, then feedback.
 Each sensor's measurement, timestamp, and validity cross to the filter clock through Latest.
@@ -20,6 +20,7 @@ The estimates and gated gains are held until the next filter tick.
 | `sigma_r`         | Radar range noise the filter assumes                         | m  |   0.4 |
 | `sigma_v`         | Radar range-rate noise the filter assumes                         | m/s  |   0.1 |
 | `gap0`         | Gap estimate before the first tick                         | m  |   60.0 |
+| `p11_0`         | Gap variance before the first tick                         | --  |   100.0 |
 | `f`         | Camera vertical focal length (pixels)                         | --  |   1100.0 |
 | `h`         | Height of the camera above the road                         | m  |   1.22 |
 | `sigma_px`         | Camera pixel noise the filter assumes                         | --  |   1.0 |
@@ -31,6 +32,7 @@ The estimates and gated gains are held until the next filter tick.
  * `range_rate` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `sample_time` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `valid` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
+ * `rate_valid` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `pixel_row` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `camera_sample_time` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `camera_valid` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
@@ -45,7 +47,7 @@ The estimates and gated gains are held until the next filter tick.
  * `rate_k2` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `lidar_k1` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function RadarCameraLidarTracker(; name = nothing, var"period"=0.01, var"q"=Float64(1.0), var"sigma_r"=0.4, var"sigma_v"=0.1, var"gap0"=Float64(60.0), var"f"=Float64(1100.0), var"h"=1.22, var"sigma_px"=Float64(1.0), var"sigma_lidar"=0.05, __overrides = Dict{String, Any}())
+@component function RadarCameraLidarTracker(; name = nothing, var"period"=0.01, var"q"=Float64(1.0), var"sigma_r"=0.4, var"sigma_v"=0.1, var"gap0"=Float64(60.0), var"p11_0"=Float64(100.0), var"f"=Float64(1100.0), var"h"=1.22, var"sigma_px"=Float64(1.0), var"sigma_lidar"=0.05, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -69,6 +71,7 @@ The estimates and gated gains are held until the next filter tick.
   haskey(__overrides, "sigma_r") && (sigma_r = pop!(__overrides, "sigma_r"))
   haskey(__overrides, "sigma_v") && (sigma_v = pop!(__overrides, "sigma_v"))
   haskey(__overrides, "gap0") && (gap0 = pop!(__overrides, "gap0"))
+  haskey(__overrides, "p11_0") && (p11_0 = pop!(__overrides, "p11_0"))
   haskey(__overrides, "f") && (f = pop!(__overrides, "f"))
   haskey(__overrides, "h") && (h = pop!(__overrides, "h"))
   haskey(__overrides, "sigma_px") && (sigma_px = pop!(__overrides, "sigma_px"))
@@ -99,6 +102,9 @@ The estimates and gated gains are held until the next filter tick.
   __local__gap0 = gap0
   append!(__params, @parameters (gap0::Real), [description = "Gap estimate before the first tick"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, gap0, __local__gap0)
+  __local__p11_0 = p11_0
+  append!(__params, @parameters (p11_0::Real), [description = "Gap variance before the first tick"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, p11_0, __local__p11_0)
   __local__f = f
   append!(__params, @parameters (f::Real), [description = "Camera vertical focal length (pixels)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, f, __local__f)
@@ -119,6 +125,7 @@ The estimates and gated gains are held until the next filter tick.
   append!(__vars, @variables (range_rate(t)::Real), [input = true])
   append!(__vars, @variables (sample_time(t)::Real), [input = true])
   append!(__vars, @variables (valid(t)::Real), [input = true])
+  append!(__vars, @variables (rate_valid(t)::Real), [input = true])
   append!(__vars, @variables (pixel_row(t)::Real), [input = true])
   append!(__vars, @variables (camera_sample_time(t)::Real), [input = true])
   append!(__vars, @variables (camera_valid(t)::Real), [input = true])
@@ -156,6 +163,9 @@ The estimates and gated gains are held until the next filter tick.
   # Subcomponent latest_valid of type DiscreteComponents.Latest
   latest_valid_overrides = __pop_subcomponent_overrides!(__overrides, "latest_valid")
   push!(__systems, @named latest_valid = DiscreteComponents.Latest(; init=Float64(0.0), __overrides = latest_valid_overrides))
+  # Subcomponent latest_rate_valid of type DiscreteComponents.Latest
+  latest_rate_valid_overrides = __pop_subcomponent_overrides!(__overrides, "latest_rate_valid")
+  push!(__systems, @named latest_rate_valid = DiscreteComponents.Latest(; init=Float64(0.0), __overrides = latest_rate_valid_overrides))
   # Subcomponent latest_pixel of type DiscreteComponents.Latest
   latest_pixel_overrides = __pop_subcomponent_overrides!(__overrides, "latest_pixel")
   push!(__systems, @named latest_pixel = DiscreteComponents.Latest(; init=Float64(0.0), __overrides = latest_pixel_overrides))
@@ -176,7 +186,7 @@ The estimates and gated gains are held until the next filter tick.
   push!(__systems, @named latest_lidar_valid = DiscreteComponents.Latest(; init=Float64(0.0), __overrides = latest_lidar_valid_overrides))
   # Subcomponent predict of type VehicleSystemsComponents.Lecture7.KalmanPredict
   predict_overrides = __pop_subcomponent_overrides!(__overrides, "predict")
-  push!(__systems, @named predict = VehicleSystemsComponents.Lecture7.KalmanPredict(; q=q, gap0=gap0, __overrides = predict_overrides))
+  push!(__systems, @named predict = VehicleSystemsComponents.Lecture7.KalmanPredict(; q=q, gap0=gap0, p11_0=p11_0, __overrides = predict_overrides))
   # Subcomponent radar_update of type VehicleSystemsComponents.Lecture7.RangeUpdate
   radar_update_overrides = __pop_subcomponent_overrides!(__overrides, "radar_update")
   push!(__systems, @named radar_update = VehicleSystemsComponents.Lecture7.RangeUpdate(; sigma=sigma_r, __overrides = radar_update_overrides))
@@ -209,7 +219,7 @@ The estimates and gated gains are held until the next filter tick.
   push!(__systems, @named hold_rate = DiscreteComponents.ZeroOrderHold(; __overrides = hold_rate_overrides))
   # Subcomponent hold_p11 of type DiscreteComponents.ZeroOrderHold
   hold_p11_overrides = __pop_subcomponent_overrides!(__overrides, "hold_p11")
-  push!(__systems, @named hold_p11 = DiscreteComponents.ZeroOrderHold(; initial_condition=Float64(100.0), __overrides = hold_p11_overrides))
+  push!(__systems, @named hold_p11 = DiscreteComponents.ZeroOrderHold(; initial_condition=p11_0, __overrides = hold_p11_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -226,6 +236,7 @@ The estimates and gated gains are held until the next filter tick.
   push!(__eqs, connect(range_rate, latest_rate.u))
   push!(__eqs, connect(sample_time, latest_time.u))
   push!(__eqs, connect(valid, latest_valid.u))
+  push!(__eqs, connect(rate_valid, latest_rate_valid.u))
   push!(__eqs, connect(pixel_row, latest_pixel.u))
   push!(__eqs, connect(camera_sample_time, latest_camera_time.u))
   push!(__eqs, connect(camera_valid, latest_camera_valid.u))
@@ -235,7 +246,8 @@ The estimates and gated gains are held until the next filter tick.
   push!(__eqs, connect(latest_range.y, radar_update.z, clock.y))
   push!(__eqs, connect(latest_rate.y, rate_update.z))
   push!(__eqs, connect(latest_time.y, radar_update.sample_time, rate_update.sample_time))
-  push!(__eqs, connect(latest_valid.y, radar_update.valid, rate_update.valid))
+  push!(__eqs, connect(latest_valid.y, radar_update.valid))
+  push!(__eqs, connect(latest_rate_valid.y, rate_update.valid))
   push!(__eqs, connect(latest_pixel.y, camera_update.pixel_row))
   push!(__eqs, connect(latest_camera_time.y, camera_update.sample_time))
   push!(__eqs, connect(latest_camera_valid.y, camera_update.valid))

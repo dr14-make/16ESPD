@@ -145,15 +145,17 @@ component Step6Tracker
   parameter sigma_r::Length = 0.4
   "Gap estimate before the first tick"
   parameter gap0::Length = 60.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
   clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
   latest_range = DiscreteComponents.Latest(init = gap0) {^latest_range}
   latest_time = DiscreteComponents.Latest(init = -1.0) {^latest_time}
   latest_valid = DiscreteComponents.Latest(init = 0.0) {^latest_valid}
-  predict = Step6Predict(q = q, gap0 = gap0) {^predict}
+  predict = Step6Predict(q = q, gap0 = gap0, p11_0 = p11_0) {^predict}
   radar_update = Step6RangeUpdate(sigma = sigma_r) {^radar_update}
   hold_gap = DiscreteComponents.ZeroOrderHold(initial_condition = gap0) {^hold_gap}
   hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
-  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = 100.0) {^hold_p11}
+  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = p11_0) {^hold_p11}
 relations
   connect(range, latest_range.u) {^w1}
   connect(sample_time, latest_time.u) {^w2}
@@ -244,6 +246,6 @@ metadata {
 end
 
 analysis Step6WriteFilterTransient
-  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
   model = Step6WriteFilter()
 end

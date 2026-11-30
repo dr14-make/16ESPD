@@ -112,7 +112,7 @@ Clocked flat-ground projection, range recovery and camera sample stamping.
   push!(__eqs, pixel_row ~ f * h / max(target_range, 0.1) + pixel_noise)
   push!(__eqs, range ~ f * h / max(pixel_row, 1.0))
   push!(__eqs, sample_time ~ time_in)
-  push!(__eqs, valid ~ ifelse((time_in >= drop_start) & (time_in < drop_stop), 0.0, 1.0))
+  push!(__eqs, valid ~ ifelse((pixel_row <= 1.0) | (((time_in >= drop_start) & (time_in < drop_stop))), 0.0, 1.0))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

@@ -151,7 +151,7 @@ export RadarCameraLidarTrackingTransient__System
   var"specialization"::SpecializationLevel.Type = SpecializationLevel.Despecialize()
   var"verbose"::DEVerbosity.Type = DEVerbosity.Standard()
   var"log_file"::String = ""
-  # Step 6 reference: wire a 10 Hz lidar into the step-4 filter chain. Compare gap and gap-rate
+  # Step 6a reference: wire a 10 Hz lidar into the step-4 filter chain. Compare gap and gap-rate
   # errors with step 4 and plot the lidar gain on its update ticks.
   var"model"::Union{Nothing, System} = VehicleSystemsComponents.HandsOn07.RadarCameraLidarTracking(; name=:RadarCameraLidarTracking)
   __system::System = RadarCameraLidarTrackingTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file")
@@ -162,8 +162,8 @@ function __dyad_base_analysis_spec(spec::RadarCameraLidarTrackingTransient__Spec
   no_namespace_model = toggle_namespacing(spec.model, false)
   
   merge!(overrides, spec.__overrides)
-  TransientAnalysisSpec(;
-    name=spec.name, overrides, __system=spec.__system, var"alg"=spec.var"alg", var"start"=spec.var"start", var"stop"=spec.var"stop", var"abstol"=spec.var"abstol", var"reltol"=spec.var"reltol", var"saveat"=spec.var"saveat", var"dtmax"=spec.var"dtmax", var"tstops"=spec.var"tstops", var"automatic_discontinuity_detection"=spec.var"automatic_discontinuity_detection", var"optimize"=spec.var"optimize", var"progress"=spec.var"progress", var"respecialize"=spec.var"respecialize", var"specialization"=spec.var"specialization", var"verbose"=spec.var"verbose", var"log_file"=spec.var"log_file", var"model"=spec.var"model"
+  VehicleSystemsComponents.Lecture7.LeadCarTransient__Spec(;
+    name=spec.name, __overrides=overrides, __system=spec.__system, var"alg"=spec.var"alg", var"start"=spec.var"start", var"stop"=spec.var"stop", var"abstol"=spec.var"abstol", var"reltol"=spec.var"reltol", var"saveat"=spec.var"saveat", var"dtmax"=spec.var"dtmax", var"tstops"=spec.var"tstops", var"automatic_discontinuity_detection"=spec.var"automatic_discontinuity_detection", var"optimize"=spec.var"optimize", var"progress"=spec.var"progress", var"respecialize"=spec.var"respecialize", var"specialization"=spec.var"specialization", var"verbose"=spec.var"verbose", var"log_file"=spec.var"log_file", var"model"=spec.var"model"
   )
 end
 

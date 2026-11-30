@@ -1,0 +1,21 @@
+"""A zero-valued sample on its own clock, used to run the wiring starters as shipped."""
+component StarterSamplePlaceholder
+  y = RealOutput() {^y}
+  zero = BlockComponents.Sources.Constant(k = 0.0) {^zero}
+  sampler = DiscreteComponents.Sampler() {^sampler}
+  clock = DiscreteComponents.PeriodicClock(dt = 0.1) {^clock}
+relations
+  connect(zero.y, sampler.u) {^w_zero}
+  connect(sampler.y, y, clock.y) {^w_sample}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://BlockComponents/Constant.svg"}},
+  "_links": {
+    "y": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
+    "zero": {"Dyad": {"placement": {"diagram": {"x1": 140, "x2": 300, "y1": 420, "y2": 580}}}},
+    "sampler": {"Dyad": {"placement": {"diagram": {"x1": 460, "x2": 620, "y1": 420, "y2": 580}}}},
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 780, "x2": 940, "y1": 150, "y2": 310}}}},
+    "w_zero": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 385, "y": 500}], "E": 2}]}},
+    "w_sample": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 700, "y": 230}], "E": 3}], "junctions": [{"x": 700, "y": 500}]}}
+  }
+}
+end

@@ -42,6 +42,8 @@ component RadarCameraRangeRateTracker
   parameter sigma_v::Velocity = 0.1
   "Gap estimate before the first tick"
   parameter gap0::Length = 60.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
   "Camera vertical focal length (pixels)"
   parameter f::Real = 1100.0
   "Height of the camera above the road"
@@ -57,7 +59,7 @@ component RadarCameraRangeRateTracker
   latest_pixel = DiscreteComponents.Latest(init = 0.0) {^latest_pixel}
   latest_camera_time = DiscreteComponents.Latest(init = -1.0) {^latest_camera_time}
   latest_camera_valid = DiscreteComponents.Latest(init = 0.0) {^latest_camera_valid}
-  predict = KalmanPredict(q = q, gap0 = gap0) {^predict}
+  predict = KalmanPredict(q = q, gap0 = gap0, p11_0 = p11_0) {^predict}
   radar_update = RangeUpdate(sigma = sigma_r) {^radar_update}
   rate_update = RangeRateUpdate(sigma = sigma_v) {^rate_update}
   camera_update = CameraUpdate(f = f, h = h, sigma_px = sigma_px) {^camera_update}
@@ -66,7 +68,7 @@ component RadarCameraRangeRateTracker
   hold_camera_k1 = DiscreteComponents.ZeroOrderHold() {^hold_camera_k1}
   hold_gap = DiscreteComponents.ZeroOrderHold(initial_condition = gap0) {^hold_gap}
   hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
-  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = 100.0) {^hold_p11}
+  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = p11_0) {^hold_p11}
 relations
   connect(range, latest_range.u) {^w_in_range}
   connect(range_rate, latest_rate.u) {^w_in_range_rate}

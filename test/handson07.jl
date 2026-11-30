@@ -51,7 +51,8 @@ end
     starter = H07.Step2CameraSceneTransient()
     s, m = starter.sol, symbolic_container(starter)
     @test string(s.retcode) == "Success"
-    @test all(iszero, s(2.015:1/30:29.99; idxs = m.camera.range).u)
+    held = 2.015:1/30:29.99
+    @test all(abs.(s(held; idxs = m.camera.range).u .- s(held; idxs = m.scene.gap).u) .> 5.0)
 
     reference = H07.CameraSceneTransient()
     filled = H07.Step2CameraSceneTransient(model = step2_filled_model())

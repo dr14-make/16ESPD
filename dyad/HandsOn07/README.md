@@ -31,11 +31,11 @@ range@clk = f * h / max(pixel_row@clk, 1.0)
 ```
 
 The camera samples at 30 Hz with `f = 1100` px, `h = 1.22` m and seeded 1 px noise. The
-`max` terms guard the denominators near zero; the inverse uses the **noisy** row. Run
-`Step2CameraSceneTransient` and plot `camera.range - scene.gap` against `scene.gap`, using each
-sample once and evaluating the true gap at `camera.sample_time`. Overlay the radar error the
-same way, at `radar.sample_time`. For fixed pixel noise, the camera's range error spread grows
-roughly with gap squared; the radar's stays roughly constant.
+`max` terms guard the denominators near zero; the inverse uses the **noisy** row. Rows at or
+below 1 px are marked invalid. Run `Step2CameraSceneTransient` and plot `camera.range - scene.gap`
+against `scene.gap`, using each sample once and evaluating the true gap at `camera.sample_time`.
+Overlay the radar error the same way, at `radar.sample_time`. For fixed pixel noise, the camera's
+range error spread grows roughly with gap squared; the radar's stays roughly constant.
 
 Reference: `CameraScene`, analysis `CameraSceneTransient`, with `Lecture7.CameraSensor`.
 
@@ -97,10 +97,9 @@ the **16.50 s** filter tick. Gap RMS during the window is **0.193 m** vs **0.041
 ## 6a: lidar fusion (optional)
 
 Open [`Step6aRadarCameraLidarTracking.dyad`](Step6aRadarCameraLidarTracking.dyad) and run
-`Step6aRadarCameraLidarTrackingTransient`. The `LidarSensor` is placed but unwired; radar and
-camera already feed `RadarCameraLidarTracker`. Delete the `placeholder` block and its connection,
-and remove `lidar.target_range = 0.0`. Then wire `scene.gap` to `lidar.target_range` (add the port
-to the existing `connect(scene.gap, ...)` if editing the source) and add:
+`Step6aRadarCameraLidarTrackingTransient`. The scene already feeds the lidar, and the radar
+(including Doppler validity) and camera already feed `RadarCameraLidarTracker`. Delete the
+`placeholder` block and its connection, then add the three lidar output wires:
 
 ```dyad
 connect(lidar.range, tracker.lidar_range)

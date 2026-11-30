@@ -19,6 +19,6 @@ metadata {
 end
 
 analysis Step1RadarSceneTransient
-  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
   model = Step1RadarScene()
 end

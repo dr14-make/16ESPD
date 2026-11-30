@@ -13,13 +13,12 @@ component Step2CameraCore@[input clk extends Discrete]
   parameter drop_start::Time = 0.0
   parameter drop_stop::Time = 0.0
 relations
-  # Keep both placeholders tied to the sampled gap so clock inference can place them.
   # TODO: project the sampled gap onto the image and add the sampled pixel noise.
-  pixel_row@clk = ifelse(target_range@clk > 0.0, pixel_noise@clk, 0.0)
+  pixel_row@clk = pixel_noise@clk
   # TODO: recover range from the noisy pixel row.
-  range@clk = max(-target_range@clk, 0.0)
+  range@clk = pixel_row@clk
   sample_time@clk = time_in@clk
-  valid@clk = ifelse(time_in@clk >= drop_start and time_in@clk < drop_stop, 0.0, 1.0)
+  valid@clk = ifelse(pixel_row@clk <= 1.0 or (time_in@clk >= drop_start and time_in@clk < drop_stop), 0.0, 1.0)
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraCore.svg"}, "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]},
   "_links": {
@@ -43,7 +42,7 @@ component Step2Camera
   target_range = RealInput() {^target_range}
   "Measured row relative to the horizon, positive downward (pixels)"
   pixel_row = RealOutput() {^pixel_row}
-  "Range recovered from the noisy pixel row (metres)"
+  "Range recovered from the noisy pixel row (meters)"
   range = RealOutput() {^range}
   "Time the sample was taken"
   sample_time = RealOutput() {^sample_time}
@@ -131,6 +130,6 @@ metadata {
 end
 
 analysis Step2CameraSceneTransient
-  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
   model = Step2CameraScene()
 end

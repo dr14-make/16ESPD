@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   Step6Tracker(; name, period, q, sigma_r, gap0, __overrides)
+   Step6Tracker(; name, period, q, sigma_r, gap0, p11_0, __overrides)
 
 Hands-on 07 step 6b: the tracker around your predict and update, wired as
 `Lecture7.RadarTracker`: radar samples cross to the 100 Hz filter clock through `Latest`
@@ -19,6 +19,7 @@ blocks, and the estimate is held between ticks.
 | `q`         | Process-noise intensity                         | --  |   1.0 |
 | `sigma_r`         | Radar range noise the filter assumes                         | m  |   0.4 |
 | `gap0`         | Gap estimate before the first tick                         | m  |   60.0 |
+| `p11_0`         | Gap variance before the first tick                         | --  |   100.0 |
 
 ## Connectors
 
@@ -29,7 +30,7 @@ blocks, and the estimate is held between ticks.
  * `gap_rate` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `p11` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function Step6Tracker(; name = nothing, var"period"=0.01, var"q"=Float64(1.0), var"sigma_r"=0.4, var"gap0"=Float64(60.0), __overrides = Dict{String, Any}())
+@component function Step6Tracker(; name = nothing, var"period"=0.01, var"q"=Float64(1.0), var"sigma_r"=0.4, var"gap0"=Float64(60.0), var"p11_0"=Float64(100.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -52,6 +53,7 @@ blocks, and the estimate is held between ticks.
   haskey(__overrides, "q") && (q = pop!(__overrides, "q"))
   haskey(__overrides, "sigma_r") && (sigma_r = pop!(__overrides, "sigma_r"))
   haskey(__overrides, "gap0") && (gap0 = pop!(__overrides, "gap0"))
+  haskey(__overrides, "p11_0") && (p11_0 = pop!(__overrides, "p11_0"))
 
   ### Structural Parameters (functions)
 
@@ -75,6 +77,9 @@ blocks, and the estimate is held between ticks.
   __local__gap0 = gap0
   append!(__params, @parameters (gap0::Real), [description = "Gap estimate before the first tick"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, gap0, __local__gap0)
+  __local__p11_0 = p11_0
+  append!(__params, @parameters (p11_0::Real), [description = "Gap variance before the first tick"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, p11_0, __local__p11_0)
 
   ### Final Parameters (assignments)
 
@@ -108,7 +113,7 @@ blocks, and the estimate is held between ticks.
   push!(__systems, @named latest_valid = DiscreteComponents.Latest(; init=Float64(0.0), __overrides = latest_valid_overrides))
   # Subcomponent predict of type VehicleSystemsComponents.HandsOn07.Step6Predict
   predict_overrides = __pop_subcomponent_overrides!(__overrides, "predict")
-  push!(__systems, @named predict = VehicleSystemsComponents.HandsOn07.Step6Predict(; q=q, gap0=gap0, __overrides = predict_overrides))
+  push!(__systems, @named predict = VehicleSystemsComponents.HandsOn07.Step6Predict(; q=q, gap0=gap0, p11_0=p11_0, __overrides = predict_overrides))
   # Subcomponent radar_update of type VehicleSystemsComponents.HandsOn07.Step6RangeUpdate
   radar_update_overrides = __pop_subcomponent_overrides!(__overrides, "radar_update")
   push!(__systems, @named radar_update = VehicleSystemsComponents.HandsOn07.Step6RangeUpdate(; sigma=sigma_r, __overrides = radar_update_overrides))
@@ -120,7 +125,7 @@ blocks, and the estimate is held between ticks.
   push!(__systems, @named hold_rate = DiscreteComponents.ZeroOrderHold(; __overrides = hold_rate_overrides))
   # Subcomponent hold_p11 of type DiscreteComponents.ZeroOrderHold
   hold_p11_overrides = __pop_subcomponent_overrides!(__overrides, "hold_p11")
-  push!(__systems, @named hold_p11 = DiscreteComponents.ZeroOrderHold(; initial_condition=Float64(100.0), __overrides = hold_p11_overrides))
+  push!(__systems, @named hold_p11 = DiscreteComponents.ZeroOrderHold(; initial_condition=p11_0, __overrides = hold_p11_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

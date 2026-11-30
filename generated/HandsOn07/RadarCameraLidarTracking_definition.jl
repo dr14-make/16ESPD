@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    RadarCameraLidarTracking(; name, __overrides)
 
-Step 6 reference: wire a 10 Hz lidar into the step-4 filter chain. Compare gap and gap-rate
+Step 6a reference: wire a 10 Hz lidar into the step-4 filter chain. Compare gap and gap-rate
 errors with step 4 and plot the lidar gain on its update ticks.
 """
 @component function RadarCameraLidarTracking(; name = nothing, __overrides = Dict{String, Any}())
@@ -86,7 +86,7 @@ errors with step 4 and plot the lidar gain on its update ticks.
   push!(__eqs, connect(radar.range, tracker.range))
   push!(__eqs, connect(radar.range_rate, tracker.range_rate))
   push!(__eqs, connect(radar.sample_time, tracker.sample_time))
-  push!(__eqs, connect(radar.valid, tracker.valid))
+  push!(__eqs, connect(radar.valid, tracker.valid, tracker.rate_valid))
   push!(__eqs, connect(camera.pixel_row, tracker.pixel_row))
   push!(__eqs, connect(camera.sample_time, tracker.camera_sample_time))
   push!(__eqs, connect(camera.valid, tracker.camera_valid))

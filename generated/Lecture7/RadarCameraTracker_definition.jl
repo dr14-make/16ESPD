@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   RadarCameraTracker(; name, period, q, sigma_r, gap0, f, h, sigma_px, __overrides)
+   RadarCameraTracker(; name, period, q, sigma_r, gap0, p11_0, f, h, sigma_px, __overrides)
 
 Gap tracker on a 100 Hz clock: predict, radar range update, camera range update, then feedback.
 Each sensor's measurement, timestamp, and validity cross to the filter clock through Latest.
@@ -19,6 +19,7 @@ The estimates and gated gains are held until the next filter tick.
 | `q`         | Process-noise intensity                         | --  |   1.0 |
 | `sigma_r`         | Radar range noise the filter assumes                         | m  |   0.4 |
 | `gap0`         | Gap estimate before the first tick                         | m  |   60.0 |
+| `p11_0`         | Gap variance before the first tick                         | --  |   100.0 |
 | `f`         | Camera vertical focal length (pixels)                         | --  |   1100.0 |
 | `h`         | Height of the camera above the road                         | m  |   1.22 |
 | `sigma_px`         | Camera pixel noise the filter assumes                         | --  |   1.0 |
@@ -37,7 +38,7 @@ The estimates and gated gains are held until the next filter tick.
  * `radar_k1` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `camera_k1` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function RadarCameraTracker(; name = nothing, var"period"=0.01, var"q"=Float64(1.0), var"sigma_r"=0.4, var"gap0"=Float64(60.0), var"f"=Float64(1100.0), var"h"=1.22, var"sigma_px"=Float64(1.0), __overrides = Dict{String, Any}())
+@component function RadarCameraTracker(; name = nothing, var"period"=0.01, var"q"=Float64(1.0), var"sigma_r"=0.4, var"gap0"=Float64(60.0), var"p11_0"=Float64(100.0), var"f"=Float64(1100.0), var"h"=1.22, var"sigma_px"=Float64(1.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -60,6 +61,7 @@ The estimates and gated gains are held until the next filter tick.
   haskey(__overrides, "q") && (q = pop!(__overrides, "q"))
   haskey(__overrides, "sigma_r") && (sigma_r = pop!(__overrides, "sigma_r"))
   haskey(__overrides, "gap0") && (gap0 = pop!(__overrides, "gap0"))
+  haskey(__overrides, "p11_0") && (p11_0 = pop!(__overrides, "p11_0"))
   haskey(__overrides, "f") && (f = pop!(__overrides, "f"))
   haskey(__overrides, "h") && (h = pop!(__overrides, "h"))
   haskey(__overrides, "sigma_px") && (sigma_px = pop!(__overrides, "sigma_px"))
@@ -86,6 +88,9 @@ The estimates and gated gains are held until the next filter tick.
   __local__gap0 = gap0
   append!(__params, @parameters (gap0::Real), [description = "Gap estimate before the first tick"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, gap0, __local__gap0)
+  __local__p11_0 = p11_0
+  append!(__params, @parameters (p11_0::Real), [description = "Gap variance before the first tick"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, p11_0, __local__p11_0)
   __local__f = f
   append!(__params, @parameters (f::Real), [description = "Camera vertical focal length (pixels)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, f, __local__f)
@@ -142,7 +147,7 @@ The estimates and gated gains are held until the next filter tick.
   push!(__systems, @named latest_camera_valid = DiscreteComponents.Latest(; init=Float64(0.0), __overrides = latest_camera_valid_overrides))
   # Subcomponent predict of type VehicleSystemsComponents.Lecture7.KalmanPredict
   predict_overrides = __pop_subcomponent_overrides!(__overrides, "predict")
-  push!(__systems, @named predict = VehicleSystemsComponents.Lecture7.KalmanPredict(; q=q, gap0=gap0, __overrides = predict_overrides))
+  push!(__systems, @named predict = VehicleSystemsComponents.Lecture7.KalmanPredict(; q=q, gap0=gap0, p11_0=p11_0, __overrides = predict_overrides))
   # Subcomponent radar_update of type VehicleSystemsComponents.Lecture7.RangeUpdate
   radar_update_overrides = __pop_subcomponent_overrides!(__overrides, "radar_update")
   push!(__systems, @named radar_update = VehicleSystemsComponents.Lecture7.RangeUpdate(; sigma=sigma_r, __overrides = radar_update_overrides))
@@ -163,7 +168,7 @@ The estimates and gated gains are held until the next filter tick.
   push!(__systems, @named hold_rate = DiscreteComponents.ZeroOrderHold(; __overrides = hold_rate_overrides))
   # Subcomponent hold_p11 of type DiscreteComponents.ZeroOrderHold
   hold_p11_overrides = __pop_subcomponent_overrides!(__overrides, "hold_p11")
-  push!(__systems, @named hold_p11 = DiscreteComponents.ZeroOrderHold(; initial_condition=Float64(100.0), __overrides = hold_p11_overrides))
+  push!(__systems, @named hold_p11 = DiscreteComponents.ZeroOrderHold(; initial_condition=p11_0, __overrides = hold_p11_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
