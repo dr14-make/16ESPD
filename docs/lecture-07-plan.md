@@ -61,10 +61,13 @@ on its own `PeriodicClock` with `DiscreteComponents` noise seeded for repeatable
 also outputs its sample time and a valid flag. Lidar is an optional block: accurate range, about
 10 Hz, no velocity. The ports are the contract CARLA's middle layer will honor later (S8).
 
-**S3 — Students write a 2-state Kalman filter in plain Dyad.** Scalar states `gap`, `rate`,
-`p11`, `p12`, `p22`; sequential scalar updates, so no matrix inverse; each update's gain is
-multiplied by its sensor's valid flag. The camera's `R` grows as `(σ_px·d²/(f·h))²`. The
-`AlphaBetaFilter` in DiscreteComponents is the lead-in: a Kalman filter that stopped adapting.
+**S3 — Students build the sensors; the tracker is given.** The lesson is what each sensor sees
+and how fusion weighs it, not the filter algebra. Students write the camera's projection and read
+its error against distance; the 2-state Kalman filter (scalar states `gap`, `rate`, `p11`, `p12`,
+`p22`, sequential scalar updates, each gain multiplied by its sensor's valid flag, camera
+`R = (σ_px·d²/(f·h))²`) comes as finished blocks they wire and switch. The deck explains predict
+and update in pictures. Writing the predict step and the range update is an extension for
+students who want the algebra.
 
 **S3a — Range rate comes in after fusion, as its own step.** Radar's range rate is so precise
 that once it is in the filter the camera's gain falls to about 0.01 at every range
@@ -109,12 +112,12 @@ depend on it. The ZMQ link proposed in the detector note is superseded by CarlaL
 
 | Step | Students do | Checkpoint |
 |---|---|---|
-| 1 | open the starter (lead-car scene, radar and camera wired); plot raw radar range against the true gap | radar error spread, by eye |
-| 2 | write the predict step and the radar range update into the filter skeleton | gap RMS error below the raw radar's |
-| 3 | add the camera update with its distance-squared `R`; plot the two gains against range; tweak Q and R | camera gain falls with range; RMS improves at short range |
-| 4 | add the radar range-rate update | camera gain collapses at every range |
-| 5 | switch on the camera dropout inside 25 m | `p11` grows during the dropout and recovers after |
-| 6 (extension) | switch the lidar block in | RMS with three sensors |
+| 1 | open the starter (lead-car scene, radar wired); plot raw radar range against the true gap | radar error spread, by eye |
+| 2 | write the camera's projection (pixel row from distance) and its inverse (distance from pixel row); plot the camera's distance error against the gap | error grows with distance squared |
+| 3 | wire the radar and their camera into the given tracker; radar alone, then radar plus camera; plot both gains against range | camera gain high up close, near zero far out |
+| 4 | switch on the radar's range-rate (Doppler) update | camera gain collapses at every range |
+| 5 | set the camera dropout window inside 25 m | `p11` grows during the dropout and recovers after |
+| 6 (extension) | wire the lidar in, or write the predict step and radar update into an empty filter | RMS with three sensors; own filter matches the given one |
 
 Checkpoint numbers are measured on the reference model during the build and written here then.
 Pitfalls the probe hit, for the guide: one `clock.y` into two sampler paths fails to compile (use
@@ -138,12 +141,12 @@ A Slidev deck in `slides/decks/lecture-07/`, build steps interleaved.
 3. Radar: time of flight, Doppler, FMCW, range-Doppler; what it cannot say (deck 5/14–15
    corrected). → step 1
 4. Ultrasonic and infrared, briefly (deck 5/16–18).
-5. Lidar: time of flight, scanning, point clouds, cost. → step 5
-6. Camera: the pinhole chain, calibration, flat-ground depth and its d² error, inverse
+5. Lidar: time of flight, scanning, point clouds, cost. → step 6
+6. Camera: the pinhole chain, calibration, flat-ground depth and its d² error (→ step 2), inverse
    perspective mapping, surround-view stitching (notebook 1).
 7. Detection: features to CNNs, what the detector hands over (notebook 2).
-8. Tracking: the alpha-beta filter, then the Kalman filter, predict and update, fusion by gain.
-   → steps 2–4
+8. Tracking: predict and update in pictures, fusion by gain, uncertainty that grows without
+   data. → steps 3–5
 9. CARLA showcase (link to the Cockpit tab) and wrap-up: what L8 does with the belief.
 
 ## Open for the build
