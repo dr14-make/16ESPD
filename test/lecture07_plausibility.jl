@@ -117,3 +117,38 @@ end
     # Radar and camera corrections cause a sawtooth; check re-entry into the band within 2 s.
     @test any(t -> abs(sigma(t) / before - 1) <= 0.10, after)
 end
+
+@testset "Lecture 7 lidar fusion" begin
+    baseline = _H07.RadarCameraRangeRateTrackingTransient()
+    fused = _H07.RadarCameraLidarTrackingTransient()
+    # Keep the lidar clock and noise running, but mark all its samples invalid.
+    off_model = _H07.RadarCameraLidarTracking(name = :lidar_off,
+        __overrides = Dict("lidar.drop_stop" => 31.0))
+    disabled = _H07.RadarCameraLidarTrackingTransient(model = off_model)
+    sb, mb = baseline.sol, symbolic_container(baseline)
+    sf, mf = fused.sol, symbolic_container(fused)
+    sd, md = disabled.sol, symbolic_container(disabled)
+    @test all(s -> string(s.retcode) == "Success", (sb, sf, sd))
+    @test rms(tracker_errors(sf, mf).gap) < rms(tracker_errors(sb, mb).gap)
+
+    lidar_times = 0.05:0.1:29.95
+    taken = sf(lidar_times; idxs = mf.lidar.sample_time).u
+    range = sf(lidar_times; idxs = mf.lidar.range).u
+    @test taken ≈ 0.0:0.1:29.9 atol = 1e-9
+    @test all(==(1.0), sf(lidar_times; idxs = mf.lidar.valid).u)
+    @test all(iszero, sd(lidar_times; idxs = md.lidar.valid).u)
+    @test range == sd(lidar_times; idxs = md.lidar.range).u
+    @test 0.04 < rms(range .- sf(taken; idxs = mf.scene.gap).u) < 0.06
+
+    held = 0.005:0.01:29.995
+    active = sf(held; idxs = mf.tracker.lidar_k1).u .> 0
+    # A coincident filter tick can read the sample on that tick or the next. Check
+    # one correction per sensor period without pinning clock callback ordering.
+    @test all(==(1), sum(reshape(active, 10, :); dims = 1))
+    @test all(iszero, sd(held; idxs = md.tracker.lidar_k1).u)
+    for output in (:gap, :gap_rate, :p11, :radar_k1, :rate_k2, :camera_k1)
+        a = sb(held; idxs = getproperty(mb.tracker, output)).u
+        b = sd(held; idxs = getproperty(md.tracker, output)).u
+        @test maximum(abs.(a .- b)) < 1e-9
+    end
+end

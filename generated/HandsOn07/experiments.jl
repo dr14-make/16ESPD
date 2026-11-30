@@ -10,6 +10,7 @@ end
 
 
 include("RadarCameraDropoutTracking_experiment.jl")
+include("RadarCameraLidarTracking_experiment.jl")
 include("RadarCameraRangeRateTracking_experiment.jl")
 include("RadarCameraTracking_experiment.jl")
 include("RadarScene_experiment.jl")

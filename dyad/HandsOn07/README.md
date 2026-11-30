@@ -58,4 +58,16 @@ Plot `sqrt(tracker.p11)` and `tracker.camera_k1`. Use the step-3 tracker: radar 
 updates it during the dropout, but radar Doppler is left out so the missing camera updates are
 visible in the uncertainty trace.
 
+## 6: lidar fusion (optional)
+
+| Reference | Checkpoints (2–30 s) |
+| --- | --- |
+| `VehicleSystemsComponents.HandsOn07.RadarCameraLidarTracking`, analysis `RadarCameraLidarTrackingTransient` | Gap RMS drops from **0.0404 m** in step 4 to **0.0212 m** with lidar. Gap-rate RMS stays near **0.0942 m/s**. Mean lidar gap gain is **0.143** on lidar update ticks. |
+
+Replace the step-4 tracker with `RadarCameraLidarTracker`, keeping the radar and camera wires.
+Connect `scene.gap` to `lidar.target_range`, then connect `lidar.range`, `lidar.sample_time` and
+`lidar.valid` to the tracker's `lidar_range`, `lidar_sample_time` and `lidar_valid`. Plot
+`tracker.lidar_k1` on its update ticks. Set the lidar's `drop_stop` past the end of the run
+(with `drop_start = 0`) to compare against step 4 without removing the lidar wiring.
+
 Run the `handson07` and `lecture07` test groups after compiling to check the tracking checkpoints.

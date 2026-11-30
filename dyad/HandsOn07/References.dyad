@@ -181,3 +181,55 @@ analysis RadarCameraDropoutTrackingTransient
   extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
   model = RadarCameraDropoutTracking()
 end
+
+"""
+Step 6 reference: wire a 10 Hz lidar into the step-4 filter chain. Compare gap and gap-rate
+errors with step 4 and plot the lidar gain on its update ticks.
+"""
+component RadarCameraLidarTracking
+  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Lecture7.CameraSensor() {^camera}
+  lidar = VehicleSystemsComponents.Lecture7.LidarSensor() {^lidar}
+  tracker = VehicleSystemsComponents.Lecture7.RadarCameraLidarTracker() {^tracker}
+relations
+  connect(scene.gap, radar.target_range, camera.target_range, lidar.target_range) {^w_radar_target_range}
+  connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
+  connect(radar.range, tracker.range) {^w_tracker_range}
+  connect(radar.range_rate, tracker.range_rate) {^w_tracker_range_rate}
+  connect(radar.sample_time, tracker.sample_time) {^w_tracker_sample_time}
+  connect(radar.valid, tracker.valid) {^w_tracker_valid}
+  connect(camera.pixel_row, tracker.pixel_row) {^w_tracker_pixel_row}
+  connect(camera.sample_time, tracker.camera_sample_time) {^w_tracker_camera_sample_time}
+  connect(camera.valid, tracker.camera_valid) {^w_tracker_camera_valid}
+  connect(lidar.range, tracker.lidar_range) {^w_tracker_lidar_range}
+  connect(lidar.sample_time, tracker.lidar_sample_time) {^w_tracker_lidar_sample_time}
+  connect(lidar.valid, tracker.lidar_valid) {^w_tracker_lidar_valid}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraLidarTracker.svg"}},
+  "_links": {
+    "scene": {"Dyad":{"placement":{"diagram":{"x1":60,"x2":260,"y1":100,"y2":300}}}},
+    "radar": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":580,"y1":100,"y2":300}}}},
+    "camera": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":560,"y1":400,"y2":580}}}},
+    "lidar": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":560,"y1":690,"y2":870}}}},
+    "tracker": {"Dyad":{"placement":{"diagram":{"x1":670,"x2":1000,"y1":65,"y2":945}}}},
+    "w_radar_target_range": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[],"E":-2},{"S":-2,"M":[],"E":3},{"S":-2,"M":[{"x":320,"y":780}],"E":4}],"junctions":[{"x":320,"y":160},{"x":320,"y":454}]}},
+    "w_radar_target_range_rate": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_tracker_range": {"Dyad":{"edges":[{"S":1,"M":[{"x":655,"y":130},{"x":655,"y":232.2}],"E":2}]}},
+    "w_tracker_range_rate": {"Dyad":{"edges":[{"S":1,"M":[{"x":635,"y":176},{"x":635,"y":285.0}],"E":2}]}},
+    "w_tracker_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":615,"y":222},{"x":615,"y":337.8}],"E":2}]}},
+    "w_tracker_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":595,"y":268},{"x":595,"y":390.6}],"E":2}]}},
+    "w_tracker_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":655,"y":436},{"x":655,"y":469.8}],"E":2}]}},
+    "w_tracker_camera_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":625,"y":490},{"x":625,"y":522.6}],"E":2}]}},
+    "w_tracker_camera_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":600,"y":544},{"x":600,"y":575.4}],"E":2}]}},
+    "w_tracker_lidar_range": {"Dyad":{"edges":[{"S":1,"M":[{"x":600,"y":726},{"x":600,"y":663.4}],"E":2}]}},
+    "w_tracker_lidar_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":625,"y":780},{"x":625,"y":716.2}],"E":2}]}},
+    "w_tracker_lidar_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":655,"y":834},{"x":655,"y":769.0}],"E":2}]}}
+  }
+}
+end
+
+analysis RadarCameraLidarTrackingTransient
+  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+  model = RadarCameraLidarTracking()
+end
