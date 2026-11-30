@@ -46,43 +46,71 @@ Reference: `CameraScene`, analysis `CameraSceneTransient`, with `Lecture7.Camera
 
 ## 3: camera range update
 
-| Reference | Checkpoints (2–30 s) |
-| --- | --- |
-| `VehicleSystemsComponents.HandsOn07.RadarCameraTracking`, analysis `RadarCameraTrackingTransient` | Fused gap RMS **0.183 m** overall; **0.073 m** below 20 m vs **0.225 m** radar-only. Camera gap gain is about **0.32** near 10 m, **0.14** near 20 m, and averages **0.005** above 40 m. Mean gains cross near **23 m**. |
+Open [`Step3RadarCameraTracking.dyad`](Step3RadarCameraTracking.dyad) and run
+`Step3RadarCameraTrackingTransient`. The radar already feeds `RadarCameraTracker`; the scene
+feeds both sensors. The camera is `Lecture7.CameraSensor`, so you can continue without finishing
+step 2. Delete the `placeholder` block and its connection, then add:
 
-Plot `tracker.camera_k1` and `tracker.radar_k1` against `scene.gap`. Compare each sensor's gain
-on its own update ticks, not the zeros between samples.
+```dyad
+connect(camera.pixel_row, tracker.pixel_row)
+connect(camera.sample_time, tracker.camera_sample_time)
+connect(camera.valid, tracker.camera_valid)
+```
+
+Compare with `RadarTrackingTransient`, which uses `RadarTracker` alone. Plot `tracker.camera_k1`
+and `tracker.radar_k1` against `scene.gap`, using each gain's own update ticks rather than the
+zeros between samples.
+
+**Reference:** `RadarCameraTracking` (`RadarCameraTrackingTransient`). Fused gap RMS is
+**0.183 m** overall and **0.073 m** below 20 m, vs **0.225 m** below 20 m for radar alone. Mean
+camera gap gain is about **0.32** at 10–11 m, **0.14** at 20–21 m, and **0.005** above 40 m.
+The mean camera and radar gains cross near **23 m** (compare adjacent 1 m gap bins).
 
 ## 4: radar range-rate update
 
-| Reference | Checkpoints (2–30 s) |
-| --- | --- |
-| `VehicleSystemsComponents.HandsOn07.RadarCameraRangeRateTracking`, analysis `RadarCameraRangeRateTrackingTransient` | With Doppler, mean camera gap gain from 10 to 20 m drops from **0.257** to **0.042** (6.2× lower, on camera update ticks). Gap RMS drops from **0.183 m** to **0.040 m** and gap-rate RMS from **0.586 m/s** to **0.094 m/s**. |
+Open [`Step4RadarCameraRangeRateTracking.dyad`](Step4RadarCameraRangeRateTracking.dyad) and run
+`Step4RadarCameraRangeRateTrackingTransient`. The starter has already swapped in
+`RadarCameraRangeRateTracker` and kept the step-3 wires. Delete the `placeholder` block and its
+connection, then add `connect(radar.range_rate, tracker.range_rate)`. The placeholder sends
+zero, which the tracker treats as a measurement. Compare with step 3, not the unedited
+step-4 starter, to see the effect of adding Doppler.
 
-Plot `tracker.camera_k1` against `scene.gap` for both steps. Plot `tracker.rate_k2` on radar
-update ticks to see how much weight the filter gives Doppler, which measures gap rate directly.
+**Reference:** `RadarCameraRangeRateTracking` (`RadarCameraRangeRateTrackingTransient`). On
+camera update ticks at gaps from 10 to 20 m, mean camera gap gain drops from **0.257** to
+**0.042** (about **6.2×** lower). Gap RMS drops from **0.183 m** to **0.040 m** and gap-rate RMS
+from **0.586 m/s** to **0.094 m/s**. Plot `tracker.camera_k1` against `scene.gap` for both steps;
+plot `tracker.rate_k2` on radar update ticks to see how much weight the filter gives Doppler.
 
 ## 5: camera dropout
 
-| Reference | Checkpoints |
-| --- | --- |
-| `VehicleSystemsComponents.HandsOn07.RadarCameraDropoutTracking`, analysis `RadarCameraDropoutTrackingTransient` | Camera gain is zero during **[12.0, 14.5) s** (true gap **10–13 m**). Gap σ rises from **0.071 m** just before the dropout to **0.201 m** just before it ends, then falls to **0.073 m** at the 16.50 s filter tick. Gap RMS during the window is **0.193 m** vs **0.041 m** in step 3. |
+Open [`Step5RadarCameraDropoutTracking.dyad`](Step5RadarCameraDropoutTracking.dyad). All wires
+are in place. On `camera`, set `drop_start = 12.0` and `drop_stop = 14.5`. Run
+`Step5RadarCameraDropoutTrackingTransient` and plot `sqrt(tracker.p11)` and `tracker.camera_k1`
+against time. This uses the step-3 tracker: radar range still updates it during the dropout, but
+Doppler is left out so the missing camera updates are visible in the uncertainty trace.
 
-Plot `sqrt(tracker.p11)` and `tracker.camera_k1`. Use the step-3 tracker: radar range still
-updates it during the dropout, but radar Doppler is left out so the missing camera updates are
-visible in the uncertainty trace.
+**Reference:** `RadarCameraDropoutTracking` (`RadarCameraDropoutTrackingTransient`). Camera gain
+is zero during **[12.0, 14.5) s**, when the true gap is about **10–13 m**. Gap σ rises from
+**0.071 m** just before dropout to **0.201 m** just before it ends, then falls to **0.073 m** at
+the **16.50 s** filter tick. Gap RMS during the window is **0.193 m** vs **0.041 m** in step 3.
 
 ## 6a: lidar fusion (optional)
 
-| Reference | Checkpoints (2–30 s) |
-| --- | --- |
-| `VehicleSystemsComponents.HandsOn07.RadarCameraLidarTracking`, analysis `RadarCameraLidarTrackingTransient` | Gap RMS drops from **0.0404 m** in step 4 to **0.0212 m** with lidar. Gap-rate RMS stays near **0.0942 m/s**. Mean lidar gap gain is **0.143** on lidar update ticks. |
+Open [`Step6aRadarCameraLidarTracking.dyad`](Step6aRadarCameraLidarTracking.dyad) and run
+`Step6aRadarCameraLidarTrackingTransient`. The `LidarSensor` is placed but unwired; radar and
+camera already feed `RadarCameraLidarTracker`. Delete the `placeholder` block and its connection,
+and remove `lidar.target_range = 0.0`. Then wire `scene.gap` to `lidar.target_range` (add the port
+to the existing `connect(scene.gap, ...)` if editing the source) and add:
 
-Replace the step-4 tracker with `RadarCameraLidarTracker`, keeping the radar and camera wires.
-Connect `scene.gap` to `lidar.target_range`, then connect `lidar.range`, `lidar.sample_time` and
-`lidar.valid` to the tracker's `lidar_range`, `lidar_sample_time` and `lidar_valid`. Plot
-`tracker.lidar_k1` on its update ticks. Set the lidar's `drop_stop` past the end of the run
-(with `drop_start = 0`) to compare against step 4 without removing the lidar wiring.
+```dyad
+connect(lidar.range, tracker.lidar_range)
+connect(lidar.sample_time, tracker.lidar_sample_time)
+connect(lidar.valid, tracker.lidar_valid)
+```
+
+**Reference:** `RadarCameraLidarTracking` (`RadarCameraLidarTrackingTransient`). Gap RMS drops
+from **0.0404 m** in step 4 to **0.0212 m** with lidar. Gap-rate RMS stays near **0.0942 m/s**.
+Plot `tracker.lidar_k1`: its mean on lidar update ticks is **0.143**.
 
 ## 6b: write the filter (optional)
 
