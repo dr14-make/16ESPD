@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    CameraCore(; name, f, h, drop_start, drop_stop, __overrides)
 
-Clocked flat-ground projection and camera sample stamping.
+Clocked flat-ground projection, range recovery and camera sample stamping.
 
 ## Parameters:
 
@@ -24,6 +24,7 @@ Clocked flat-ground projection and camera sample stamping.
  * `pixel_noise` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `time_in` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `pixel_row` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `range` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `sample_time` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `valid` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
@@ -84,6 +85,7 @@ Clocked flat-ground projection and camera sample stamping.
   append!(__vars, @variables (pixel_noise(t)::Real), [input = true])
   append!(__vars, @variables (time_in(t)::Real), [input = true])
   append!(__vars, @variables (pixel_row(t)::Real), [output = true])
+  append!(__vars, @variables (range(t)::Real), [output = true])
   append!(__vars, @variables (sample_time(t)::Real), [output = true])
   append!(__vars, @variables (valid(t)::Real), [output = true])
 
@@ -108,6 +110,7 @@ Clocked flat-ground projection and camera sample stamping.
 
   ### Equations
   push!(__eqs, pixel_row ~ f * h / max(target_range, 0.1) + pixel_noise)
+  push!(__eqs, range ~ f * h / max(pixel_row, 1.0))
   push!(__eqs, sample_time ~ time_in)
   push!(__eqs, valid ~ ifelse((time_in >= drop_start) & (time_in < drop_stop), 0.0, 1.0))
 

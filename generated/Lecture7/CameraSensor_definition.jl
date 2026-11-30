@@ -26,6 +26,7 @@ on flat ground, with seeded Gaussian noise. `valid` drops to zero in `[drop_star
 
  * `target_range` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `pixel_row` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `range` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `sample_time` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `valid` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
@@ -93,6 +94,7 @@ on flat ground, with seeded Gaussian noise. `valid` drops to zero in `[drop_star
   ### Final Path Parameters
   append!(__vars, @variables (target_range(t)::Real), [input = true])
   append!(__vars, @variables (pixel_row(t)::Real), [output = true])
+  append!(__vars, @variables (range(t)::Real), [output = true])
   append!(__vars, @variables (sample_time(t)::Real), [output = true])
   append!(__vars, @variables (valid(t)::Real), [output = true])
 
@@ -144,6 +146,7 @@ on flat ground, with seeded Gaussian noise. `valid` drops to zero in `[drop_star
   push!(__eqs, connect(time_sampler.y, core.time_in, time_clock.y))
   push!(__eqs, connect(pixel_noise.y, core.pixel_noise))
   push!(__eqs, connect(core.pixel_row, pixel_row))
+  push!(__eqs, connect(core.range, range))
   push!(__eqs, connect(core.sample_time, sample_time))
   push!(__eqs, connect(core.valid, valid))
 

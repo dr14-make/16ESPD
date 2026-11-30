@@ -1,10 +1,11 @@
-"""Clocked flat-ground projection and camera sample stamping."""
+"""Clocked flat-ground projection, range recovery and camera sample stamping."""
 component CameraCore@[input clk extends Discrete]
   target_range = RealInput@[clk]() {^target_range}
   pixel_noise = RealInput@[clk]() {^pixel_noise}
   "Sampled simulation time"
   time_in = RealInput@[clk]() {^time_in}
   pixel_row = RealOutput@[clk]() {^pixel_row}
+  range = RealOutput@[clk]() {^range}
   sample_time = RealOutput@[clk]() {^sample_time}
   valid = RealOutput@[clk]() {^valid}
   parameter f::Real = 1100.0
@@ -13,15 +14,17 @@ component CameraCore@[input clk extends Discrete]
   parameter drop_stop::Time = 0.0
 relations
   pixel_row@clk = f * h / max(target_range@clk, 0.1) + pixel_noise@clk
+  range@clk = f * h / max(pixel_row@clk, 1.0)
   sample_time@clk = time_in@clk
   valid@clk = ifelse(time_in@clk >= drop_start and time_in@clk < drop_stop, 0.0, 1.0)
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraCore.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraCore.svg"}, "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]},
   "_links": {
     "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 225, "y2": 275}}}},
     "time_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 725, "y2": 775}}}},
     "pixel_noise": {"Dyad": {"placement": {"icon": {"rot": 270, "x1": 150, "x2": 250, "y1": 975, "y2": 1025}}}},
     "pixel_row": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 225, "y2": 275}}}},
+    "range": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 350, "y2": 400}}}},
     "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 475, "y2": 525}}}},
     "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 725, "y2": 775}}}}
   }
@@ -37,6 +40,8 @@ component CameraSensor
   target_range = RealInput() {^target_range}
   "Measured row relative to the horizon, positive downward (pixels)"
   pixel_row = RealOutput() {^pixel_row}
+  "Range recovered from the noisy pixel row (metres)"
+  range = RealOutput() {^range}
   "Time the sample was taken"
   sample_time = RealOutput() {^sample_time}
   "1 for a usable sample, 0 inside the dropout window"
@@ -70,15 +75,17 @@ relations
   connect(time_sampler.y, core.time_in, time_clock.y) {^w_sample_time}
   connect(pixel_noise.y, core.pixel_noise) {^w_noise}
   connect(core.pixel_row, pixel_row) {^w_pixel}
+  connect(core.range, range) {^w_recovered_range}
   connect(core.sample_time, sample_time) {^w_stamp}
   connect(core.valid, valid) {^w_valid}
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraSensor.svg"}},
   "_links": {
     "target_range": {"Dyad": {"placement": {"diagram": {"x1": -30, "x2": 30, "y1": 370, "y2": 430}, "icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}}}},
-    "pixel_row": {"Dyad": {"placement": {"diagram": {"x1": 970, "x2": 1030, "y1": 370, "y2": 430}, "icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}}}},
-    "sample_time": {"Dyad": {"placement": {"diagram": {"x1": 970, "x2": 1030, "y1": 470, "y2": 530}, "icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
-    "valid": {"Dyad": {"placement": {"diagram": {"x1": 970, "x2": 1030, "y1": 570, "y2": 630}, "icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}}}},
+    "pixel_row": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 380, "y2": 420}, "icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}}}},
+    "range": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 430, "y2": 470}, "icon": {"x1": 950, "x2": 1050, "y1": 300, "y2": 400}}}},
+    "sample_time": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 480, "y2": 520}, "icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
+    "valid": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 580, "y2": 620}, "icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}}}},
     "sim_time": {"Dyad": {"placement": {"diagram": {"x1": 80, "x2": 160, "y1": 560, "y2": 640}}}},
     "range_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 360, "y2": 440}}}},
     "time_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 560, "y2": 640}}}},
@@ -93,6 +100,7 @@ metadata {
     "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 420, "y": 156}], "E": 3}], "junctions": [{"x": 420, "y": 600}]}},
     "w_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 660, "y": 820}], "E": 2}]}},
     "w_pixel": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_recovered_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
     "w_stamp": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
     "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
   }

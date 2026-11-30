@@ -5,9 +5,9 @@
 
 
 @doc Markdown.doc"""
-   Step2Tracker(; name, period, q, sigma_r, gap0, __overrides)
+   Step6Tracker(; name, period, q, sigma_r, gap0, __overrides)
 
-Hands-on 07 step 2: the tracker around your predict and update, wired as
+Hands-on 07 step 6b: the tracker around your predict and update, wired as
 `Lecture7.RadarTracker`: radar samples cross to the 100 Hz filter clock through `Latest`
 blocks, and the estimate is held between ticks.
 
@@ -29,12 +29,12 @@ blocks, and the estimate is held between ticks.
  * `gap_rate` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `p11` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function Step2Tracker(; name = nothing, var"period"=0.01, var"q"=Float64(1.0), var"sigma_r"=0.4, var"gap0"=Float64(60.0), __overrides = Dict{String, Any}())
+@component function Step6Tracker(; name = nothing, var"period"=0.01, var"q"=Float64(1.0), var"sigma_r"=0.4, var"gap0"=Float64(60.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
   
-    @named model = Step2Tracker()
+    @named model = Step6Tracker()
   """))
 
   __overrides = Dict{String, Any}(__overrides)
@@ -106,12 +106,12 @@ blocks, and the estimate is held between ticks.
   # Subcomponent latest_valid of type DiscreteComponents.Latest
   latest_valid_overrides = __pop_subcomponent_overrides!(__overrides, "latest_valid")
   push!(__systems, @named latest_valid = DiscreteComponents.Latest(; init=Float64(0.0), __overrides = latest_valid_overrides))
-  # Subcomponent predict of type VehicleSystemsComponents.HandsOn07.Step2Predict
+  # Subcomponent predict of type VehicleSystemsComponents.HandsOn07.Step6Predict
   predict_overrides = __pop_subcomponent_overrides!(__overrides, "predict")
-  push!(__systems, @named predict = VehicleSystemsComponents.HandsOn07.Step2Predict(; q=q, gap0=gap0, __overrides = predict_overrides))
-  # Subcomponent radar_update of type VehicleSystemsComponents.HandsOn07.Step2RangeUpdate
+  push!(__systems, @named predict = VehicleSystemsComponents.HandsOn07.Step6Predict(; q=q, gap0=gap0, __overrides = predict_overrides))
+  # Subcomponent radar_update of type VehicleSystemsComponents.HandsOn07.Step6RangeUpdate
   radar_update_overrides = __pop_subcomponent_overrides!(__overrides, "radar_update")
-  push!(__systems, @named radar_update = VehicleSystemsComponents.HandsOn07.Step2RangeUpdate(; sigma=sigma_r, __overrides = radar_update_overrides))
+  push!(__systems, @named radar_update = VehicleSystemsComponents.HandsOn07.Step6RangeUpdate(; sigma=sigma_r, __overrides = radar_update_overrides))
   # Subcomponent hold_gap of type DiscreteComponents.ZeroOrderHold
   hold_gap_overrides = __pop_subcomponent_overrides!(__overrides, "hold_gap")
   push!(__systems, @named hold_gap = DiscreteComponents.ZeroOrderHold(; initial_condition=gap0, __overrides = hold_gap_overrides))
@@ -156,4 +156,4 @@ blocks, and the estimate is held between ticks.
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)
 end
-export Step2Tracker
+export Step6Tracker

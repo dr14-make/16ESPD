@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    RadarTracking(; name, __overrides)
 
-Step 2 reference: the radar feeding the Kalman tracker. Plot `tracker.gap` and `radar.range`
+Step 6b reference: the radar feeding the Kalman tracker. Plot `tracker.gap` and `radar.range`
 against `scene.gap`.
 """
 @component function RadarTracking(; name = nothing, __overrides = Dict{String, Any}())

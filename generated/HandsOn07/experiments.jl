@@ -9,6 +9,7 @@ if isfile(joinpath((@__DIR__) |> Base.dirname |> Base.dirname, "dyad", "HandsOn0
 end
 
 
+include("CameraScene_experiment.jl")
 include("RadarCameraDropoutTracking_experiment.jl")
 include("RadarCameraLidarTracking_experiment.jl")
 include("RadarCameraRangeRateTracking_experiment.jl")
@@ -16,7 +17,10 @@ include("RadarCameraTracking_experiment.jl")
 include("RadarScene_experiment.jl")
 include("RadarTracking_experiment.jl")
 include("Step1RadarScene_experiment.jl")
-include("Step2Predict_experiment.jl")
-include("Step2RadarTracking_experiment.jl")
-include("Step2RangeUpdate_experiment.jl")
-include("Step2Tracker_experiment.jl")
+include("Step2CameraCore_experiment.jl")
+include("Step2CameraScene_experiment.jl")
+include("Step2Camera_experiment.jl")
+include("Step6Predict_experiment.jl")
+include("Step6RangeUpdate_experiment.jl")
+include("Step6Tracker_experiment.jl")
+include("Step6WriteFilter_experiment.jl")

@@ -21,8 +21,33 @@ analysis RadarSceneTransient
   model = RadarScene()
 end
 
+"""Step 2 reference: camera and radar range on the same lead-car scene."""
+component CameraScene
+  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Lecture7.CameraSensor() {^camera}
+relations
+  connect(scene.gap, radar.target_range, camera.target_range) {^gap_wire}
+  connect(scene.gap_rate, radar.target_range_rate) {^rate_wire}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraSensor.svg"}},
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 100, "x2": 300, "y1": 500, "y2": 700}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 500, "y2": 700}}}},
+    "camera": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 160, "y2": 360}}}},
+    "gap_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 400, "y": 220}], "E": 3}], "junctions": [{"x": 400, "y": 560}]}},
+    "rate_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
+  }
+}
+end
+
+analysis CameraSceneTransient
+  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+  model = CameraScene()
+end
+
 """
-Step 2 reference: the radar feeding the Kalman tracker. Plot `tracker.gap` and `radar.range`
+Step 6b reference: the radar feeding the Kalman tracker. Plot `tracker.gap` and `radar.range`
 against `scene.gap`.
 """
 component RadarTracking

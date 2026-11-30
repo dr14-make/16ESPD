@@ -16,6 +16,7 @@ end
 
 
 @testset "`VehicleSystemsComponents.HandsOn07`" begin
+include("CameraScene_test.jl")
 include("RadarCameraDropoutTracking_test.jl")
 include("RadarCameraLidarTracking_test.jl")
 include("RadarCameraRangeRateTracking_test.jl")
@@ -23,8 +24,11 @@ include("RadarCameraTracking_test.jl")
 include("RadarScene_test.jl")
 include("RadarTracking_test.jl")
 include("Step1RadarScene_test.jl")
-include("Step2Predict_test.jl")
-include("Step2RadarTracking_test.jl")
-include("Step2RangeUpdate_test.jl")
-include("Step2Tracker_test.jl")
+include("Step2CameraCore_test.jl")
+include("Step2CameraScene_test.jl")
+include("Step2Camera_test.jl")
+include("Step6Predict_test.jl")
+include("Step6RangeUpdate_test.jl")
+include("Step6Tracker_test.jl")
+include("Step6WriteFilter_test.jl")
 end

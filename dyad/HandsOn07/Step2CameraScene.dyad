@@ -1,0 +1,136 @@
+"""Step 2 camera core: replace the two placeholder equations in `relations`."""
+component Step2CameraCore@[input clk extends Discrete]
+  target_range = RealInput@[clk]() {^target_range}
+  pixel_noise = RealInput@[clk]() {^pixel_noise}
+  "Sampled simulation time"
+  time_in = RealInput@[clk]() {^time_in}
+  pixel_row = RealOutput@[clk]() {^pixel_row}
+  range = RealOutput@[clk]() {^range}
+  sample_time = RealOutput@[clk]() {^sample_time}
+  valid = RealOutput@[clk]() {^valid}
+  parameter f::Real = 1100.0
+  parameter h::Length = 1.22
+  parameter drop_start::Time = 0.0
+  parameter drop_stop::Time = 0.0
+relations
+  # Keep both placeholders tied to the sampled gap so clock inference can place them.
+  # TODO: project the sampled gap onto the image and add the sampled pixel noise.
+  pixel_row@clk = ifelse(target_range@clk > 0.0, pixel_noise@clk, 0.0)
+  # TODO: recover range from the noisy pixel row.
+  range@clk = max(-target_range@clk, 0.0)
+  sample_time@clk = time_in@clk
+  valid@clk = ifelse(time_in@clk >= drop_start and time_in@clk < drop_stop, 0.0, 1.0)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraCore.svg"}, "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]},
+  "_links": {
+    "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 225, "y2": 275}}}},
+    "time_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 725, "y2": 775}}}},
+    "pixel_noise": {"Dyad": {"placement": {"icon": {"rot": 270, "x1": 150, "x2": 250, "y1": 975, "y2": 1025}}}},
+    "pixel_row": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 225, "y2": 275}}}},
+    "range": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 350, "y2": 400}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 475, "y2": 525}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 725, "y2": 775}}}}
+  }
+}
+end
+
+"""
+Step 2 starter camera on its own clock. `pixel_row` is the lead car's contact point below the horizon
+on flat ground, with seeded Gaussian noise. `valid` drops to zero in `[drop_start, drop_stop)`.
+"""
+component Step2Camera
+  "Actual gap to the lead car"
+  target_range = RealInput() {^target_range}
+  "Measured row relative to the horizon, positive downward (pixels)"
+  pixel_row = RealOutput() {^pixel_row}
+  "Range recovered from the noisy pixel row (metres)"
+  range = RealOutput() {^range}
+  "Time the sample was taken"
+  sample_time = RealOutput() {^sample_time}
+  "1 for a usable sample, 0 inside the dropout window"
+  valid = RealOutput() {^valid}
+  "Sample period (30 Hz by default)"
+  structural parameter period::Time = 1.0 / 30.0
+  "Vertical focal length (pixels)"
+  parameter f::Real = 1100.0
+  "Camera height above the road"
+  parameter h::Length = 1.22
+  "Pixel noise standard deviation (pixels)"
+  parameter sigma_px::Real = 1.0
+  "Noise seed, distinct from both radar channels"
+  parameter seed::Integer = 3
+  "Start of the dropout window"
+  parameter drop_start::Time = 0.0
+  "End of the dropout window"
+  parameter drop_stop::Time = 0.0
+  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
+  range_sampler = DiscreteComponents.Sampler() {^range_sampler}
+  time_sampler = DiscreteComponents.Sampler() {^time_sampler}
+  time_clock = DiscreteComponents.ClockPropagator() {^time_clock}
+  sim_time = BlockComponents.Sources.ContinuousClock() {^sim_time}
+  pixel_noise = DiscreteComponents.NormalNoise(sigma = sigma_px, seed = seed) {^pixel_noise}
+  core = Step2CameraCore(f = f, h = h, drop_start = drop_start, drop_stop = drop_stop) {^core}
+relations
+  connect(target_range, range_sampler.u) {^w_range}
+  connect(sim_time.y, time_sampler.u) {^w_sim_time}
+  connect(range_sampler.y, core.target_range, clock.y) {^w_sample_range}
+  connect(clock.y, time_clock.u) {^w_clock}
+  connect(time_sampler.y, core.time_in, time_clock.y) {^w_sample_time}
+  connect(pixel_noise.y, core.pixel_noise) {^w_noise}
+  connect(core.pixel_row, pixel_row) {^w_pixel}
+  connect(core.range, range) {^w_recovered_range}
+  connect(core.sample_time, sample_time) {^w_stamp}
+  connect(core.valid, valid) {^w_valid}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraSensor.svg"}},
+  "_links": {
+    "target_range": {"Dyad": {"placement": {"diagram": {"x1": -30, "x2": 30, "y1": 370, "y2": 430}, "icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}}}},
+    "pixel_row": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 380, "y2": 420}, "icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}}}},
+    "range": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 430, "y2": 470}, "icon": {"x1": 950, "x2": 1050, "y1": 300, "y2": 400}}}},
+    "sample_time": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 480, "y2": 520}, "icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
+    "valid": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 580, "y2": 620}, "icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}}}},
+    "sim_time": {"Dyad": {"placement": {"diagram": {"x1": 80, "x2": 160, "y1": 560, "y2": 640}}}},
+    "range_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 360, "y2": 440}}}},
+    "time_sampler": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 280, "y1": 560, "y2": 640}}}},
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 320, "x2": 400, "y1": 140, "y2": 220}}}},
+    "time_clock": {"Dyad": {"placement": {"diagram": {"x1": 450, "x2": 530, "y1": 88, "y2": 168}}}},
+    "core": {"Dyad": {"placement": {"diagram": {"x1": 620, "x2": 820, "y1": 300, "y2": 700}}}},
+    "pixel_noise": {"Dyad": {"placement": {"diagram": {"x1": 480, "x2": 560, "y1": 780, "y2": 860}}}},
+    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sim_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 300, "y": 180}], "E": 3}], "junctions": [{"x": 300, "y": 400}]}},
+    "w_clock": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 300, "y": 180}, {"x": 300, "y": 100}], "E": 2}]}},
+    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 420, "y": 156}], "E": 3}], "junctions": [{"x": 420, "y": 600}]}},
+    "w_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 660, "y": 820}], "E": 2}]}},
+    "w_pixel": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_recovered_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_stamp": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
+  }
+}
+end
+
+"""Step 2 starter: compare camera and radar range against the true lead-car gap."""
+component Step2CameraScene
+  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+  camera = Step2Camera() {^camera}
+relations
+  connect(scene.gap, radar.target_range, camera.target_range) {^gap_wire}
+  connect(scene.gap_rate, radar.target_range_rate) {^rate_wire}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraSensor.svg"}},
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 100, "x2": 300, "y1": 500, "y2": 700}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 500, "y2": 700}}}},
+    "camera": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 160, "y2": 360}}}},
+    "gap_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 400, "y": 220}], "E": 3}], "junctions": [{"x": 400, "y": 560}]}},
+    "rate_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
+  }
+}
+end
+
+analysis Step2CameraSceneTransient
+  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+  model = Step2CameraScene()
+end

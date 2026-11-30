@@ -5,17 +5,16 @@
 
 
 @doc Markdown.doc"""
-   Step2RadarTracking(; name, __overrides)
+   Step2CameraScene(; name, __overrides)
 
-Hands-on 07 step 2 starter: the scene and the radar feeding your tracker. Until you write the
-predict and the update, `tracker.gap` is the last radar sample, held.
+Step 2 starter: compare camera and radar range against the true lead-car gap.
 """
-@component function Step2RadarTracking(; name = nothing, __overrides = Dict{String, Any}())
+@component function Step2CameraScene(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
   
-    @named model = Step2RadarTracking()
+    @named model = Step2CameraScene()
   """))
 
   __overrides = Dict{String, Any}(__overrides)
@@ -60,9 +59,9 @@ predict and the update, `tracker.gap` is the last radar sample, held.
   # Subcomponent radar of type VehicleSystemsComponents.Lecture7.RadarSensor
   radar_overrides = __pop_subcomponent_overrides!(__overrides, "radar")
   push!(__systems, @named radar = VehicleSystemsComponents.Lecture7.RadarSensor(; __overrides = radar_overrides))
-  # Subcomponent tracker of type VehicleSystemsComponents.HandsOn07.Step2Tracker
-  tracker_overrides = __pop_subcomponent_overrides!(__overrides, "tracker")
-  push!(__systems, @named tracker = VehicleSystemsComponents.HandsOn07.Step2Tracker(; __overrides = tracker_overrides))
+  # Subcomponent camera of type VehicleSystemsComponents.HandsOn07.Step2Camera
+  camera_overrides = __pop_subcomponent_overrides!(__overrides, "camera")
+  push!(__systems, @named camera = VehicleSystemsComponents.HandsOn07.Step2Camera(; __overrides = camera_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -75,13 +74,10 @@ predict and the update, `tracker.gap` is the last radar sample, held.
   __assertions = []
 
   ### Equations
-  push!(__eqs, connect(scene.gap, radar.target_range))
+  push!(__eqs, connect(scene.gap, radar.target_range, camera.target_range))
   push!(__eqs, connect(scene.gap_rate, radar.target_range_rate))
-  push!(__eqs, connect(radar.range, tracker.range))
-  push!(__eqs, connect(radar.sample_time, tracker.sample_time))
-  push!(__eqs, connect(radar.valid, tracker.valid))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)
 end
-export Step2RadarTracking
+export Step2CameraScene

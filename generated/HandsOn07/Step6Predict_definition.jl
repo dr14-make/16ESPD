@@ -5,19 +5,21 @@
 
 
 @doc Markdown.doc"""
-   Step2RangeUpdate(; name, sigma, k1_fixed, k2_fixed, __overrides)
+   Step6Predict(; name, Ts, q, gap0, rate0, p11_0, p22_0, __overrides)
 
-Hands-on 07 step 2: the radar range update to write. As shipped its gains are fixed numbers,
-`k1_fixed = 1` and `k2_fixed = 0`: the gap jumps to each fresh radar sample. Replace them with
-the Kalman gains. The gate `s` is given: 1 on a tick with a fresh, valid radar sample, else 0.
+Hands-on 07 step 6b: the predict step to write. As shipped it only holds the previous estimate.
+Replace the five equations marked below with the constant-rate predict and its covariance.
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
-| `sigma`         | Measurement noise, one standard deviation                         | m  |   0.4 |
-| `k1_fixed`         | Fixed gap gain, in place of the Kalman gain k1                         | --  |   1.0 |
-| `k2_fixed`         | Fixed rate gain [1/s], in place of the Kalman gain k2                         | --  |   0.0 |
+| `Ts`         | Filter tick, taken from the clock                         | --  |   SampleTime() |
+| `q`         | Process-noise intensity                         | --  |   1.0 |
+| `gap0`         | Gap estimate before the first tick                         | m  |   60.0 |
+| `rate0`         | Gap-rate estimate before the first tick                         | m/s  |   0.0 |
+| `p11_0`         | Gap variance before the first tick                         | --  |   100.0 |
+| `p22_0`         | Gap-rate variance before the first tick                         | --  |   25.0 |
 
 ## Connectors
 
@@ -26,27 +28,18 @@ the Kalman gains. The gate `s` is given: 1 on a tick with a fresh, valid radar s
  * `p11_in` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `p12_in` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `p22_in` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
- * `z` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
- * `sample_time` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
- * `valid` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `gap` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `rate` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `p11` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `p12` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `p22` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
-
-## Variables
-
-| Name         | Description                         | Units  | 
-| ------------ | ----------------------------------- | ------ |
-| `s`         | 1 on a tick that applies a measurement, 0 otherwise                         | --  |
 """
-@component function Step2RangeUpdate(; name = nothing, var"sigma"=0.4, var"k1_fixed"=Float64(1.0), var"k2_fixed"=Float64(0.0), __overrides = Dict{String, Any}())
+@component function Step6Predict(; name = nothing, var"Ts"=SampleTime(), var"q"=Float64(1.0), var"gap0"=Float64(60.0), var"rate0"=Float64(0.0), var"p11_0"=Float64(100.0), var"p22_0"=Float64(25.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
   
-    @named model = Step2RangeUpdate()
+    @named model = Step6Predict()
   """))
 
   __overrides = Dict{String, Any}(__overrides)
@@ -60,9 +53,12 @@ the Kalman gains. The gate `s` is given: 1 on a tick with a fresh, valid radar s
   __bindings = Dict{Symbolics.SymbolicT, Symbolics.SymbolicT}()
 
   ### Keyword argument overrides
-  haskey(__overrides, "sigma") && (sigma = pop!(__overrides, "sigma"))
-  haskey(__overrides, "k1_fixed") && (k1_fixed = pop!(__overrides, "k1_fixed"))
-  haskey(__overrides, "k2_fixed") && (k2_fixed = pop!(__overrides, "k2_fixed"))
+  haskey(__overrides, "Ts") && (Ts = pop!(__overrides, "Ts"))
+  haskey(__overrides, "q") && (q = pop!(__overrides, "q"))
+  haskey(__overrides, "gap0") && (gap0 = pop!(__overrides, "gap0"))
+  haskey(__overrides, "rate0") && (rate0 = pop!(__overrides, "rate0"))
+  haskey(__overrides, "p11_0") && (p11_0 = pop!(__overrides, "p11_0"))
+  haskey(__overrides, "p22_0") && (p22_0 = pop!(__overrides, "p22_0"))
 
   ### Structural Parameters (functions)
 
@@ -77,15 +73,21 @@ the Kalman gains. The gate `s` is given: 1 on a tick with a fresh, valid radar s
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
-  __local__sigma = sigma
-  append!(__params, @parameters (sigma::Real), [description = "Measurement noise, one standard deviation"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, sigma, __local__sigma)
-  __local__k1_fixed = k1_fixed
-  append!(__params, @parameters (k1_fixed::Real), [description = "Fixed gap gain, in place of the Kalman gain k1"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, k1_fixed, __local__k1_fixed)
-  __local__k2_fixed = k2_fixed
-  append!(__params, @parameters (k2_fixed::Real), [description = "Fixed rate gain [1/s], in place of the Kalman gain k2"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, k2_fixed, __local__k2_fixed)
+  __local__q = q
+  append!(__params, @parameters (q::Real), [description = "Process-noise intensity"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, q, __local__q)
+  __local__gap0 = gap0
+  append!(__params, @parameters (gap0::Real), [description = "Gap estimate before the first tick"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, gap0, __local__gap0)
+  __local__rate0 = rate0
+  append!(__params, @parameters (rate0::Real), [description = "Gap-rate estimate before the first tick"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, rate0, __local__rate0)
+  __local__p11_0 = p11_0
+  append!(__params, @parameters (p11_0::Real), [description = "Gap variance before the first tick"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, p11_0, __local__p11_0)
+  __local__p22_0 = p22_0
+  append!(__params, @parameters (p22_0::Real), [description = "Gap-rate variance before the first tick"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, p22_0, __local__p22_0)
 
   ### Final Parameters (assignments)
 
@@ -95,9 +97,6 @@ the Kalman gains. The gate `s` is given: 1 on a tick with a fresh, valid radar s
   append!(__vars, @variables (p11_in(t)::Real), [input = true])
   append!(__vars, @variables (p12_in(t)::Real), [input = true])
   append!(__vars, @variables (p22_in(t)::Real), [input = true])
-  append!(__vars, @variables (z(t)::Real), [input = true])
-  append!(__vars, @variables (sample_time(t)::Real), [input = true])
-  append!(__vars, @variables (valid(t)::Real), [input = true])
   append!(__vars, @variables (gap(t)::Real), [output = true])
   append!(__vars, @variables (rate(t)::Real), [output = true])
   append!(__vars, @variables (p11(t)::Real), [output = true])
@@ -105,12 +104,8 @@ the Kalman gains. The gate `s` is given: 1 on a tick with a fresh, valid radar s
   append!(__vars, @variables (p22(t)::Real), [output = true])
 
   ### Variables (declarations)
-  append!(__vars, @variables (s(t)::Real), [description = "1 on a tick that applies a measurement, 0 otherwise"])
 
   ### Variables (assignments)
-  __ovr_s = pop!(__overrides, "s", nothing); isnothing(__ovr_s) || push!(__eqs, s ~ __ovr_s)
-  __ovr_s__initial = pop!(__overrides, "s.initial", nothing); isnothing(__ovr_s__initial) || (__initial_conditions[s] = __ovr_s__initial)
-  __ovr_s__guess = pop!(__overrides, "s.guess", nothing)
 
   ### Constants
   __constants = Any[]
@@ -121,23 +116,25 @@ the Kalman gains. The gate `s` is given: 1 on a tick with a fresh, valid radar s
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
-  isnothing(__ovr_s__guess) || (__guesses[s] = __ovr_s__guess)
 
   ### Initialization Equations
-  push!(__initialization_eqs, sample_time(ShiftIndex() -1) ~ -1.0)
+  push!(__initialization_eqs, gap_in(ShiftIndex() -1) ~ gap0)
+  push!(__initialization_eqs, rate_in(ShiftIndex() -1) ~ rate0)
+  push!(__initialization_eqs, p11_in(ShiftIndex() -1) ~ p11_0)
+  push!(__initialization_eqs, p12_in(ShiftIndex() -1) ~ 0.0)
+  push!(__initialization_eqs, p22_in(ShiftIndex() -1) ~ p22_0)
 
   ### Assertions
   __assertions = []
 
   ### Equations
-  push!(__eqs, s ~ ifelse(sample_time > sample_time(ShiftIndex() -1), valid, 0.0))
-  push!(__eqs, gap ~ gap_in + s * k1_fixed * (z - gap_in))
-  push!(__eqs, rate ~ rate_in + s * k2_fixed * (z - gap_in))
-  push!(__eqs, p11 ~ (1 - s * k1_fixed) * p11_in)
-  push!(__eqs, p12 ~ (1 - s * k1_fixed) * p12_in)
-  push!(__eqs, p22 ~ p22_in - s * k2_fixed * p12_in)
+  push!(__eqs, gap ~ gap_in(ShiftIndex() -1))
+  push!(__eqs, rate ~ rate_in(ShiftIndex() -1))
+  push!(__eqs, p11 ~ p11_in(ShiftIndex() -1))
+  push!(__eqs, p12 ~ p12_in(ShiftIndex() -1))
+  push!(__eqs, p22 ~ p22_in(ShiftIndex() -1))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)
 end
-export Step2RangeUpdate
+export Step6Predict

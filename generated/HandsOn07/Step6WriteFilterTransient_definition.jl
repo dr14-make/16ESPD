@@ -6,12 +6,12 @@
 
 using DyadInterface
 using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
-@component function Step2RadarTrackingTransient__System(; name = nothing, var"alg"=ODEAlg.Auto(), var"start"=0, var"stop"=30, var"abstol"=1e-8, var"reltol"=1e-8, var"saveat"=0, var"dtmax"=0, var"tstops"=[2, 8, 20, 24, 30], var"automatic_discontinuity_detection"=false, var"optimize"=OptimizationLevel.Aggressive(), var"progress"=true, var"respecialize"=false, var"specialization"=SpecializationLevel.Despecialize(), var"verbose"=DEVerbosity.Standard(), var"log_file"="", __overrides = Dict{String, Any}())
+@component function Step6WriteFilterTransient__System(; name = nothing, var"alg"=ODEAlg.Auto(), var"start"=0, var"stop"=30, var"abstol"=1e-8, var"reltol"=1e-8, var"saveat"=0, var"dtmax"=0, var"tstops"=[2, 8, 20, 24, 30], var"automatic_discontinuity_detection"=false, var"optimize"=OptimizationLevel.Aggressive(), var"progress"=true, var"respecialize"=false, var"specialization"=SpecializationLevel.Despecialize(), var"verbose"=DEVerbosity.Standard(), var"log_file"="", __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
   
-    @named model = Step2RadarTrackingTransient__System()
+    @named model = Step6WriteFilterTransient__System()
   """))
 
   __overrides = Dict{String, Any}(__overrides)
@@ -112,9 +112,9 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   __constants = Any[]
 
   ### Components
-  # Subcomponent model of type VehicleSystemsComponents.HandsOn07.Step2RadarTracking
+  # Subcomponent model of type VehicleSystemsComponents.HandsOn07.Step6WriteFilter
   model_overrides = __pop_subcomponent_overrides!(__overrides, "model")
-  push!(__systems, @named model = VehicleSystemsComponents.HandsOn07.Step2RadarTracking(; __overrides = model_overrides))
+  push!(__systems, @named model = VehicleSystemsComponents.HandsOn07.Step6WriteFilter(; __overrides = model_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -131,10 +131,10 @@ using DyadInterface: AbstractTransientAnalysisSpec, TransientAnalysisSpec
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)
 end
-export Step2RadarTrackingTransient__System
+export Step6WriteFilterTransient__System
 
-@kwdef struct Step2RadarTrackingTransient__Spec <: AbstractTransientAnalysisSpec
-  name::Symbol = :Step2RadarTrackingTransient
+@kwdef struct Step6WriteFilterTransient__Spec <: AbstractTransientAnalysisSpec
+  name::Symbol = :Step6WriteFilterTransient
   __overrides::Dict{SymbolicT, SymbolicT} = Dict{SymbolicT, SymbolicT}()
   var"alg"::ODEAlg.Type = ODEAlg.Auto()
   var"start"::Float64 = 0
@@ -151,13 +151,13 @@ export Step2RadarTrackingTransient__System
   var"specialization"::SpecializationLevel.Type = SpecializationLevel.Despecialize()
   var"verbose"::DEVerbosity.Type = DEVerbosity.Standard()
   var"log_file"::String = ""
-  # Hands-on 07 step 2 starter: the scene and the radar feeding your tracker. Until you write the
+  # Hands-on 07 step 6b starter: the scene and the radar feeding your tracker. Until you write the
   # predict and the update, `tracker.gap` is the last radar sample, held.
-  var"model"::Union{Nothing, System} = VehicleSystemsComponents.HandsOn07.Step2RadarTracking(; name=:Step2RadarTracking)
-  __system::System = Step2RadarTrackingTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file")
+  var"model"::Union{Nothing, System} = VehicleSystemsComponents.HandsOn07.Step6WriteFilter(; name=:Step6WriteFilter)
+  __system::System = Step6WriteFilterTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file")
 end
 
-function __dyad_base_analysis_spec(spec::Step2RadarTrackingTransient__Spec)
+function __dyad_base_analysis_spec(spec::Step6WriteFilterTransient__Spec)
   overrides = Dict{SymbolicT, SymbolicT}()
   no_namespace_model = toggle_namespacing(spec.model, false)
   
@@ -167,13 +167,13 @@ function __dyad_base_analysis_spec(spec::Step2RadarTrackingTransient__Spec)
   )
 end
 
-function DyadInterface.run_analysis(spec::Step2RadarTrackingTransient__Spec)
+function DyadInterface.run_analysis(spec::Step6WriteFilterTransient__Spec)
   run_analysis(__dyad_base_analysis_spec(spec))
 end
 
-function DyadInterface.setup_analysis(spec::Step2RadarTrackingTransient__Spec; kwargs...)
+function DyadInterface.setup_analysis(spec::Step6WriteFilterTransient__Spec; kwargs...)
   DyadInterface.setup_analysis(__dyad_base_analysis_spec(spec); kwargs...)
 end
 
-Step2RadarTrackingTransient(;kwargs...) = run_analysis(Step2RadarTrackingTransient__Spec(;kwargs...))
-export Step2RadarTrackingTransient, Step2RadarTrackingTransient__Spec
+Step6WriteFilterTransient(;kwargs...) = run_analysis(Step6WriteFilterTransient__Spec(;kwargs...))
+export Step6WriteFilterTransient, Step6WriteFilterTransient__Spec

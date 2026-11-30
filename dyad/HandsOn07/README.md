@@ -9,7 +9,7 @@ from 2 s, accelerates from 8 s, cruises from 20 s and brakes again from 24 s. Th
 (σ_r = 0.4 m, σ_v = 0.1 m/s, `seed = 1`). Its outputs are `range`, `range_rate`, `sample_time`
 and `valid`.
 
-Checkpoints are RMS errors over 2–30 s: each radar sample against the true gap at its sample
+Checkpoints are RMS errors over 2–30 s: each sensor sample against the true gap at its sample
 time, and the tracker's estimate on every 10 ms filter tick against the true gap at that tick.
 The tests check each to within 1 mm.
 
@@ -20,15 +20,29 @@ Starter: `Step1RadarScene`, analysis `Step1RadarSceneTransient`. Plot `radar.ran
 
 Reference: `RadarScene`, analysis `RadarSceneTransient`. Radar range RMS error **0.406 m**.
 
-## 2: predict and radar update
+## 2: camera projection and range
 
-Starter: `Step2RadarTracking`, analysis `Step2RadarTrackingTransient`. Write the predict step in
-`Step2Predict` and the Kalman gains in `Step2RangeUpdate`. As shipped the update uses fixed gains
-`k1_fixed = 1`, `k2_fixed = 0`, so the estimate is the last radar sample, held: RMS **0.430 m**.
+Open `Step2CameraScene`; the scene, radar and `Step2Camera` are already wired. In
+`Step2CameraScene.dyad`, replace only the two TODO equations in `Step2CameraCore`:
 
-Reference: `RadarTracking`, analysis `RadarTrackingTransient`, with `Lecture7.RadarTracker`.
-Tracker gap RMS error **0.226 m** against the radar's 0.406 m; the filter's own
-√mean(p11) is 0.193 m.
+```dyad
+pixel_row@clk = f * h / max(target_range@clk, 0.1) + pixel_noise@clk
+range@clk = f * h / max(pixel_row@clk, 1.0)
+```
+
+The camera samples at 30 Hz with `f = 1100` px, `h = 1.22` m and seeded 1 px noise. The
+`max` terms guard the denominators near zero; the inverse uses the **noisy** row. Run
+`Step2CameraSceneTransient` and plot `camera.range - scene.gap` against `scene.gap`, using each
+sample once and evaluating the true gap at `camera.sample_time`. Overlay the radar error the
+same way, at `radar.sample_time`. For fixed pixel noise, the camera's range error spread grows
+roughly with gap squared; the radar's stays roughly constant.
+
+Reference: `CameraScene`, analysis `CameraSceneTransient`, with `Lecture7.CameraSensor`.
+
+| Range RMS error | True gap < 20 m | True gap > 40 m |
+| --- | ---: | ---: |
+| Camera | 0.159 m | 4.449 m |
+| Radar | 0.383 m | 0.407 m |
 
 ## 3: camera range update
 
@@ -58,7 +72,7 @@ Plot `sqrt(tracker.p11)` and `tracker.camera_k1`. Use the step-3 tracker: radar 
 updates it during the dropout, but radar Doppler is left out so the missing camera updates are
 visible in the uncertainty trace.
 
-## 6: lidar fusion (optional)
+## 6a: lidar fusion (optional)
 
 | Reference | Checkpoints (2–30 s) |
 | --- | --- |
@@ -69,5 +83,20 @@ Connect `scene.gap` to `lidar.target_range`, then connect `lidar.range`, `lidar.
 `lidar.valid` to the tracker's `lidar_range`, `lidar_sample_time` and `lidar_valid`. Plot
 `tracker.lidar_k1` on its update ticks. Set the lidar's `drop_stop` past the end of the run
 (with `drop_start = 0`) to compare against step 4 without removing the lidar wiring.
+
+## 6b: write the filter (optional)
+
+Open `Step6WriteFilter` and run `Step6WriteFilterTransient`. As shipped, the predict step holds
+its state and the update uses `k1_fixed = 1`, `k2_fixed = 0`; the estimate is the last radar sample,
+held. Its gap RMS error is **0.430 m**.
+
+In `Step6WriteFilter.dyad`, replace the five hold equations in `Step6Predict` with the
+constant-rate state and covariance prediction. In `Step6RangeUpdate`, replace the fixed gains
+with the Kalman gains computed from the predicted covariance and radar range variance `sigma^2`.
+Keep the given gate `s` so only fresh, valid radar samples correct the estimate.
+
+Compare `tracker.gap`, `tracker.gap_rate` and `tracker.p11` with `RadarTracking`, analysis
+`RadarTrackingTransient`, which uses `Lecture7.RadarTracker`. The completed filter should match it:
+gap RMS **0.226 m** against the radar's **0.406 m**, with √mean(p11) **0.193 m**.
 
 Run the `handson07` and `lecture07` test groups after compiling to check the tracking checkpoints.
