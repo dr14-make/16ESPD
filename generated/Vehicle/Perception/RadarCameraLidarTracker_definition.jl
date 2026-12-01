@@ -184,21 +184,21 @@ The estimates and gated gains are held until the next filter tick.
   # Subcomponent latest_lidar_valid of type DiscreteComponents.Latest
   latest_lidar_valid_overrides = __pop_subcomponent_overrides!(__overrides, "latest_lidar_valid")
   push!(__systems, @named latest_lidar_valid = DiscreteComponents.Latest(; init=Float64(0.0), __overrides = latest_lidar_valid_overrides))
-  # Subcomponent predict of type VehicleSystemsComponents.Lecture7.KalmanPredict
+  # Subcomponent predict of type VehicleSystemsComponents.Vehicle.Perception.KalmanPredict
   predict_overrides = __pop_subcomponent_overrides!(__overrides, "predict")
-  push!(__systems, @named predict = VehicleSystemsComponents.Lecture7.KalmanPredict(; q=q, gap0=gap0, p11_0=p11_0, __overrides = predict_overrides))
-  # Subcomponent radar_update of type VehicleSystemsComponents.Lecture7.RangeUpdate
+  push!(__systems, @named predict = VehicleSystemsComponents.Vehicle.Perception.KalmanPredict(; q=q, gap0=gap0, p11_0=p11_0, __overrides = predict_overrides))
+  # Subcomponent radar_update of type VehicleSystemsComponents.Vehicle.Perception.RangeUpdate
   radar_update_overrides = __pop_subcomponent_overrides!(__overrides, "radar_update")
-  push!(__systems, @named radar_update = VehicleSystemsComponents.Lecture7.RangeUpdate(; sigma=sigma_r, __overrides = radar_update_overrides))
-  # Subcomponent rate_update of type VehicleSystemsComponents.Lecture7.RangeRateUpdate
+  push!(__systems, @named radar_update = VehicleSystemsComponents.Vehicle.Perception.RangeUpdate(; sigma=sigma_r, __overrides = radar_update_overrides))
+  # Subcomponent rate_update of type VehicleSystemsComponents.Vehicle.Perception.RangeRateUpdate
   rate_update_overrides = __pop_subcomponent_overrides!(__overrides, "rate_update")
-  push!(__systems, @named rate_update = VehicleSystemsComponents.Lecture7.RangeRateUpdate(; sigma=sigma_v, __overrides = rate_update_overrides))
-  # Subcomponent camera_update of type VehicleSystemsComponents.Lecture7.CameraUpdate
+  push!(__systems, @named rate_update = VehicleSystemsComponents.Vehicle.Perception.RangeRateUpdate(; sigma=sigma_v, __overrides = rate_update_overrides))
+  # Subcomponent camera_update of type VehicleSystemsComponents.Vehicle.Perception.CameraUpdate
   camera_update_overrides = __pop_subcomponent_overrides!(__overrides, "camera_update")
-  push!(__systems, @named camera_update = VehicleSystemsComponents.Lecture7.CameraUpdate(; f=f, h=h, sigma_px=sigma_px, __overrides = camera_update_overrides))
-  # Subcomponent lidar_update of type VehicleSystemsComponents.Lecture7.RangeUpdate
+  push!(__systems, @named camera_update = VehicleSystemsComponents.Vehicle.Perception.CameraUpdate(; f=f, h=h, sigma_px=sigma_px, __overrides = camera_update_overrides))
+  # Subcomponent lidar_update of type VehicleSystemsComponents.Vehicle.Perception.RangeUpdate
   lidar_update_overrides = __pop_subcomponent_overrides!(__overrides, "lidar_update")
-  push!(__systems, @named lidar_update = VehicleSystemsComponents.Lecture7.RangeUpdate(; sigma=sigma_lidar, __overrides = lidar_update_overrides))
+  push!(__systems, @named lidar_update = VehicleSystemsComponents.Vehicle.Perception.RangeUpdate(; sigma=sigma_lidar, __overrides = lidar_update_overrides))
   # Subcomponent hold_lidar_k1 of type DiscreteComponents.ZeroOrderHold
   hold_lidar_k1_overrides = __pop_subcomponent_overrides!(__overrides, "hold_lidar_k1")
   push!(__systems, @named hold_lidar_k1 = DiscreteComponents.ZeroOrderHold(; __overrides = hold_lidar_k1_overrides))

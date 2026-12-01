@@ -1,11 +1,11 @@
 # Hands-on 07: radar and camera tracking
 
-Open `VehicleSystemsComponents.HandsOn07`. Every step builds on `Lecture7.LeadCarScene`: a
+Open `VehicleSystemsComponents.HandsOn07`. Every step builds on `Perception.LeadCarScene`: a
 straight road, the ego car at 15 m/s, and a lead car that starts 64 m ahead, brakes at 1.5 m/s²
 from 2 s, accelerates from 8 s, cruises from 20 s and brakes again from 24 s. The gap closes to
 10 m at 14 s and opens to 100 m at 30 s.
 
-`Lecture7.RadarSensor` samples the gap and its rate at 20 Hz with seeded Gaussian noise
+`Perception.RadarSensor` samples the gap and its rate at 20 Hz with seeded Gaussian noise
 (σ_r = 0.4 m, σ_v = 0.1 m/s, `seed = 1`). Its outputs are `range`, `range_rate`, `sample_time`
 and `valid`.
 
@@ -37,7 +37,7 @@ against `scene.gap`, using each sample once and evaluating the true gap at `came
 Overlay the radar error the same way, at `radar.sample_time`. For fixed pixel noise, the camera's
 range error spread grows roughly with gap squared; the radar's stays roughly constant.
 
-Reference: `CameraScene`, analysis `CameraSceneTransient`, with `Lecture7.CameraSensor`.
+Reference: `CameraScene`, analysis `CameraSceneTransient`, with `Perception.CameraSensor`.
 
 | Range RMS error | True gap < 20 m | True gap > 40 m |
 | --- | ---: | ---: |
@@ -48,7 +48,7 @@ Reference: `CameraScene`, analysis `CameraSceneTransient`, with `Lecture7.Camera
 
 Open [`Step3RadarCameraTracking.dyad`](Step3RadarCameraTracking.dyad) and run
 `Step3RadarCameraTrackingTransient`. The radar already feeds `RadarCameraTracker`; the scene
-feeds both sensors. The camera is `Lecture7.CameraSensor`, so you can continue without finishing
+feeds both sensors. The camera is `Perception.CameraSensor`, so you can continue without finishing
 step 2. Delete the `placeholder` block and its connection, then add:
 
 ```dyad
@@ -123,7 +123,7 @@ with the Kalman gains computed from the predicted covariance and radar range var
 Keep the given gate `s` so only fresh, valid radar samples correct the estimate.
 
 Compare `tracker.gap`, `tracker.gap_rate` and `tracker.p11` with `RadarTracking`, analysis
-`RadarTrackingTransient`, which uses `Lecture7.RadarTracker`. The completed filter should match it:
-gap RMS **0.226 m** against the radar's **0.406 m**, with √mean(p11) **0.193 m**.
+`RadarTrackingTransient`, which uses `Perception.RadarTracker`. The completed filter should match
+it: gap RMS **0.226 m** against the radar's **0.406 m**, with √mean(p11) **0.193 m**.
 
 Run the `handson07` and `lecture07` test groups after compiling to check the tracking checkpoints.

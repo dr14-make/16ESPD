@@ -41,7 +41,7 @@ relations
   p22@clk = p22_in@(clk-1) + q * Ts
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/KalmanPredict.svg"},
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/KalmanPredict.svg"},
     "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
   },
   "_links": {
@@ -110,7 +110,7 @@ relations
   p22@clk = p22_in@clk - k2@clk * p12_in@clk
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RangeUpdate.svg"},
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RangeUpdate.svg"},
     "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
   },
   "_links": {
@@ -179,7 +179,7 @@ relations
   p22@clk = (1 - k2@clk) * p22_in@clk
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RangeRateUpdate.svg"},
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RangeRateUpdate.svg"},
     "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
   },
   "_links": {
@@ -262,7 +262,7 @@ relations
   connect(hold_rate.y, gap_rate) {^w18}
   connect(hold_p11.y, p11) {^w19}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarTracker.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarTracker.svg"}},
   "_links": {
     "range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 150, "y2": 250}, "diagram": {"x1": -50, "x2": 50, "y1": 700, "y2": 800}}}},
     "sample_time": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}, "diagram": {"x1": -50, "x2": 50, "y1": 800, "y2": 900}}}},
@@ -358,7 +358,7 @@ relations
   p22@clk = p22_in@clk - k2@clk * p12_in@clk
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraUpdate.svg"},
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraUpdate.svg"},
     "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
   },
   "_links": {

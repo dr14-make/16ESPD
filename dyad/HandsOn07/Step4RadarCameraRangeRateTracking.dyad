@@ -1,9 +1,9 @@
 """Step 4 starter: replace the placeholder connection with the radar range-rate and valid wires."""
 component Step4RadarCameraRangeRateTracking
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
-  camera = VehicleSystemsComponents.Lecture7.CameraSensor() {^camera}
-  tracker = VehicleSystemsComponents.Lecture7.RadarCameraRangeRateTracker() {^tracker}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraRangeRateTracker() {^tracker}
   placeholder = StarterSamplePlaceholder() {^placeholder}
 relations
   connect(scene.gap, radar.target_range, camera.target_range) {^w_radar_target_range}
@@ -17,7 +17,7 @@ relations
   # TODO: replace the placeholder block and wire with the radar range-rate and valid wires.
   connect(placeholder.y, tracker.range_rate, tracker.rate_valid) {^w_placeholder}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraRangeRateTracker.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraRangeRateTracker.svg"}},
   "_links": {
     "placeholder": {"Dyad": {"placement": {"diagram": {"x1": 657, "x2": 698, "y1": 369, "y2": 409}}}},
     "w_placeholder": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 720, "y": 389}], "E": -1}, {"S": -1, "M": [{"x": 720, "y": 365}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 720, "y": 407}]}},
@@ -38,6 +38,6 @@ metadata {
 end
 
 analysis Step4RadarCameraRangeRateTrackingTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = Step4RadarCameraRangeRateTracking()
 end

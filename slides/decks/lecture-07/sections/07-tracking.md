@@ -249,8 +249,8 @@ class: big-figure
 | gap RMS error | 0.406 m | **0.226 m** | 0.193 m |
 
 <!--
-And this is the result of the radar-only tracker, Lecture7.RadarTracker, on our scene. It is where
-build 03 starts.
+And this is the result of the radar-only tracker, Perception.RadarTracker, on our scene. It is
+where build 03 starts.
 
 Top: two seconds near the closest point. Gray is the true gap, orange the radar samples, blue the
 Kalman estimate. It follows the truth far more closely than any single sample.
@@ -279,7 +279,7 @@ routeAlias: kalman-in-dyad
 <div class="grid grid-cols-2 gap-8 tight">
 <div>
 
-- the trackers are **given** in `Lecture7`; you wire the sensors into them
+- the trackers are **given** in `Vehicle.Perception`; you wire the sensors into them
 - each sensor adds one update block to the chain: radar, camera, Doppler, lidar
 - each sensor's `valid` flag gates its update; no sample, no pull
 

@@ -39,7 +39,7 @@ relations
   p22@clk = p22_in@(clk-1)
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/KalmanPredict.svg"},
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/KalmanPredict.svg"},
     "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
   },
   "_links": {
@@ -121,7 +121,7 @@ end
 
 """
 Hands-on 07 step 6b: the tracker around your predict and update, wired as
-`Lecture7.RadarTracker`: radar samples cross to the 100 Hz filter clock through `Latest`
+`Perception.RadarTracker`: radar samples cross to the 100 Hz filter clock through `Latest`
 blocks, and the estimate is held between ticks.
 """
 component Step6Tracker
@@ -177,7 +177,7 @@ relations
   connect(hold_rate.y, gap_rate) {^w18}
   connect(hold_p11.y, p11) {^w19}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarTracker.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarTracker.svg"}},
   "_links": {
     "range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 150, "y2": 250}, "diagram": {"x1": -50, "x2": 50, "y1": 700, "y2": 800}}}},
     "sample_time": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}, "diagram": {"x1": -50, "x2": 50, "y1": 800, "y2": 900}}}},
@@ -222,8 +222,8 @@ Hands-on 07 step 6b starter: the scene and the radar feeding your tracker. Until
 predict and the update, `tracker.gap` is the last radar sample, held.
 """
 component Step6WriteFilter
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
   tracker = Step6Tracker() {^tracker}
 relations
   connect(scene.gap, radar.target_range) {^gap_wire}
@@ -246,6 +246,6 @@ metadata {
 end
 
 analysis Step6WriteFilterTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = Step6WriteFilter()
 end

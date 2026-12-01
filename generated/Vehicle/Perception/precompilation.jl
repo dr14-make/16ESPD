@@ -6,8 +6,8 @@
 
 using PrecompileTools: @setup_workload, @compile_workload
 
-if isfile(joinpath((@__DIR__) |> Base.dirname |> Base.dirname, "dyad", "Lecture7", "precompilation.jl"))
-  include(joinpath((@__DIR__) |> Base.dirname |> Base.dirname, "dyad", "Lecture7", "precompilation.jl"))
+if isfile(joinpath((@__DIR__) |> Base.dirname |> Base.dirname |> Base.dirname, "dyad", "Vehicle", "Perception", "precompilation.jl"))
+  include(joinpath((@__DIR__) |> Base.dirname |> Base.dirname |> Base.dirname, "dyad", "Vehicle", "Perception", "precompilation.jl"))
 end
 
 

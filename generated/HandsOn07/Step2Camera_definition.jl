@@ -106,9 +106,9 @@ on flat ground, with seeded Gaussian noise. `valid` drops to zero in `[drop_star
   __constants = Any[]
 
   ### Components
-  # Subcomponent front_end of type VehicleSystemsComponents.Lecture7.SensorFrontEnd
+  # Subcomponent front_end of type VehicleSystemsComponents.Vehicle.Perception.SensorFrontEnd
   front_end_overrides = __pop_subcomponent_overrides!(__overrides, "front_end")
-  push!(__systems, @named front_end = VehicleSystemsComponents.Lecture7.SensorFrontEnd(; period=period, __overrides = front_end_overrides))
+  push!(__systems, @named front_end = VehicleSystemsComponents.Vehicle.Perception.SensorFrontEnd(; period=period, __overrides = front_end_overrides))
   # Subcomponent pixel_noise of type DiscreteComponents.NormalNoise
   pixel_noise_overrides = __pop_subcomponent_overrides!(__overrides, "pixel_noise")
   push!(__systems, @named pixel_noise = DiscreteComponents.NormalNoise(; sigma=sigma_px, seed=seed, __overrides = pixel_noise_overrides))

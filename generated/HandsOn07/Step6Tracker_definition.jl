@@ -8,7 +8,7 @@
    Step6Tracker(; name, period, q, sigma_r, gap0, p11_0, __overrides)
 
 Hands-on 07 step 6b: the tracker around your predict and update, wired as
-`Lecture7.RadarTracker`: radar samples cross to the 100 Hz filter clock through `Latest`
+`Perception.RadarTracker`: radar samples cross to the 100 Hz filter clock through `Latest`
 blocks, and the estimate is held between ticks.
 
 ## Parameters:

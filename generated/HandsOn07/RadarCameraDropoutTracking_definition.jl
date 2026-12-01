@@ -55,18 +55,18 @@ to see how gap uncertainty changes when the camera stops and resumes contributin
   __constants = Any[]
 
   ### Components
-  # Subcomponent scene of type VehicleSystemsComponents.Lecture7.LeadCarScene
+  # Subcomponent scene of type VehicleSystemsComponents.Vehicle.Perception.LeadCarScene
   scene_overrides = __pop_subcomponent_overrides!(__overrides, "scene")
-  push!(__systems, @named scene = VehicleSystemsComponents.Lecture7.LeadCarScene(; __overrides = scene_overrides))
-  # Subcomponent radar of type VehicleSystemsComponents.Lecture7.RadarSensor
+  push!(__systems, @named scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene(; __overrides = scene_overrides))
+  # Subcomponent radar of type VehicleSystemsComponents.Vehicle.Perception.RadarSensor
   radar_overrides = __pop_subcomponent_overrides!(__overrides, "radar")
-  push!(__systems, @named radar = VehicleSystemsComponents.Lecture7.RadarSensor(; __overrides = radar_overrides))
-  # Subcomponent camera of type VehicleSystemsComponents.Lecture7.CameraSensor
+  push!(__systems, @named radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor(; __overrides = radar_overrides))
+  # Subcomponent camera of type VehicleSystemsComponents.Vehicle.Perception.CameraSensor
   camera_overrides = __pop_subcomponent_overrides!(__overrides, "camera")
-  push!(__systems, @named camera = VehicleSystemsComponents.Lecture7.CameraSensor(; drop_start=Float64(12.0), drop_stop=14.5, __overrides = camera_overrides))
-  # Subcomponent tracker of type VehicleSystemsComponents.Lecture7.RadarCameraTracker
+  push!(__systems, @named camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor(; drop_start=Float64(12.0), drop_stop=14.5, __overrides = camera_overrides))
+  # Subcomponent tracker of type VehicleSystemsComponents.Vehicle.Perception.RadarCameraTracker
   tracker_overrides = __pop_subcomponent_overrides!(__overrides, "tracker")
-  push!(__systems, @named tracker = VehicleSystemsComponents.Lecture7.RadarCameraTracker(; __overrides = tracker_overrides))
+  push!(__systems, @named tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraTracker(; __overrides = tracker_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

@@ -1,10 +1,10 @@
 """Step 6a starter: wire the lidar outputs to the tracker."""
 component Step6aRadarCameraLidarTracking
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
-  camera = VehicleSystemsComponents.Lecture7.CameraSensor() {^camera}
-  lidar = VehicleSystemsComponents.Lecture7.LidarSensor() {^lidar}
-  tracker = VehicleSystemsComponents.Lecture7.RadarCameraLidarTracker() {^tracker}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
+  lidar = VehicleSystemsComponents.Vehicle.Perception.LidarSensor() {^lidar}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraLidarTracker() {^tracker}
   placeholder = StarterSamplePlaceholder() {^placeholder}
 relations
   connect(scene.gap, radar.target_range, camera.target_range, lidar.target_range) {^w_radar_target_range}
@@ -19,7 +19,7 @@ relations
   # TODO: remove the placeholder block and its connection, then wire the three lidar outputs.
   connect(placeholder.y, tracker.lidar_range, tracker.lidar_sample_time, tracker.lidar_valid) {^w_placeholder}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraLidarTracker.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraLidarTracker.svg"}},
   "_links": {
     "placeholder": {"Dyad": {"placement": {"diagram": {"x1": 529, "x2": 575, "y1": 595, "y2": 641}}}},
     "w_placeholder": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 615, "y": 618}], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [], "E": -2}, {"S": -2, "M": [], "E": 3}, {"S": -2, "M": [{"x": 615, "y": 769}], "E": 4}], "junctions": [{"x": 615, "y": 663.4}, {"x": 615, "y": 716.2}]}},
@@ -42,6 +42,6 @@ metadata {
 end
 
 analysis Step6aRadarCameraLidarTrackingTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = Step6aRadarCameraLidarTracking()
 end

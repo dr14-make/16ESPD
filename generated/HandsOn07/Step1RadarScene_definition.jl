@@ -54,12 +54,12 @@ Hands-on 07 step 1 starter: the lead-car scene with the radar wired to it. Run i
   __constants = Any[]
 
   ### Components
-  # Subcomponent scene of type VehicleSystemsComponents.Lecture7.LeadCarScene
+  # Subcomponent scene of type VehicleSystemsComponents.Vehicle.Perception.LeadCarScene
   scene_overrides = __pop_subcomponent_overrides!(__overrides, "scene")
-  push!(__systems, @named scene = VehicleSystemsComponents.Lecture7.LeadCarScene(; __overrides = scene_overrides))
-  # Subcomponent radar of type VehicleSystemsComponents.Lecture7.RadarSensor
+  push!(__systems, @named scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene(; __overrides = scene_overrides))
+  # Subcomponent radar of type VehicleSystemsComponents.Vehicle.Perception.RadarSensor
   radar_overrides = __pop_subcomponent_overrides!(__overrides, "radar")
-  push!(__systems, @named radar = VehicleSystemsComponents.Lecture7.RadarSensor(; __overrides = radar_overrides))
+  push!(__systems, @named radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor(; __overrides = radar_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

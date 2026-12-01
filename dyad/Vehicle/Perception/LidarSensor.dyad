@@ -14,7 +14,7 @@ relations
   valid@clk = ifelse((target_range@clk < 1.0 or target_range@clk > 200.0) or
                     (time_in@clk >= drop_start and time_in@clk < drop_stop), 0.0, 1.0)
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/LidarCore.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/LidarCore.svg"}},
   "_links": {
     "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 175, "y2": 225}}}},
     "time_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 775, "y2": 825}}}},
@@ -57,7 +57,7 @@ relations
   connect(core.sample_time, sample_time) {^w_stamp}
   connect(core.valid, valid) {^w_valid}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/LidarSensor.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/LidarSensor.svg"}},
   "_links": {
     "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}, "diagram": {"x1": -30, "x2": 30, "y1": 350, "y2": 410}}}},
     "range": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}, "diagram": {"x1": 970, "x2": 1030, "y1": 350, "y2": 410}}}},

@@ -16,7 +16,7 @@ relations
   connect(sim_time.y, time_sampler.u) {^w_sim_time}
   connect(time_sampler.y, sampled_time, time_clock.y) {^w_sample_time}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/SensorFrontEnd.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/SensorFrontEnd.svg"}},
   "_links": {
     "target_range": {"Dyad": {"placement": {"diagram": {"x1": -30, "x2": 30, "y1": 370, "y2": 430}, "icon": {"x1": -50, "x2": 50, "y1": 150, "y2": 250}}}},
     "sampled_range": {"Dyad": {"placement": {"diagram": {"x1": 970, "x2": 1030, "y1": 370, "y2": 430}, "icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}}}},

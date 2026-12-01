@@ -10,12 +10,12 @@ using OrdinaryDiffEqDefault
 using RuntimeGeneratedFunctions
 RuntimeGeneratedFunctions.init(@__MODULE__)
 
-if isfile(joinpath((@__DIR__) |> Base.dirname |> Base.dirname, "dyad", "Lecture7", "tests.jl"))
-  include(joinpath((@__DIR__) |> Base.dirname |> Base.dirname, "dyad", "Lecture7", "tests.jl"))
+if isfile(joinpath((@__DIR__) |> Base.dirname |> Base.dirname |> Base.dirname, "dyad", "Vehicle", "Perception", "tests.jl"))
+  include(joinpath((@__DIR__) |> Base.dirname |> Base.dirname |> Base.dirname, "dyad", "Vehicle", "Perception", "tests.jl"))
 end
 
 
-@testset "`VehicleSystemsComponents.Lecture7`" begin
+@testset "`VehicleSystemsComponents.Vehicle.Perception`" begin
 include("CameraCore_test.jl")
 include("CameraSensor_test.jl")
 include("CameraUpdate_test.jl")

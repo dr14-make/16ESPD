@@ -114,12 +114,12 @@ the feedback into `predict`.
   # Subcomponent latest_valid of type DiscreteComponents.Latest
   latest_valid_overrides = __pop_subcomponent_overrides!(__overrides, "latest_valid")
   push!(__systems, @named latest_valid = DiscreteComponents.Latest(; init=Float64(0.0), __overrides = latest_valid_overrides))
-  # Subcomponent predict of type VehicleSystemsComponents.Lecture7.KalmanPredict
+  # Subcomponent predict of type VehicleSystemsComponents.Vehicle.Perception.KalmanPredict
   predict_overrides = __pop_subcomponent_overrides!(__overrides, "predict")
-  push!(__systems, @named predict = VehicleSystemsComponents.Lecture7.KalmanPredict(; q=q, gap0=gap0, p11_0=p11_0, __overrides = predict_overrides))
-  # Subcomponent radar_update of type VehicleSystemsComponents.Lecture7.RangeUpdate
+  push!(__systems, @named predict = VehicleSystemsComponents.Vehicle.Perception.KalmanPredict(; q=q, gap0=gap0, p11_0=p11_0, __overrides = predict_overrides))
+  # Subcomponent radar_update of type VehicleSystemsComponents.Vehicle.Perception.RangeUpdate
   radar_update_overrides = __pop_subcomponent_overrides!(__overrides, "radar_update")
-  push!(__systems, @named radar_update = VehicleSystemsComponents.Lecture7.RangeUpdate(; sigma=sigma_r, __overrides = radar_update_overrides))
+  push!(__systems, @named radar_update = VehicleSystemsComponents.Vehicle.Perception.RangeUpdate(; sigma=sigma_r, __overrides = radar_update_overrides))
   # Subcomponent hold_gap of type DiscreteComponents.ZeroOrderHold
   hold_gap_overrides = __pop_subcomponent_overrides!(__overrides, "hold_gap")
   push!(__systems, @named hold_gap = DiscreteComponents.ZeroOrderHold(; initial_condition=gap0, __overrides = hold_gap_overrides))

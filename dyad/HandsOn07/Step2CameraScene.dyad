@@ -20,7 +20,7 @@ relations
   sample_time@clk = time_in@clk
   valid@clk = ifelse(pixel_row@clk <= 1.0 or (time_in@clk >= drop_start and time_in@clk < drop_stop), 0.0, 1.0)
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraCore.svg"}, "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraCore.svg"}, "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]},
   "_links": {
     "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 225, "y2": 275}}}},
     "time_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 725, "y2": 775}}}},
@@ -62,7 +62,7 @@ component Step2Camera
   parameter drop_start::Time = 0.0
   "End of the dropout window"
   parameter drop_stop::Time = 0.0
-  front_end = VehicleSystemsComponents.Lecture7.SensorFrontEnd(period = period) {^front_end}
+  front_end = VehicleSystemsComponents.Vehicle.Perception.SensorFrontEnd(period = period) {^front_end}
   pixel_noise = DiscreteComponents.NormalNoise(sigma = sigma_px, seed = seed) {^pixel_noise}
   core = Step2CameraCore(f = f, h = h, drop_start = drop_start, drop_stop = drop_stop) {^core}
 relations
@@ -75,7 +75,7 @@ relations
   connect(core.sample_time, sample_time) {^w_stamp}
   connect(core.valid, valid) {^w_valid}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraSensor.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraSensor.svg"}},
   "_links": {
     "target_range": {"Dyad": {"placement": {"diagram": {"x1": -30, "x2": 30, "y1": 370, "y2": 430}, "icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}}}},
     "pixel_row": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 380, "y2": 420}, "icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}}}},
@@ -99,14 +99,14 @@ end
 
 """Step 2 starter: compare camera and radar range against the true lead-car gap."""
 component Step2CameraScene
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
   camera = Step2Camera() {^camera}
 relations
   connect(scene.gap, radar.target_range, camera.target_range) {^gap_wire}
   connect(scene.gap_rate, radar.target_range_rate) {^rate_wire}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraSensor.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraSensor.svg"}},
   "_links": {
     "scene": {"Dyad": {"placement": {"diagram": {"x1": 100, "x2": 300, "y1": 500, "y2": 700}}}},
     "radar": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 500, "y2": 700}}}},
@@ -118,6 +118,6 @@ metadata {
 end
 
 analysis Step2CameraSceneTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = Step2CameraScene()
 end

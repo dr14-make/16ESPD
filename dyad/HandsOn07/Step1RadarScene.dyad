@@ -3,8 +3,8 @@ Hands-on 07 step 1 starter: the lead-car scene with the radar wired to it. Run i
 `radar.range` against `scene.gap`, then change the radar's `seed` and run again.
 """
 component Step1RadarScene
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
 relations
   connect(scene.gap, radar.target_range) {^gap_wire}
   connect(scene.gap_rate, radar.target_range_rate) {^rate_wire}
@@ -19,6 +19,6 @@ metadata {
 end
 
 analysis Step1RadarSceneTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = Step1RadarScene()
 end

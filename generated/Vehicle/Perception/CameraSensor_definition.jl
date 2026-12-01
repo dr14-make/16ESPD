@@ -5,43 +5,37 @@
 
 
 @doc Markdown.doc"""
-   RadarSensor(; name, period, sigma_r, sigma_v, seed, drop_start, drop_stop, __overrides)
+   CameraSensor(; name, period, f, h, sigma_px, seed, drop_start, drop_stop, __overrides)
 
-Forward radar on its own clock: range and range rate of the lead car with seeded Gaussian noise.
-
-Every output is a sample on the radar clock (`period`). `range_rate` is the rate of change of
-the range, positive while the target pulls away; a closing target reads negative. `sample_time`
-is the time the sample was taken, and `valid` is 1 for a usable sample and 0 inside the dropout
-window `[drop_start, drop_stop)`. The default window is empty.
-
-The same `seed` gives the same noise on every run; the range-rate noise uses `seed + 1`.
+Forward camera on its own clock. `pixel_row` is the lead car's contact point below the horizon
+on flat ground, with seeded Gaussian noise. `valid` drops to zero in `[drop_start, drop_stop)`.
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
-| `period`         | Sample period                         | s  |   0.05 |
-| `sigma_r`         | Range noise, one standard deviation                         | m  |   0.4 |
-| `sigma_v`         | Range-rate noise, one standard deviation                         | m/s  |   0.1 |
-| `seed`         | Noise seed                         | --  |   1 |
+| `period`         | Sample period (30 Hz by default)                         | s  |   1.0 / 30.0 |
+| `f`         | Vertical focal length (pixels)                         | --  |   1100.0 |
+| `h`         | Camera height above the road                         | m  |   1.22 |
+| `sigma_px`         | Pixel noise standard deviation (pixels)                         | --  |   1.0 |
+| `seed`         | Noise seed, distinct from both radar channels                         | --  |   3 |
 | `drop_start`         | Start of the dropout window                         | s  |   0.0 |
 | `drop_stop`         | End of the dropout window                         | s  |   0.0 |
 
 ## Connectors
 
  * `target_range` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
- * `target_range_rate` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
+ * `pixel_row` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `range` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
- * `range_rate` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `sample_time` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `valid` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
-@component function RadarSensor(; name = nothing, var"period"=0.05, var"sigma_r"=0.4, var"sigma_v"=0.1, var"seed"=1, var"drop_start"=Float64(0.0), var"drop_stop"=Float64(0.0), __overrides = Dict{String, Any}())
+@component function CameraSensor(; name = nothing, var"period"=1.0 / 30.0, var"f"=Float64(1100.0), var"h"=1.22, var"sigma_px"=Float64(1.0), var"seed"=3, var"drop_start"=Float64(0.0), var"drop_stop"=Float64(0.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
   
-    @named model = RadarSensor()
+    @named model = CameraSensor()
   """))
 
   __overrides = Dict{String, Any}(__overrides)
@@ -56,8 +50,9 @@ The same `seed` gives the same noise on every run; the range-rate noise uses `se
 
   ### Keyword argument overrides
   haskey(__overrides, "period") && (period = pop!(__overrides, "period"))
-  haskey(__overrides, "sigma_r") && (sigma_r = pop!(__overrides, "sigma_r"))
-  haskey(__overrides, "sigma_v") && (sigma_v = pop!(__overrides, "sigma_v"))
+  haskey(__overrides, "f") && (f = pop!(__overrides, "f"))
+  haskey(__overrides, "h") && (h = pop!(__overrides, "h"))
+  haskey(__overrides, "sigma_px") && (sigma_px = pop!(__overrides, "sigma_px"))
   haskey(__overrides, "seed") && (seed = pop!(__overrides, "seed"))
   haskey(__overrides, "drop_start") && (drop_start = pop!(__overrides, "drop_start"))
   haskey(__overrides, "drop_stop") && (drop_stop = pop!(__overrides, "drop_stop"))
@@ -75,14 +70,17 @@ The same `seed` gives the same noise on every run; the range-rate noise uses `se
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
-  __local__sigma_r = sigma_r
-  append!(__params, @parameters (sigma_r::Real), [description = "Range noise, one standard deviation"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, sigma_r, __local__sigma_r)
-  __local__sigma_v = sigma_v
-  append!(__params, @parameters (sigma_v::Real), [description = "Range-rate noise, one standard deviation"])
-  __dyad_seed_parameter!(__initial_conditions, __bindings, sigma_v, __local__sigma_v)
+  __local__f = f
+  append!(__params, @parameters (f::Real), [description = "Vertical focal length (pixels)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, f, __local__f)
+  __local__h = h
+  append!(__params, @parameters (h::Real), [description = "Camera height above the road"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, h, __local__h)
+  __local__sigma_px = sigma_px
+  append!(__params, @parameters (sigma_px::Real), [description = "Pixel noise standard deviation (pixels)"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, sigma_px, __local__sigma_px)
   __local__seed = seed
-  append!(__params, @parameters (seed::Int), [description = "Noise seed"])
+  append!(__params, @parameters (seed::Int), [description = "Noise seed, distinct from both radar channels"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, seed, __local__seed)
   __local__drop_start = drop_start
   append!(__params, @parameters (drop_start::Real), [description = "Start of the dropout window"])
@@ -95,9 +93,8 @@ The same `seed` gives the same noise on every run; the range-rate noise uses `se
 
   ### Final Path Parameters
   append!(__vars, @variables (target_range(t)::Real), [input = true])
-  append!(__vars, @variables (target_range_rate(t)::Real), [input = true])
+  append!(__vars, @variables (pixel_row(t)::Real), [output = true])
   append!(__vars, @variables (range(t)::Real), [output = true])
-  append!(__vars, @variables (range_rate(t)::Real), [output = true])
   append!(__vars, @variables (sample_time(t)::Real), [output = true])
   append!(__vars, @variables (valid(t)::Real), [output = true])
 
@@ -109,24 +106,15 @@ The same `seed` gives the same noise on every run; the range-rate noise uses `se
   __constants = Any[]
 
   ### Components
-  # Subcomponent front_end of type VehicleSystemsComponents.Lecture7.SensorFrontEnd
+  # Subcomponent front_end of type VehicleSystemsComponents.Vehicle.Perception.SensorFrontEnd
   front_end_overrides = __pop_subcomponent_overrides!(__overrides, "front_end")
-  push!(__systems, @named front_end = VehicleSystemsComponents.Lecture7.SensorFrontEnd(; period=period, __overrides = front_end_overrides))
-  # Subcomponent rate_sampler of type DiscreteComponents.Sampler
-  rate_sampler_overrides = __pop_subcomponent_overrides!(__overrides, "rate_sampler")
-  push!(__systems, @named rate_sampler = DiscreteComponents.Sampler(; __overrides = rate_sampler_overrides))
-  # Subcomponent rate_clock of type DiscreteComponents.ClockPropagator
-  rate_clock_overrides = __pop_subcomponent_overrides!(__overrides, "rate_clock")
-  push!(__systems, @named rate_clock = DiscreteComponents.ClockPropagator(; __overrides = rate_clock_overrides))
-  # Subcomponent range_noise of type DiscreteComponents.NormalNoise
-  range_noise_overrides = __pop_subcomponent_overrides!(__overrides, "range_noise")
-  push!(__systems, @named range_noise = DiscreteComponents.NormalNoise(; sigma=sigma_r, seed=seed, __overrides = range_noise_overrides))
-  # Subcomponent range_rate_noise of type DiscreteComponents.NormalNoise
-  range_rate_noise_overrides = __pop_subcomponent_overrides!(__overrides, "range_rate_noise")
-  push!(__systems, @named range_rate_noise = DiscreteComponents.NormalNoise(; sigma=sigma_v, seed=seed + 1, __overrides = range_rate_noise_overrides))
-  # Subcomponent core of type VehicleSystemsComponents.Lecture7.RadarCore
+  push!(__systems, @named front_end = VehicleSystemsComponents.Vehicle.Perception.SensorFrontEnd(; period=period, __overrides = front_end_overrides))
+  # Subcomponent pixel_noise of type DiscreteComponents.NormalNoise
+  pixel_noise_overrides = __pop_subcomponent_overrides!(__overrides, "pixel_noise")
+  push!(__systems, @named pixel_noise = DiscreteComponents.NormalNoise(; sigma=sigma_px, seed=seed, __overrides = pixel_noise_overrides))
+  # Subcomponent core of type VehicleSystemsComponents.Vehicle.Perception.CameraCore
   core_overrides = __pop_subcomponent_overrides!(__overrides, "core")
-  push!(__systems, @named core = VehicleSystemsComponents.Lecture7.RadarCore(; drop_start=drop_start, drop_stop=drop_stop, __overrides = core_overrides))
+  push!(__systems, @named core = VehicleSystemsComponents.Vehicle.Perception.CameraCore(; f=f, h=h, drop_start=drop_start, drop_stop=drop_stop, __overrides = core_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -140,18 +128,15 @@ The same `seed` gives the same noise on every run; the range-rate noise uses `se
 
   ### Equations
   push!(__eqs, connect(target_range, front_end.target_range))
-  push!(__eqs, connect(front_end.sampled_range, core.target_range, rate_clock.u))
+  push!(__eqs, connect(front_end.sampled_range, core.target_range))
   push!(__eqs, connect(front_end.sampled_time, core.time_in))
-  push!(__eqs, connect(target_range_rate, rate_sampler.u))
-  push!(__eqs, connect(rate_sampler.y, core.target_range_rate, rate_clock.y))
-  push!(__eqs, connect(range_noise.y, core.range_noise))
-  push!(__eqs, connect(range_rate_noise.y, core.range_rate_noise))
+  push!(__eqs, connect(pixel_noise.y, core.pixel_noise))
+  push!(__eqs, connect(core.pixel_row, pixel_row))
   push!(__eqs, connect(core.range, range))
-  push!(__eqs, connect(core.range_rate, range_rate))
   push!(__eqs, connect(core.sample_time, sample_time))
   push!(__eqs, connect(core.valid, valid))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)
 end
-export RadarSensor
+export CameraSensor

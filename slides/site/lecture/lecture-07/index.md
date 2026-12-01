@@ -31,7 +31,7 @@ Steps 0–5 fill the 90 minutes. Every run takes 4–5 minutes, so each step has
 two; where a step needs a number from another run, the guide quotes it. Steps 6a and 6b are for
 whoever finishes early, or for home.
 
-**The scene.** Every step uses `Lecture7.LeadCarScene`: a straight road, your car at a constant
+**The scene.** Every step uses `Perception.LeadCarScene`: a straight road, your car at a constant
 15 m/s, and a lead car that starts 64 m ahead at the same speed. The lead car brakes at 1.5 m/s²
 from 2 s, accelerates from 8 s, cruises from 20 s and brakes again from 24 s. The gap closes to
 10 m at 14 s and opens to 100 m at 30 s. Your car does not react: there is no cruise control yet,
@@ -44,12 +44,12 @@ usable sample, 0 for a missing one).
 
 | Sensor | Rate | Measures | Noise |
 | --- | --- | --- | --- |
-| `Lecture7.RadarSensor` | 20 Hz | `range`, and `range_rate` from Doppler | σ<sub>r</sub> = 0.4 m, σ<sub>v</sub> = 0.1 m/s |
-| `Lecture7.CameraSensor` | 30 Hz | `pixel_row` of the lead car's wheels below the horizon; `range` from it | 1 px |
-| `Lecture7.LidarSensor` | 10 Hz | `range` | 0.05 m |
+| `Perception.RadarSensor` | 20 Hz | `range`, and `range_rate` from Doppler | σ<sub>r</sub> = 0.4 m, σ<sub>v</sub> = 0.1 m/s |
+| `Perception.CameraSensor` | 30 Hz | `pixel_row` of the lead car's wheels below the horizon; `range` from it | 1 px |
+| `Perception.LidarSensor` | 10 Hz | `range` | 0.05 m |
 
-**The trackers.** The trackers are given, in `Lecture7`: `RadarTracker` (radar range only),
-`RadarCameraTracker` (adds the camera), `RadarCameraRangeRateTracker` (adds Doppler) and
+**The trackers.** The trackers are given, in `Vehicle.Perception`: `RadarTracker` (radar range
+only), `RadarCameraTracker` (adds the camera), `RadarCameraRangeRateTracker` (adds Doppler) and
 `RadarCameraLidarTracker` (adds the lidar). Each runs every 10 ms and outputs its belief: `gap`,
 `gap_rate` and `p11`, the variance of the gap, which says how sure it is. Each also outputs the
 gain of every update it makes, such as `radar_k1` and `camera_k1`: how far that sample pulled the
@@ -69,7 +69,7 @@ name followed by `Transient`), so you do not create one:
 | 6b | `Step6WriteFilter` | `RadarTracking` |
 
 Your finished starter gives the reference's checkpoint. The starters do not depend on each other:
-step 3 uses the library's `Lecture7.CameraSensor`, so you can go on without finishing step 2.
+step 3 uses the library's `Perception.CameraSensor`, so you can go on without finishing step 2.
 
 **Working in Studio.**
 
@@ -205,7 +205,7 @@ right-click it › **Discard Changes**, or from a terminal
 COMPONENTS shows `HandsOn07` with the starters `Step1RadarScene`, `Step2CameraScene`,
 `Step3RadarCameraTracking`, `Step4RadarCameraRangeRateTracking`,
 `Step5RadarCameraDropoutTracking`, `Step6aRadarCameraLidarTracking` and `Step6WriteFilter`, and
-`Lecture7` with `LeadCarScene`, `RadarSensor`, `CameraSensor`, `LidarSensor` and the four
+`Vehicle.Perception` with `LeadCarScene`, `RadarSensor`, `CameraSensor`, `LidarSensor` and the four
 trackers. The REPL panel shows a `julia>` prompt.
 
 :::
@@ -376,7 +376,7 @@ gap.
 
 #### Fell behind?
 
-`HandsOn07.CameraScene` is the finished step, with `Lecture7.CameraSensor`; run
+`HandsOn07.CameraScene` is the finished step, with `Perception.CameraSensor`; run
 `CameraSceneTransient`.
 
 ## 3 · Fuse the camera — 15 min {#step-3}
@@ -393,7 +393,7 @@ trust the camera near and the radar far: watch it follow from each sensor's nois
 #### Given
 
 `HandsOn07 › Step3RadarCameraTracking`: the scene feeding the radar and `camera`, a
-`Lecture7.CameraSensor`, and the radar feeding `tracker`, a `Lecture7.RadarCameraTracker`. The
+`Perception.CameraSensor`, and the radar feeding `tracker`, a `Perception.RadarCameraTracker`. The
 tracker's three camera inputs, `pixel_row`, `camera_sample_time` and `camera_valid`, are wired to
 `placeholder`, which only ever says "no sample". The tracker takes the camera's pixel row rather
 than its range, and knows how that row's noise turns into range error at each gap. As shipped,
@@ -436,7 +436,7 @@ its three camera inputs.
 2. Save and run `Step3RadarCameraTrackingTransient`. Keep the run, `r3 = solution;`, and read
    `tracker_rms(r3)`.
 3. Compare the gap error below 20 m with the radar-only tracker's, **0.225 m** (from
-   `HandsOn07.RadarTracking`, the same scene with `Lecture7.RadarTracker`):
+   `HandsOn07.RadarTracking`, the same scene with `Perception.RadarTracker`):
 
    ```julia
    close_rms(r) = (e = tracker_errors(r); rms(e.error[e.gap .< 20]))
@@ -500,7 +500,7 @@ share.
 #### Given
 
 `HandsOn07 › Step4RadarCameraRangeRateTracking`: the step-3 wiring, finished, with the tracker
-swapped for `Lecture7.RadarCameraRangeRateTracker`. It has two more inputs, `range_rate` and
+swapped for `Perception.RadarCameraRangeRateTracker`. It has two more inputs, `range_rate` and
 `rate_valid`, wired to `placeholder`, which marks Doppler invalid. As shipped, the starter
 reproduces step 3. On the icon, the two new inputs read `Doppler` (`range_rate`) and `Doppler ok`
 (`rate_valid`), and the new output `k2 Doppler` is `rate_k2`; the other labels are step 3's.
@@ -580,7 +580,7 @@ it knows less.
 #### Given
 
 `HandsOn07 › Step5RadarCameraDropoutTracking`: the step-3 model, fully wired, with the
-`Lecture7.RadarCameraTracker`. Doppler is left out, so the missing camera updates show clearly in
+`Perception.RadarCameraTracker`. Doppler is left out, so the missing camera updates show clearly in
 the tracker's uncertainty; the radar range still updates it throughout. `camera` has a dropout
 window, `drop_start` to `drop_stop`, empty as shipped: inside it `valid` is 0.
 
@@ -655,8 +655,8 @@ Add a third sensor to the step-4 tracker and see the gain share out again.
 #### Given
 
 `HandsOn07 › Step6aRadarCameraLidarTracking`: the scene feeding radar, camera and `lidar`, a
-10 Hz `Lecture7.LidarSensor` with 0.05 m noise. The radar (with Doppler and its valid flag) and
-the camera already feed `tracker`, a `Lecture7.RadarCameraLidarTracker`. Its three lidar inputs
+10 Hz `Perception.LidarSensor` with 0.05 m noise. The radar (with Doppler and its valid flag) and
+the camera already feed `tracker`, a `Perception.RadarCameraLidarTracker`. Its three lidar inputs
 are wired to `placeholder`; as shipped, the starter reproduces step 4. On the icon, the lidar
 inputs at the bottom read `range`, `t` and `valid` (`lidar_range`, `lidar_sample_time`,
 `lidar_valid`), and the output `k1 lidar` is `lidar_k1`; the radar's `Doppler ok` sits below its
@@ -828,10 +828,10 @@ The plot of step 5: the true gap, the radar dots and the Kalman estimate close t
 | **your Kalman tracker** (`tracker_rms`) | **0.226 m** |
 | the filter's own σ, √mean(p11) | 0.193 m |
 
-Your filter matches `Lecture7.RadarTracker`. The estimate misses by about half as much as a single
-radar sample. √p11 is a sawtooth: it grows on every 10 ms predict and drops at each radar sample.
-The radar's gain `k1` starts near 1 and settles at about 0.21 within a second; that settled value
-is the α of an alpha-beta filter.
+Your filter matches `Perception.RadarTracker`. The estimate misses by about half as much as a
+single radar sample. √p11 is a sawtooth: it grows on every 10 ms predict and drops at each radar
+sample. The radar's gain `k1` starts near 1 and settles at about 0.21 within a second; that
+settled value is the α of an alpha-beta filter.
 
 The real error, 0.226 m, is a little larger than the 0.193 m the filter believes, because the lead
 car brakes at 1.5 m/s², harder than `q = 1` expects, and the estimate lags while the gap closes.
@@ -842,5 +842,5 @@ The trackers of steps 3–6a are this filter with one more update block per sens
 
 #### Fell behind?
 
-`HandsOn07.RadarTracking` is the finished step, with `Lecture7.RadarTracker`; run
+`HandsOn07.RadarTracking` is the finished step, with `Perception.RadarTracker`; run
 `RadarTrackingTransient`.

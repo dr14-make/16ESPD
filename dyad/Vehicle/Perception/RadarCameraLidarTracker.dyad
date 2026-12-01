@@ -144,7 +144,7 @@ relations
   connect(hold_rate_k2.y, rate_k2) {^w_out_rate_k2}
   connect(hold_radar_k1.y, radar_k1) {^w_out_radar_k1}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraLidarTracker.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraLidarTracker.svg"}},
   "_links": {
     "range": {"Dyad":{"placement":{"diagram":{"x1":-33,"x2":33,"y1":54,"y2":116},"icon":{"x1":-35,"x2":35,"y1":176,"y2":204}}}},
     "latest_range": {"Dyad":{"placement":{"diagram":{"x1":113,"x2":141,"y1":595,"y2":623}}}},

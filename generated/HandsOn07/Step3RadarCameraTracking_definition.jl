@@ -53,18 +53,18 @@ Step 3 starter: replace the placeholder connection with camera wires.
   __constants = Any[]
 
   ### Components
-  # Subcomponent scene of type VehicleSystemsComponents.Lecture7.LeadCarScene
+  # Subcomponent scene of type VehicleSystemsComponents.Vehicle.Perception.LeadCarScene
   scene_overrides = __pop_subcomponent_overrides!(__overrides, "scene")
-  push!(__systems, @named scene = VehicleSystemsComponents.Lecture7.LeadCarScene(; __overrides = scene_overrides))
-  # Subcomponent radar of type VehicleSystemsComponents.Lecture7.RadarSensor
+  push!(__systems, @named scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene(; __overrides = scene_overrides))
+  # Subcomponent radar of type VehicleSystemsComponents.Vehicle.Perception.RadarSensor
   radar_overrides = __pop_subcomponent_overrides!(__overrides, "radar")
-  push!(__systems, @named radar = VehicleSystemsComponents.Lecture7.RadarSensor(; __overrides = radar_overrides))
-  # Subcomponent camera of type VehicleSystemsComponents.Lecture7.CameraSensor
+  push!(__systems, @named radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor(; __overrides = radar_overrides))
+  # Subcomponent camera of type VehicleSystemsComponents.Vehicle.Perception.CameraSensor
   camera_overrides = __pop_subcomponent_overrides!(__overrides, "camera")
-  push!(__systems, @named camera = VehicleSystemsComponents.Lecture7.CameraSensor(; __overrides = camera_overrides))
-  # Subcomponent tracker of type VehicleSystemsComponents.Lecture7.RadarCameraTracker
+  push!(__systems, @named camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor(; __overrides = camera_overrides))
+  # Subcomponent tracker of type VehicleSystemsComponents.Vehicle.Perception.RadarCameraTracker
   tracker_overrides = __pop_subcomponent_overrides!(__overrides, "tracker")
-  push!(__systems, @named tracker = VehicleSystemsComponents.Lecture7.RadarCameraTracker(; __overrides = tracker_overrides))
+  push!(__systems, @named tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraTracker(; __overrides = tracker_overrides))
   # Subcomponent placeholder of type VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder
   placeholder_overrides = __pop_subcomponent_overrides!(__overrides, "placeholder")
   push!(__systems, @named placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder(; __overrides = placeholder_overrides))

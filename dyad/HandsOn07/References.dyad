@@ -3,8 +3,8 @@ Step 1 reference: the lead-car scene with the radar wired to it. Plot `radar.ran
 `scene.gap`.
 """
 component RadarScene
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
 relations
   connect(scene.gap, radar.target_range)
   connect(scene.gap_rate, radar.target_range_rate)
@@ -17,20 +17,20 @@ metadata {
 end
 
 analysis RadarSceneTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = RadarScene()
 end
 
 """Step 2 reference: camera and radar range on the same lead-car scene."""
 component CameraScene
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
-  camera = VehicleSystemsComponents.Lecture7.CameraSensor() {^camera}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
 relations
   connect(scene.gap, radar.target_range, camera.target_range) {^gap_wire}
   connect(scene.gap_rate, radar.target_range_rate) {^rate_wire}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/CameraSensor.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraSensor.svg"}},
   "_links": {
     "scene": {"Dyad": {"placement": {"diagram": {"x1": 100, "x2": 300, "y1": 500, "y2": 700}}}},
     "radar": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 500, "y2": 700}}}},
@@ -42,7 +42,7 @@ metadata {
 end
 
 analysis CameraSceneTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = CameraScene()
 end
 
@@ -51,9 +51,9 @@ Step 6b reference: the radar feeding the Kalman tracker. Plot `tracker.gap` and 
 against `scene.gap`.
 """
 component RadarTracking
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
-  tracker = VehicleSystemsComponents.Lecture7.RadarTracker() {^tracker}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarTracker() {^tracker}
 relations
   connect(scene.gap, radar.target_range)
   connect(scene.gap_rate, radar.target_range_rate)
@@ -73,7 +73,7 @@ metadata {
 end
 
 analysis RadarTrackingTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = RadarTracking()
 end
 
@@ -82,10 +82,10 @@ Step 3 reference: radar range and camera pixels into the same gap tracker. Plot 
 against `scene.gap` and compare `tracker.radar_k1` and `tracker.camera_k1` at their update ticks.
 """
 component RadarCameraTracking
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
-  camera = VehicleSystemsComponents.Lecture7.CameraSensor() {^camera}
-  tracker = VehicleSystemsComponents.Lecture7.RadarCameraTracker() {^tracker}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraTracker() {^tracker}
 relations
   connect(scene.gap, radar.target_range) {^w_radar_target_range}
   connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
@@ -97,7 +97,7 @@ relations
   connect(camera.sample_time, tracker.camera_sample_time) {^w_tracker_camera_sample_time}
   connect(camera.valid, tracker.camera_valid) {^w_tracker_camera_valid}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraTracker.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraTracker.svg"}},
   "_links": {
     "scene": {"Dyad": {"placement": {"diagram": {"x1": 60, "x2": 260, "y1": 150, "y2": 350}}}},
     "radar": {"Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 150, "y2": 350}}}},
@@ -117,7 +117,7 @@ metadata {
 end
 
 analysis RadarCameraTrackingTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = RadarCameraTracking()
 end
 """
@@ -125,10 +125,10 @@ Step 4 reference: add radar Doppler before the camera update. Compare the camera
 and the estimated gap and gap rate with the step 3 reference.
 """
 component RadarCameraRangeRateTracking
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
-  camera = VehicleSystemsComponents.Lecture7.CameraSensor() {^camera}
-  tracker = VehicleSystemsComponents.Lecture7.RadarCameraRangeRateTracker() {^tracker}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraRangeRateTracker() {^tracker}
 relations
   connect(scene.gap, radar.target_range, camera.target_range) {^w_radar_target_range}
   connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
@@ -140,7 +140,7 @@ relations
   connect(camera.sample_time, tracker.camera_sample_time) {^w_tracker_camera_sample_time}
   connect(camera.valid, tracker.camera_valid) {^w_tracker_camera_valid}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraRangeRateTracker.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraRangeRateTracker.svg"}},
   "_links": {
     "scene": {"Dyad":{"placement":{"diagram":{"x1":60,"x2":260,"y1":150,"y2":350}}}},
     "radar": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":580,"y1":150,"y2":350}}}},
@@ -160,7 +160,7 @@ metadata {
 end
 
 analysis RadarCameraRangeRateTrackingTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = RadarCameraRangeRateTracking()
 end
 
@@ -170,10 +170,10 @@ Radar range still updates the tracker. Plot `sqrt(tracker.p11)` and `tracker.cam
 to see how gap uncertainty changes when the camera stops and resumes contributing.
 """
 component RadarCameraDropoutTracking
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
-  camera = VehicleSystemsComponents.Lecture7.CameraSensor(drop_start = 12.0, drop_stop = 14.5) {^camera}
-  tracker = VehicleSystemsComponents.Lecture7.RadarCameraTracker() {^tracker}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor(drop_start = 12.0, drop_stop = 14.5) {^camera}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraTracker() {^tracker}
 relations
   connect(scene.gap, radar.target_range, camera.target_range) {^w_radar_target_range}
   connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
@@ -184,7 +184,7 @@ relations
   connect(camera.sample_time, tracker.camera_sample_time) {^w_tracker_camera_sample_time}
   connect(camera.valid, tracker.camera_valid) {^w_tracker_camera_valid}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraTracker.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraTracker.svg"}},
   "_links": {
     "scene": {"Dyad": {"placement": {"diagram": {"x1": 60, "x2": 260, "y1": 150, "y2": 350}}}},
     "radar": {"Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 150, "y2": 350}}}},
@@ -203,7 +203,7 @@ metadata {
 end
 
 analysis RadarCameraDropoutTrackingTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = RadarCameraDropoutTracking()
 end
 
@@ -212,11 +212,11 @@ Step 6a reference: wire a 10 Hz lidar into the step-4 filter chain. Compare gap 
 errors with step 4 and plot the lidar gain on its update ticks.
 """
 component RadarCameraLidarTracking
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
-  camera = VehicleSystemsComponents.Lecture7.CameraSensor() {^camera}
-  lidar = VehicleSystemsComponents.Lecture7.LidarSensor() {^lidar}
-  tracker = VehicleSystemsComponents.Lecture7.RadarCameraLidarTracker() {^tracker}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
+  lidar = VehicleSystemsComponents.Vehicle.Perception.LidarSensor() {^lidar}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraLidarTracker() {^tracker}
 relations
   connect(scene.gap, radar.target_range, camera.target_range, lidar.target_range) {^w_radar_target_range}
   connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
@@ -231,7 +231,7 @@ relations
   connect(lidar.sample_time, tracker.lidar_sample_time) {^w_tracker_lidar_sample_time}
   connect(lidar.valid, tracker.lidar_valid) {^w_tracker_lidar_valid}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraLidarTracker.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraLidarTracker.svg"}},
   "_links": {
     "scene": {"Dyad":{"placement":{"diagram":{"x1":60,"x2":260,"y1":100,"y2":300}}}},
     "radar": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":580,"y1":100,"y2":300}}}},
@@ -255,6 +255,6 @@ metadata {
 end
 
 analysis RadarCameraLidarTrackingTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = RadarCameraLidarTracking()
 end

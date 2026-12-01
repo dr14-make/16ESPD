@@ -1,9 +1,9 @@
 """Step 5 starter: set the camera dropout window and plot sqrt(tracker.p11)."""
 component Step5RadarCameraDropoutTracking
-  scene = VehicleSystemsComponents.Lecture7.LeadCarScene() {^scene}
-  radar = VehicleSystemsComponents.Lecture7.RadarSensor() {^radar}
-  camera = VehicleSystemsComponents.Lecture7.CameraSensor(drop_start = 0.0, drop_stop = 0.0) {^camera}
-  tracker = VehicleSystemsComponents.Lecture7.RadarCameraTracker() {^tracker}
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor(drop_start = 0.0, drop_stop = 0.0) {^camera}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraTracker() {^tracker}
 relations
   connect(scene.gap, radar.target_range, camera.target_range) {^w_radar_target_range}
   connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
@@ -14,7 +14,7 @@ relations
   connect(camera.sample_time, tracker.camera_sample_time) {^w_tracker_camera_sample_time}
   connect(camera.valid, tracker.camera_valid) {^w_tracker_camera_valid}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Lecture7/RadarCameraTracker.svg"}},
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraTracker.svg"}},
   "_links": {
     "scene": {"Dyad": {"placement": {"diagram": {"x1": 60, "x2": 260, "y1": 150, "y2": 350}}}},
     "radar": {"Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 150, "y2": 350}}}},
@@ -33,6 +33,6 @@ metadata {
 end
 
 analysis Step5RadarCameraDropoutTrackingTransient
-  extends VehicleSystemsComponents.Lecture7.LeadCarTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
   model = Step5RadarCameraDropoutTracking()
 end

@@ -61,8 +61,8 @@ on its own `PeriodicClock` with `DiscreteComponents` noise seeded for repeatable
 also outputs its sample time and a valid flag. Lidar is an optional block: accurate range, about
 10 Hz, no velocity. The ports are the contract CARLA's middle layer will honor later (S8).
 
-**S3 — Students build the sensors; the tracker is given.** The trackers in `Lecture7` are
-2-state Kalman filters in plain Dyad: scalar states `gap`, `rate`, `p11`, `p12`, `p22`; sequential
+**S3 — Students build the sensors; the tracker is given.** The trackers in `Vehicle.Perception`
+are 2-state Kalman filters in plain Dyad: scalar states `gap`, `rate`, `p11`, `p12`, `p22`; sequential
 scalar updates, so no matrix inverse; each update's gain is multiplied by its sensor's valid flag.
 The camera's `R` grows as `(σ_px·d²/(f·h))²`. Students write the camera's projection and its
 inverse, wire the sensors into the trackers and read the gains; the deck explains predict, update
@@ -192,7 +192,7 @@ update, the alpha-beta link) live in the speaker notes and the hands-on guide, n
 
 - **Ego car: a kinematic point at constant speed** (decided in #279). Tracking needs only the gap
   and its rate; the planar car would add a driver loop and compile time and teach nothing about
-  sensors. `Lecture7.LeadCarScene`: ego at 15 m/s, lead car 64 m ahead, braking and accelerating
+  sensors. `Perception.LeadCarScene`: ego at 15 m/s, lead car 64 m ahead, braking and accelerating
   at 1.5 m/s² so the gap runs 64 → 10 m (14 s) → 100 m (30 s), crossing every range once each
   way; the camera dropout can sit at 11–17 s, inside 25 m.
 - **Radar ports** (the contract): inputs `target_range`, `target_range_rate`; outputs `range`,
