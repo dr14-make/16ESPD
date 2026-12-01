@@ -27,8 +27,9 @@ Lecture 8's adaptive cruise control reads this tracker's output.
 | [6a · Lidar](#step-6a) (extension) | wire a third sensor into the tracker | 10 min |
 | [6b · Write the filter](#step-6b) (extension) | write the predict step and the Kalman update yourself | 30 min |
 
-Steps 0–5 fill the 90 minutes. Every run takes 4–5 minutes, so each step has one run, step 1
-two; where a step needs a number from another run, the guide quotes it. Steps 6a and 6b are for
+Steps 0–5 fill the 90 minutes. Every save compiles for 20–70 s, the first run takes about 3.5
+minutes and later ones under 2, so each step has one run, step 1 two; where a step needs a number
+from another run, the guide quotes it. Steps 6a and 6b are for
 whoever finishes early, or for home.
 
 **The scene.** Every step uses `Perception.LeadCarScene`: a straight road, your car at a constant
@@ -55,9 +56,9 @@ only), `RadarCameraTracker` (adds the camera), `RadarCameraRangeRateTracker` (ad
 gain of every update it makes, such as `radar_k1` and `camera_k1`: how far that sample pulled the
 gap. A gain is zero on ticks without a fresh sample from its sensor.
 
-**Starters.** Each step starts from a starter model in the course library's `HandsOn07`, each
-with its analysis (the model's name followed by `Transient`), so you do not create one. You copy
-the starter into your own `MyCar` and work on the copy (step 0 shows how):
+**Starters.** Each step starts from a starter model in the course library's `HandsOn07`. You
+duplicate the starter into your own `MyCar`, give the copy an analysis, and work on the copy
+(step 0 shows how):
 
 | Step | Starter | Reference |
 | --- | --- | --- |
@@ -78,26 +79,25 @@ step 3 uses the library's `Perception.CameraSensor`, so you can go on without fi
 - Open what is inside a block on the canvas: right-click it › **Go to definition**. Double-click
   only selects it. The definition replaces the diagram in its preview tab; open the starter from
   COMPONENTS again to go back.
-- Change a block's parameters: select it and click **Edit Parameters**, the sliders icon right of
-  **+** in the diagram toolbar. The icon next to it, **Edit diagram layer**, swaps the canvas for
-  an icon editor; close that tab if you land there.
+- Change a block's parameters: select it and click **Edit Parameters**, the sliders icon second
+  right of **+** in the diagram toolbar. The icon directly right of **+**, **Edit diagram layer**,
+  swaps the canvas for an icon editor; click it again to leave.
 - Code view (⇄) shows a block's equations. Step 2 and step 6b are equations, so you work in code
   view.
 - Steps 3, 4 and 6a are wires, and start by removing `placeholder`. In code view, delete the
   `placeholder = …` line and replace the `connect(placeholder.y, …)` line with the `connect`
   lines the step gives. On the canvas instead, right-click `placeholder` › **Remove**. That
-  leaves a wire joining the tracker's inputs to each other, drawn as a dotted stub: click it and
-  press Delete (its right-click menu offers only "Add label"). Then drag each wire from output to
+  leaves wires joining the tracker's inputs to each other, drawn as dotted stubs: click one and
+  press Delete (its right-click menu offers only "Add label"), and repeat until no dotted line
+  remains; a stub joining three inputs takes two deletes. Then drag each wire from output to
   input, and check in code view that no `connect(tracker.…, tracker.…)` line remains.
 - After a code-view edit, close the diagram and reopen it before you touch the canvas again;
   otherwise later canvas edits draw but are not saved.
-- Save (Ctrl+S) and wait for compilation to finish before you run.
-- Run: with your copy's diagram focused, press ▷ (Run Analysis) and click the step's analysis,
-  the second row. Enter on the highlighted first row creates a new analysis instead.
-- Each run takes 4–5 minutes: every ▷ recompiles the library (about 2 min 15 s), then loads and
-  solves the model. Runs and the REPL take turns: while a run is going the REPL cannot plot, so
-  finish reading one run before you start the next. Each run first prints a screenful of
-  `WARNING: import of … conflicts with an existing identifier; ignored.` lines; they are harmless.
+- Save (Ctrl+S) and wait for the compile it starts, 20–70 s, to finish before you run.
+- Run: with your copy's diagram focused, press ▷ (Run Analysis) and click your analysis, below
+  **+ Create New Analysis**. Enter on that highlighted first row creates a new analysis instead.
+- The first run takes about 3.5 minutes, later ones under 2. Runs and the REPL take turns: while
+  a run is going the REPL cannot plot, so finish reading one run before you start the next.
 - End every REPL line that assigns a large value with `;`, as the snippets do, or the REPL prints
   the whole solution.
 
@@ -189,17 +189,25 @@ tag `lecture-07-dyad-3.5-r1`: the Lecture 7 version for Dyad 3.5.
 4. Open the Dyad sidebar (its icon in the left activity bar) and check COMPONENTS (checkpoint
    below). Then paste the block above into the REPL.
 
-**Copying a starter into `MyCar`.** Every step starts this way:
+**Starting a step.** Every step starts this way:
 
-1. Open the starter from COMPONENTS (`VehicleSystemsComponents › HandsOn07`), switch to code view
-   (⇄), select all (Ctrl+A) and copy.
-2. In `MyCar`, add a new component with the same name, and paste over its whole contents. Paste
-   the text: do not copy the file out of `~/.julia/packages`. That copy stays read-only, and
-   Studio then saves no canvas edit (`WriteBackFailure - EACCES`) while still drawing it.
-3. Save and wait for the compile. Your copy's analysis comes with it, so ▷ runs it.
+1. In COMPONENTS, open `VehicleSystemsComponents › HandsOn07`, right-click the starter ›
+   **Duplicate**. A name box at the top holds the starter's name: press Enter. Studio writes your
+   copy, `MyCar.<starter>`, and opens its diagram.
+2. The copy comes without an analysis, so make its run: with the copy's diagram focused, press ▷ ›
+   **+ Create New Analysis**, pick **LeadCarTransient** under Choose Analysis Type, and name it
+   after the starter with `Transient` added, such as `Step1RadarSceneTransient`. It runs your copy
+   on the lecture's scene.
+3. Run it: ▷ › your analysis. If ▷ does nothing after you created an analysis, close the
+   **Task: Dyad Compile** terminal and press ▷ again.
 
-To start a step over, copy the starter from the library again and paste over your copy. The
-library's starters and references stay as shipped.
+Steps 2 and 6b first duplicate the block you write as well, and change one line in the starter
+copy to use it; those steps say which.
+
+To start a step over, duplicate the starter again under a new name, such as
+`Step3RadarCameraTracking2`, and give it an analysis; Studio refuses a name that already exists,
+so to reuse the old name, delete your copy first. The library's starters and references stay as
+shipped.
 
 The references live in the course library, and ▷ does not run an analysis there from `MyCar`. Run
 a reference in the REPL instead, as each step's "Fell behind?" shows, such as
@@ -210,7 +218,7 @@ brings it to the front.
 
 Harmless noise you will see: a compile may end "COMPLETED WITH WARNINGS", with
 `invalid-clock-usage` warnings. Studio may also show a red invalid-clock-usage toast, and a
-problem badge on a starter you edited (such as `Step2CameraScene`, "Ln 64"). None of these stop a
+problem badge on your copy of a starter, even one you have not edited. None of these stop a
 run.
 
 ::: tip Checkpoint 0
@@ -218,7 +226,8 @@ run.
 COMPONENTS lists your `MyCar` and `VehicleSystemsComponents`. In the library, `HandsOn07` holds
 the starters `Step1RadarScene`, `Step2CameraScene`, `Step3RadarCameraTracking`,
 `Step4RadarCameraRangeRateTracking`, `Step5RadarCameraDropoutTracking`,
-`Step6aRadarCameraLidarTracking` and `Step6WriteFilter`, and `Vehicle › Perception` holds
+`Step6aRadarCameraLidarTracking` and `Step6WriteFilter`, and the blocks you write in steps 2 and
+6b, `Step2CameraCore`, `Step6Predict` and `Step6RangeUpdate`. `Vehicle › Perception` holds
 `LeadCarScene`, `RadarSensor`, `CameraSensor`, `LidarSensor` and the four trackers. The REPL
 panel shows a `julia>` prompt, and `H07` prints `VehicleSystemsComponents.HandsOn07`.
 
@@ -246,7 +255,7 @@ The `Step1RadarScene` diagram as it opens: `scene` on the left, `radar` on the r
 
 #### Do this
 
-Copy `Step1RadarScene` into your `MyCar` first (step 0).
+Duplicate `Step1RadarScene` into your `MyCar` and create its analysis first (step 0).
 
 1. Run `Step1RadarSceneTransient`.
 2. Plot four seconds around the closest point, the true gap as a line and the radar samples as
@@ -269,8 +278,8 @@ Copy `Step1RadarScene` into your `MyCar` first (step 0).
    rms(s(held, idxs=m.radar.range_rate).u .- s(taken, idxs=m.scene.gap_rate).u)
    ```
 
-5. Select `radar`, click Edit Parameters (the sliders icon right of **+**), set `seed` to `2`,
-   save and run `Step1RadarSceneTransient` again.
+5. Select `radar`, click Edit Parameters (the sliders icon second right of **+**), set `seed` to
+   `2`, save and run `Step1RadarSceneTransient` again.
 6. When the second run ends, paste the item-2 block again, which now keeps the seed-2 run as
    `r1`, and read `radar_rms(r1)`: the dots move, the spread stays. Set `seed` back to `1`.
 
@@ -313,33 +322,38 @@ is the same everywhere.
 
 #### Given
 
-`HandsOn07 › Step2CameraScene`: the scene, the radar and `camera`, a `Step2Camera`, all wired.
-Right-click `camera` › **Go to definition** to open it: a `front_end` samples the true gap at
-30 Hz, `pixel_noise` draws 1 px of seeded noise per frame, and `core` (`Step2CameraCore`) turns
-them into the outputs. `core` has the camera's focal length `f = 1100` px and its height above
-the road `h = 1.22` m. Its icon labels its inputs `gap` (the port `target_range`), `t`
-(`time_in`) and `noise` (`pixel_noise`); its outputs read `pixel row`, `range`, `sample time` and
-`valid`, the ports `pixel_row`, `range`, `sample_time` and `valid`.
+`HandsOn07 › Step2CameraScene`: the scene and the radar, and the camera's three blocks, all
+wired. `front_end` samples the true gap at 30 Hz, `pixel_noise` draws 1 px of seeded noise per
+frame, and `camera` (`Step2CameraCore`) turns them into the outputs. `camera` has the camera's
+focal length `f = 1100` px and its height above the road `h = 1.22` m. Its icon labels its inputs
+`gap` (the port `target_range`), `t` (`time_in`) and `noise` (`pixel_noise`); its outputs read
+`pixel row`, `range`, `sample time` and `valid`, the ports `pixel_row`, `range`, `sample_time` and
+`valid`.
 
-As shipped, `core`'s two equations are placeholders: the pixel row is only the noise, and the
-range is that row read as meters. Every camera range misses by more than 5 m.
+As shipped, `Step2CameraCore`'s two equations are placeholders: the pixel row is only the noise,
+and the range is that row read as meters. Every camera range misses by more than 5 m.
 
 ::: info Screenshot placeholder: `step02-camera-canvas.png`
 
-The inside of `camera` (`Step2Camera`): `front_end` and `pixel_noise` on the left feeding `core`,
-and `core`'s four outputs `pixel_row`, `range`, `sample_time` and `valid` on the right.
+The `Step2CameraScene` diagram as it opens: `scene` and `radar` along the bottom; above them
+`front_end` feeding `camera`, with `pixel_noise` wired into `camera` from below, and `camera`'s
+four outputs on the right, unwired.
 
 :::
 
 #### Do this
 
-Copy `Step2CameraScene` into your `MyCar` first (step 0). The file holds `Step2CameraCore`,
-`Step2Camera` and `Step2CameraScene` with its analysis: copy it whole into one new component
-named `Step2CameraScene`.
+Duplicate twice. The starter's `camera` is the library's `Step2CameraCore`, and Duplicate copies
+only the component you pick, so you copy the block you write as well and point the starter at it.
 
-1. Switch to code view (⇄). It opens `Step2CameraScene.dyad` at `Step2Camera`;
-   `Step2CameraCore` and its two `# TODO` lines are at the top of the file, so scroll up. Replace
-   the two equations under the two `# TODO` lines with:
+1. In COMPONENTS › `VehicleSystemsComponents` › `HandsOn07`, right-click `Step2CameraCore` ›
+   **Duplicate** › Enter. Then duplicate `Step2CameraScene` the same way and create its analysis,
+   `Step2CameraSceneTransient` (step 0).
+2. In your `Step2CameraScene`, switch to code view (⇄). In the line that starts `camera =`, change
+   `VehicleSystemsComponents.HandsOn07.Step2CameraCore(` to `Step2CameraCore(` and leave the rest
+   of the line as it is. Save.
+3. Open your `Step2CameraCore` (COMPONENTS › `MyCar`) in code view. Replace the two equations
+   under the two `# TODO` lines with:
 
    ```dyad
    pixel_row@clk = f * h / max(target_range@clk, 0.1) + pixel_noise@clk
@@ -350,8 +364,9 @@ named `Step2CameraScene`.
    below the horizon, and the frame adds its noise. The second is the inverse, and it reads the
    **noisy** row, as a real camera must. The `max` terms keep both denominators away from zero.
    The given `valid` equation marks rows at or below 1 px invalid.
-2. Save, wait for the compile, and run `Step2CameraSceneTransient`.
-3. Plot each sensor's range error against the true gap, each sample once, at the true gap when it
+4. Save, wait for the compile, and run `Step2CameraSceneTransient`. If the camera still misses by
+   more than 5 m everywhere, your starter copy still uses the library's block: check item 2.
+5. Plot each sensor's range error against the true gap, each sample once, at the true gap when it
    was taken:
 
    ```julia
@@ -361,7 +376,7 @@ named `Step2CameraScene`.
    scatter!(rad.gap, rad.error, ms=2, label="radar")
    ```
 
-4. Read both errors near and far:
+6. Read both errors near and far:
 
    ```julia
    near(e) = rms(e.error[e.gap .< 20]); far(e) = rms(e.error[e.gap .> 40])
@@ -376,7 +391,7 @@ named `Step2CameraScene`.
 
 ::: info Screenshot placeholder: `step02-error-vs-gap.png`
 
-The plot of step 3: the radar's errors a flat band of the same width at every gap; the camera's
+The plot of item 5: the radar's errors a flat band of the same width at every gap; the camera's
 errors a tight band below 20 m that fans out to several meters beyond 40 m.
 
 :::
@@ -398,7 +413,7 @@ gap.
 #### Fell behind?
 
 `HandsOn07.CameraScene` is the finished step, with `Perception.CameraSensor`. Run it in the REPL,
-`r2 = H07.CameraSceneTransient();`, and skip `r2 = solution` in item 3.
+`r2 = H07.CameraSceneTransient();`, and skip `r2 = solution` in item 5.
 
 ## 3 · Fuse the camera — 15 min {#step-3}
 
@@ -442,10 +457,11 @@ its three camera inputs.
 
 #### Do this
 
-Copy `Step3RadarCameraTracking` into your `MyCar` first (step 0).
+Duplicate `Step3RadarCameraTracking` into your `MyCar` and create its analysis first (step 0).
 
-1. Remove `placeholder`: right-click it › **Remove**, then click the dotted stub it leaves
-   between the tracker's camera inputs and press Delete. Wire the camera to the tracker:
+1. Remove `placeholder`: right-click it › **Remove**, then click a dotted stub it leaves between
+   the tracker's camera inputs and press Delete, until none is left (two deletes for three
+   inputs). Wire the camera to the tracker:
 
    ```dyad
    connect(camera.pixel_row, tracker.pixel_row)
@@ -531,11 +547,12 @@ reproduces step 3. On the icon, the two new inputs read `Doppler` (`range_rate`)
 
 #### Do this
 
-Copy `Step4RadarCameraRangeRateTracking` into your `MyCar` first (step 0).
+Duplicate `Step4RadarCameraRangeRateTracking` into your `MyCar` and create its analysis first
+(step 0).
 
 1. Remove `placeholder` (right-click › **Remove**), then click the dotted stub it leaves between
-   the tracker's `Doppler` and `Doppler ok` inputs and press Delete. Wire the radar's range rate
-   and its valid flag:
+   the tracker's `Doppler` and `Doppler ok` inputs and press Delete, until no dotted line remains.
+   Wire the radar's range rate and its valid flag:
 
    ```dyad
    connect(radar.range_rate, tracker.range_rate)
@@ -612,9 +629,10 @@ window, `drop_start` to `drop_stop`, empty as shipped: inside it `valid` is 0.
 
 #### Do this
 
-Copy `Step5RadarCameraDropoutTracking` into your `MyCar` first (step 0).
+Duplicate `Step5RadarCameraDropoutTracking` into your `MyCar` and create its analysis first
+(step 0).
 
-1. Select `camera`, click Edit Parameters (the sliders icon right of **+**) and set
+1. Select `camera`, click Edit Parameters (the sliders icon second right of **+**) and set
    `drop_start = 12.0` and `drop_stop = 14.5`.
 2. Save and run `Step5RadarCameraDropoutTrackingTransient`; keep it as `r5 = solution;`.
 3. Plot the tracker's own standard deviation, √p11, above the camera's gain, both against time:
@@ -692,10 +710,11 @@ inputs at the bottom read `range`, `t` and `valid` (`lidar_range`, `lidar_sample
 
 #### Do this
 
-Copy `Step6aRadarCameraLidarTracking` into your `MyCar` first (step 0).
+Duplicate `Step6aRadarCameraLidarTracking` into your `MyCar` and create its analysis first (step 0).
 
-1. Remove `placeholder` (right-click › **Remove**), then click the dotted stub it leaves between
-   the tracker's lidar inputs and press Delete. Wire the lidar:
+1. Remove `placeholder` (right-click › **Remove**), then click a dotted stub it leaves between
+   the tracker's lidar inputs and press Delete, until none is left (two deletes for three
+   inputs). Wire the lidar:
 
    ```dyad
    connect(lidar.range, tracker.lidar_range)
@@ -706,11 +725,18 @@ Copy `Step6aRadarCameraLidarTracking` into your `MyCar` first (step 0).
    Check in code view that no `connect(tracker.…, tracker.…)` line remains.
 2. Save and run `Step6aRadarCameraLidarTrackingTransient`; keep it as `r6 = solution;`.
 3. Read `tracker_rms(r6)` and `rms(tracker_errors(r6).rate_error)`, and the lidar's mean gain,
-   `mean(gain_ticks(r6, :lidar_k1).k)`. Plot `lidar_k1` on its update ticks as in step 3.
+   `mean(gain_ticks(r6, :lidar_k1).k)`.
+4. Plot `lidar_k1` on its update ticks against time:
+
+   ```julia
+   g = gain_ticks(r6, :lidar_k1);
+   scatter(g.t, g.k, ms=2, label="lidar k1", xlabel="time [s]", ylabel="lidar gap gain")
+   ```
 
 ::: info Screenshot placeholder: `step06a-lidar-gain.png`
 
-`lidar_k1` against time on its 10 Hz update ticks, scattered about its mean of 0.14.
+The plot of item 4: `lidar_k1` on its 10 Hz update ticks, near 0.15 most of the run and dipping
+to about 0.10 around 14 s.
 
 :::
 
@@ -745,20 +771,21 @@ wired above, and beat the raw radar with it.
 
 #### Given
 
-`HandsOn07 › Step6WriteFilter`: the scene and the radar from step 1, and `tracker`, a
-`Step6Tracker`. Right-click `tracker` › **Go to definition** to open it:
+`HandsOn07 › Step6WriteFilter`: the scene and the radar from step 1 feeding a tracker's parts,
+wired as `Perception.RadarTracker` is inside:
 
 - `clock` ticks every 10 ms: the filter runs at 100 Hz, the radar at 20 Hz.
 - `latest_range`, `latest_time` and `latest_valid` hand the most recent radar sample to the
   filter's clock.
 - `predict` (`Step6Predict`) feeds `radar_update` (`Step6RangeUpdate`), whose result goes back
-  into `predict`, read one tick later, and out through the holds to `gap`, `gap_rate` and `p11`.
+  into `predict`, read one tick later, and out through the holds `hold_gap`, `hold_rate` and
+  `hold_p11`, whose outputs `y` are the estimate.
 
 The five wires between the two blocks carry the state: `gap`, `rate`, and the covariance as
 `p11`, `p12` and `p22`. As shipped, `predict` only holds the previous estimate, and `radar_update`
 uses fixed gains, `k1_fixed = 1` and `k2_fixed = 0`: the estimate jumps to each radar sample and
-stays there. As shipped, `tracker_rms` of `Step6WriteFilterTransient` is **0.430 m**, worse than
-the radar itself, because the held sample is up to 50 ms old.
+stays there. As shipped, the estimate's gap RMS error is **0.430 m**, worse than the radar
+itself, because the held sample is up to 50 ms old.
 
 The icons of `predict` and `radar_update` label each state port by name, `gap`, `rate`, `p11`,
 `p12`, `p22`: on the left these are the `*_in` inputs (`gap_in`, …), on the right the outputs.
@@ -767,19 +794,30 @@ and `valid`.
 
 ::: info Screenshot placeholder: `step06b-tracker-canvas.png`
 
-The inside of `tracker` (`Step6Tracker`): the three `Latest` blocks and the clock at the bottom
-left, `predict` and `radar_update` side by side with five wires between them and five back, the
-three holds on the right.
+The `Step6WriteFilter` diagram as it opens: `scene` and `radar` at the bottom left, the three
+`Latest` blocks and the clock right of them, `predict` and `radar_update` side by side above with
+five wires between them and five back over the top, the three holds on the right.
 
 :::
 
 #### Do this
 
-Copy `Step6WriteFilter` into your `MyCar` first (step 0). The file holds `Step6Predict`,
-`Step6RangeUpdate`, `Step6Tracker` and `Step6WriteFilter` with its analysis: copy it whole into
-one new component named `Step6WriteFilter`. Items 1–3 edit the blocks in your copy.
+Duplicate three times. The starter's `predict` and `radar_update` are the library's blocks, and
+Duplicate copies only the component you pick, so you copy the two blocks you write as well and
+point the starter at them.
 
-1. Open `Step6Predict` in code view. Replace the five equations under
+1. In COMPONENTS › `VehicleSystemsComponents` › `HandsOn07`, right-click `Step6Predict` ›
+   **Duplicate** › Enter, and the same for `Step6RangeUpdate`. Then duplicate `Step6WriteFilter`
+   and create its analysis, `Step6WriteFilterTransient` (step 0).
+2. In your `Step6WriteFilter`, switch to code view (⇄) and change two lines, leaving the rest of
+   each as it is: in the line that starts `predict =`, change
+   `VehicleSystemsComponents.HandsOn07.Step6Predict(` to `Step6Predict(`; in the line that starts
+   `radar_update =`, change `VehicleSystemsComponents.HandsOn07.Step6RangeUpdate(` to
+   `Step6RangeUpdate(`. Save.
+
+Items 3–5 edit your copies of the two blocks; open each from COMPONENTS › `MyCar`.
+
+3. Open `Step6Predict` in code view. Replace the five equations under
    `# Step 6b: replace these five equations with the predict step.` with:
 
    ```dyad
@@ -792,7 +830,7 @@ one new component named `Step6WriteFilter`. Items 1–3 edit the blocks in your 
 
    `Ts` is the filter tick, taken from the clock, and `q` the process noise, 1 m²/s³. The
    `*_in` inputs are the estimate after the last update, so `@(clk-1)` reads the previous tick.
-2. Open `Step6RangeUpdate` in code view. Above `relations`, next to `variable s::Real`, declare
+4. Open `Step6RangeUpdate` in code view. Above `relations`, next to `variable s::Real`, declare
    the innovation variance and the two gains:
 
    ```dyad
@@ -801,7 +839,7 @@ one new component named `Step6WriteFilter`. Items 1–3 edit the blocks in your 
    variable k2::Real
    ```
 
-3. Replace the five equations under
+5. Replace the five equations under
    `# Step 6b: replace the fixed gains in these five equations with the Kalman gains.` with
    these eight lines, three new and five replaced:
 
@@ -819,23 +857,32 @@ one new component named `Step6WriteFilter`. Items 1–3 edit the blocks in your 
    The update reads the prediction at the same tick, `@clk`. The gate `s` is given: 1 on a tick
    with a fresh, valid radar sample, 0 otherwise, so on four ticks out of five both gains are 0
    and the prediction passes through.
-4. Save, wait for the compile, and run `Step6WriteFilterTransient`.
-5. Read `tracker_rms(solution)` and `radar_rms(solution)`, then plot the estimate over the radar:
+6. Save, wait for the compile, and run `Step6WriteFilterTransient`. If the gap error is still
+   0.430 m, your starter copy still uses the library's blocks: check item 2.
+7. Keep the run, name the held estimate, and read the filter's and the radar's gap RMS error:
 
    ```julia
    r6b = solution; s, m = r6b.sol, symbolic_container(r6b);
+   gap_est, p11_est = m.hold_gap.y, m.hold_p11.y;
+   t = collect(2.0:0.01:29.99);
+   (filter = rms(s(t .+ 0.005, idxs=gap_est).u .- s(t, idxs=m.scene.gap).u), radar = radar_rms(r6b))
+   ```
+
+8. Plot the estimate over the radar:
+
+   ```julia
    tc = 12:0.002:14; tk = 12:0.05:14;
    plot(tc, s(tc, idxs=m.scene.gap).u, label="true gap", lw=2, xlabel="time [s]", ylabel="gap [m]")
    scatter!(tk, s(tk .+ 0.025, idxs=m.radar.range).u, label="radar")
-   plot!(tc, s(tc, idxs=m.tracker.gap).u, label="Kalman", lw=2)
+   plot!(tc, s(tc, idxs=gap_est).u, label="Kalman", lw=2)
    ```
 
-6. Plot the filter's own standard deviation over the same two seconds, and read its mean over
+9. Plot the filter's own standard deviation over the same two seconds, and read its mean over
    the run:
 
    ```julia
-   plot(tc, sqrt.(s(tc, idxs=m.tracker.p11).u), label="√p11", xlabel="time [s]", ylabel="gap σ [m]")
-   sqrt(mean(s(collect(2.0:0.01:29.99) .+ 0.005, idxs=m.tracker.p11).u))
+   plot(tc, sqrt.(s(tc, idxs=p11_est).u), label="√p11", xlabel="time [s]", ylabel="gap σ [m]")
+   sqrt(mean(s(t .+ 0.005, idxs=p11_est).u))
    ```
 
 If the compile stops with "does not have any associated clock", one of your equations reads no
@@ -849,7 +896,7 @@ clocked input: compare it with the block above, character by character.
 
 ::: info Screenshot placeholder: `step06b-tracker-plot.png`
 
-The plot of step 5: the true gap, the radar dots and the Kalman estimate close to the curve.
+The plot of item 8: the true gap, the radar dots and the Kalman estimate close to the curve.
 
 :::
 
@@ -859,7 +906,7 @@ The plot of step 5: the true gap, the radar dots and the Kalman estimate close t
 | --- | --- |
 | radar samples (`radar_rms`) | 0.406 m |
 | starter as shipped, the held radar sample | 0.430 m |
-| **your Kalman tracker** (`tracker_rms`) | **0.226 m** |
+| **your Kalman tracker** (item 7's `filter`) | **0.226 m** |
 | the filter's own σ, √mean(p11) | 0.193 m |
 
 Your filter matches `Perception.RadarTracker`. The estimate misses by about half as much as a
@@ -876,6 +923,11 @@ The trackers of steps 3–6a are this filter with one more update block per sens
 
 #### Fell behind?
 
-`HandsOn07.RadarTracking` is the finished step, with `Perception.RadarTracker`. Run it in the
-REPL, `r6b = H07.RadarTrackingTransient();`, and in item 5 read `tracker_rms(r6b)` and
-`radar_rms(r6b)` and skip `r6b = solution`.
+`HandsOn07.RadarTracking` is the finished step, with `Perception.RadarTracker`, whose outputs
+are the estimate. Run it in the REPL and name them in place of the holds, then go on from item 7
+without its first two lines:
+
+```julia
+r6b = H07.RadarTrackingTransient(); s, m = r6b.sol, symbolic_container(r6b);
+gap_est, p11_est = m.tracker.gap, m.tracker.p11;
+```

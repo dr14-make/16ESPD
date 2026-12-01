@@ -125,9 +125,12 @@ hand-made diagrams beside named figure slots.
 
 ## Live build (students, about 90 minutes, starters in `dyad/HandsOn07/`)
 
-Students work in their own `MyCar`, with the course library added at the guide's tag. They copy
-each starter's text unchanged into a new component of the same name there (every name in the
-starters is fully qualified), and run the references from the REPL as
+Students work in their own `MyCar`, with the course library added at the guide's tag. They start
+each step with Studio's **Duplicate** on the library starter, which writes `MyCar.<Starter>` with
+every library name fully qualified but leaves the analysis behind, so they create one from
+`LeadCarTransient` on the copy. Duplicate copies one component, not the blocks beside it in the
+file, so in steps 2 and 6b the block to write sits directly in the starter: students duplicate
+that block too and repoint the one instance line at their copy. References run from the REPL as
 `H07.<Reference>Transient()`, since ▷ does not run an analysis of a dependency.
 
 | Step | Students do (starter) | Checkpoint (reference) |
