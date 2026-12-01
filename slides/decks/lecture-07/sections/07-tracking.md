@@ -112,9 +112,7 @@ range = f * h / pixel_row
 </div>
 
 </div>
-<div class="figure-slot">Figure slot <code>07-camera-error-vs-gap</code>: the camera's and the
-radar's range errors against the true gap, from the hands-on reference <code>CameraScene</code>;
-the radar a flat band, the camera tight near and fanning out far.</div>
+<img src="/figures/07-camera-error-vs-gap.svg" alt="Range error against the true gap from 10 to 100 m, from the hands-on reference CameraScene. The radar's errors are a flat band about half a meter wide at every gap. The camera's errors are tighter than the radar's below 20 m and fan out with the gap, reaching more than 10 m either way near 100 m."/>
 </div>
 
 <div class="handson">Build 02: write the camera's projection and its inverse; plot both errors against the gap.
@@ -400,9 +398,7 @@ camera sample adds little.
 > Radar measures speed directly: that is why radar runs ACC, and what a camera-only car gives up.
 
 </div>
-<div class="figure-slot">Figure slot <code>07-camera-gain-doppler</code>: the camera's gap gain
-against the true gap, with and without Doppler, from the references
-<code>RadarCameraTracking</code> and <code>RadarCameraRangeRateTracking</code>.</div>
+<img src="/figures/07-camera-gain-doppler.svg" alt="The camera's gap gain against the true gap. Without Doppler it falls from about 0.34 at 10 m through 0.14 at 20 m to almost zero past 50 m. With the radar's Doppler it starts near 0.07 at 10 m and is almost zero past 30 m."/>
 </div>
 
 <div class="handson">Build 04: wire the radar's range rate and valid flag into <code>RadarCameraRangeRateTracker</code>.
@@ -443,8 +439,7 @@ and **knows it knows less**: the belief widens.
 </div>
 
 </div>
-<div class="figure-slot">Figure slot <code>07-dropout-sigma</code>: √p11 and the camera's gain
-against time around the dropout, from the reference <code>RadarCameraDropoutTracking</code>.</div>
+<img src="/figures/07-dropout-sigma.svg" alt="Top: the gap's standard deviation, the square root of p11, from 10 to 18 s; it falls to 0.07 m at 12 s, climbs to 0.20 m during the camera dropout from 12 to 14.5 s, and drops back to about 0.05 m when the camera returns. Bottom: the camera's gain, rising from 0.13 to 0.28 before the dropout, absent during it, and highest just after it, near 0.39."/>
 </div>
 
 <div class="handson">Build 05: set the camera's dropout window; plot √p11.

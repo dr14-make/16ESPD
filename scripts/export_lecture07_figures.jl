@@ -10,9 +10,18 @@ Each figure runs a `HandsOn07` reference analysis, so the deck shows what the ha
 - `07-tracker`: `RadarTrackingTransient`, the tracker's gap against the radar samples and the
   truth over two seconds, and the filter's own standard deviation √p11 as a sawtooth;
 - `07-gain-settles`: `RadarTrackingTransient`, the radar update's gap gain k1 at each radar
-  sample, settling to the fixed gain of an alpha-beta filter.
+  sample, settling to the fixed gain of an alpha-beta filter;
+- `07-camera-error-vs-gap`: `CameraSceneTransient`, the camera's and the radar's range errors
+  against the true gap;
+- `07-camera-gain-doppler`: `RadarCameraTrackingTransient` and
+  `RadarCameraRangeRateTrackingTransient`, the camera's gap gain against the true gap without and
+  with the radar's Doppler;
+- `07-dropout-sigma`: `RadarCameraDropoutTrackingTransient`, √p11 and the camera's gain around
+  the camera's dropout.
 
-With no arguments it writes all three.
+The last three fill the right half of a slide, so they are drawn narrower with larger text.
+
+With no arguments it writes all six.
 """
 module Lecture07Figures
 
@@ -126,8 +135,84 @@ function gain_settles()
     return plot(p; size = (1280, 520), STYLE...)
 end
 
+# A half-slide figure is shown at about half its drawn width, so its text is drawn larger.
+const HALF = (; STYLE..., guidefontsize = 22, tickfontsize = 20, titlefontsize = 22,
+    left_margin = 14Plots.mm, bottom_margin = 10Plots.mm)
+
+const CAMERA_PERIOD = 1 / 30
+
+"Each sensor sample's true gap and range error over the run."
+function range_errors(run, sensor, period)
+    m = symbolic_container(run)
+    held = (2.0:period:(30.0 - period / 2)) .+ period / 2
+    gap = at(run, m.scene.gap, at(run, sensor.sample_time, held))
+    error = at(run, sensor.range, held) .- gap
+    finite = isfinite.(error)
+    return gap[finite], error[finite]
+end
+
+function camera_error_vs_gap()
+    run = H07.CameraSceneTransient()
+    m = symbolic_container(run)
+    camera_gap, camera_error = range_errors(run, m.camera, CAMERA_PERIOD)
+    radar_gap, radar_error = range_errors(run, m.radar, RADAR_PERIOD)
+    p = plot(; xlims = (0, 105), ylims = (-12, 12), xlabel = "true gap [m]",
+        ylabel = "range error [m]",
+        title = "Range error: " * colored("camera", GREEN) * ", " * colored("radar", VERMILLION))
+    scatter!(p, radar_gap, radar_error; color = VERMILLION, markersize = 3.5,
+        markerstrokewidth = 0)
+    scatter!(p, camera_gap, camera_error; color = GREEN, markersize = 3.5, markerstrokewidth = 0)
+    return plot(p; size = (900, 680), HALF...)
+end
+
+"The camera's nonzero gap gains on the filter ticks and the true gap at each."
+function camera_gains(run)
+    m = symbolic_container(run)
+    t = 2.0:FILTER_PERIOD:(30.0 - FILTER_PERIOD / 2)
+    k1 = at(run, m.tracker.camera_k1, t .+ FILTER_PERIOD / 2)
+    used = k1 .> 0
+    return at(run, m.scene.gap, t)[used], k1[used]
+end
+
+function camera_gain_doppler()
+    without_gap, without = camera_gains(H07.RadarCameraTrackingTransient())
+    with_gap, with = camera_gains(H07.RadarCameraRangeRateTrackingTransient())
+    p = plot(; xlims = (0, 105), ylims = (0, 0.4), xlabel = "true gap [m]",
+        ylabel = "camera gain k1 [–]",
+        title = "Camera gain: " * colored("without Doppler", BLUE) * ", " *
+            colored("with Doppler", VERMILLION))
+    scatter!(p, without_gap, without; color = BLUE, markersize = 3.5, markerstrokewidth = 0)
+    scatter!(p, with_gap, with; color = VERMILLION, markersize = 3.5, markerstrokewidth = 0)
+    return plot(p; size = (900, 680), HALF...)
+end
+
+"The camera's dropout window as a gray band from 0 to `top`."
+dropout_band!(p, top) = plot!(p, [12.0, 14.5, 14.5, 12.0], [0, 0, top, top];
+    seriestype = :shape, color = GRAY, alpha = 0.15, lw = 0)
+
+function dropout_sigma()
+    run = H07.RadarCameraDropoutTrackingTransient()
+    m = symbolic_container(run)
+    t = 10.0:FILTER_PERIOD:18.0
+    held = t .+ FILTER_PERIOD / 2
+    dropout = colored("camera dropout", GRAY)
+    a = plot(; xlims = (10, 18), ylims = (0, 0.25), ylabel = "σ of the gap [m]",
+        title = colored("√p11", BLUE) * " around the " * dropout)
+    dropout_band!(a, 0.25)
+    plot!(a, t, sqrt.(at(run, m.tracker.p11, held)); color = BLUE, lw = 3,
+        linetype = :steppost)
+    b = plot(; xlims = (10, 18), ylims = (0, 0.45), xlabel = "time [s]",
+        ylabel = "camera gain [–]", title = colored("camera gain k1", GREEN))
+    dropout_band!(b, 0.45)
+    k1 = at(run, m.tracker.camera_k1, held)
+    used = k1 .> 0
+    scatter!(b, t[used], k1[used]; color = GREEN, markersize = 5, markerstrokewidth = 0)
+    return plot(a, b; layout = (2, 1), size = (900, 760), HALF...)
+end
+
 const FIGURES = Dict("07-radar-samples" => radar_samples, "07-tracker" => tracker,
-    "07-gain-settles" => gain_settles)
+    "07-gain-settles" => gain_settles, "07-camera-error-vs-gap" => camera_error_vs_gap,
+    "07-camera-gain-doppler" => camera_gain_doppler, "07-dropout-sigma" => dropout_sigma)
 
 function main(wanted = String[])
     wanted = isempty(wanted) ? sort!(collect(keys(FIGURES))) : wanted
