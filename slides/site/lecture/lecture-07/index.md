@@ -19,15 +19,17 @@ Lecture 8's adaptive cruise control reads this tracker's output.
 | Step | What you do | Time |
 | --- | --- | --- |
 | [0 · Setup](#step-0) | clone the course repository at its tag, compile, start the Julia REPL | 10 min |
-| [1 · Radar against the true gap](#step-1) | run the scene, plot the radar against the truth, change the seed | 10 min |
+| [1 · Radar against the true gap](#step-1) | run the scene, plot the radar against the truth, change the seed | 15 min |
 | [2 · Camera projection and range](#step-2) | write the camera's projection and its inverse; plot both sensors' errors against the gap | 20 min |
-| [3 · Fuse the camera](#step-3) | wire the camera into the given tracker; plot both gains against the gap | 20 min |
+| [3 · Fuse the camera](#step-3) | wire the camera into the given tracker; plot both gains against the gap | 15 min |
 | [4 · Radar Doppler](#step-4) | wire the radar's range rate; watch the camera's gain collapse | 15 min |
 | [5 · Camera dropout](#step-5) | set a dropout window; plot the tracker's uncertainty | 15 min |
 | [6a · Lidar](#step-6a) (extension) | wire a third sensor into the tracker | 10 min |
 | [6b · Write the filter](#step-6b) (extension) | write the predict step and the Kalman update yourself | 30 min |
 
-Steps 0–5 fill the 90 minutes. Steps 6a and 6b are for whoever finishes early, or for home.
+Steps 0–5 fill the 90 minutes. Every run takes 4–5 minutes, so each step has one run, step 1
+two; where a step needs a number from another run, the guide quotes it. Steps 6a and 6b are for
+whoever finishes early, or for home.
 
 **The scene.** Every step uses `Lecture7.LeadCarScene`: a straight road, your car at a constant
 15 m/s, and a lead car that starts 64 m ahead at the same speed. The lead car brakes at 1.5 m/s²
@@ -71,19 +73,32 @@ step 3 uses the library's `Lecture7.CameraSensor`, so you can go on without fini
 
 **Working in Studio.**
 
-- Open a model: in COMPONENTS, double-click it (or click it once and press Enter). Double-click a
-  block on the canvas to open what is inside it.
+- Open a model: in COMPONENTS, double-click it (or click it once and press Enter).
+- Open what is inside a block on the canvas: right-click it › **Go to definition**. Double-click
+  only selects it. The definition replaces the diagram in its preview tab; open the starter from
+  COMPONENTS again to go back.
+- Change a block's parameters: select it and click **Edit Parameters**, the sliders icon right of
+  **+** in the diagram toolbar. The icon next to it, **Edit diagram layer**, swaps the canvas for
+  an icon editor; close that tab if you land there.
 - Code view (⇄) shows a block's equations. Step 2 and step 6b are equations, so you work in code
-  view. Steps 3, 4 and 6a are wires: in code view, delete the `placeholder = …` line and the
-  `connect(placeholder.y, …)` line and type the `connect` lines the step gives. On the canvas
-  instead, delete the `placeholder` block and drag each wire from output to input.
+  view.
+- Steps 3, 4 and 6a are wires, and start by removing `placeholder`. In code view, delete the
+  `placeholder = …` line and replace the `connect(placeholder.y, …)` line with the `connect`
+  lines the step gives. On the canvas instead, right-click `placeholder` › **Remove**. That
+  leaves a wire joining the tracker's inputs to each other, drawn as a dotted stub: click it and
+  press Delete (its right-click menu offers only "Add label"). Then drag each wire from output to
+  input, and check in code view that no `connect(tracker.…, tracker.…)` line remains.
 - After a code-view edit, close the diagram and reopen it before you touch the canvas again;
   otherwise later canvas edits draw but are not saved.
 - Save (Ctrl+S) and wait for compilation to finish before you run.
 - Run: with the starter's diagram focused, press ▷ (Run Analysis) and click the step's analysis,
   the second row. Enter on the highlighted first row creates a new analysis instead.
-- Each run takes about a minute, most of it compiling. Each run first prints a screenful of
+- Each run takes 4–5 minutes: every ▷ recompiles the library (about 2 min 15 s), then loads and
+  solves the model. Start a run as soon as your edit is saved, and when you need a second run,
+  start it before you read the first one's plot. Each run first prints a screenful of
   `WARNING: import of … conflicts with an existing identifier; ignored.` lines; they are harmless.
+- End every REPL line that assigns a large value with `;`, as the snippets do, or the REPL prints
+  the whole solution.
 
 ::: warning Three clocked-model pitfalls
 
@@ -171,9 +186,15 @@ Today you edit the starters inside the course repository itself, at the tag
 
 3. Open the Dyad sidebar (its icon in the left activity bar). COMPONENTS lists
    `VehicleSystemsComponents`.
-4. Press F1 › **Dyad: Compile** and wait until it finishes.
-5. Press F1 › **Dyad: Open Julia REPL**. Leave it loading while you start step 1, then paste the
-   block above.
+4. Press F1 › **Dyad: Compile** and wait until it finishes, about 2 minutes. A diagram you open
+   before then stays blank until the compile ends.
+5. The Julia REPL panel opens by itself; if it does not, press F1 › **Dyad: Open Julia REPL**.
+   Leave it loading while you start step 1, then paste the block above.
+
+Harmless noise you will see: the compile ends "COMPLETED WITH WARNINGS", with about 78
+`invalid-clock-usage` warnings from the library. Studio may also show a red invalid-clock-usage
+toast, and a problem badge on a starter you edited (such as `Step2CameraScene`, "Ln 64"). None of
+these stop a run.
 
 To put one starter back as shipped, discard your changes to that file: **Source Control** ›
 right-click it › **Discard Changes**, or from a terminal
@@ -189,7 +210,7 @@ trackers. The REPL panel shows a `julia>` prompt.
 
 :::
 
-## 1 · Radar against the true gap — 10 min {#step-1}
+## 1 · Radar against the true gap — 15 min {#step-1}
 
 Lecture deck: [our radar against the truth](../../lecture-07/index.html#/our-radar){target="_self"}
 
@@ -216,21 +237,31 @@ The `Step1RadarScene` diagram as it opens: `scene` on the left, `radar` on the r
    dots:
 
    ```julia
-   r1 = solution; s, m = r1.sol, symbolic_container(r1)
-   tc = 12:0.005:16; tk = 12:0.05:16
+   r1 = solution; s, m = r1.sol, symbolic_container(r1);
+   tc = 12:0.005:16; tk = 12:0.05:16;
    plot(tc, s(tc, idxs=m.scene.gap).u, label="true gap", lw=2, xlabel="time [s]", ylabel="gap [m]")
    scatter!(tk, s(tk .+ 0.025, idxs=m.radar.range).u, label="radar")
    ```
 
-3. Read the spread as a number: `radar_rms(r1)`.
-4. Plot the range rate the same way, `m.scene.gap_rate` against `m.radar.range_rate`, over the
-   whole run (`tc = 0:0.01:30; tk = 0:0.05:29.95`). Compare its spread with the range's.
-5. Open `radar` with Edit Parameters, set `seed` to `2`, save and run again. Read `radar_rms`
-   again and plot: the dots move, the spread stays. Set `seed` back to `1`.
+3. Start the second run now, and read this plot while it runs: select `radar`, click Edit
+   Parameters (the sliders icon right of **+**), set `seed` to `2`, save and run
+   `Step1RadarSceneTransient` again.
+4. Read the spread as a number: `radar_rms(r1)`.
+5. Plot the range rate over the same four seconds, and read its spread as a number:
+
+   ```julia
+   plot(tc, s(tc, idxs=m.scene.gap_rate).u, label="true gap rate", lw=2, xlabel="time [s]", ylabel="gap rate [m/s]")
+   scatter!(tk, s(tk .+ 0.025, idxs=m.radar.range_rate).u, label="radar Doppler")
+   held = collect(2.0:0.05:29.95) .+ 0.025; taken = s(held, idxs=m.radar.sample_time).u;
+   rms(s(held, idxs=m.radar.range_rate).u .- s(taken, idxs=m.scene.gap_rate).u)
+   ```
+
+6. When the second run ends, paste the item-2 block again, which now keeps the seed-2 run as
+   `r1`, and read `radar_rms(r1)`: the dots move, the spread stays. Set `seed` back to `1`.
 
 ::: info Screenshot placeholder: `step01-radar-plot.png`
 
-The plot of step 2 above: the gray-blue true-gap curve dipping to 10 m at 14 s, the radar dots
+The plot of item 2 above: the light-blue true-gap curve dipping to 10 m at 14 s, the radar dots
 scattered about it.
 
 :::
@@ -243,9 +274,9 @@ scattered about it.
 | `seed = 2` | about 0.4 m, different dots |
 
 Each sample misses by about σ<sub>r</sub> = 0.4 m, independently of the one before. The range rate
-misses by only about 0.1 m/s: the radar measures the closing speed directly, from the Doppler
-shift, and well. Two runs with the same seed give the same samples, bit for bit, so your plot
-matches your neighbor's.
+misses by only 0.097 m/s (the RMS of item 5): the radar measures the closing speed directly,
+from the Doppler shift, and well. Two runs with the same seed give the same samples, bit for bit,
+so your plot matches your neighbor's.
 
 :::
 
@@ -267,9 +298,12 @@ is the same everywhere.
 #### Given
 
 `HandsOn07 › Step2CameraScene`: the scene, the radar and `camera`, a `Step2Camera`, all wired.
-Double-click `camera` to open it: a `front_end` samples the true gap at 30 Hz, `pixel_noise`
-draws 1 px of seeded noise per frame, and `core` (`Step2CameraCore`) turns them into the outputs.
-`core` has the camera's focal length `f = 1100` px and its height above the road `h = 1.22` m.
+Right-click `camera` › **Go to definition** to open it: a `front_end` samples the true gap at
+30 Hz, `pixel_noise` draws 1 px of seeded noise per frame, and `core` (`Step2CameraCore`) turns
+them into the outputs. `core` has the camera's focal length `f = 1100` px and its height above
+the road `h = 1.22` m. Its icon labels its inputs `gap` (the port `target_range`), `t`
+(`time_in`) and `noise` (`pixel_noise`); its outputs read `pixel row`, `range`, `sample time` and
+`valid`, the ports `pixel_row`, `range`, `sample_time` and `valid`.
 
 As shipped, `core`'s two equations are placeholders: the pixel row is only the noise, and the
 range is that row read as meters. Every camera range misses by more than 5 m.
@@ -283,8 +317,9 @@ and `core`'s four outputs `pixel_row`, `range`, `sample_time` and `valid` on the
 
 #### Do this
 
-1. Open `Step2CameraScene.dyad` in code view and find `Step2CameraCore`. Replace the two
-   equations under the two `# TODO` lines with:
+1. Switch to code view (⇄). It opens `Step2CameraScene.dyad` at `Step2Camera`;
+   `Step2CameraCore` and its two `# TODO` lines are at the top of the file, so scroll up. Replace
+   the two equations under the two `# TODO` lines with:
 
    ```dyad
    pixel_row@clk = f * h / max(target_range@clk, 0.1) + pixel_noise@clk
@@ -300,8 +335,8 @@ and `core`'s four outputs `pixel_row`, `range`, `sample_time` and `valid` on the
    was taken:
 
    ```julia
-   r2 = solution
-   cam = sensor_errors(r2, :camera, 1/30); rad = sensor_errors(r2, :radar, 0.05)
+   r2 = solution;
+   cam = sensor_errors(r2, :camera, 1/30); rad = sensor_errors(r2, :radar, 0.05);
    scatter(cam.gap, cam.error, ms=2, label="camera", xlabel="true gap [m]", ylabel="range error [m]")
    scatter!(rad.gap, rad.error, ms=2, label="radar")
    ```
@@ -345,7 +380,7 @@ gap.
 `HandsOn07.CameraScene` is the finished step, with `Lecture7.CameraSensor`; run
 `CameraSceneTransient`.
 
-## 3 · Fuse the camera — 20 min {#step-3}
+## 3 · Fuse the camera — 15 min {#step-3}
 
 Lecture deck: [a belief, and how sure it is](../../lecture-07/index.html#/belief){target="_self"}
 · [the gain is trust](../../lecture-07/index.html#/gain-as-trust){target="_self"}
@@ -362,10 +397,20 @@ trust the camera near and the radar far: watch it follow from each sensor's nois
 `Lecture7.CameraSensor`, and the radar feeding `tracker`, a `Lecture7.RadarCameraTracker`. The
 tracker's three camera inputs, `pixel_row`, `camera_sample_time` and `camera_valid`, are wired to
 `placeholder`, which only ever says "no sample". The tracker takes the camera's pixel row rather
-than its range, and knows how that row's noise turns into range error at each gap.
+than its range, and knows how that row's noise turns into range error at each gap. As shipped,
+`camera_k1` is zero throughout and the starter scores the radar-only tracker's **0.226 m**; you
+need not run it to see that.
 
-Run `Step3RadarCameraTrackingTransient` once as shipped: `camera_k1` is zero throughout and
-`tracker_rms(solution)` is **0.226 m**, the radar-only tracker's.
+The icons use short labels. `camera` has none: its four outputs, top to bottom, are `pixel_row`,
+`range`, `sample_time` and `valid`, about 6 px apart at Reset view, so zoom in (magnifier **+**)
+before you wire. On `tracker`:
+
+| Label on the icon | Port in code |
+| --- | --- |
+| radar `range`, `t`, `valid` | `range`, `sample_time`, `valid` |
+| camera `row`, `t`, `valid` | `pixel_row`, `camera_sample_time`, `camera_valid` |
+| `gap`, `rate`, `p11` | `gap`, `gap_rate`, `p11` |
+| `k1 radar`, `k1 cam` | `radar_k1`, `camera_k1` |
 
 ::: info Screenshot placeholder: `step03-starter-canvas.png`
 
@@ -377,7 +422,8 @@ its three camera inputs.
 
 #### Do this
 
-1. Delete the `placeholder` block and its connection, then wire the camera to the tracker:
+1. Remove `placeholder`: right-click it › **Remove**, then click the dotted stub it leaves
+   between the tracker's camera inputs and press Delete. Wire the camera to the tracker:
 
    ```dyad
    connect(camera.pixel_row, tracker.pixel_row)
@@ -385,26 +431,34 @@ its three camera inputs.
    connect(camera.valid, tracker.camera_valid)
    ```
 
-2. Save and run `Step3RadarCameraTrackingTransient`. Keep the run, `r3 = solution`, and read
+   Check in code view that these three lines are there and that no
+   `connect(tracker.…, tracker.…)` line remains, such as
+   `connect(tracker.camera_sample_time, tracker.camera_valid, tracker.pixel_row)`.
+2. Save and run `Step3RadarCameraTrackingTransient`. Keep the run, `r3 = solution;`, and read
    `tracker_rms(r3)`.
-3. Run `HandsOn07.RadarTracking` (`RadarTrackingTransient`), the same scene with the radar-only
-   `RadarTracker`, and keep it as `r0 = solution`. Compare both below 20 m:
+3. Compare the gap error below 20 m with the radar-only tracker's, **0.225 m** (from
+   `HandsOn07.RadarTracking`, the same scene with `Lecture7.RadarTracker`):
 
    ```julia
    close_rms(r) = (e = tracker_errors(r); rms(e.error[e.gap .< 20]))
-   (radar_only = close_rms(r0), radar_camera = close_rms(r3))
+   close_rms(r3)
    ```
 
 4. Plot both gains against the true gap, each on its own update ticks:
 
    ```julia
-   cam = gain_ticks(r3, :camera_k1); rad = gain_ticks(r3, :radar_k1)
+   cam = gain_ticks(r3, :camera_k1); rad = gain_ticks(r3, :radar_k1);
    scatter(cam.gap, cam.k, ms=2, label="camera k1", xlabel="true gap [m]", ylabel="gap gain")
    scatter!(rad.gap, rad.k, ms=2, label="radar k1")
    ```
 
 5. Read the camera's gain at three ranges:
    `gain_mean(cam, 10, 11), gain_mean(cam, 20, 21), gain_mean(cam, 40, Inf)`.
+6. Find where the two gains cross: compare their means in adjacent 1 m bins.
+
+   ```julia
+   [(gap = lo, camera = gain_mean(cam, lo, lo + 1), radar = gain_mean(rad, lo, lo + 1)) for lo in 20:25]
+   ```
 
 ::: info Screenshot placeholder: `step03-gains-vs-gap.png`
 
@@ -424,10 +478,10 @@ gain low near and rising with the gap, the two clouds crossing in the low twenti
 | --- | ---: | ---: | ---: |
 | mean camera gap gain | **0.32** | **0.14** | **0.005** |
 
-The camera's and the radar's mean gains cross near **23 m**. Below that the tracker leans on the
-camera and the gap error near the car drops to a third; above it the camera's gain fades to almost
-nothing, and the radar carries the estimate. The tracker computes each gain from how unsure it is
-and how noisy that sensor is at this gap: that is fusion by gain.
+The camera's and the radar's mean gains cross near **23 m** (item 6). Below that the tracker
+leans on the camera and the gap error near the car drops to a third; above it the camera's gain
+fades to almost nothing, and the radar carries the estimate. The tracker computes each gain from
+how unsure it is and how noisy that sensor is at this gap: that is fusion by gain.
 
 :::
 
@@ -449,31 +503,45 @@ share.
 `HandsOn07 › Step4RadarCameraRangeRateTracking`: the step-3 wiring, finished, with the tracker
 swapped for `Lecture7.RadarCameraRangeRateTracker`. It has two more inputs, `range_rate` and
 `rate_valid`, wired to `placeholder`, which marks Doppler invalid. As shipped, the starter
-reproduces step 3.
+reproduces step 3. On the icon, the two new inputs read `Doppler` (`range_rate`) and `Doppler ok`
+(`rate_valid`), and the new output `k2 Doppler` is `rate_k2`; the other labels are step 3's.
 
 #### Do this
 
-1. Delete the `placeholder` block and its connection, then wire the radar's range rate and its
-   valid flag:
+1. Remove `placeholder` (right-click › **Remove**), then click the dotted stub it leaves between
+   the tracker's `Doppler` and `Doppler ok` inputs and press Delete. Wire the radar's range rate
+   and its valid flag:
 
    ```dyad
    connect(radar.range_rate, tracker.range_rate)
    connect(radar.valid, tracker.rate_valid)
    ```
 
-2. Save and run `Step4RadarCameraRangeRateTrackingTransient`; keep it as `r4 = solution`.
-3. Compare with step 3 (`r3`; if you no longer have it, run `RadarCameraTrackingTransient` again):
+   Check in code view that no `connect(tracker.…, tracker.…)` line remains.
+2. Save and run `Step4RadarCameraRangeRateTrackingTransient`; keep it as `r4 = solution;`.
+3. Compare with step 3 (`r3`; if you no longer have it, the step-3 numbers are in the checkpoint
+   below, or run `RadarCameraTrackingTransient` again, another 4–5 minutes):
 
    ```julia
-   e3, e4 = tracker_errors(r3), tracker_errors(r4)
+   e3, e4 = tracker_errors(r3), tracker_errors(r4);
    (gap = (rms(e3.error), rms(e4.error)), rate = (rms(e3.rate_error), rms(e4.rate_error)))
-   c3, c4 = gain_ticks(r3, :camera_k1), gain_ticks(r4, :camera_k1)
+   c3, c4 = gain_ticks(r3, :camera_k1), gain_ticks(r4, :camera_k1);
    (gain_mean(c3, 10, 20), gain_mean(c4, 10, 20))
    ```
 
-4. Plot `camera_k1` against the gap for both runs on one plot, as in step 3.
-5. Plot how much weight the filter gives Doppler: `g = gain_ticks(r4, :rate_k2)`, then
-   `scatter(g.t, g.k, ms=2)`.
+4. Plot the camera's gain against the gap without and with Doppler:
+
+   ```julia
+   scatter(c3.gap, c3.k, ms=2, label="step 3", xlabel="true gap [m]", ylabel="camera gap gain")
+   scatter!(c4.gap, c4.k, ms=2, label="step 4, with Doppler")
+   ```
+
+5. Plot how much weight the filter gives Doppler, on the radar's update ticks:
+
+   ```julia
+   g = gain_ticks(r4, :rate_k2);
+   scatter(g.t, g.k, ms=2, label="rate k2", xlabel="time [s]", ylabel="Doppler rate gain")
+   ```
 
 ::: info Screenshot placeholder: `step04-camera-gain.png`
 
@@ -519,15 +587,17 @@ window, `drop_start` to `drop_stop`, empty as shipped: inside it `valid` is 0.
 
 #### Do this
 
-1. Open `camera` with Edit Parameters and set `drop_start = 12.0` and `drop_stop = 14.5`.
-2. Save and run `Step5RadarCameraDropoutTrackingTransient`; keep it as `r5 = solution`.
-3. Plot the tracker's own standard deviation, √p11, and the camera's gain against time:
+1. Select `camera`, click Edit Parameters (the sliders icon right of **+**) and set
+   `drop_start = 12.0` and `drop_stop = 14.5`.
+2. Save and run `Step5RadarCameraDropoutTrackingTransient`; keep it as `r5 = solution;`.
+3. Plot the tracker's own standard deviation, √p11, above the camera's gain, both against time:
 
    ```julia
-   s, m = r5.sol, symbolic_container(r5); tc = 10:0.005:18
-   plot(tc, sqrt.(s(tc, idxs=m.tracker.p11).u), label="√p11", xlabel="time [s]", ylabel="gap σ [m]")
-   g = gain_ticks(r5, :camera_k1); w = 10 .<= g.t .< 18
-   scatter!(twinx(), g.t[w], g.k[w], ms=2, color=:orange, label="camera k1")
+   s, m = r5.sol, symbolic_container(r5); tc = 10:0.005:18;
+   g = gain_ticks(r5, :camera_k1); w = 10 .<= g.t .< 18;
+   p1 = plot(tc, sqrt.(s(tc, idxs=m.tracker.p11).u), label="√p11", ylabel="gap σ [m]");
+   p2 = scatter(g.t[w], g.k[w], ms=2, label="camera k1", xlabel="time [s]", ylabel="gain");
+   plot(p1, p2; layout = (2, 1))
    ```
 
 4. Read σ just before, at the end of, and after the dropout, and the gap error inside it:
@@ -541,8 +611,10 @@ window, `drop_start` to `drop_stop`, empty as shipped: inside it `valid` is 0.
 
 ::: info Screenshot placeholder: `step05-sigma.png`
 
-The plot of step 3: √p11 flat near 0.07 m, climbing through the dropout from 12 to 14.5 s, then
-falling back within two seconds; the camera's gain dots stopping at 12 s and resuming at 14.5 s.
+The plot of item 3. Top: √p11 falling from about 0.13 m at 10 s to 0.071 m at 12 s, rising to
+about 0.20 m through the dropout, dropping to about 0.05 m right after 14.5 s and climbing back to
+about 0.13 m by 18 s as the gap opens. Bottom: the camera's gain dots stopping at 12 s and resuming
+at 14.5 s.
 
 :::
 
@@ -586,11 +658,15 @@ Add a third sensor to the step-4 tracker and see the gain share out again.
 `HandsOn07 › Step6aRadarCameraLidarTracking`: the scene feeding radar, camera and `lidar`, a
 10 Hz `Lecture7.LidarSensor` with 0.05 m noise. The radar (with Doppler and its valid flag) and
 the camera already feed `tracker`, a `Lecture7.RadarCameraLidarTracker`. Its three lidar inputs
-are wired to `placeholder`; as shipped, the starter reproduces step 4.
+are wired to `placeholder`; as shipped, the starter reproduces step 4. On the icon, the lidar
+inputs at the bottom read `range`, `t` and `valid` (`lidar_range`, `lidar_sample_time`,
+`lidar_valid`), and the output `k1 lidar` is `lidar_k1`; the radar's `Doppler ok` sits below its
+`valid` here.
 
 #### Do this
 
-1. Delete the `placeholder` block and its connection, then wire the lidar:
+1. Remove `placeholder` (right-click › **Remove**), then click the dotted stub it leaves between
+   the tracker's lidar inputs and press Delete. Wire the lidar:
 
    ```dyad
    connect(lidar.range, tracker.lidar_range)
@@ -598,7 +674,8 @@ are wired to `placeholder`; as shipped, the starter reproduces step 4.
    connect(lidar.valid, tracker.lidar_valid)
    ```
 
-2. Save and run `Step6aRadarCameraLidarTrackingTransient`; keep it as `r6 = solution`.
+   Check in code view that no `connect(tracker.…, tracker.…)` line remains.
+2. Save and run `Step6aRadarCameraLidarTrackingTransient`; keep it as `r6 = solution;`.
 3. Read `tracker_rms(r6)` and `rms(tracker_errors(r6).rate_error)`, and the lidar's mean gain,
    `mean(gain_ticks(r6, :lidar_k1).k)`. Plot `lidar_k1` on its update ticks as in step 3.
 
@@ -640,7 +717,7 @@ wired above, and beat the raw radar with it.
 #### Given
 
 `HandsOn07 › Step6WriteFilter`: the scene and the radar from step 1, and `tracker`, a
-`Step6Tracker`. Double-click `tracker` to open it:
+`Step6Tracker`. Right-click `tracker` › **Go to definition** to open it:
 
 - `clock` ticks every 10 ms: the filter runs at 100 Hz, the radar at 20 Hz.
 - `latest_range`, `latest_time` and `latest_valid` hand the most recent radar sample to the
@@ -651,8 +728,13 @@ wired above, and beat the raw radar with it.
 The five wires between the two blocks carry the state: `gap`, `rate`, and the covariance as
 `p11`, `p12` and `p22`. As shipped, `predict` only holds the previous estimate, and `radar_update`
 uses fixed gains, `k1_fixed = 1` and `k2_fixed = 0`: the estimate jumps to each radar sample and
-stays there. Run `Step6WriteFilterTransient` once as shipped: `tracker_rms(solution)` is
-**0.430 m**, worse than the radar itself, because the held sample is up to 50 ms old.
+stays there. As shipped, `tracker_rms` of `Step6WriteFilterTransient` is **0.430 m**, worse than
+the radar itself, because the held sample is up to 50 ms old.
+
+The icons of `predict` and `radar_update` label each state port by name, `gap`, `rate`, `p11`,
+`p12`, `p22`: on the left these are the `*_in` inputs (`gap_in`, …), on the right the outputs.
+`radar_update`'s bottom inputs `z`, `t` and `valid` are `z` (the measured range), `sample_time`
+and `valid`.
 
 ::: info Screenshot placeholder: `step06b-tracker-canvas.png`
 
@@ -687,7 +769,8 @@ three holds on the right.
    ```
 
 3. Replace the five equations under
-   `# Step 6b: replace the fixed gains in these five equations with the Kalman gains.` with:
+   `# Step 6b: replace the fixed gains in these five equations with the Kalman gains.` with
+   these eight lines, three new and five replaced:
 
    ```dyad
    S@clk = p11_in@clk + sigma^2
@@ -707,15 +790,20 @@ three holds on the right.
 5. Read `tracker_rms(solution)` and `radar_rms(solution)`, then plot the estimate over the radar:
 
    ```julia
-   r6b = solution; s, m = r6b.sol, symbolic_container(r6b)
-   tc = 12:0.002:14; tk = 12:0.05:14
+   r6b = solution; s, m = r6b.sol, symbolic_container(r6b);
+   tc = 12:0.002:14; tk = 12:0.05:14;
    plot(tc, s(tc, idxs=m.scene.gap).u, label="true gap", lw=2, xlabel="time [s]", ylabel="gap [m]")
    scatter!(tk, s(tk .+ 0.025, idxs=m.radar.range).u, label="radar")
    plot!(tc, s(tc, idxs=m.tracker.gap).u, label="Kalman", lw=2)
    ```
 
-6. Plot the filter's own standard deviation, `sqrt.(s(tc, idxs=m.tracker.p11).u)`, over the same
-   two seconds.
+6. Plot the filter's own standard deviation over the same two seconds, and read its mean over
+   the run:
+
+   ```julia
+   plot(tc, sqrt.(s(tc, idxs=m.tracker.p11).u), label="√p11", xlabel="time [s]", ylabel="gap σ [m]")
+   sqrt(mean(s(collect(2.0:0.01:29.99) .+ 0.005, idxs=m.tracker.p11).u))
+   ```
 
 If the compile stops with "does not have any associated clock", one of your equations reads no
 clocked input: compare it with the block above, character by character.
