@@ -94,8 +94,10 @@ step 3 uses the library's `Perception.CameraSensor`, so you can go on without fi
 - After a code-view edit, close the diagram and reopen it before you touch the canvas again;
   otherwise later canvas edits draw but are not saved.
 - Save (Ctrl+S) and wait for the compile it starts, 20–70 s, to finish before you run.
-- Run: with your copy's diagram focused, press ▷ (Run Analysis) and click your analysis, below
-  **+ Create New Analysis**. Enter on that highlighted first row creates a new analysis instead.
+- Run: ▷ (Run Analysis) sits at the top right of the editor, next to ⇄. With your copy's diagram
+  focused, press it and click your analysis, below **+ Create New Analysis**; Enter on that
+  highlighted first row creates a new analysis instead. On the analysis's own tab, ▷ runs it
+  directly.
 - The first run takes about 3.5 minutes, later ones under 2. Runs and the REPL take turns: while
   a run is going the REPL cannot plot, so finish reading one run before you start the next.
 - End every REPL line that assigns a large value with `;`, as the snippets do, or the REPL prints
@@ -183,7 +185,9 @@ tag `lecture-07-dyad-3.5-r1`: the Lecture 7 version for Dyad 3.5.
    Pkg.add(url = "https://github.com/dr14-make/16ESPD", rev = "lecture-07-dyad-3.5-r1")
    ```
 
-   Wait until it stops printing; the download takes a few minutes.
+   Wait until it stops printing; the download takes a few minutes. Then close the REPL tab and
+   press F1 › **Dyad: Open Julia REPL** again: the open REPL still has the old library loaded and
+   hangs on `using VehicleSystemsComponents`.
 3. Press F1 › **Dyad: Compile** and wait until it finishes. A diagram you open before then stays
    blank until the compile ends.
 4. Open the Dyad sidebar (its icon in the left activity bar) and check COMPONENTS (checkpoint
@@ -195,9 +199,11 @@ tag `lecture-07-dyad-3.5-r1`: the Lecture 7 version for Dyad 3.5.
    **Duplicate**. A name box at the top holds the starter's name: press Enter. Studio writes your
    copy, `MyCar.<starter>`, and opens its diagram.
 2. The copy comes without an analysis, so make its run: with the copy's diagram focused, press ▷ ›
-   **+ Create New Analysis**, pick **LeadCarTransient** under Choose Analysis Type, and name it
-   after the starter with `Transient` added, such as `Step1RadarSceneTransient`. It runs your copy
-   on the lecture's scene.
+   **+ Create New Analysis**, pick **LeadCarTransient** under Choose Analysis Type, and name it:
+   the box holds `<starter>Analysis`, selected, so type the starter's name with `Transient` added
+   over it, such as `Step1RadarSceneTransient`, and press Enter. It runs your copy on the
+   lecture's scene. Studio opens the analysis in place of your copy: open the copy again from
+   COMPONENTS › `MyCar` before you edit it.
 3. Run it: ▷ › your analysis. If ▷ does nothing after you created an analysis, close the
    **Task: Dyad Compile** terminal and press ▷ again.
 
@@ -640,8 +646,8 @@ Duplicate `Step5RadarCameraDropoutTracking` into your `MyCar` and create its ana
    ```julia
    s, m = r5.sol, symbolic_container(r5); tc = 10:0.005:18;
    g = gain_ticks(r5, :camera_k1); w = 10 .<= g.t .< 18;
-   p1 = plot(tc, sqrt.(s(tc, idxs=m.tracker.p11).u), label="√p11", ylabel="gap σ [m]");
-   p2 = scatter(g.t[w], g.k[w], ms=2, label="camera k1", xlabel="time [s]", ylabel="gain");
+   p1 = plot(tc, sqrt.(s(tc, idxs=m.tracker.p11).u), legend=false, title="√p11", ylabel="gap σ [m]");
+   p2 = scatter(g.t[w], g.k[w], ms=2, legend=false, title="camera k1", xlabel="time [s]", ylabel="gain");
    plot(p1, p2; layout = (2, 1))
    ```
 
