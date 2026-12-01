@@ -94,8 +94,8 @@ step 3 uses the library's `Lecture7.CameraSensor`, so you can go on without fini
 - Run: with the starter's diagram focused, press ▷ (Run Analysis) and click the step's analysis,
   the second row. Enter on the highlighted first row creates a new analysis instead.
 - Each run takes 4–5 minutes: every ▷ recompiles the library (about 2 min 15 s), then loads and
-  solves the model. Start a run as soon as your edit is saved, and when you need a second run,
-  start it before you read the first one's plot. Each run first prints a screenful of
+  solves the model. Runs and the REPL take turns: while a run is going the REPL cannot plot, so
+  finish reading one run before you start the next. Each run first prints a screenful of
   `WARNING: import of … conflicts with an existing identifier; ignored.` lines; they are harmless.
 - End every REPL line that assigns a large value with `;`, as the snippets do, or the REPL prints
   the whole solution.
@@ -243,11 +243,8 @@ The `Step1RadarScene` diagram as it opens: `scene` on the left, `radar` on the r
    scatter!(tk, s(tk .+ 0.025, idxs=m.radar.range).u, label="radar")
    ```
 
-3. Start the second run now, and read this plot while it runs: select `radar`, click Edit
-   Parameters (the sliders icon right of **+**), set `seed` to `2`, save and run
-   `Step1RadarSceneTransient` again.
-4. Read the spread as a number: `radar_rms(r1)`.
-5. Plot the range rate over the same four seconds, and read its spread as a number:
+3. Read the spread as a number: `radar_rms(r1)`.
+4. Plot the range rate over the same four seconds, and read its spread as a number:
 
    ```julia
    plot(tc, s(tc, idxs=m.scene.gap_rate).u, label="true gap rate", lw=2, xlabel="time [s]", ylabel="gap rate [m/s]")
@@ -256,6 +253,8 @@ The `Step1RadarScene` diagram as it opens: `scene` on the left, `radar` on the r
    rms(s(held, idxs=m.radar.range_rate).u .- s(taken, idxs=m.scene.gap_rate).u)
    ```
 
+5. Select `radar`, click Edit Parameters (the sliders icon right of **+**), set `seed` to `2`,
+   save and run `Step1RadarSceneTransient` again.
 6. When the second run ends, paste the item-2 block again, which now keeps the seed-2 run as
    `r1`, and read `radar_rms(r1)`: the dots move, the spread stays. Set `seed` back to `1`.
 
@@ -274,7 +273,7 @@ scattered about it.
 | `seed = 2` | about 0.4 m, different dots |
 
 Each sample misses by about σ<sub>r</sub> = 0.4 m, independently of the one before. The range rate
-misses by only 0.097 m/s (the RMS of item 5): the radar measures the closing speed directly,
+misses by only 0.097 m/s (the RMS of item 4): the radar measures the closing speed directly,
 from the Doppler shift, and well. Two runs with the same seed give the same samples, bit for bit,
 so your plot matches your neighbor's.
 
