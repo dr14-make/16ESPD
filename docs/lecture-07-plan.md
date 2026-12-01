@@ -125,6 +125,11 @@ hand-made diagrams beside named figure slots.
 
 ## Live build (students, about 90 minutes, starters in `dyad/HandsOn07/`)
 
+Students work in their own `MyCar`, with the course library added at the guide's tag. They copy
+each starter's text into a new component of the same name there, qualifying
+`StarterSamplePlaceholder` in steps 3, 4 and 6a, and run the references from the REPL as
+`H07.<Reference>Transient()`, since ▷ does not run an analysis of a dependency.
+
 | Step | Students do (starter) | Checkpoint (reference) |
 |---|---|---|
 | 1 | run the lead-car scene with the radar wired; plot raw radar range against the true gap; change the seed (`Step1RadarScene`) | radar range RMS error 0.406 m, seed 1; range rate about 0.1 m/s (`RadarScene`) |

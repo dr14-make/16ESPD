@@ -18,7 +18,7 @@ Lecture 8's adaptive cruise control reads this tracker's output.
 
 | Step | What you do | Time |
 | --- | --- | --- |
-| [0 · Setup](#step-0) | clone the course repository at its tag, compile, start the Julia REPL | 10 min |
+| [0 · Setup](#step-0) | add the course library to your `MyCar` at its tag, compile, start the Julia REPL | 10 min |
 | [1 · Radar against the true gap](#step-1) | run the scene, plot the radar against the truth, change the seed | 15 min |
 | [2 · Camera projection and range](#step-2) | write the camera's projection and its inverse; plot both sensors' errors against the gap | 20 min |
 | [3 · Fuse the camera](#step-3) | wire the camera into the given tracker; plot both gains against the gap | 15 min |
@@ -55,8 +55,9 @@ only), `RadarCameraTracker` (adds the camera), `RadarCameraRangeRateTracker` (ad
 gain of every update it makes, such as `radar_k1` and `camera_k1`: how far that sample pulled the
 gap. A gain is zero on ticks without a fresh sample from its sensor.
 
-**Starters.** Each step opens a starter model in `HandsOn07`, each with its analysis (the model's
-name followed by `Transient`), so you do not create one:
+**Starters.** Each step starts from a starter model in the course library's `HandsOn07`, each
+with its analysis (the model's name followed by `Transient`), so you do not create one. You copy
+the starter into your own `MyCar` and work on the copy (step 0 shows how):
 
 | Step | Starter | Reference |
 | --- | --- | --- |
@@ -68,7 +69,7 @@ name followed by `Transient`), so you do not create one:
 | 6a | `Step6aRadarCameraLidarTracking` | `RadarCameraLidarTracking` |
 | 6b | `Step6WriteFilter` | `RadarTracking` |
 
-Your finished starter gives the reference's checkpoint. The starters do not depend on each other:
+Your finished copy gives the reference's checkpoint. The starters do not depend on each other:
 step 3 uses the library's `Perception.CameraSensor`, so you can go on without finishing step 2.
 
 **Working in Studio.**
@@ -91,7 +92,7 @@ step 3 uses the library's `Perception.CameraSensor`, so you can go on without fi
 - After a code-view edit, close the diagram and reopen it before you touch the canvas again;
   otherwise later canvas edits draw but are not saved.
 - Save (Ctrl+S) and wait for compilation to finish before you run.
-- Run: with the starter's diagram focused, press ▷ (Run Analysis) and click the step's analysis,
+- Run: with your copy's diagram focused, press ▷ (Run Analysis) and click the step's analysis,
   the second row. Enter on the highlighted first row creates a new analysis instead.
 - Each run takes 4–5 minutes: every ▷ recompiles the library (about 2 min 15 s), then loads and
   solves the model. Runs and the REPL take turns: while a run is going the REPL cannot plot, so
@@ -127,6 +128,8 @@ defines the checkpoint measures. Paste code blocks rather than typing them: the 
 brackets for you, and a typed line break submits half a call.
 
 ```julia
+using VehicleSystemsComponents
+H07 = VehicleSystemsComponents.HandsOn07
 using DyadInterface: symbolic_container
 using Plots
 using Statistics: mean
@@ -167,46 +170,61 @@ below to within 1 mm.
 
 ## 0 · Setup — 10 min {#step-0}
 
-Start this before the talk ends: the first compile and the first REPL start take several minutes.
-Today you edit the starters inside the course repository itself, at the tag
-`lecture-07-dyad-3.5-r1`: the Lecture 7 version for Dyad 3.5.
+Start this before the talk ends: adding the library, the first compile and the first REPL start
+take several minutes. You work in your own `MyCar`, with the course library as a dependency at the
+tag `lecture-07-dyad-3.5-r1`: the Lecture 7 version for Dyad 3.5.
 
-1. In Studio, press F1 › **Git: Clone**, paste `https://github.com/dr14-make/16ESPD`, pick an
-   empty folder, and click **Open** when asked. At the trust prompt, choose "Yes, I trust the
-   authors".
-2. Press F1 › **Git: Create Branch From…**, type `handson-07`, and pick the tag
-   `lecture-07-dyad-3.5-r1` from the list.
+1. Open your `MyCar` folder in Studio. No `MyCar` of your own, or yours does not compile? Fork
+   the course's as in [Lecture 3's setup](../lecture-03/#step-00), then come back here.
+2. Press F1 › **Dyad: Open Julia REPL** and point `MyCar` at this lecture's library:
 
-   From a terminal instead, then open the `16ESPD` folder in Studio and trust it the same way:
-
-   ```sh
-   git clone --branch lecture-07-dyad-3.5-r1 https://github.com/dr14-make/16ESPD
-   cd 16ESPD && git switch -c handson-07
+   ```julia
+   using Pkg
+   Pkg.add(url = "https://github.com/dr14-make/16ESPD", rev = "lecture-07-dyad-3.5-r1")
    ```
 
-3. Open the Dyad sidebar (its icon in the left activity bar). COMPONENTS lists
-   `VehicleSystemsComponents`.
-4. Press F1 › **Dyad: Compile** and wait until it finishes, about 2 minutes. A diagram you open
-   before then stays blank until the compile ends.
-5. The Julia REPL panel opens by itself; if it does not, press F1 › **Dyad: Open Julia REPL**.
-   Leave it loading while you start step 1, then paste the block above.
+   Wait until it stops printing; the download takes a few minutes.
+3. Press F1 › **Dyad: Compile** and wait until it finishes. A diagram you open before then stays
+   blank until the compile ends.
+4. Open the Dyad sidebar (its icon in the left activity bar) and check COMPONENTS (checkpoint
+   below). Then paste the block above into the REPL.
 
-Harmless noise you will see: the compile ends "COMPLETED WITH WARNINGS", with about 78
-`invalid-clock-usage` warnings from the library. Studio may also show a red invalid-clock-usage
-toast, and a problem badge on a starter you edited (such as `Step2CameraScene`, "Ln 64"). None of
-these stop a run.
+**Copying a starter into `MyCar`.** Every step starts this way:
 
-To put one starter back as shipped, discard your changes to that file: **Source Control** ›
-right-click it › **Discard Changes**, or from a terminal
-`git restore dyad/HandsOn07/Step2CameraScene.dyad`.
+1. Open the starter from COMPONENTS (`VehicleSystemsComponents › HandsOn07`), switch to code view
+   (⇄), select all (Ctrl+A) and copy.
+2. In `MyCar`, add a new component with the same name, and paste over its whole contents. Paste
+   the text: do not copy the file out of `~/.julia/packages`. That copy stays read-only, and
+   Studio then saves no canvas edit (`WriteBackFailure - EACCES`) while still drawing it.
+3. If the step says so, qualify the one name in your copy that only resolves inside `HandsOn07`:
+   steps 3, 4 and 6a change `placeholder = StarterSamplePlaceholder()` to
+   `placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder()`. Every other
+   name in the starters already resolves from `MyCar`.
+4. Save and wait for the compile. Your copy's analysis comes with it, so ▷ runs it.
+
+To start a step over, copy the starter from the library again and paste over your copy. The
+library's starters and references stay as shipped.
+
+The references live in the course library, and ▷ does not run an analysis there from `MyCar`. Run
+a reference in the REPL instead, as each step's "Fell behind?" shows, such as
+`r3 = H07.RadarCameraTrackingTransient();`, and use that run where a snippet reads `solution`.
+
+To start a fresh REPL, close the REPL tab first: while one is open, **Dyad: Open Julia REPL** only
+brings it to the front.
+
+Harmless noise you will see: a compile may end "COMPLETED WITH WARNINGS", with
+`invalid-clock-usage` warnings. Studio may also show a red invalid-clock-usage toast, and a
+problem badge on a starter you edited (such as `Step2CameraScene`, "Ln 64"). None of these stop a
+run.
 
 ::: tip Checkpoint 0
 
-COMPONENTS shows `HandsOn07` with the starters `Step1RadarScene`, `Step2CameraScene`,
-`Step3RadarCameraTracking`, `Step4RadarCameraRangeRateTracking`,
-`Step5RadarCameraDropoutTracking`, `Step6aRadarCameraLidarTracking` and `Step6WriteFilter`, and
-`Vehicle.Perception` with `LeadCarScene`, `RadarSensor`, `CameraSensor`, `LidarSensor` and the four
-trackers. The REPL panel shows a `julia>` prompt.
+COMPONENTS lists your `MyCar` and `VehicleSystemsComponents`. In the library, `HandsOn07` holds
+the starters `Step1RadarScene`, `Step2CameraScene`, `Step3RadarCameraTracking`,
+`Step4RadarCameraRangeRateTracking`, `Step5RadarCameraDropoutTracking`,
+`Step6aRadarCameraLidarTracking` and `Step6WriteFilter`, and `Vehicle › Perception` holds
+`LeadCarScene`, `RadarSensor`, `CameraSensor`, `LidarSensor` and the four trackers. The REPL
+panel shows a `julia>` prompt, and `H07` prints `VehicleSystemsComponents.HandsOn07`.
 
 :::
 
@@ -231,6 +249,8 @@ The `Step1RadarScene` diagram as it opens: `scene` on the left, `radar` on the r
 :::
 
 #### Do this
+
+Copy `Step1RadarScene` into your `MyCar` first (step 0). Nothing in it needs qualifying.
 
 1. Run `Step1RadarSceneTransient`.
 2. Plot four seconds around the closest point, the true gap as a line and the radar samples as
@@ -281,7 +301,8 @@ so your plot matches your neighbor's.
 
 #### Fell behind?
 
-`HandsOn07.RadarScene` is the same model; run `RadarSceneTransient`.
+`HandsOn07.RadarScene` is the same model. Run it in the REPL, `r1 = H07.RadarSceneTransient();`,
+and skip `r1 = solution` in item 2.
 
 ## 2 · Camera projection and range — 20 min {#step-2}
 
@@ -315,6 +336,10 @@ and `core`'s four outputs `pixel_row`, `range`, `sample_time` and `valid` on the
 :::
 
 #### Do this
+
+Copy `Step2CameraScene` into your `MyCar` first (step 0). The file holds `Step2CameraCore`,
+`Step2Camera` and `Step2CameraScene` with its analysis: copy it whole into one new component
+named `Step2CameraScene`. Nothing in it needs qualifying.
 
 1. Switch to code view (⇄). It opens `Step2CameraScene.dyad` at `Step2Camera`;
    `Step2CameraCore` and its two `# TODO` lines are at the top of the file, so scroll up. Replace
@@ -376,8 +401,8 @@ gap.
 
 #### Fell behind?
 
-`HandsOn07.CameraScene` is the finished step, with `Perception.CameraSensor`; run
-`CameraSceneTransient`.
+`HandsOn07.CameraScene` is the finished step, with `Perception.CameraSensor`. Run it in the REPL,
+`r2 = H07.CameraSceneTransient();`, and skip `r2 = solution` in item 3.
 
 ## 3 · Fuse the camera — 15 min {#step-3}
 
@@ -420,6 +445,11 @@ its three camera inputs.
 :::
 
 #### Do this
+
+Copy `Step3RadarCameraTracking` into your `MyCar` first (step 0). In your copy, on line 7,
+change `placeholder = StarterSamplePlaceholder()` to
+`placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder()`,
+so the copy compiles until you remove `placeholder` in item 1.
 
 1. Remove `placeholder`: right-click it › **Remove**, then click the dotted stub it leaves
    between the tracker's camera inputs and press Delete. Wire the camera to the tracker:
@@ -486,7 +516,8 @@ how unsure it is and how noisy that sensor is at this gap: that is fusion by gai
 
 #### Fell behind?
 
-`HandsOn07.RadarCameraTracking` is the finished step; run `RadarCameraTrackingTransient`.
+`HandsOn07.RadarCameraTracking` is the finished step. Run it in the REPL,
+`r3 = H07.RadarCameraTrackingTransient();`, and go on from item 3.
 
 ## 4 · Radar Doppler — 15 min {#step-4}
 
@@ -507,6 +538,10 @@ reproduces step 3. On the icon, the two new inputs read `Doppler` (`range_rate`)
 
 #### Do this
 
+Copy `Step4RadarCameraRangeRateTracking` into your `MyCar` first (step 0). In your copy, on line
+7, change `placeholder = StarterSamplePlaceholder()` to
+`placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder()`.
+
 1. Remove `placeholder` (right-click › **Remove**), then click the dotted stub it leaves between
    the tracker's `Doppler` and `Doppler ok` inputs and press Delete. Wire the radar's range rate
    and its valid flag:
@@ -519,7 +554,7 @@ reproduces step 3. On the icon, the two new inputs read `Doppler` (`range_rate`)
    Check in code view that no `connect(tracker.…, tracker.…)` line remains.
 2. Save and run `Step4RadarCameraRangeRateTrackingTransient`; keep it as `r4 = solution;`.
 3. Compare with step 3 (`r3`; if you no longer have it, the step-3 numbers are in the checkpoint
-   below, or run `RadarCameraTrackingTransient` again, another 4–5 minutes):
+   below, or run `r3 = H07.RadarCameraTrackingTransient();` in the REPL):
 
    ```julia
    e3, e4 = tracker_errors(r3), tracker_errors(r4);
@@ -565,8 +600,8 @@ cruise control, and it is what a camera-only car gives up (Lecture 9).
 
 #### Fell behind?
 
-`HandsOn07.RadarCameraRangeRateTracking` is the finished step; run
-`RadarCameraRangeRateTrackingTransient`.
+`HandsOn07.RadarCameraRangeRateTracking` is the finished step. Run it in the REPL,
+`r4 = H07.RadarCameraRangeRateTrackingTransient();`, and go on from item 3.
 
 ## 5 · Camera dropout — 15 min {#step-5}
 
@@ -585,6 +620,9 @@ the tracker's uncertainty; the radar range still updates it throughout. `camera`
 window, `drop_start` to `drop_stop`, empty as shipped: inside it `valid` is 0.
 
 #### Do this
+
+Copy `Step5RadarCameraDropoutTracking` into your `MyCar` first (step 0). Nothing in it needs
+qualifying.
 
 1. Select `camera`, click Edit Parameters (the sliders icon right of **+**) and set
    `drop_start = 12.0` and `drop_stop = 14.5`.
@@ -641,8 +679,8 @@ the belief is good enough to act on.
 
 #### Fell behind?
 
-`HandsOn07.RadarCameraDropoutTracking` is the finished step; run
-`RadarCameraDropoutTrackingTransient`.
+`HandsOn07.RadarCameraDropoutTracking` is the finished step. Run it in the REPL,
+`r5 = H07.RadarCameraDropoutTrackingTransient();`, and go on from item 3.
 
 ## 6a · Lidar (extension) — 10 min {#step-6a}
 
@@ -663,6 +701,10 @@ inputs at the bottom read `range`, `t` and `valid` (`lidar_range`, `lidar_sample
 `valid` here.
 
 #### Do this
+
+Copy `Step6aRadarCameraLidarTracking` into your `MyCar` first (step 0). In your copy, on line 8,
+change `placeholder = StarterSamplePlaceholder()` to
+`placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder()`.
 
 1. Remove `placeholder` (right-click › **Remove**), then click the dotted stub it leaves between
    the tracker's lidar inputs and press Delete. Wire the lidar:
@@ -699,8 +741,8 @@ already sets the rate.
 
 #### Fell behind?
 
-`HandsOn07.RadarCameraLidarTracking` is the finished step; run
-`RadarCameraLidarTrackingTransient`.
+`HandsOn07.RadarCameraLidarTracking` is the finished step. Run it in the REPL,
+`r6 = H07.RadarCameraLidarTrackingTransient();`, and go on from item 3.
 
 ## 6b · Write the filter (extension) — 30 min {#step-6b}
 
@@ -744,6 +786,11 @@ three holds on the right.
 :::
 
 #### Do this
+
+Copy `Step6WriteFilter` into your `MyCar` first (step 0). The file holds `Step6Predict`,
+`Step6RangeUpdate`, `Step6Tracker` and `Step6WriteFilter` with its analysis: copy it whole into
+one new component named `Step6WriteFilter`. Nothing in it needs qualifying. Items 1–3 edit the
+blocks in your copy.
 
 1. Open `Step6Predict` in code view. Replace the five equations under
    `# Step 6b: replace these five equations with the predict step.` with:
@@ -842,5 +889,6 @@ The trackers of steps 3–6a are this filter with one more update block per sens
 
 #### Fell behind?
 
-`HandsOn07.RadarTracking` is the finished step, with `Perception.RadarTracker`; run
-`RadarTrackingTransient`.
+`HandsOn07.RadarTracking` is the finished step, with `Perception.RadarTracker`. Run it in the
+REPL, `r6b = H07.RadarTrackingTransient();`, and in item 5 read `tracker_rms(r6b)` and
+`radar_rms(r6b)` and skip `r6b = solution`.
