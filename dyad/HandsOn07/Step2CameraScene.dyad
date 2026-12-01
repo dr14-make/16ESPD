@@ -34,85 +34,35 @@ metadata {
 end
 
 """
-Step 2 starter camera on its own clock. `pixel_row` is the lead car's contact point below the horizon
-on flat ground, with seeded Gaussian noise. `valid` drops to zero in `[drop_start, drop_stop)`.
+Step 2 starter: camera and radar range against the true lead-car gap. `front_end` samples the
+gap at 30 Hz, `pixel_noise` adds seeded 1 px noise per frame, and `camera` turns both into a
+pixel row and a range. Write the two TODO equations in `Step2CameraCore`.
 """
-component Step2Camera
-  "Actual gap to the lead car"
-  target_range = RealInput() {^target_range}
-  "Measured row relative to the horizon, positive downward (pixels)"
-  pixel_row = RealOutput() {^pixel_row}
-  "Range recovered from the noisy pixel row (meters)"
-  range = RealOutput() {^range}
-  "Time the sample was taken"
-  sample_time = RealOutput() {^sample_time}
-  "1 for a usable sample, 0 inside the dropout window"
-  valid = RealOutput() {^valid}
-  "Sample period (30 Hz by default)"
-  structural parameter period::Time = 1.0 / 30.0
-  "Vertical focal length (pixels)"
-  parameter f::Real = 1100.0
-  "Camera height above the road"
-  parameter h::Length = 1.22
-  "Pixel noise standard deviation (pixels)"
-  parameter sigma_px::Real = 1.0
-  "Noise seed, distinct from both radar channels"
-  parameter seed::Integer = 3
-  "Start of the dropout window"
-  parameter drop_start::Time = 0.0
-  "End of the dropout window"
-  parameter drop_stop::Time = 0.0
-  front_end = VehicleSystemsComponents.Vehicle.Perception.SensorFrontEnd(period = period) {^front_end}
-  pixel_noise = DiscreteComponents.NormalNoise(sigma = sigma_px, seed = seed) {^pixel_noise}
-  core = Step2CameraCore(f = f, h = h, drop_start = drop_start, drop_stop = drop_stop) {^core}
-relations
-  connect(target_range, front_end.target_range) {^w_range}
-  connect(front_end.sampled_range, core.target_range) {^w_sample_range}
-  connect(front_end.sampled_time, core.time_in) {^w_sample_time}
-  connect(pixel_noise.y, core.pixel_noise) {^w_noise}
-  connect(core.pixel_row, pixel_row) {^w_pixel}
-  connect(core.range, range) {^w_recovered_range}
-  connect(core.sample_time, sample_time) {^w_stamp}
-  connect(core.valid, valid) {^w_valid}
-metadata {
-  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraSensor.svg"}},
-  "_links": {
-    "target_range": {"Dyad": {"placement": {"diagram": {"x1": -30, "x2": 30, "y1": 370, "y2": 430}, "icon": {"x1": -50, "x2": 50, "y1": 250, "y2": 350}}}},
-    "pixel_row": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 380, "y2": 420}, "icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}}}},
-    "range": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 430, "y2": 470}, "icon": {"x1": 950, "x2": 1050, "y1": 300, "y2": 400}}}},
-    "sample_time": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 480, "y2": 520}, "icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}}}},
-    "valid": {"Dyad": {"placement": {"diagram": {"x1": 980, "x2": 1020, "y1": 580, "y2": 620}, "icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}}}},
-    "front_end": {"Dyad": {"placement": {"diagram": {"x1": 130, "x2": 330, "y1": 334, "y2": 664}}}},
-    "core": {"Dyad": {"placement": {"diagram": {"x1": 620, "x2": 820, "y1": 300, "y2": 700}}}},
-    "pixel_noise": {"Dyad": {"placement": {"diagram": {"x1": 480, "x2": 560, "y1": 780, "y2": 860}}}},
-    "w_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 660, "y": 820}], "E": 2}]}},
-    "w_pixel": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_recovered_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_stamp": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
-    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 450, "y": 598}, {"x": 450, "y": 600}], "E": 2}]}}
-  }
-}
-end
-
-"""Step 2 starter: compare camera and radar range against the true lead-car gap."""
 component Step2CameraScene
   scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
   radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
-  camera = Step2Camera() {^camera}
+  front_end = VehicleSystemsComponents.Vehicle.Perception.SensorFrontEnd(period = 1.0 / 30.0) {^front_end}
+  pixel_noise = DiscreteComponents.NormalNoise(sigma = 1.0, seed = 3) {^pixel_noise}
+  camera = VehicleSystemsComponents.HandsOn07.Step2CameraCore(f = 1100.0, h = 1.22, drop_start = 0.0, drop_stop = 0.0) {^camera}
 relations
-  connect(scene.gap, radar.target_range, camera.target_range) {^gap_wire}
+  connect(scene.gap, radar.target_range, front_end.target_range) {^gap_wire}
   connect(scene.gap_rate, radar.target_range_rate) {^rate_wire}
+  connect(front_end.sampled_range, camera.target_range) {^sampled_gap_wire}
+  connect(front_end.sampled_time, camera.time_in) {^sampled_time_wire}
+  connect(pixel_noise.y, camera.pixel_noise) {^pixel_noise_wire}
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraSensor.svg"}},
   "_links": {
-    "scene": {"Dyad": {"placement": {"diagram": {"x1": 100, "x2": 300, "y1": 500, "y2": 700}}}},
-    "radar": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 500, "y2": 700}}}},
-    "camera": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 160, "y2": 360}}}},
-    "gap_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 400, "y": 220}], "E": 3}], "junctions": [{"x": 400, "y": 560}]}},
-    "rate_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 60, "x2": 260, "y1": 550, "y2": 750}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 550, "y2": 750}}}},
+    "front_end": {"Dyad": {"placement": {"diagram": {"x1": 380, "x2": 550, "y1": 100, "y2": 350}}}},
+    "pixel_noise": {"Dyad": {"placement": {"diagram": {"x1": 590, "x2": 670, "y1": 400, "y2": 480}}}},
+    "camera": {"Dyad": {"placement": {"diagram": {"x1": 700, "x2": 900, "y1": 75, "y2": 375}}}},
+    "gap_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 320, "y": 150}], "E": 3}], "junctions": [{"x": 320, "y": 610}]}},
+    "rate_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "sampled_gap_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "sampled_time_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "pixel_noise_wire": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 740, "y": 440}], "E": 2}]}}
   }
 }
 end

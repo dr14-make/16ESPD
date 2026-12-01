@@ -7,8 +7,10 @@
 @doc Markdown.doc"""
    Step6WriteFilter(; name, __overrides)
 
-Hands-on 07 step 6b starter: the scene and the radar feeding your tracker. Until you write the
-predict and the update, `tracker.gap` is the last radar sample, held.
+Hands-on 07 step 6b starter: the scene and the radar feeding the predict and the update you
+write, wired as `Perception.RadarTracker`. Radar samples cross to the 100 Hz filter clock
+through the `Latest` blocks, and the holds keep the estimate between ticks. Until you write the
+predict and the update, `hold_gap.y` is the last radar sample, held.
 """
 @component function Step6WriteFilter(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -60,9 +62,33 @@ predict and the update, `tracker.gap` is the last radar sample, held.
   # Subcomponent radar of type VehicleSystemsComponents.Vehicle.Perception.RadarSensor
   radar_overrides = __pop_subcomponent_overrides!(__overrides, "radar")
   push!(__systems, @named radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor(; __overrides = radar_overrides))
-  # Subcomponent tracker of type VehicleSystemsComponents.HandsOn07.Step6Tracker
-  tracker_overrides = __pop_subcomponent_overrides!(__overrides, "tracker")
-  push!(__systems, @named tracker = VehicleSystemsComponents.HandsOn07.Step6Tracker(; __overrides = tracker_overrides))
+  # Subcomponent clock of type DiscreteComponents.PeriodicClock
+  clock_overrides = __pop_subcomponent_overrides!(__overrides, "clock")
+  push!(__systems, @named clock = DiscreteComponents.PeriodicClock(; dt=0.01, __symbol_overrides(clock_overrides)...))
+  # Subcomponent latest_range of type DiscreteComponents.Latest
+  latest_range_overrides = __pop_subcomponent_overrides!(__overrides, "latest_range")
+  push!(__systems, @named latest_range = DiscreteComponents.Latest(; init=Float64(60.0), __overrides = latest_range_overrides))
+  # Subcomponent latest_time of type DiscreteComponents.Latest
+  latest_time_overrides = __pop_subcomponent_overrides!(__overrides, "latest_time")
+  push!(__systems, @named latest_time = DiscreteComponents.Latest(; init=-1.0, __overrides = latest_time_overrides))
+  # Subcomponent latest_valid of type DiscreteComponents.Latest
+  latest_valid_overrides = __pop_subcomponent_overrides!(__overrides, "latest_valid")
+  push!(__systems, @named latest_valid = DiscreteComponents.Latest(; init=Float64(0.0), __overrides = latest_valid_overrides))
+  # Subcomponent predict of type VehicleSystemsComponents.HandsOn07.Step6Predict
+  predict_overrides = __pop_subcomponent_overrides!(__overrides, "predict")
+  push!(__systems, @named predict = VehicleSystemsComponents.HandsOn07.Step6Predict(; q=Float64(1.0), gap0=Float64(60.0), p11_0=Float64(100.0), __overrides = predict_overrides))
+  # Subcomponent radar_update of type VehicleSystemsComponents.HandsOn07.Step6RangeUpdate
+  radar_update_overrides = __pop_subcomponent_overrides!(__overrides, "radar_update")
+  push!(__systems, @named radar_update = VehicleSystemsComponents.HandsOn07.Step6RangeUpdate(; sigma=0.4, __overrides = radar_update_overrides))
+  # Subcomponent hold_gap of type DiscreteComponents.ZeroOrderHold
+  hold_gap_overrides = __pop_subcomponent_overrides!(__overrides, "hold_gap")
+  push!(__systems, @named hold_gap = DiscreteComponents.ZeroOrderHold(; initial_condition=Float64(60.0), __overrides = hold_gap_overrides))
+  # Subcomponent hold_rate of type DiscreteComponents.ZeroOrderHold
+  hold_rate_overrides = __pop_subcomponent_overrides!(__overrides, "hold_rate")
+  push!(__systems, @named hold_rate = DiscreteComponents.ZeroOrderHold(; __overrides = hold_rate_overrides))
+  # Subcomponent hold_p11 of type DiscreteComponents.ZeroOrderHold
+  hold_p11_overrides = __pop_subcomponent_overrides!(__overrides, "hold_p11")
+  push!(__systems, @named hold_p11 = DiscreteComponents.ZeroOrderHold(; initial_condition=Float64(100.0), __overrides = hold_p11_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -77,9 +103,22 @@ predict and the update, `tracker.gap` is the last radar sample, held.
   ### Equations
   push!(__eqs, connect(scene.gap, radar.target_range))
   push!(__eqs, connect(scene.gap_rate, radar.target_range_rate))
-  push!(__eqs, connect(radar.range, tracker.range))
-  push!(__eqs, connect(radar.sample_time, tracker.sample_time))
-  push!(__eqs, connect(radar.valid, tracker.valid))
+  push!(__eqs, connect(radar.range, latest_range.u))
+  push!(__eqs, connect(radar.sample_time, latest_time.u))
+  push!(__eqs, connect(radar.valid, latest_valid.u))
+  push!(__eqs, connect(latest_range.y, radar_update.z, clock.y))
+  push!(__eqs, connect(latest_time.y, radar_update.sample_time))
+  push!(__eqs, connect(latest_valid.y, radar_update.valid))
+  push!(__eqs, connect(predict.gap, radar_update.gap_in))
+  push!(__eqs, connect(predict.rate, radar_update.rate_in))
+  push!(__eqs, connect(predict.p11, radar_update.p11_in))
+  push!(__eqs, connect(predict.p12, radar_update.p12_in))
+  push!(__eqs, connect(predict.p22, radar_update.p22_in))
+  push!(__eqs, connect(radar_update.gap, predict.gap_in, hold_gap.u))
+  push!(__eqs, connect(radar_update.rate, predict.rate_in, hold_rate.u))
+  push!(__eqs, connect(radar_update.p11, predict.p11_in, hold_p11.u))
+  push!(__eqs, connect(radar_update.p12, predict.p12_in))
+  push!(__eqs, connect(radar_update.p22, predict.p22_in))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

@@ -151,8 +151,10 @@ export Step6WriteFilterTransient__System
   var"specialization"::SpecializationLevel.Type = SpecializationLevel.Despecialize()
   var"verbose"::DEVerbosity.Type = DEVerbosity.Standard()
   var"log_file"::String = ""
-  # Hands-on 07 step 6b starter: the scene and the radar feeding your tracker. Until you write the
-  # predict and the update, `tracker.gap` is the last radar sample, held.
+  # Hands-on 07 step 6b starter: the scene and the radar feeding the predict and the update you
+  # write, wired as `Perception.RadarTracker`. Radar samples cross to the 100 Hz filter clock
+  # through the `Latest` blocks, and the holds keep the estimate between ticks. Until you write the
+  # predict and the update, `hold_gap.y` is the last radar sample, held.
   var"model"::Union{Nothing, System} = VehicleSystemsComponents.HandsOn07.Step6WriteFilter(; name=:Step6WriteFilter)
   __system::System = Step6WriteFilterTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file")
 end

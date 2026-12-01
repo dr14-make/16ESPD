@@ -44,8 +44,9 @@ const H07_RADAR_TRACKING = H07.RadarTrackingTransient()
     s, m = starter.sol, symbolic_container(starter)
     @test string(s.retcode) == "Success"
     # As shipped the update copies each radar sample and the predict holds it.
-    @test rms(tracker_errors(s, m).gap) ≈ H07_CHECKPOINTS.starter_rms atol = 1e-3
-    @test all(==(0.0), s(0.005:0.01:30.0; idxs = m.tracker.gap_rate).u)
+    estimate = (gap = m.hold_gap.y, gap_rate = m.hold_rate.y, p11 = m.hold_p11.y)
+    @test rms(tracker_errors(s, m; estimate...).gap) ≈ H07_CHECKPOINTS.starter_rms atol = 1e-3
+    @test all(==(0.0), s(0.005:0.01:30.0; idxs = m.hold_rate.y).u)
 
     s, m = H07_RADAR_TRACKING.sol, symbolic_container(H07_RADAR_TRACKING)
     @test string(s.retcode) == "Success"

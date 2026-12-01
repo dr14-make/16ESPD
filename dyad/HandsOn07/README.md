@@ -9,6 +9,12 @@ from 2 s, accelerates from 8 s, cruises from 20 s and brakes again from 24 s. Th
 (σ_r = 0.4 m, σ_v = 0.1 m/s, `seed = 1`). Its outputs are `range`, `range_rate`, `sample_time`
 and `valid`.
 
+In Dyad Studio, start each step in your own `MyCar`: right-click the starter in COMPONENTS ›
+**Duplicate**, then create a `LeadCarTransient` analysis on the copy (▷ › **+ Create New
+Analysis**). Duplicate copies one component, so in steps 2 and 6b also duplicate the block you
+write and, in the starter copy, drop the `VehicleSystemsComponents.HandsOn07.` prefix from that
+block's instance line so it uses your copy.
+
 Checkpoints are RMS errors over 2–30 s: each sensor sample against the true gap at its sample
 time, and the tracker's estimate on every 10 ms filter tick against the true gap at that tick.
 The tests check each to within 1 mm.
@@ -22,8 +28,10 @@ Reference: `RadarScene`, analysis `RadarSceneTransient`. Radar range RMS error *
 
 ## 2: camera projection and range
 
-Open `Step2CameraScene`; the scene, radar and `Step2Camera` are already wired. In
-`Step2CameraScene.dyad`, replace only the two TODO equations in `Step2CameraCore`:
+Open `Step2CameraScene`; the scene and the radar are wired, and so is the camera: `front_end`
+samples the gap at 30 Hz, `pixel_noise` adds seeded 1 px noise, and `camera`, a
+`Step2CameraCore`, turns them into its outputs. Replace only the two TODO equations in
+`Step2CameraCore`:
 
 ```dyad
 pixel_row@clk = f * h / max(target_range@clk, 0.1) + pixel_noise@clk
@@ -113,17 +121,21 @@ Plot `tracker.lidar_k1`: its mean on lidar update ticks is **0.143**.
 
 ## 6b: write the filter (optional)
 
-Open `Step6WriteFilter` and run `Step6WriteFilterTransient`. As shipped, the predict step holds
-its state and the update uses `k1_fixed = 1`, `k2_fixed = 0`; the estimate is the last radar sample,
+Open `Step6WriteFilter` and run `Step6WriteFilterTransient`. The scene and the radar feed the
+filter's parts, wired as `Perception.RadarTracker`: a 100 Hz `clock`, three `Latest` blocks that
+hand the radar sample to it, `predict` (`Step6Predict`) and `radar_update` (`Step6RangeUpdate`),
+and the holds `hold_gap`, `hold_rate` and `hold_p11`. As shipped, the predict step holds its
+state and the update uses `k1_fixed = 1`, `k2_fixed = 0`; the estimate is the last radar sample,
 held. Its gap RMS error is **0.430 m**.
 
-In `Step6WriteFilter.dyad`, replace the five hold equations in `Step6Predict` with the
-constant-rate state and covariance prediction. In `Step6RangeUpdate`, replace the fixed gains
-with the Kalman gains computed from the predicted covariance and radar range variance `sigma^2`.
-Keep the given gate `s` so only fresh, valid radar samples correct the estimate.
+Replace the five hold equations in `Step6Predict` with the constant-rate state and covariance
+prediction. In `Step6RangeUpdate`, replace the fixed gains with the Kalman gains computed from
+the predicted covariance and radar range variance `sigma^2`. Keep the given gate `s` so only
+fresh, valid radar samples correct the estimate.
 
-Compare `tracker.gap`, `tracker.gap_rate` and `tracker.p11` with `RadarTracking`, analysis
-`RadarTrackingTransient`, which uses `Perception.RadarTracker`. The completed filter should match
+Compare `hold_gap.y`, `hold_rate.y` and `hold_p11.y` with `tracker.gap`, `tracker.gap_rate` and
+`tracker.p11` of `RadarTracking`, analysis `RadarTrackingTransient`, which uses
+`Perception.RadarTracker`. The completed filter should match
 it: gap RMS **0.226 m** against the radar's **0.406 m**, with √mean(p11) **0.193 m**.
 
 Run the `handson07` and `lecture07` test groups after compiling to check the tracking checkpoints.

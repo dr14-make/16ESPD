@@ -151,7 +151,9 @@ export Step2CameraSceneTransient__System
   var"specialization"::SpecializationLevel.Type = SpecializationLevel.Despecialize()
   var"verbose"::DEVerbosity.Type = DEVerbosity.Standard()
   var"log_file"::String = ""
-  # Step 2 starter: compare camera and radar range against the true lead-car gap.
+  # Step 2 starter: camera and radar range against the true lead-car gap. `front_end` samples the
+  # gap at 30 Hz, `pixel_noise` adds seeded 1 px noise per frame, and `camera` turns both into a
+  # pixel row and a range. Write the two TODO equations in `Step2CameraCore`.
   var"model"::Union{Nothing, System} = VehicleSystemsComponents.HandsOn07.Step2CameraScene(; name=:Step2CameraScene)
   __system::System = Step2CameraSceneTransient__System(; name, var"alg"=var"alg", var"start"=var"start", var"stop"=var"stop", var"abstol"=var"abstol", var"reltol"=var"reltol", var"saveat"=var"saveat", var"dtmax"=var"dtmax", var"tstops"=var"tstops", var"automatic_discontinuity_detection"=var"automatic_discontinuity_detection", var"optimize"=var"optimize", var"progress"=var"progress", var"respecialize"=var"respecialize", var"specialization"=var"specialization", var"verbose"=var"verbose", var"log_file"=var"log_file")
 end

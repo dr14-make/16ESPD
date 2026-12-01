@@ -258,15 +258,19 @@ function step2_range_rms(sol, scene, sensor, period)
 end
 
 """
-    tracker_errors(sol, m; window = (2.0, 30.0), period = 0.01) -> (; gap, gap_rate, p11)
+    tracker_errors(sol, m; window = (2.0, 30.0), period = 0.01,
+        gap = m.tracker.gap, gap_rate = m.tracker.gap_rate, p11 = m.tracker.p11)
+        -> (; gap, gap_rate, p11)
 
 Errors of the tracker's estimate on every filter tick inside `window` against the scene's truth
 at that tick, with the filter's own gap variance. The held outputs are read half a tick later.
+Pass `gap`, `gap_rate` and `p11` for a model whose estimate is not a `tracker` block's outputs.
 """
-function tracker_errors(sol, m; window = (2.0, 30.0), period = 0.01)
+function tracker_errors(sol, m; window = (2.0, 30.0), period = 0.01,
+        gap = m.tracker.gap, gap_rate = m.tracker.gap_rate, p11 = m.tracker.p11)
     t = filter_ticks(window, period)
     held = t .+ period / 2
-    (gap = sol(held; idxs = m.tracker.gap).u .- sol(t; idxs = m.scene.gap).u,
-        gap_rate = sol(held; idxs = m.tracker.gap_rate).u .- sol(t; idxs = m.scene.gap_rate).u,
-        p11 = sol(held; idxs = m.tracker.p11).u)
+    (gap = sol(held; idxs = gap).u .- sol(t; idxs = m.scene.gap).u,
+        gap_rate = sol(held; idxs = gap_rate).u .- sol(t; idxs = m.scene.gap_rate).u,
+        p11 = sol(held; idxs = p11).u)
 end
