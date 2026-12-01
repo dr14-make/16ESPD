@@ -5,7 +5,7 @@ component Step6aRadarCameraLidarTracking
   camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
   lidar = VehicleSystemsComponents.Vehicle.Perception.LidarSensor() {^lidar}
   tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraLidarTracker() {^tracker}
-  placeholder = StarterSamplePlaceholder() {^placeholder}
+  placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder() {^placeholder}
 relations
   connect(scene.gap, radar.target_range, camera.target_range, lidar.target_range) {^w_radar_target_range}
   connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}

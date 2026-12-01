@@ -196,11 +196,7 @@ tag `lecture-07-dyad-3.5-r1`: the Lecture 7 version for Dyad 3.5.
 2. In `MyCar`, add a new component with the same name, and paste over its whole contents. Paste
    the text: do not copy the file out of `~/.julia/packages`. That copy stays read-only, and
    Studio then saves no canvas edit (`WriteBackFailure - EACCES`) while still drawing it.
-3. If the step says so, qualify the one name in your copy that only resolves inside `HandsOn07`:
-   steps 3, 4 and 6a change `placeholder = StarterSamplePlaceholder()` to
-   `placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder()`. Every other
-   name in the starters already resolves from `MyCar`.
-4. Save and wait for the compile. Your copy's analysis comes with it, so ▷ runs it.
+3. Save and wait for the compile. Your copy's analysis comes with it, so ▷ runs it.
 
 To start a step over, copy the starter from the library again and paste over your copy. The
 library's starters and references stay as shipped.
@@ -250,7 +246,7 @@ The `Step1RadarScene` diagram as it opens: `scene` on the left, `radar` on the r
 
 #### Do this
 
-Copy `Step1RadarScene` into your `MyCar` first (step 0). Nothing in it needs qualifying.
+Copy `Step1RadarScene` into your `MyCar` first (step 0).
 
 1. Run `Step1RadarSceneTransient`.
 2. Plot four seconds around the closest point, the true gap as a line and the radar samples as
@@ -339,7 +335,7 @@ and `core`'s four outputs `pixel_row`, `range`, `sample_time` and `valid` on the
 
 Copy `Step2CameraScene` into your `MyCar` first (step 0). The file holds `Step2CameraCore`,
 `Step2Camera` and `Step2CameraScene` with its analysis: copy it whole into one new component
-named `Step2CameraScene`. Nothing in it needs qualifying.
+named `Step2CameraScene`.
 
 1. Switch to code view (⇄). It opens `Step2CameraScene.dyad` at `Step2Camera`;
    `Step2CameraCore` and its two `# TODO` lines are at the top of the file, so scroll up. Replace
@@ -446,10 +442,7 @@ its three camera inputs.
 
 #### Do this
 
-Copy `Step3RadarCameraTracking` into your `MyCar` first (step 0). In your copy, on line 7,
-change `placeholder = StarterSamplePlaceholder()` to
-`placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder()`,
-so the copy compiles until you remove `placeholder` in item 1.
+Copy `Step3RadarCameraTracking` into your `MyCar` first (step 0).
 
 1. Remove `placeholder`: right-click it › **Remove**, then click the dotted stub it leaves
    between the tracker's camera inputs and press Delete. Wire the camera to the tracker:
@@ -538,9 +531,7 @@ reproduces step 3. On the icon, the two new inputs read `Doppler` (`range_rate`)
 
 #### Do this
 
-Copy `Step4RadarCameraRangeRateTracking` into your `MyCar` first (step 0). In your copy, on line
-7, change `placeholder = StarterSamplePlaceholder()` to
-`placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder()`.
+Copy `Step4RadarCameraRangeRateTracking` into your `MyCar` first (step 0).
 
 1. Remove `placeholder` (right-click › **Remove**), then click the dotted stub it leaves between
    the tracker's `Doppler` and `Doppler ok` inputs and press Delete. Wire the radar's range rate
@@ -621,8 +612,7 @@ window, `drop_start` to `drop_stop`, empty as shipped: inside it `valid` is 0.
 
 #### Do this
 
-Copy `Step5RadarCameraDropoutTracking` into your `MyCar` first (step 0). Nothing in it needs
-qualifying.
+Copy `Step5RadarCameraDropoutTracking` into your `MyCar` first (step 0).
 
 1. Select `camera`, click Edit Parameters (the sliders icon right of **+**) and set
    `drop_start = 12.0` and `drop_stop = 14.5`.
@@ -702,9 +692,7 @@ inputs at the bottom read `range`, `t` and `valid` (`lidar_range`, `lidar_sample
 
 #### Do this
 
-Copy `Step6aRadarCameraLidarTracking` into your `MyCar` first (step 0). In your copy, on line 8,
-change `placeholder = StarterSamplePlaceholder()` to
-`placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder()`.
+Copy `Step6aRadarCameraLidarTracking` into your `MyCar` first (step 0).
 
 1. Remove `placeholder` (right-click › **Remove**), then click the dotted stub it leaves between
    the tracker's lidar inputs and press Delete. Wire the lidar:
@@ -789,8 +777,7 @@ three holds on the right.
 
 Copy `Step6WriteFilter` into your `MyCar` first (step 0). The file holds `Step6Predict`,
 `Step6RangeUpdate`, `Step6Tracker` and `Step6WriteFilter` with its analysis: copy it whole into
-one new component named `Step6WriteFilter`. Nothing in it needs qualifying. Items 1–3 edit the
-blocks in your copy.
+one new component named `Step6WriteFilter`. Items 1–3 edit the blocks in your copy.
 
 1. Open `Step6Predict` in code view. Replace the five equations under
    `# Step 6b: replace these five equations with the predict step.` with:

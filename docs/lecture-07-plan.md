@@ -126,8 +126,8 @@ hand-made diagrams beside named figure slots.
 ## Live build (students, about 90 minutes, starters in `dyad/HandsOn07/`)
 
 Students work in their own `MyCar`, with the course library added at the guide's tag. They copy
-each starter's text into a new component of the same name there, qualifying
-`StarterSamplePlaceholder` in steps 3, 4 and 6a, and run the references from the REPL as
+each starter's text unchanged into a new component of the same name there (every name in the
+starters is fully qualified), and run the references from the REPL as
 `H07.<Reference>Transient()`, since ▷ does not run an analysis of a dependency.
 
 | Step | Students do (starter) | Checkpoint (reference) |

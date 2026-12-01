@@ -4,7 +4,7 @@ component Step4RadarCameraRangeRateTracking
   radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
   camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
   tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraRangeRateTracker() {^tracker}
-  placeholder = StarterSamplePlaceholder() {^placeholder}
+  placeholder = VehicleSystemsComponents.HandsOn07.StarterSamplePlaceholder() {^placeholder}
 relations
   connect(scene.gap, radar.target_range, camera.target_range) {^w_radar_target_range}
   connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
