@@ -1,0 +1,381 @@
+"""
+Kalman predict step for the gap and its rate, constant-rate model.
+
+Takes the estimate after the previous tick's last update (`*_in`, read one tick back) and moves
+it one filter tick `Ts` ahead. The process noise is continuous white acceleration of intensity
+`q`, so the noise added per second does not depend on the filter rate. The covariance is
+symmetric and kept as `p11`, `p12`, `p22`.
+"""
+component KalmanPredict@[input clk extends Discrete]
+  gap_in = RealInput@[clk]() {^gap_in}
+  rate_in = RealInput@[clk]() {^rate_in}
+  p11_in = RealInput@[clk]() {^p11_in}
+  p12_in = RealInput@[clk]() {^p12_in}
+  p22_in = RealInput@[clk]() {^p22_in}
+  gap = RealOutput@[clk]() {^gap}
+  rate = RealOutput@[clk]() {^rate}
+  p11 = RealOutput@[clk]() {^p11}
+  p12 = RealOutput@[clk]() {^p12}
+  p22 = RealOutput@[clk]() {^p22}
+  "Process-noise intensity: the rate change the filter expects per second is about sqrt(q · 1 s)"
+  parameter q::Real = 1.0
+  "Gap estimate before the first tick"
+  parameter gap0::Length = 60.0
+  "Gap-rate estimate before the first tick"
+  parameter rate0::Velocity = 0.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
+  "Gap-rate variance before the first tick"
+  parameter p22_0::Real = 25.0
+  structural parameter Ts::Real = SampleTime()
+relations
+  initial gap_in@(clk-1) = gap0
+  initial rate_in@(clk-1) = rate0
+  initial p11_in@(clk-1) = p11_0
+  initial p12_in@(clk-1) = 0.0
+  initial p22_in@(clk-1) = p22_0
+  gap@clk = gap_in@(clk-1) + Ts * rate_in@(clk-1)
+  rate@clk = rate_in@(clk-1)
+  p11@clk = p11_in@(clk-1) + 2 * Ts * p12_in@(clk-1) + Ts^2 * p22_in@(clk-1) + q * Ts^3 / 3
+  p12@clk = p12_in@(clk-1) + Ts * p22_in@(clk-1) + q * Ts^2 / 2
+  p22@clk = p22_in@(clk-1) + q * Ts
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/KalmanPredict.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}}
+  }
+}
+end
+
+"""
+Scalar Kalman update with one range measurement `z` of noise `sigma` (H = [1 0]).
+
+The update runs only on a tick where a fresh, valid sample has arrived: `sample_time` has moved
+since the previous tick and `valid` is 1. Otherwise both gains are zero and the estimate passes
+through unchanged. Chain one per range sensor after `KalmanPredict`; the order does not matter
+for independent sensors.
+"""
+component RangeUpdate@[input clk extends Discrete]
+  gap_in = RealInput@[clk]() {^gap_in}
+  rate_in = RealInput@[clk]() {^rate_in}
+  p11_in = RealInput@[clk]() {^p11_in}
+  p12_in = RealInput@[clk]() {^p12_in}
+  p22_in = RealInput@[clk]() {^p22_in}
+  "Measured range"
+  z = RealInput@[clk]() {^z}
+  "Time the measurement was taken"
+  sample_time = RealInput@[clk]() {^sample_time}
+  "1 for a usable measurement"
+  valid = RealInput@[clk]() {^valid}
+  gap = RealOutput@[clk]() {^gap}
+  rate = RealOutput@[clk]() {^rate}
+  p11 = RealOutput@[clk]() {^p11}
+  p12 = RealOutput@[clk]() {^p12}
+  p22 = RealOutput@[clk]() {^p22}
+  "Measurement noise, one standard deviation"
+  parameter sigma::Length = 0.4
+  "1 on a tick that applies a measurement, 0 otherwise"
+  variable s::Real
+  "Innovation: measurement minus predicted gap"
+  variable nu::Real
+  "Innovation variance"
+  variable S::Real
+  "Gap gain"
+  k1 = RealOutput@[clk]() {^k1}
+  "Rate gain"
+  variable k2::Real
+relations
+  initial sample_time@(clk-1) = -1.0
+  s@clk = ifelse(sample_time@clk > sample_time@(clk-1), valid@clk, 0.0)
+  nu@clk = z@clk - gap_in@clk
+  S@clk = p11_in@clk + sigma^2
+  k1@clk = s@clk * p11_in@clk / S@clk
+  k2@clk = s@clk * p12_in@clk / S@clk
+  gap@clk = gap_in@clk + k1@clk * nu@clk
+  rate@clk = rate_in@clk + k2@clk * nu@clk
+  p11@clk = (1 - k1@clk) * p11_in@clk
+  p12@clk = (1 - k1@clk) * p12_in@clk
+  p22@clk = p22_in@clk - k2@clk * p12_in@clk
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RangeUpdate.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "z": {"Dyad": {"placement": {"icon": {"x1": 150, "x2": 250, "y1": 985, "y2": 1015}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 985, "y2": 1015}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 750, "x2": 850, "y1": 985, "y2": 1015}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}},
+    "k1": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 885, "y2": 915}}}}
+  }
+}
+end
+
+"""
+Scalar Kalman update for radar Doppler (H = [0 1]). The measurement is a signed gap rate.
+Apply it only when the radar timestamp advances and the sample is valid.
+"""
+component RangeRateUpdate@[input clk extends Discrete]
+  gap_in = RealInput@[clk]() {^gap_in}
+  rate_in = RealInput@[clk]() {^rate_in}
+  p11_in = RealInput@[clk]() {^p11_in}
+  p12_in = RealInput@[clk]() {^p12_in}
+  p22_in = RealInput@[clk]() {^p22_in}
+  "Measured gap rate (positive when opening)"
+  z = RealInput@[clk]() {^z}
+  "Time the measurement was taken"
+  sample_time = RealInput@[clk]() {^sample_time}
+  "1 for a usable measurement"
+  valid = RealInput@[clk]() {^valid}
+  gap = RealOutput@[clk]() {^gap}
+  rate = RealOutput@[clk]() {^rate}
+  p11 = RealOutput@[clk]() {^p11}
+  p12 = RealOutput@[clk]() {^p12}
+  p22 = RealOutput@[clk]() {^p22}
+  "Measurement noise, one standard deviation"
+  parameter sigma::Velocity = 0.1
+  "1 on a tick that applies a measurement, 0 otherwise"
+  variable s::Real
+  "Innovation: measurement minus incoming gap rate"
+  variable nu::Real
+  "Innovation variance"
+  variable S::Real
+  "Gap gain"
+  variable k1::Real
+  "Rate gain"
+  k2 = RealOutput@[clk]() {^k2}
+relations
+  initial sample_time@(clk-1) = -1.0
+  s@clk = ifelse(sample_time@clk > sample_time@(clk-1), valid@clk, 0.0)
+  nu@clk = z@clk - rate_in@clk
+  S@clk = p22_in@clk + sigma^2
+  k1@clk = s@clk * p12_in@clk / S@clk
+  k2@clk = s@clk * p22_in@clk / S@clk
+  gap@clk = gap_in@clk + k1@clk * nu@clk
+  rate@clk = rate_in@clk + k2@clk * nu@clk
+  p11@clk = p11_in@clk - k1@clk * p12_in@clk
+  p12@clk = (1 - k2@clk) * p12_in@clk
+  p22@clk = (1 - k2@clk) * p22_in@clk
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RangeRateUpdate.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "z": {"Dyad": {"placement": {"icon": {"x1": 150, "x2": 250, "y1": 985, "y2": 1015}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 985, "y2": 1015}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 750, "x2": 850, "y1": 985, "y2": 1015}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}},
+    "k2": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 885, "y2": 915}}}}
+  }
+}
+end
+
+"""
+Gap tracker on its own clock: Kalman predict, then the radar range update.
+
+Radar samples arrive on the radar's clock and reach the filter clock (`period`) through `Latest`
+blocks, so a sample is used at the first filter tick at or after it was taken. The outputs are
+held between filter ticks. A further sensor is one more update block between `radar_update` and
+the feedback into `predict`.
+"""
+component RadarTracker
+  "Radar range"
+  range = RealInput() {^range}
+  "Time the radar sample was taken"
+  sample_time = RealInput() {^sample_time}
+  "1 for a usable radar sample"
+  valid = RealInput() {^valid}
+  "Gap estimate"
+  gap = RealOutput() {^gap}
+  "Gap-rate estimate"
+  gap_rate = RealOutput() {^gap_rate}
+  "Gap variance: the filter's own measure of how unsure it is"
+  p11 = RealOutput() {^p11}
+  "Filter tick"
+  structural parameter period::Time = 0.01
+  "Process-noise intensity"
+  parameter q::Real = 1.0
+  "Radar range noise the filter assumes"
+  parameter sigma_r::Length = 0.4
+  "Gap estimate before the first tick"
+  parameter gap0::Length = 60.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
+  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
+  latest_range = DiscreteComponents.Latest(init = gap0) {^latest_range}
+  latest_time = DiscreteComponents.Latest(init = -1.0) {^latest_time}
+  latest_valid = DiscreteComponents.Latest(init = 0.0) {^latest_valid}
+  predict = KalmanPredict(q = q, gap0 = gap0, p11_0 = p11_0) {^predict}
+  radar_update = RangeUpdate(sigma = sigma_r) {^radar_update}
+  hold_gap = DiscreteComponents.ZeroOrderHold(initial_condition = gap0) {^hold_gap}
+  hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
+  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = p11_0) {^hold_p11}
+relations
+  connect(range, latest_range.u) {^w1}
+  connect(sample_time, latest_time.u) {^w2}
+  connect(valid, latest_valid.u) {^w3}
+  connect(latest_range.y, radar_update.z, clock.y) {^w4}
+  connect(latest_time.y, radar_update.sample_time) {^w5}
+  connect(latest_valid.y, radar_update.valid) {^w6}
+  connect(predict.gap, radar_update.gap_in) {^w7}
+  connect(predict.rate, radar_update.rate_in) {^w8}
+  connect(predict.p11, radar_update.p11_in) {^w9}
+  connect(predict.p12, radar_update.p12_in) {^w10}
+  connect(predict.p22, radar_update.p22_in) {^w11}
+  connect(radar_update.gap, predict.gap_in, hold_gap.u) {^w12}
+  connect(radar_update.rate, predict.rate_in, hold_rate.u) {^w13}
+  connect(radar_update.p11, predict.p11_in, hold_p11.u) {^w14}
+  connect(radar_update.p12, predict.p12_in) {^w15}
+  connect(radar_update.p22, predict.p22_in) {^w16}
+  connect(hold_gap.y, gap) {^w17}
+  connect(hold_rate.y, gap_rate) {^w18}
+  connect(hold_p11.y, p11) {^w19}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarTracker.svg"}},
+  "_links": {
+    "range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 150, "y2": 250}, "diagram": {"x1": -50, "x2": 50, "y1": 700, "y2": 800}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}, "diagram": {"x1": -50, "x2": 50, "y1": 800, "y2": 900}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 750, "y2": 850}, "diagram": {"x1": -50, "x2": 50, "y1": 900, "y2": 1000}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}, "diagram": {"x1": 950, "x2": 1050, "y1": 160, "y2": 260}}}},
+    "gap_rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}, "diagram": {"x1": 950, "x2": 1050, "y1": 280, "y2": 380}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}, "diagram": {"x1": 950, "x2": 1050, "y1": 400, "y2": 500}}}},
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 200, "x2": 230, "y1": 785, "y2": 815}}}},
+    "latest_range": {"Dyad": {"placement": {"diagram": {"x1": 120, "x2": 150, "y1": 735, "y2": 765}}}},
+    "latest_time": {"Dyad": {"placement": {"diagram": {"x1": 120, "x2": 150, "y1": 835, "y2": 865}}}},
+    "latest_valid": {"Dyad": {"placement": {"diagram": {"x1": 120, "x2": 150, "y1": 935, "y2": 965}}}},
+    "predict": {"Dyad": {"placement": {"diagram": {"x1": 280, "x2": 430, "y1": 200, "y2": 700}}}},
+    "radar_update": {"Dyad": {"placement": {"diagram": {"x1": 520, "x2": 670, "y1": 200, "y2": 700}}}},
+    "hold_gap": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 856, "y1": 282, "y2": 318}}}},
+    "hold_rate": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 856, "y1": 352, "y2": 388}}}},
+    "hold_p11": {"Dyad": {"placement": {"diagram": {"x1": 820, "x2": 856, "y1": 422, "y2": 458}}}},
+    "w1": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w7": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w8": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w9": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w10": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w4": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 550, "y": 750}], "E": 2}, {"S": -1, "M": [{"x": 185, "y": 800}], "E": 3}], "junctions": [{"x": 185, "y": 750}]}},
+    "w5": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 595, "y": 850}], "E": 2}]}},
+    "w6": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 640, "y": 950}], "E": 2}]}},
+    "w12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 695, "y": 130}, {"x": 265, "y": 130}, {"x": 265, "y": 300}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 695, "y": 300}]}},
+    "w13": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 707, "y": 115}, {"x": 253, "y": 115}, {"x": 253, "y": 370}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 707, "y": 370}]}},
+    "w14": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 719, "y": 100}, {"x": 241, "y": 100}, {"x": 241, "y": 440}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 719, "y": 440}]}},
+    "w15": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 731, "y": 510}, {"x": 731, "y": 85}, {"x": 229, "y": 85}, {"x": 229, "y": 510}], "E": 2}]}},
+    "w16": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 743, "y": 580}, {"x": 743, "y": 70}, {"x": 217, "y": 70}, {"x": 217, "y": 580}], "E": 2}]}},
+    "w17": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 900, "y": 300}, {"x": 900, "y": 210}], "E": 2}]}},
+    "w18": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 910, "y": 370}, {"x": 910, "y": 330}], "E": 2}]}},
+    "w19": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 920, "y": 440}, {"x": 920, "y": 450}], "E": 2}]}}
+  }
+}
+end
+
+"""
+Scalar camera range update (H = [1 0]). Invert the measured pixel row for the innovation, but
+evaluate the projection's range noise at the incoming gap estimate (after the radar update if
+one ran). This keeps the noisy pixel sample from choosing its own weight.
+"""
+component CameraUpdate@[input clk extends Discrete]
+  gap_in = RealInput@[clk]() {^gap_in}
+  rate_in = RealInput@[clk]() {^rate_in}
+  p11_in = RealInput@[clk]() {^p11_in}
+  p12_in = RealInput@[clk]() {^p12_in}
+  p22_in = RealInput@[clk]() {^p22_in}
+  "Measured row below the horizon (pixels)"
+  pixel_row = RealInput@[clk]() {^pixel_row}
+  "Time the measurement was taken"
+  sample_time = RealInput@[clk]() {^sample_time}
+  "1 for a usable measurement"
+  valid = RealInput@[clk]() {^valid}
+  gap = RealOutput@[clk]() {^gap}
+  rate = RealOutput@[clk]() {^rate}
+  p11 = RealOutput@[clk]() {^p11}
+  p12 = RealOutput@[clk]() {^p12}
+  p22 = RealOutput@[clk]() {^p22}
+  "Vertical focal length (pixels)"
+  parameter f::Real = 1100.0
+  "Camera height above the road"
+  parameter h::Length = 1.22
+  "Pixel noise standard deviation (pixels)"
+  parameter sigma_px::Real = 1.0
+  "Range measurement variance linearized at the gap entering this update"
+  variable R::Real
+  "1 on a tick that applies a measurement, 0 otherwise"
+  variable s::Real
+  "Innovation: measurement minus predicted gap"
+  variable nu::Real
+  "Innovation variance"
+  variable S::Real
+  "Gap gain"
+  k1 = RealOutput@[clk]() {^k1}
+  "Rate gain"
+  variable k2::Real
+relations
+  initial sample_time@(clk-1) = -1.0
+  s@clk = ifelse(sample_time@clk > sample_time@(clk-1) and pixel_row@clk > 1.0, valid@clk, 0.0)
+  # Use the same denominator floor as CameraCore, even on gated ticks.
+  nu@clk = f * h / max(pixel_row@clk, 1.0) - gap_in@clk
+  R@clk = (sigma_px * max(gap_in@clk, 0.1)^2 / (f * h))^2
+  S@clk = p11_in@clk + R@clk
+  k1@clk = s@clk * p11_in@clk / S@clk
+  k2@clk = s@clk * p12_in@clk / S@clk
+  gap@clk = gap_in@clk + k1@clk * nu@clk
+  rate@clk = rate_in@clk + k2@clk * nu@clk
+  p11@clk = (1 - k1@clk) * p11_in@clk
+  p12@clk = (1 - k1@clk) * p12_in@clk
+  p22@clk = p22_in@clk - k2@clk * p12_in@clk
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraUpdate.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "pixel_row": {"Dyad": {"placement": {"icon": {"x1": 150, "x2": 250, "y1": 985, "y2": 1015}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 985, "y2": 1015}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 750, "x2": 850, "y1": 985, "y2": 1015}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}},
+    "k1": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 885, "y2": 915}}}}
+  }
+}
+end

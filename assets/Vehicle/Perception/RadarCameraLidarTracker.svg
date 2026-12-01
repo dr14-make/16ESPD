@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 375 1000">
+  <rect x="6" y="6" width="363" height="988" rx="40" fill="white" stroke="#333" stroke-width="12"/>
+  <rect x="20" y="150" width="183" height="281" rx="16" fill="#dbeafe"/>
+  <rect x="20" y="439" width="132" height="175" rx="16" fill="#e0f2f1"/>
+  <rect x="20" y="640" width="132" height="194" rx="16" fill="#ede9fe"/>
+  <path d="M6 127h363" stroke="#333" stroke-width="6"/>
+  <g font-family="sans-serif" fill="#333" font-size="32">
+    <text x="187.5" y="54" text-anchor="middle" font-size="40" font-weight="bold">radar + camera</text>
+    <text x="187.5" y="102" text-anchor="middle" font-size="40" font-weight="bold">+ lidar</text>
+    <text x="31" y="201">range</text>
+    <text x="31" y="261">Doppler</text>
+    <text x="31" y="321">t</text>
+    <text x="31" y="381">valid</text>
+    <text x="31" y="421">Doppler ok</text>
+    <text x="31" y="471">row</text>
+    <text x="31" y="531">t</text>
+    <text x="31" y="591">valid</text>
+    <text x="31" y="691">range</text>
+    <text x="31" y="751">t</text>
+    <text x="31" y="811">valid</text>
+    <text x="357" y="201" text-anchor="end">gap</text>
+    <text x="357" y="306" text-anchor="end">rate</text>
+    <text x="357" y="411" text-anchor="end">p11</text>
+    <text x="357" y="831" text-anchor="end">k1 lidar</text>
+    <text x="357" y="621" text-anchor="end">k1 cam</text>
+    <text x="357" y="726" text-anchor="end">k2 Doppler</text>
+    <text x="357" y="516" text-anchor="end">k1 radar</text>
+  </g>
+</svg>

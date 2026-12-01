@@ -1,0 +1,201 @@
+"""
+Gap tracker on a 100 Hz clock: predict, radar range, radar Doppler, camera, then feedback.
+Each sensor's measurement, timestamp, and validity cross to the filter clock through Latest.
+The estimates and gated gains are held until the next filter tick.
+"""
+component RadarCameraRangeRateTracker
+  "Radar range"
+  range = RealInput() {^range}
+  "Radar range rate (positive when opening)"
+  range_rate = RealInput() {^range_rate}
+  "Time the radar sample was taken"
+  sample_time = RealInput() {^sample_time}
+  "1 for a usable radar sample"
+  valid = RealInput() {^valid}
+  "1 for a usable radar range-rate sample"
+  rate_valid = RealInput() {^rate_valid}
+  "Measured camera row below the horizon (pixels)"
+  pixel_row = RealInput() {^pixel_row}
+  "Time the camera sample was taken"
+  camera_sample_time = RealInput() {^camera_sample_time}
+  "1 for a usable camera sample"
+  camera_valid = RealInput() {^camera_valid}
+  "Gap estimate"
+  gap = RealOutput() {^gap}
+  "Gap-rate estimate"
+  gap_rate = RealOutput() {^gap_rate}
+  "Gap variance: the filter's own measure of how unsure it is"
+  p11 = RealOutput() {^p11}
+  "Radar gap gain (zero between updates)"
+  radar_k1 = RealOutput() {^radar_k1}
+  "Camera gap gain (zero between updates)"
+  camera_k1 = RealOutput() {^camera_k1}
+  "Doppler rate gain (zero between updates)"
+  rate_k2 = RealOutput() {^rate_k2}
+  "Filter tick"
+  structural parameter period::Time = 0.01
+  "Process-noise intensity"
+  parameter q::Real = 1.0
+  "Radar range noise the filter assumes"
+  parameter sigma_r::Length = 0.4
+  "Radar range-rate noise the filter assumes"
+  parameter sigma_v::Velocity = 0.1
+  "Gap estimate before the first tick"
+  parameter gap0::Length = 60.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
+  "Camera vertical focal length (pixels)"
+  parameter f::Real = 1100.0
+  "Height of the camera above the road"
+  parameter h::Length = 1.22
+  "Camera pixel noise the filter assumes"
+  parameter sigma_px::Real = 1.0
+  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
+  latest_range = DiscreteComponents.Latest(init = gap0) {^latest_range}
+  latest_rate = DiscreteComponents.Latest(init = 0.0) {^latest_rate}
+  latest_time = DiscreteComponents.Latest(init = -1.0) {^latest_time}
+  latest_valid = DiscreteComponents.Latest(init = 0.0) {^latest_valid}
+  latest_rate_valid = DiscreteComponents.Latest(init = 0.0) {^latest_rate_valid}
+  latest_pixel = DiscreteComponents.Latest(init = 0.0) {^latest_pixel}
+  latest_camera_time = DiscreteComponents.Latest(init = -1.0) {^latest_camera_time}
+  latest_camera_valid = DiscreteComponents.Latest(init = 0.0) {^latest_camera_valid}
+  predict = KalmanPredict(q = q, gap0 = gap0, p11_0 = p11_0) {^predict}
+  radar_update = RangeUpdate(sigma = sigma_r) {^radar_update}
+  rate_update = RangeRateUpdate(sigma = sigma_v) {^rate_update}
+  camera_update = CameraUpdate(f = f, h = h, sigma_px = sigma_px) {^camera_update}
+  hold_radar_k1 = DiscreteComponents.ZeroOrderHold() {^hold_radar_k1}
+  hold_rate_k2 = DiscreteComponents.ZeroOrderHold() {^hold_rate_k2}
+  hold_camera_k1 = DiscreteComponents.ZeroOrderHold() {^hold_camera_k1}
+  hold_gap = DiscreteComponents.ZeroOrderHold(initial_condition = gap0) {^hold_gap}
+  hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
+  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = p11_0) {^hold_p11}
+relations
+  connect(range, latest_range.u) {^w_in_range}
+  connect(range_rate, latest_rate.u) {^w_in_range_rate}
+  connect(sample_time, latest_time.u) {^w_in_sample_time}
+  connect(valid, latest_valid.u) {^w_in_valid}
+  connect(rate_valid, latest_rate_valid.u) {^w_in_rate_valid}
+  connect(pixel_row, latest_pixel.u) {^w_in_pixel_row}
+  connect(camera_sample_time, latest_camera_time.u) {^w_in_camera_sample_time}
+  connect(camera_valid, latest_camera_valid.u) {^w_in_camera_valid}
+  connect(latest_range.y, radar_update.z, clock.y) {^w_range}
+  connect(latest_rate.y, rate_update.z) {^w_doppler}
+  connect(latest_time.y, radar_update.sample_time, rate_update.sample_time) {^w_radar_sample_time}
+  connect(latest_valid.y, radar_update.valid) {^w_radar_valid}
+  connect(latest_rate_valid.y, rate_update.valid) {^w_rate_valid}
+  connect(latest_pixel.y, camera_update.pixel_row) {^w_camera_pixel_row}
+  connect(latest_camera_time.y, camera_update.sample_time) {^w_camera_sample_time}
+  connect(latest_camera_valid.y, camera_update.valid) {^w_camera_valid}
+  connect(predict.gap, radar_update.gap_in) {^w_predict_gap}
+  connect(predict.rate, radar_update.rate_in) {^w_predict_rate}
+  connect(predict.p11, radar_update.p11_in) {^w_predict_p11}
+  connect(predict.p12, radar_update.p12_in) {^w_predict_p12}
+  connect(predict.p22, radar_update.p22_in) {^w_predict_p22}
+  connect(radar_update.gap, rate_update.gap_in) {^w_radar_update_gap}
+  connect(radar_update.rate, rate_update.rate_in) {^w_radar_update_rate}
+  connect(radar_update.p11, rate_update.p11_in) {^w_radar_update_p11}
+  connect(radar_update.p12, rate_update.p12_in) {^w_radar_update_p12}
+  connect(radar_update.p22, rate_update.p22_in) {^w_radar_update_p22}
+  connect(rate_update.gap, camera_update.gap_in) {^w_rate_update_gap}
+  connect(rate_update.rate, camera_update.rate_in) {^w_rate_update_rate}
+  connect(rate_update.p11, camera_update.p11_in) {^w_rate_update_p11}
+  connect(rate_update.p12, camera_update.p12_in) {^w_rate_update_p12}
+  connect(rate_update.p22, camera_update.p22_in) {^w_rate_update_p22}
+  connect(camera_update.gap, predict.gap_in, hold_gap.u) {^w_feedback_gap}
+  connect(camera_update.rate, predict.rate_in, hold_rate.u) {^w_feedback_rate}
+  connect(camera_update.p11, predict.p11_in, hold_p11.u) {^w_feedback_p11}
+  connect(camera_update.p12, predict.p12_in) {^w_feedback_p12}
+  connect(camera_update.p22, predict.p22_in) {^w_feedback_p22}
+  connect(radar_update.k1, hold_radar_k1.u) {^w_radar_gain}
+  connect(rate_update.k2, hold_rate_k2.u) {^w_rate_gain}
+  connect(camera_update.k1, hold_camera_k1.u) {^w_camera_gain}
+  connect(hold_gap.y, gap) {^w_out_gap}
+  connect(hold_rate.y, gap_rate) {^w_out_gap_rate}
+  connect(hold_p11.y, p11) {^w_out_p11}
+  connect(hold_camera_k1.y, camera_k1) {^w_out_camera_k1}
+  connect(hold_rate_k2.y, rate_k2) {^w_out_rate_k2}
+  connect(hold_radar_k1.y, radar_k1) {^w_out_radar_k1}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraRangeRateTracker.svg"}},
+  "_links": {
+    "range": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":60,"y2":140},"icon":{"x1":-35,"x2":35,"y1":191,"y2":219}}}},
+    "latest_range": {"Dyad":{"placement":{"diagram":{"x1":113,"x2":143,"y1":625,"y2":655}}}},
+    "w_in_range": {"Dyad":{"edges":[{"S":1,"M":[{"x":105,"y":100},{"x":105,"y":640}],"E":2}]}},
+    "range_rate": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":185,"y2":265},"icon":{"x1":-35,"x2":35,"y1":261,"y2":289}}}},
+    "latest_rate": {"Dyad":{"placement":{"diagram":{"x1":143,"x2":173,"y1":670,"y2":700}}}},
+    "w_in_range_rate": {"Dyad":{"edges":[{"S":1,"M":[{"x":97,"y":225},{"x":97,"y":685}],"E":2}]}},
+    "sample_time": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":310,"y2":390},"icon":{"x1":-35,"x2":35,"y1":401,"y2":429}}}},
+    "latest_time": {"Dyad":{"placement":{"diagram":{"x1":173,"x2":203,"y1":715,"y2":745}}}},
+    "w_in_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":89,"y":350},{"x":89,"y":730}],"E":2}]}},
+    "valid": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":435,"y2":515},"icon":{"x1":-35,"x2":35,"y1":471,"y2":499}}}},
+    "latest_valid": {"Dyad":{"placement":{"diagram":{"x1":203,"x2":233,"y1":760,"y2":790}}}},
+    "w_in_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":81,"y":475},{"x":81,"y":775}],"E":2}]}},
+    "rate_valid": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":935,"y2":1015},"icon":{"x1":-35,"x2":35,"y1":331,"y2":359}}}},
+    "latest_rate_valid": {"Dyad":{"placement":{"diagram":{"x1":323,"x2":353,"y1":940,"y2":970}}}},
+    "w_in_rate_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":49,"y":975},{"x":49,"y":955}],"E":2}]}},
+    "pixel_row": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":560,"y2":640},"icon":{"x1":-35,"x2":35,"y1":606,"y2":634}}}},
+    "latest_pixel": {"Dyad":{"placement":{"diagram":{"x1":233,"x2":263,"y1":805,"y2":835}}}},
+    "w_in_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":73,"y":600},{"x":73,"y":820}],"E":2}]}},
+    "camera_sample_time": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":685,"y2":765},"icon":{"x1":-35,"x2":35,"y1":726,"y2":754}}}},
+    "latest_camera_time": {"Dyad":{"placement":{"diagram":{"x1":263,"x2":293,"y1":850,"y2":880}}}},
+    "w_in_camera_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":65,"y":725},{"x":65,"y":865}],"E":2}]}},
+    "camera_valid": {"Dyad":{"placement":{"diagram":{"x1":-40,"x2":40,"y1":810,"y2":890},"icon":{"x1":-35,"x2":35,"y1":846,"y2":874}}}},
+    "latest_camera_valid": {"Dyad":{"placement":{"diagram":{"x1":293,"x2":323,"y1":895,"y2":925}}}},
+    "w_in_camera_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":57,"y":850},{"x":57,"y":910}],"E":2}]}},
+    "clock": {"Dyad":{"placement":{"diagram":{"x1":113,"x2":143,"y1":570,"y2":600,"rot":180}}}},
+    "w_range": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[{"x":351,"y":640}],"E":2},{"S":-1,"M":[{"x":159,"y":585}],"E":3}],"junctions":[{"x":159,"y":640}]}},
+    "w_doppler": {"Dyad":{"edges":[{"S":1,"M":[{"x":491,"y":685}],"E":2}]}},
+    "w_radar_sample_time": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[{"x":522.5,"y":730}],"E":3}],"junctions":[{"x":382.5,"y":730}]}},
+    "w_radar_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":414,"y":775}],"E":2}]}},
+    "w_rate_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":554,"y":955}],"E":2}]}},
+    "w_camera_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":631.0,"y":820}],"E":2}]}},
+    "w_camera_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":662.5,"y":865}],"E":2}]}},
+    "w_camera_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":694.0,"y":910}],"E":2}]}},
+    "predict": {"Dyad":{"placement":{"diagram":{"x1":190,"x2":295,"y1":225,"y2":575}}}},
+    "radar_update": {"Dyad":{"placement":{"diagram":{"x1":330,"x2":435,"y1":225,"y2":575}}}},
+    "rate_update": {"Dyad":{"placement":{"diagram":{"x1":470,"x2":575,"y1":225,"y2":575}}}},
+    "camera_update": {"Dyad":{"placement":{"diagram":{"x1":610,"x2":715,"y1":225,"y2":575}}}},
+    "w_predict_gap": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_predict_rate": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_predict_p11": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_predict_p12": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_predict_p22": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_radar_update_gap": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_radar_update_rate": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_radar_update_p11": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_radar_update_p12": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_radar_update_p22": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_rate_update_gap": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_rate_update_rate": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_rate_update_p11": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_rate_update_p12": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_rate_update_p22": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_feedback_gap": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[{"x":732,"y":160},{"x":177,"y":160},{"x":177,"y":295}],"E":2},{"S":-1,"M":[],"E":3}],"junctions":[{"x":732,"y":295}]}},
+    "w_feedback_rate": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[{"x":746,"y":142},{"x":164,"y":142},{"x":164,"y":344}],"E":2},{"S":-1,"M":[],"E":3}],"junctions":[{"x":746,"y":344}]}},
+    "w_feedback_p11": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[{"x":760,"y":124},{"x":151,"y":124},{"x":151,"y":393}],"E":2},{"S":-1,"M":[],"E":3}],"junctions":[{"x":760,"y":393}]}},
+    "w_feedback_p12": {"Dyad":{"edges":[{"S":1,"M":[{"x":774,"y":442},{"x":774,"y":106},{"x":138,"y":106},{"x":138,"y":442}],"E":2}]}},
+    "w_feedback_p22": {"Dyad":{"edges":[{"S":1,"M":[{"x":788,"y":491},{"x":788,"y":88},{"x":125,"y":88},{"x":125,"y":491}],"E":2}]}},
+    "w_radar_gain": {"Dyad":{"edges":[{"S":1,"M":[{"x":446,"y":540},{"x":446,"y":665}],"E":2}]}},
+    "w_rate_gain": {"Dyad":{"edges":[{"S":1,"M":[{"x":586,"y":540},{"x":586,"y":610}],"E":2}]}},
+    "w_camera_gain": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "hold_gap": {"Dyad":{"placement":{"diagram":{"x1":830,"x2":866,"y1":277,"y2":313}}}},
+    "gap": {"Dyad":{"placement":{"diagram":{"x1":960,"x2":1040,"y1":150,"y2":230},"icon":{"x1":965,"x2":1035,"y1":211,"y2":239}}}},
+    "w_out_gap": {"Dyad":{"edges":[{"S":1,"M":[{"x":905,"y":295},{"x":905,"y":190}],"E":2}]}},
+    "hold_rate": {"Dyad":{"placement":{"diagram":{"x1":830,"x2":866,"y1":326,"y2":362}}}},
+    "gap_rate": {"Dyad":{"placement":{"diagram":{"x1":960,"x2":1040,"y1":270,"y2":350},"icon":{"x1":965,"x2":1035,"y1":331,"y2":359}}}},
+    "w_out_gap_rate": {"Dyad":{"edges":[{"S":1,"M":[{"x":918,"y":344},{"x":918,"y":310}],"E":2}]}},
+    "hold_p11": {"Dyad":{"placement":{"diagram":{"x1":830,"x2":866,"y1":375,"y2":411}}}},
+    "p11": {"Dyad":{"placement":{"diagram":{"x1":960,"x2":1040,"y1":390,"y2":470},"icon":{"x1":965,"x2":1035,"y1":451,"y2":479}}}},
+    "w_out_p11": {"Dyad":{"edges":[{"S":1,"M":[{"x":931,"y":393},{"x":931,"y":430}],"E":2}]}},
+    "hold_camera_k1": {"Dyad":{"placement":{"diagram":{"x1":830,"x2":866,"y1":522,"y2":558}}}},
+    "camera_k1": {"Dyad":{"placement":{"diagram":{"x1":960,"x2":1040,"y1":495,"y2":575},"icon":{"x1":965,"x2":1035,"y1":691,"y2":719}}}},
+    "w_out_camera_k1": {"Dyad":{"edges":[{"S":1,"M":[{"x":905,"y":540},{"x":905,"y":535}],"E":2}]}},
+    "hold_rate_k2": {"Dyad":{"placement":{"diagram":{"x1":830,"x2":866,"y1":592,"y2":628}}}},
+    "rate_k2": {"Dyad":{"placement":{"diagram":{"x1":960,"x2":1040,"y1":575,"y2":655},"icon":{"x1":965,"x2":1035,"y1":811,"y2":839}}}},
+    "w_out_rate_k2": {"Dyad":{"edges":[{"S":1,"M":[{"x":918,"y":610},{"x":918,"y":615}],"E":2}]}},
+    "hold_radar_k1": {"Dyad":{"placement":{"diagram":{"x1":830,"x2":866,"y1":647,"y2":683}}}},
+    "radar_k1": {"Dyad":{"placement":{"diagram":{"x1":960,"x2":1040,"y1":755,"y2":835},"icon":{"x1":965,"x2":1035,"y1":571,"y2":599}}}},
+    "w_out_radar_k1": {"Dyad":{"edges":[{"S":1,"M":[{"x":931,"y":665},{"x":931,"y":795}],"E":2}]}}
+  }
+}
+end

@@ -22,8 +22,8 @@ Spec #278. Build slices: #279 radar-only tracking, #280 camera fusion, #281 drop
 as follows:
 
 - **L7** takes the sensor overview of deck 5 (10–18: microwave radar, Doppler, ultrasonic,
-  infrared, smart sensors) and the inverse-perspective slide (26), plus three perception slides
-  from the rest: adaptive high beam (4/37), the rain sensor (5/8), occupant classification (4/16–17).
+  infrared, smart sensors, the spectrum chart 11) and the inverse-perspective slide (26), plus two
+  perception slides from the rest: adaptive high beam (4/37) and the rain sensor (5/8) (S7).
 - **L8** takes cruise control, ACC, LDW/LKS and ISA (5/19–27), and the pretensioner (4/7) as the
   pre-crash handover from AEB.
 - **Dropped:** headlamp optics and light physics (4/23–36, 38), HVAC and auxiliary heaters (5/3–7),
@@ -45,8 +45,8 @@ the car turns noisy slices into a belief it can act on.**
 Radar measures range and closing speed directly, works in rain and fog, and is poor at what and
 where laterally. Lidar gives exact geometry, no speed in one scan, at a price. The camera gives
 meaning (lanes, signs, classes) but no depth; depth is inferred through the projection, and its
-error grows with distance squared. Students build the filter that fuses them and watch the gain
-move between sensors with range. L9's argument — Tesla bets the missing depth can be learned —
+error grows with distance squared. Students build the camera's projection, wire the sensors into
+a given tracker that fuses them, and watch the gain move between sensors with range. L9's argument — Tesla bets the missing depth can be learned —
 is the same trade, measured.
 
 ## Settled decisions
@@ -61,17 +61,18 @@ on its own `PeriodicClock` with `DiscreteComponents` noise seeded for repeatable
 also outputs its sample time and a valid flag. Lidar is an optional block: accurate range, about
 10 Hz, no velocity. The ports are the contract CARLA's middle layer will honor later (S8).
 
-**S3 — Students build the sensors; the tracker is given.** The lesson is what each sensor sees
-and how fusion weighs it, not the filter algebra. Students write the camera's projection and read
-its error against distance; the 2-state Kalman filter (scalar states `gap`, `rate`, `p11`, `p12`,
-`p22`, sequential scalar updates, each gain multiplied by its sensor's valid flag, camera
-`R = (σ_px·d²/(f·h))²`) comes as finished blocks they wire and switch. The deck explains predict
-and update in pictures. Writing the predict step and the range update is an extension for
-students who want the algebra.
+**S3 — Students build the sensors; the tracker is given.** The trackers in `Vehicle.Perception`
+are 2-state Kalman filters in plain Dyad: scalar states `gap`, `rate`, `p11`, `p12`, `p22`; sequential
+scalar updates, so no matrix inverse; each update's gain is multiplied by its sensor's valid flag.
+The camera's `R` grows as `(σ_px·d²/(f·h))²`. Students write the camera's projection and its
+inverse, wire the sensors into the trackers and read the gains; the deck explains predict, update
+and fusion by gain in pictures and words, without deriving the filter. Writing the predict and the
+radar update is extension 6b. The `AlphaBetaFilter` in DiscreteComponents is the lead-in: a Kalman
+filter that stopped adapting.
 
 **S3a — Range rate comes in after fusion, as its own step.** Radar's range rate is so precise
-that once it is in the filter the camera's gain falls to about 0.01 at every range
-(`research_notes/Lecture 7 theory/detection-tracking.md`). Step 3 therefore fuses radar range
+that once it is in the filter the camera's gain collapses at every range: from 0.257 to 0.042
+at 10–20 m on the reference model (`dyad/HandsOn07/README.md`). Step 3 therefore fuses radar range
 with the camera, so the gains visibly shift with distance; step 4 adds range rate and the camera
 gain collapses. The lesson: radar's Doppler measures speed directly, which is why radar runs ACC,
 and it is the sensor a camera-only car gives up (Lecture 9). The camera dropout sits inside 25 m,
@@ -96,9 +97,11 @@ ONNXRunTime.jl on CPU, about 16 ms a frame. Ultralytics is out: AGPL, and a Pyth
 machine. One CC0 dashcam still now; a CARLA sequence with ground truth once CARLA runs. The
 `detect(model, img)` function is the one the CARLA chain calls.
 
-**S7 — Old perception slides survive as one slide each**: adaptive high beam, rain sensor and
-occupant classification as "sensors the car already has". Everything else from deck 4 is dropped
-(see Source and scope).
+**S7 — Old perception slides are folded into the sensor sections.** The rain and light sensor
+(5/8) is the infrared section's worked example of an optical IR sensor. Adaptive high beam (4/37)
+is a usage example in the camera section, not a slide of its own. Seat belt, buckle and occupant
+classification (4/16–17) are dropped, as is everything else from deck 4 (see Source and scope).
+The spectrum slide (5/11) is redrawn for the car's sensors and opens the deck.
 
 **S8 — CARLA builds on dyad-carla and stays out of the critical path.** The CARLA work reuses
 `~/Projects/carla` (CarlaLink through PythonCall, CameraGeometry, LaneDetection, the UE5
@@ -108,18 +111,46 @@ tracker against CARLA's ground truth. The end state — the Dyad car running in 
 CARLA only rendering and sensing — is in `lecture-09-plan.md` § CARLA. The lecture does not
 depend on it. The ZMQ link proposed in the detector note is superseded by CarlaLink.
 
+**S9 — All perception in L7, all control in L8.** Every sensor section shows its chain from raw
+data to objects as block diagrams without math: ultrasonic echo → threshold → cross-echo
+trilateration → nearest obstacle; radar ADC samples → range FFT → Doppler FFT → range–Doppler map
+→ CFAR → angle → clustering → object list; lidar point cloud → ground removal → clustering → box
+fit → object list; camera image → lens correction → detector (YOLOX) → distance by flat ground or
+stereo → object list. Object detection, lane detection (bird's-eye view → lane-line fit → lateral
+offset and heading at the look-ahead) and lidar localization against an HD map (scan matching,
+ICP/NDT) are taught here. L8 consumes these outputs as ideal sensors and opens with a one-slide
+recap. Figures for the range–Doppler map with CFAR, lidar clustering, scan matching, the lane fit
+and the detector's boxes come from notebooks under their own tickets; until then the deck uses
+hand-made diagrams beside named figure slots.
+
 ## Live build (students, about 90 minutes, starters in `dyad/HandsOn07/`)
 
-| Step | Students do | Checkpoint |
-|---|---|---|
-| 1 | open the starter (lead-car scene, radar wired); plot raw radar range against the true gap | radar error spread, by eye |
-| 2 | write the camera's projection (pixel row from distance) and its inverse (distance from pixel row); plot the camera's distance error against the gap | error grows with distance squared |
-| 3 | wire the radar and their camera into the given tracker; radar alone, then radar plus camera; plot both gains against range | camera gain high up close, near zero far out |
-| 4 | switch on the radar's range-rate (Doppler) update | camera gain collapses at every range |
-| 5 | set the camera dropout window inside 25 m | `p11` grows during the dropout and recovers after |
-| 6 (extension) | wire the lidar in, or write the predict step and radar update into an empty filter | RMS with three sensors; own filter matches the given one |
+Students work in their own `MyCar`, with the course library added at the guide's tag. They start
+each step with Studio's **Duplicate** on the library starter, which writes `MyCar.<Starter>` with
+every library name fully qualified but leaves the analysis behind, so they create one from
+`LeadCarTransient` on the copy. Duplicate copies one component, not the blocks beside it in the
+file, so in steps 2 and 6b the block to write sits directly in the starter: students duplicate
+that block too and repoint the one instance line at their copy. References run from the REPL as
+`H07.<Reference>Transient()`, since ▷ does not run an analysis of a dependency.
 
-Checkpoint numbers are measured on the reference model during the build and written here then.
+| Step | Students do (starter) | Checkpoint (reference) |
+|---|---|---|
+| 1 | run the lead-car scene with the radar wired; plot raw radar range against the true gap; change the seed (`Step1RadarScene`) | radar range RMS error 0.406 m, seed 1; range rate about 0.1 m/s (`RadarScene`) |
+| 2 | write the camera's projection and its inverse, two equations in `Step2CameraCore`; plot camera and radar range error against the true gap (`Step2CameraScene`) | range RMS error below 20 m / above 40 m: camera 0.159 / 4.449 m, radar 0.383 / 0.407 m (`CameraScene`) |
+| 3 | wire the camera's pixel row, sample time and valid flag into the given `RadarCameraTracker`; plot both gains against the gap (`Step3RadarCameraTracking`) | gap RMS 0.183 m overall, 0.073 m below 20 m vs 0.225 m radar alone; mean camera gain 0.32 at 10–11 m, 0.14 at 20–21 m, 0.005 above 40 m; gains cross near 23 m (`RadarCameraTracking`) |
+| 4 | wire `radar.range_rate` and `radar.valid` → `tracker.rate_valid` into `RadarCameraRangeRateTracker` (`Step4RadarCameraRangeRateTracking`) | mean camera gain at 10–20 m 0.257 → 0.042 (about 6.2×); gap RMS 0.183 → 0.040 m; gap-rate RMS 0.586 → 0.094 m/s (`RadarCameraRangeRateTracking`) |
+| 5 | set the camera dropout to [12.0, 14.5) s on the step-3 tracker; plot √p11 and the camera gain (`Step5RadarCameraDropoutTracking`) | camera gain zero in the window, true gap 10–13 m; σ 0.071 → 0.201 m, back to 0.073 m at 16.50 s; gap RMS in the window 0.193 m vs 0.041 m in step 3 (`RadarCameraDropoutTracking`) |
+| 6a (extension) | wire the lidar into `RadarCameraLidarTracker` (`Step6aRadarCameraLidarTracking`) | gap RMS 0.0404 → 0.0212 m; gap-rate RMS stays near 0.0942 m/s; mean lidar gain 0.143 (`RadarCameraLidarTracking`) |
+| 6b (extension) | write the predict step and the radar range update in `Step6Predict` and `Step6RangeUpdate` (`Step6WriteFilter`) | gap RMS 0.226 m against the radar's 0.406 m; √mean(p11) 0.193 m; k1 settles at 0.208 (`RadarTracking`) |
+
+`dyad/HandsOn07/README.md` is the source of truth for each step's edit and checkpoint; the
+`handson07` tests hold every number above. Errors are RMS over 2–30 s: each sensor sample against
+the true gap at its sample time, the tracker on every 10 ms filter tick against the true gap at
+that tick. Each wiring starter as shipped reproduces the step before it: step 3 the radar-only
+tracker's 0.226 m, step 4 step 3, step 6a step 4. The step-6b starter as shipped scores 0.430 m
+(the held radar sample). The radar-only filter's error exceeds its own σ because the lead car's
+1.5 m/s² outruns q = 1 and the estimate lags while the gap closes; the filter's σ itself matches
+the worked scenario's 0.18–0.19 m.
 Pitfalls the probe hit, for the guide: one `clock.y` into two sampler paths fails to compile (use
 `ClockPropagator`); a clocked equation that reads no clocked input gets no clock; clocked models
 run only through a Dyad `TransientAnalysis`.
@@ -134,25 +165,64 @@ run only through a Dyad `TransientAnalysis`.
 
 ## Theory deck
 
-A Slidev deck in `slides/decks/lecture-07/`, build steps interleaved.
+A Slidev deck in `slides/decks/lecture-07/`, sensor by sensor, the build at the end. Each sensor
+section follows one template so students can compare: **theory** (the physics in words and one
+diagram, at most one formula, and only where it explains a behavior), **from raw data to objects**
+(the processing chain as block diagrams, S9), **subtypes** (short, with the mode of operation),
+**advantages and disadvantages** (two columns) and **where it is used** (named systems and cars).
+Derivations (FMCW chirp and beat, the range–Doppler map's speed limits, the Kalman predict and
+update, the alpha-beta link) live in the speaker notes and the hands-on guide, not on the slides.
 
-1. What the car must know: the gap, the closing speed, the lane; why one sensor is not enough.
-2. Sensors the car already has: adaptive high beam, rain sensor, occupant classification (S7).
-3. Radar: time of flight, Doppler, FMCW, range-Doppler; what it cannot say (deck 5/14–15
-   corrected). → step 1
-4. Ultrasonic and infrared, briefly (deck 5/16–18).
-5. Lidar: time of flight, scanning, point clouds, cost. → step 6
-6. Camera: the pinhole chain, calibration, flat-ground depth and its d² error (→ step 2), inverse
-   perspective mapping, surround-view stitching (notebook 1).
-7. Detection: features to CNNs, what the detector hands over (notebook 2).
-8. Tracking: predict and update in pictures, fusion by gain, uncertainty that grows without
-   data. → steps 3–5
-9. CARLA showcase (link to the Cockpit tab) and wrap-up: what L8 does with the belief.
+1. What the car must know: the spectrum each sensor works in (deck 5/11 redrawn: ultrasonic as
+   a separate acoustic strip, radar 76–81 GHz, far-IR thermal, near-IR lidar and rain sensor,
+   visible camera), and a top-down car with where each sensor sits and what it is for.
+2. Ultrasonic: echo time of flight (R = a·t/2, temperature); chain to the nearest obstacle with
+   cross-echo trilateration; parking vs side park-assist sensors.
+3. Radar: chirp and beat in words, two-way Doppler (the formula, per km/h with the factor 2);
+   chain from ADC samples to the object list, the range–Doppler map and CFAR; long/short range,
+   corner, 4-D imaging, 60 GHz in-cabin child presence, chirp settings; the 76–81 GHz band and
+   the 24 GHz closure.
+4. Infrared: active NIR vs passive FIR night vision; thermal chain to a pedestrian warning; the
+   rain and light sensor as the worked example (S7); driver monitoring.
+5. Lidar: pulsed time of flight and point clouds; chain to boxes (ground removal, clustering);
+   localization against an HD map by scan matching, the Farnsworth frame joke, the cost of maps
+   (forward to L9); beam steering subtypes; 905 vs 1550 nm; fog, cost; Waymo, DRIVE PILOT.
+6. Camera: flat-ground depth (d ≈ f·h/Δv) and its d² error; chain through the detector to the
+   object list (YOLOX, full detection notebook with #285); lane detection to lateral offset and
+   heading, the two numbers L8's lane keeping uses; mono, stereo, surround fisheye, in-cabin;
+   usage incl. adaptive high beam (S7).
+7. No sensor sees everything: the five compared (range, distance, speed, weather, light,
+   resolution, classification, cost); tracking as a belief and its uncertainty, the gain as trust
+   (k = P/(P+R)), with the model's figures; fusion by gain, Doppler and a dropout. → steps 1–6b
+8. Wrap-up: what L8 does with the belief and the lane. The CARLA showcase link joins here (#288).
 
 ## Open for the build
 
-- Ego car in L7: a scripted speed profile is enough for tracking; whether it is the L4 planar car
-  or a kinematic point is decided when the starter is built.
+- **Ego car: a kinematic point at constant speed** (decided in #279). Tracking needs only the gap
+  and its rate; the planar car would add a driver loop and compile time and teach nothing about
+  sensors. `Perception.LeadCarScene`: ego at 15 m/s, lead car 64 m ahead, braking and accelerating
+  at 1.5 m/s² so the gap runs 64 → 10 m (14 s) → 100 m (30 s), crossing every range once each
+  way; the camera dropout can sit at 11–17 s, inside 25 m.
+- **Radar ports** (the contract): inputs `target_range`, `target_range_rate`; outputs `range`,
+  `range_rate` (positive while the gap opens), `sample_time`, `valid`; parameters `period`
+  (structural, 0.05 s), `sigma_r`, `sigma_v`, `seed` (range-rate noise uses `seed + 1`),
+  `drop_start`/`drop_stop` (empty by default). Inputs cannot be called `true_…`: the Dyad parser
+  reads the prefix as the keyword `true`.
+- **Filter as a chain of blocks**: `KalmanPredict` → `RangeUpdate` → feedback into the predict,
+  read at `@(clk-1)`; `RadarTracker` wraps it with the 100 Hz clock, the `Latest` blocks and the
+  holds (outputs `gap`, `gap_rate`, `p11`). Camera, range rate and lidar are further update
+  blocks in the chain. The gate is sample freshness × `valid`.
+- **Step-6b starter compiles as a fixed-gain filter** (`k1_fixed = 1`, `k2_fixed = 0`) with a
+  hold-only predict. Pass-through placeholders such as `p22 = p22_in` read no clocked input and
+  lose their clock (pitfall 2), so every placeholder state is routed through the gate.
+- **Same seed, same run**: radar samples are bit-identical between runs; the filter output can
+  differ by ~1e-13 because each run recompiles and may order the arithmetic differently. The test
+  holds the filter to 1e-9.
+- **Coinciding ticks**: a radar sample taken at a time that is also a filter tick is sometimes
+  applied one filter tick (10 ms) later, as the two clocks' tick times round apart. Harmless for
+  the estimate; visible as a slightly larger gain on those samples.
+- **Deck**: sensor by sensor, one template per sensor (see Theory deck). The
+  guide's tag `lecture-07-dyad-3.5-r1` does not exist yet; create it at release.
 - Sensor rates and noise levels start from the theory notes and are confirmed on the reference
   model: radar σ_r 0.4 m and σ_v 0.1 m/s at 20 Hz (Continental ARS 408 scale); camera
   f ≈ 1100 px, h = 1.22 m, σ_px 1 px at 30 Hz; lidar σ_r 0.05 m at 10 Hz; filter 100 Hz.

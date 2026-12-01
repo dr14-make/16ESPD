@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 300" width="1100" height="300">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .car { fill: #eaf1fa; stroke: #1f5fa8; stroke-width: 2; }
+    .post { fill: #e6e9ee; stroke: #4a5a6b; stroke-width: 2; }
+    .sens { fill: #009e73; }
+    .arc { stroke: #009e73; stroke-width: 3; fill: none; }
+    .back { stroke: #d55e00; stroke-width: 3; fill: none; stroke-dasharray: 8 6; }
+    .t { font-size: 18px; font-weight: 600; }
+    .lbl { font-size: 16px; fill: #4a5a6b; }
+  </style>
+  <rect class="car" x="20" y="60" width="260" height="180" rx="24"/>
+  <text x="150" y="155" text-anchor="middle" class="t">rear bumper</text>
+  <rect class="sens" x="278" y="138" width="14" height="24" rx="3"/>
+  <text x="285" y="275" text-anchor="middle" class="lbl">piezo membrane: speaker and microphone in one</text>
+  <path class="arc" d="M330 100 A70 70 0 0 1 330 200"/>
+  <path class="arc" d="M400 80 A110 110 0 0 1 400 220"/>
+  <path class="arc" d="M470 60 A150 150 0 0 1 470 240"/>
+  <text x="430" y="40" text-anchor="middle" class="t" style="fill:#009e73">burst of 43–60 kHz sound</text>
+  <rect class="post" x="760" y="70" width="60" height="160" rx="6"/>
+  <text x="790" y="260" text-anchor="middle" class="t">post</text>
+  <path class="back" d="M740 110 A150 150 0 0 0 740 190"/>
+  <path class="back" d="M660 95 A190 190 0 0 0 660 205"/>
+  <text x="700" y="40" text-anchor="middle" class="t" style="fill:#d55e00">echo</text>
+  <text x="930" y="130" class="t">2 m:</text>
+  <text x="930" y="155" class="lbl">round trip 12 ms</text>
+  <text x="930" y="180" class="lbl">at 343 m/s</text>
+</svg>

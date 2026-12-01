@@ -1,0 +1,55 @@
+"""
+Straight road, one lead car and the ego car behind it, longitudinal only.
+
+The ego car holds `v_ego`. The lead car starts `gap0` ahead at the same speed and follows a
+scripted acceleration: it brakes at `a` from `t_brake` to `t_accel`, accelerates at `a` until
+`t_cruise`, cruises until `t_slow`, then brakes at `a` until `t_end`. With the defaults the gap
+closes from 64 m to 10 m at 14 s and opens to 100 m at 30 s, so every range a tracker meets on
+the road is crossed once each way.
+"""
+component LeadCarScene
+  "True gap from the ego car's front to the lead car's rear"
+  gap = RealOutput() {^gap}
+  "True rate of change of the gap: positive while the lead car pulls away"
+  gap_rate = RealOutput() {^gap_rate}
+  "Ego car speed"
+  parameter v_ego::Velocity = 15.0
+  "Gap at the start"
+  parameter gap0::Length = 64.0
+  "Lead car's braking and acceleration magnitude"
+  parameter a::Acceleration = 1.5
+  parameter t_brake::Time = 2.0
+  parameter t_accel::Time = 8.0
+  parameter t_cruise::Time = 20.0
+  parameter t_slow::Time = 24.0
+  parameter t_end::Time = 30.0
+  variable x_ego::Length
+  variable x_lead::Length
+  variable v_lead::Velocity
+  variable a_lead::Acceleration
+  "Closing speed, positive while the ego car gains on the lead car"
+  variable closing_speed::Velocity
+relations
+  initial x_ego = 0.0
+  initial x_lead = gap0
+  initial v_lead = v_ego
+  der(x_ego) = v_ego
+  der(x_lead) = v_lead
+  der(v_lead) = a_lead
+  a_lead = ifelse(time < t_brake, 0.0, ifelse(time < t_accel, -a, ifelse(time < t_cruise, a, ifelse(time < t_slow, 0.0, ifelse(time < t_end, -a, 0.0)))))
+  gap = x_lead - x_ego
+  gap_rate = v_lead - v_ego
+  closing_speed = -gap_rate
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/LeadCarScene.svg"}},
+  "_links": {
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 250, "y2": 350}}}},
+    "gap_rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 650, "y2": 750}}}}
+  }
+}
+end
+
+"Transient settings for the scripted lead-car scene."
+partial analysis LeadCarTransient
+  extends TransientAnalysis(stop = 30, tstops = [2, 8, 20, 24, 30], abstol = 1e-8, reltol = 1e-8)
+end

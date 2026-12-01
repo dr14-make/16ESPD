@@ -1,0 +1,78 @@
+"Clocked lidar core: adds range noise, stamps the sample, and checks its validity."
+component LidarCore@[input clk extends Discrete]
+  target_range = RealInput@[clk]() {^target_range}
+  range_noise = RealInput@[clk]() {^range_noise}
+  time_in = RealInput@[clk]() {^time_in}
+  range = RealOutput@[clk]() {^range}
+  sample_time = RealOutput@[clk]() {^sample_time}
+  valid = RealOutput@[clk]() {^valid}
+  parameter drop_start::Time = 0.0
+  parameter drop_stop::Time = 0.0
+relations
+  range@clk = target_range@clk + range_noise@clk
+  sample_time@clk = time_in@clk
+  valid@clk = ifelse((target_range@clk < 1.0 or target_range@clk > 200.0) or
+                    (time_in@clk >= drop_start and time_in@clk < drop_stop), 0.0, 1.0)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/LidarCore.svg"}},
+  "_links": {
+    "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 175, "y2": 225}}}},
+    "time_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 775, "y2": 825}}}},
+    "range_noise": {"Dyad": {"placement": {"icon": {"rot": 270, "x1": 150, "x2": 250, "y1": 975, "y2": 1025}}}},
+    "range": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 175, "y2": 225}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 575, "y2": 625}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 775, "y2": 825}}}}
+  }
+}
+end
+
+"""
+Forward lidar: noisy range samples at 10 Hz by default, with a distinct Gaussian noise seed.
+`valid` is 1 if the actual range is in [1, 200] m and the sample time is outside
+`[drop_start, drop_stop)`. The default dropout window is empty.
+"""
+component LidarSensor
+  "Actual range to the target"
+  target_range = RealInput() {^target_range}
+  "Measured range"
+  range = RealOutput() {^range}
+  "Time the sample was taken"
+  sample_time = RealOutput() {^sample_time}
+  "1 for a usable sample, 0 otherwise"
+  valid = RealOutput() {^valid}
+  structural parameter period::Time = 0.1
+  parameter sigma_r::Length = 0.05
+  parameter seed::Integer = 4
+  parameter drop_start::Time = 0.0
+  parameter drop_stop::Time = 0.0
+  front_end = SensorFrontEnd(period = period) {^front_end}
+  range_noise = DiscreteComponents.NormalNoise(sigma = sigma_r, seed = seed) {^range_noise}
+  core = LidarCore(drop_start = drop_start, drop_stop = drop_stop) {^core}
+relations
+  connect(target_range, front_end.target_range) {^w_range}
+  connect(front_end.sampled_range, core.target_range) {^w_sample_range}
+  connect(front_end.sampled_time, core.time_in) {^w_sample_time}
+  connect(range_noise.y, core.range_noise) {^w_range_noise}
+  connect(core.range, range) {^w_range_out}
+  connect(core.sample_time, sample_time) {^w_stamp}
+  connect(core.valid, valid) {^w_valid}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/LidarSensor.svg"}},
+  "_links": {
+    "target_range": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}, "diagram": {"x1": -30, "x2": 30, "y1": 350, "y2": 410}}}},
+    "range": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}, "diagram": {"x1": 970, "x2": 1030, "y1": 350, "y2": 410}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}, "diagram": {"x1": 970, "x2": 1030, "y1": 550, "y2": 610}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}, "diagram": {"x1": 970, "x2": 1030, "y1": 650, "y2": 710}}}},
+    "front_end": {"Dyad": {"placement": {"diagram": {"x1": 130, "x2": 350, "y1": 280, "y2": 780}}}},
+    "core": {"Dyad": {"placement": {"diagram": {"x1": 620, "x2": 870, "y1": 280, "y2": 780}}}},
+    "range_noise": {"Dyad": {"placement": {"diagram": {"x1": 480, "x2": 560, "y1": 860, "y2": 940}}}},
+    "w_range_noise": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 670, "y": 900}], "E": 2}]}},
+    "w_range_out": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_stamp": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_valid": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
+  }
+}
+end

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" width="1100" height="420">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .axis { stroke: #16202c; stroke-width: 2; fill: none; }
+    .tx { stroke: #1f5fa8; stroke-width: 4; fill: none; }
+    .rx { stroke: #d55e00; stroke-width: 4; fill: none; stroke-dasharray: 10 6; }
+    .beat { stroke: #009e73; stroke-width: 4; fill: none; }
+    .dim { stroke: #16202c; stroke-width: 1.5; fill: none; }
+    .guide { stroke: #4a5a6b; stroke-width: 1; stroke-dasharray: 3 4; }
+    .t { font-size: 18px; font-weight: 600; }
+    .lbl { font-size: 16px; fill: #4a5a6b; }
+  </style>
+  <defs>
+    <marker id="fm-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+  </defs>
+  <path class="axis" d="M80 300 V20" marker-end="url(#fm-ink)"/>
+  <path class="axis" d="M80 300 H1060" marker-end="url(#fm-ink)"/>
+  <text x="70" y="30" text-anchor="end" class="lbl">frequency</text>
+  <text x="1060" y="325" text-anchor="end" class="lbl">time</text>
+  <text x="70" y="285" text-anchor="end" class="lbl">f₀</text>
+  <text x="70" y="85" text-anchor="end" class="lbl">f₀ + B</text>
+  <line class="guide" x1="80" y1="80" x2="1000" y2="80"/>
+  <path class="tx" d="M120 280 L520 80 M520 280 L920 80"/>
+  <path class="rx" d="M200 280 L600 80 M600 280 L1000 80"/>
+  <text x="290" y="150" text-anchor="end" class="t" style="fill:#1f5fa8">transmitted chirp</text>
+  <text x="330" y="275" class="t" style="fill:#d55e00">echo, delayed by τ</text>
+  <path class="dim" d="M320 180 H400" marker-start="url(#fm-ink)" marker-end="url(#fm-ink)"/>
+  <text x="360" y="203" text-anchor="middle" class="t">τ</text>
+  <path class="dim" d="M400 140 V180" marker-start="url(#fm-ink)" marker-end="url(#fm-ink)"/>
+  <text x="410" y="165" class="t" style="fill:#009e73">beat</text>
+  <path class="dim" d="M120 345 H520" marker-start="url(#fm-ink)" marker-end="url(#fm-ink)"/>
+  <text x="320" y="370" text-anchor="middle" class="lbl">one chirp: the frequency ramps up by B</text>
+  <text x="700" y="345" class="t">mix the echo with what is being sent:</text>
+  <text x="700" y="375" class="t">one beat tone per target,</text>
+  <text x="700" y="405" class="t">higher the farther away</text>
+</svg>

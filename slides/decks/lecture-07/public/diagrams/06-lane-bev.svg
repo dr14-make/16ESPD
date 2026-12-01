@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 360" width="1100" height="360">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .road { fill: #d9dee4; }
+    .paint { stroke: #ffffff; stroke-width: 6; fill: none; }
+    .fit { stroke: #009e73; stroke-width: 3; fill: none; }
+    .car { fill: #eaf1fa; stroke: #1f5fa8; stroke-width: 2; }
+    .dim { stroke: #16202c; stroke-width: 1.5; fill: none; }
+    .head { stroke: #d55e00; stroke-width: 2.5; fill: none; }
+    .t { font-size: 17px; font-weight: 700; }
+    .lbl { font-size: 15px; fill: #4a5a6b; }
+    .w { stroke: #16202c; stroke-width: 2.5; fill: none; }
+  </style>
+  <defs><marker id="lb-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker></defs>
+  <text x="20" y="26" class="t">camera image</text>
+  <path class="road" d="M20 320 L170 80 L230 80 L380 320 Z"/>
+  <path class="paint" d="M70 320 L185 80" stroke-dasharray="20 14"/>
+  <path class="paint" d="M330 320 L215 80"/>
+  <path class="w" d="M400 200 H450" marker-end="url(#lb-ink)"/>
+  <text x="470" y="26" class="t">bird's-eye view</text>
+  <rect class="road" x="470" y="50" width="200" height="270"/>
+  <path class="paint" d="M510 320 Q512 180 530 50" stroke-dasharray="20 14"/>
+  <path class="paint" d="M630 320 Q632 180 650 50"/>
+  <path class="w" d="M690 200 H740" marker-end="url(#lb-ink)"/>
+  <text x="760" y="26" class="t">lane-line fit, at the look-ahead</text>
+  <path class="fit" d="M800 330 Q802 180 820 40"/>
+  <path class="fit" d="M1000 330 Q1002 180 1020 40"/>
+  <path class="dim" d="M900 330 Q902 180 920 40" stroke-dasharray="4 5"/>
+  <rect class="car" x="855" y="250" width="50" height="80" rx="10"/>
+  <path class="head" d="M880 250 L868 140"/>
+  <line class="dim" x1="760" y1="140" x2="1060" y2="140" stroke-dasharray="3 4"/>
+  <text x="1065" y="135" text-anchor="end" class="lbl">look-ahead</text>
+  <path class="dim" d="M868 160 H906" marker-start="url(#lb-ink)" marker-end="url(#lb-ink)"/>
+  <text x="887" y="180" text-anchor="middle" class="t" style="font-size:15px">offset</text>
+  <text x="840" y="215" class="t" style="font-size:15px;fill:#d55e00">heading</text>
+  <text x="550" y="352" text-anchor="middle" class="lbl">Dashed: the lane center. Lane keeping in Lecture 8 steers on the offset and the heading.</text>
+</svg>

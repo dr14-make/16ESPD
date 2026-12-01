@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 330" width="1100" height="330">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .cam { fill: #eaf1fa; stroke: #1f5fa8; stroke-width: 2; }
+    .lamp { fill: #fbe3d4; stroke: #d55e00; stroke-width: 2; }
+    .ped { fill: #16202c; }
+    .warm { fill: #d55e00; }
+    .ray { stroke: #b0413e; stroke-width: 3; fill: none; }
+    .heat { stroke: #d55e00; stroke-width: 3; fill: none; stroke-dasharray: 2 6; stroke-linecap: round; }
+    .t { font-size: 19px; font-weight: 700; }
+    .lbl { font-size: 15px; fill: #4a5a6b; }
+    .frame { fill: #f6f8fa; stroke: #c9d1d9; }
+  </style>
+  <defs>
+    <marker id="ir-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b0413e"/></marker>
+    <marker id="ir-or" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d55e00"/></marker>
+  </defs>
+  <rect class="frame" x="0" y="0" width="540" height="330" rx="8"/>
+  <text x="20" y="32" class="t">Active near IR (≈ 0.8–1 µm)</text>
+  <rect class="lamp" x="30" y="110" width="80" height="40" rx="6"/>
+  <text x="70" y="136" text-anchor="middle" class="lbl">IR lamp</text>
+  <rect class="cam" x="30" y="190" width="80" height="40" rx="6"/>
+  <text x="70" y="216" text-anchor="middle" class="lbl">camera</text>
+  <path class="ray" d="M115 130 L400 160" marker-end="url(#ir-red)"/>
+  <path class="ray" d="M400 190 L115 210" marker-end="url(#ir-red)"/>
+  <circle class="ped" cx="440" cy="120" r="14"/>
+  <rect class="ped" x="428" y="138" width="24" height="90" rx="8"/>
+  <text x="20" y="280" class="lbl">The car lights the scene with invisible light and films the</text>
+  <text x="20" y="302" class="lbl">reflection: a sharp, ordinary-looking image, 150–200 m.</text>
+  <rect class="frame" x="560" y="0" width="540" height="330" rx="8"/>
+  <text x="580" y="32" class="t">Passive far IR, thermal (≈ 8–14 µm)</text>
+  <rect class="cam" x="590" y="160" width="80" height="40" rx="6"/>
+  <text x="630" y="186" text-anchor="middle" class="lbl">camera</text>
+  <path class="heat" d="M950 150 L680 175" marker-end="url(#ir-or)"/>
+  <path class="heat" d="M950 185 L680 182" marker-end="url(#ir-or)"/>
+  <circle class="warm" cx="1000" cy="120" r="14"/>
+  <rect class="warm" x="988" y="138" width="24" height="90" rx="8"/>
+  <text x="580" y="280" class="lbl">Nothing is sent: the camera sees the heat a 37 °C body gives</text>
+  <text x="580" y="302" class="lbl">off. People and animals glow against a cool road, up to ≈ 300 m.</text>
+</svg>

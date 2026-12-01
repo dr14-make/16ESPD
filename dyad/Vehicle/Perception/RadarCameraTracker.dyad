@@ -1,0 +1,160 @@
+"""
+Gap tracker on a 100 Hz clock: predict, radar range update, camera range update, then feedback.
+Each sensor's measurement, timestamp, and validity cross to the filter clock through Latest.
+The estimates and gated gains are held until the next filter tick.
+"""
+component RadarCameraTracker
+  "Radar range"
+  range = RealInput() {^range}
+  "Time the radar sample was taken"
+  sample_time = RealInput() {^sample_time}
+  "1 for a usable radar sample"
+  valid = RealInput() {^valid}
+  "Measured camera row below the horizon (pixels)"
+  pixel_row = RealInput() {^pixel_row}
+  "Time the camera sample was taken"
+  camera_sample_time = RealInput() {^camera_sample_time}
+  "1 for a usable camera sample"
+  camera_valid = RealInput() {^camera_valid}
+  "Gap estimate"
+  gap = RealOutput() {^gap}
+  "Gap-rate estimate"
+  gap_rate = RealOutput() {^gap_rate}
+  "Gap variance: the filter's own measure of how unsure it is"
+  p11 = RealOutput() {^p11}
+  "Radar gap gain (zero between updates)"
+  radar_k1 = RealOutput() {^radar_k1}
+  "Camera gap gain (zero between updates)"
+  camera_k1 = RealOutput() {^camera_k1}
+  "Filter tick"
+  structural parameter period::Time = 0.01
+  "Process-noise intensity"
+  parameter q::Real = 1.0
+  "Radar range noise the filter assumes"
+  parameter sigma_r::Length = 0.4
+  "Gap estimate before the first tick"
+  parameter gap0::Length = 60.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
+  "Camera vertical focal length (pixels)"
+  parameter f::Real = 1100.0
+  "Height of the camera above the road"
+  parameter h::Length = 1.22
+  "Camera pixel noise the filter assumes"
+  parameter sigma_px::Real = 1.0
+  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
+  latest_range = DiscreteComponents.Latest(init = gap0) {^latest_range}
+  latest_time = DiscreteComponents.Latest(init = -1.0) {^latest_time}
+  latest_valid = DiscreteComponents.Latest(init = 0.0) {^latest_valid}
+  latest_pixel = DiscreteComponents.Latest(init = 0.0) {^latest_pixel}
+  latest_camera_time = DiscreteComponents.Latest(init = -1.0) {^latest_camera_time}
+  latest_camera_valid = DiscreteComponents.Latest(init = 0.0) {^latest_camera_valid}
+  predict = KalmanPredict(q = q, gap0 = gap0, p11_0 = p11_0) {^predict}
+  radar_update = RangeUpdate(sigma = sigma_r) {^radar_update}
+  camera_update = CameraUpdate(f = f, h = h, sigma_px = sigma_px) {^camera_update}
+  hold_radar_k1 = DiscreteComponents.ZeroOrderHold() {^hold_radar_k1}
+  hold_camera_k1 = DiscreteComponents.ZeroOrderHold() {^hold_camera_k1}
+  hold_gap = DiscreteComponents.ZeroOrderHold(initial_condition = gap0) {^hold_gap}
+  hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
+  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = p11_0) {^hold_p11}
+relations
+  connect(range, latest_range.u) {^w_in_range}
+  connect(sample_time, latest_time.u) {^w_in_sample_time}
+  connect(valid, latest_valid.u) {^w_in_valid}
+  connect(latest_range.y, radar_update.z, clock.y) {^w_range}
+  connect(latest_time.y, radar_update.sample_time) {^w_radar_sample_time}
+  connect(latest_valid.y, radar_update.valid) {^w_radar_valid}
+  connect(pixel_row, latest_pixel.u) {^w_in_pixel_row}
+  connect(camera_sample_time, latest_camera_time.u) {^w_in_camera_sample_time}
+  connect(camera_valid, latest_camera_valid.u) {^w_in_camera_valid}
+  connect(latest_pixel.y, camera_update.pixel_row) {^w_camera_pixel_row}
+  connect(latest_camera_time.y, camera_update.sample_time) {^w_camera_sample_time}
+  connect(latest_camera_valid.y, camera_update.valid) {^w_camera_valid}
+  connect(predict.gap, radar_update.gap_in) {^w_predict_gap}
+  connect(predict.rate, radar_update.rate_in) {^w_predict_rate}
+  connect(predict.p11, radar_update.p11_in) {^w_predict_p11}
+  connect(predict.p12, radar_update.p12_in) {^w_predict_p12}
+  connect(predict.p22, radar_update.p22_in) {^w_predict_p22}
+  connect(radar_update.gap, camera_update.gap_in) {^w_radar_update_gap}
+  connect(camera_update.gap, predict.gap_in, hold_gap.u) {^w_feedback_gap}
+  connect(radar_update.rate, camera_update.rate_in) {^w_radar_update_rate}
+  connect(camera_update.rate, predict.rate_in, hold_rate.u) {^w_feedback_rate}
+  connect(radar_update.p11, camera_update.p11_in) {^w_radar_update_p11}
+  connect(camera_update.p11, predict.p11_in, hold_p11.u) {^w_feedback_p11}
+  connect(radar_update.p12, camera_update.p12_in) {^w_radar_update_p12}
+  connect(camera_update.p12, predict.p12_in) {^w_feedback_p12}
+  connect(radar_update.p22, camera_update.p22_in) {^w_radar_update_p22}
+  connect(camera_update.p22, predict.p22_in) {^w_feedback_p22}
+  connect(hold_gap.y, gap) {^w_out_gap}
+  connect(hold_rate.y, gap_rate) {^w_out_gap_rate}
+  connect(hold_p11.y, p11) {^w_out_p11}
+  connect(radar_update.k1, hold_radar_k1.u) {^w_radar_gain}
+  connect(camera_update.k1, hold_camera_k1.u) {^w_camera_gain}
+  connect(hold_radar_k1.y, radar_k1) {^w_out_radar_k1}
+  connect(hold_camera_k1.y, camera_k1) {^w_out_camera_k1}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraTracker.svg"}},
+  "_links": {
+    "range": {"Dyad": {"placement": {"diagram": {"x1": -50, "x2": 50, "y1": 25, "y2": 125}, "icon": {"x1": -35, "x2": 35, "y1": 226, "y2": 254}}}},
+    "sample_time": {"Dyad": {"placement": {"diagram": {"x1": -50, "x2": 50, "y1": 175, "y2": 275}, "icon": {"x1": -35, "x2": 35, "y1": 346, "y2": 374}}}},
+    "valid": {"Dyad": {"placement": {"diagram": {"x1": -50, "x2": 50, "y1": 325, "y2": 425}, "icon": {"x1": -35, "x2": 35, "y1": 466, "y2": 494}}}},
+    "pixel_row": {"Dyad": {"placement": {"diagram": {"x1": -50, "x2": 50, "y1": 525, "y2": 625}, "icon": {"x1": -35, "x2": 35, "y1": 606, "y2": 634}}}},
+    "camera_sample_time": {"Dyad": {"placement": {"diagram": {"x1": -50, "x2": 50, "y1": 675, "y2": 775}, "icon": {"x1": -35, "x2": 35, "y1": 726, "y2": 754}}}},
+    "camera_valid": {"Dyad": {"placement": {"diagram": {"x1": -50, "x2": 50, "y1": 825, "y2": 925}, "icon": {"x1": -35, "x2": 35, "y1": 846, "y2": 874}}}},
+    "gap": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 50, "y2": 150}, "icon": {"x1": 965, "x2": 1035, "y1": 226, "y2": 254}}}},
+    "gap_rate": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 250, "y2": 350}, "icon": {"x1": 965, "x2": 1035, "y1": 346, "y2": 374}}}},
+    "p11": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 450, "y2": 550}, "icon": {"x1": 965, "x2": 1035, "y1": 466, "y2": 494}}}},
+    "radar_k1": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 650, "y2": 750}, "icon": {"x1": 965, "x2": 1035, "y1": 606, "y2": 634}}}},
+    "camera_k1": {"Dyad": {"placement": {"diagram": {"x1": 950, "x2": 1050, "y1": 850, "y2": 950}, "icon": {"x1": 965, "x2": 1035, "y1": 726, "y2": 754}}}},
+    "latest_range": {"Dyad": {"placement": {"diagram": {"x1": 100, "x2": 130, "y1": 735, "y2": 765}}}},
+    "latest_time": {"Dyad": {"placement": {"diagram": {"x1": 155, "x2": 185, "y1": 780, "y2": 810}}}},
+    "latest_valid": {"Dyad": {"placement": {"diagram": {"x1": 210, "x2": 240, "y1": 825, "y2": 855}}}},
+    "latest_pixel": {"Dyad": {"placement": {"diagram": {"x1": 265, "x2": 295, "y1": 870, "y2": 900}}}},
+    "latest_camera_time": {"Dyad": {"placement": {"diagram": {"x1": 320, "x2": 350, "y1": 915, "y2": 945}}}},
+    "latest_camera_valid": {"Dyad": {"placement": {"diagram": {"x1": 375, "x2": 405, "y1": 960, "y2": 990}}}},
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 160, "x2": 190, "y1": 675, "y2": 705}}}},
+    "predict": {"Dyad": {"placement": {"diagram": {"x1": 245, "x2": 395, "y1": 200, "y2": 700}}}},
+    "radar_update": {"Dyad": {"placement": {"diagram": {"x1": 435, "x2": 585, "y1": 200, "y2": 700}}}},
+    "camera_update": {"Dyad": {"placement": {"diagram": {"x1": 625, "x2": 775, "y1": 200, "y2": 700}}}},
+    "hold_gap": {"Dyad": {"placement": {"diagram": {"x1": 865, "x2": 901, "y1": 282, "y2": 318}}}},
+    "hold_rate": {"Dyad": {"placement": {"diagram": {"x1": 865, "x2": 901, "y1": 352, "y2": 388}}}},
+    "hold_p11": {"Dyad": {"placement": {"diagram": {"x1": 865, "x2": 901, "y1": 422, "y2": 458}}}},
+    "hold_camera_k1": {"Dyad": {"placement": {"diagram": {"x1": 865, "x2": 901, "y1": 632, "y2": 668}}}},
+    "hold_radar_k1": {"Dyad": {"placement": {"diagram": {"x1": 865, "x2": 901, "y1": 704, "y2": 740}}}},
+    "w_in_range": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 88, "y": 75}, {"x": 88, "y": 750}], "E": 2}]}},
+    "w_in_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 82, "y": 225}, {"x": 82, "y": 795}], "E": 2}]}},
+    "w_in_valid": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 76, "y": 375}, {"x": 76, "y": 840}], "E": 2}]}},
+    "w_in_pixel_row": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 70, "y": 575}, {"x": 70, "y": 885}], "E": 2}]}},
+    "w_in_camera_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 64, "y": 725}, {"x": 64, "y": 930}], "E": 2}]}},
+    "w_in_camera_valid": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 58, "y": 875}, {"x": 58, "y": 975}], "E": 2}]}},
+    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 465, "y": 750}], "E": 2}, {"S": -1, "M": [{"x": 145, "y": 690}], "E": 3}], "junctions": [{"x": 145, "y": 750}]}},
+    "w_radar_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 510, "y": 795}], "E": 2}]}},
+    "w_radar_valid": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 555, "y": 840}], "E": 2}]}},
+    "w_camera_pixel_row": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 655, "y": 885}], "E": 2}]}},
+    "w_camera_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 700, "y": 930}], "E": 2}]}},
+    "w_camera_valid": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 745, "y": 975}], "E": 2}]}},
+    "w_predict_gap": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_predict_rate": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_predict_p11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_predict_p12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_predict_p22": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_radar_update_gap": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_radar_update_rate": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_radar_update_p11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_radar_update_p12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_radar_update_p22": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_feedback_gap": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 800, "y": 130}, {"x": 230, "y": 130}, {"x": 230, "y": 300}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 800, "y": 300}]}},
+    "w_feedback_rate": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 812, "y": 115}, {"x": 218, "y": 115}, {"x": 218, "y": 370}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 812, "y": 370}]}},
+    "w_feedback_p11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 824, "y": 100}, {"x": 206, "y": 100}, {"x": 206, "y": 440}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 824, "y": 440}]}},
+    "w_feedback_p12": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 836, "y": 510}, {"x": 836, "y": 85}, {"x": 194, "y": 85}, {"x": 194, "y": 510}], "E": 2}]}},
+    "w_feedback_p22": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 848, "y": 580}, {"x": 848, "y": 70}, {"x": 182, "y": 70}, {"x": 182, "y": 580}], "E": 2}]}},
+    "w_out_gap": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 925, "y": 300}, {"x": 925, "y": 100}], "E": 2}]}},
+    "w_out_gap_rate": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 932, "y": 370}, {"x": 932, "y": 300}], "E": 2}]}},
+    "w_out_p11": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 939, "y": 440}, {"x": 939, "y": 500}], "E": 2}]}},
+    "w_radar_gain": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 605, "y": 650}, {"x": 605, "y": 722}], "E": 2}]}},
+    "w_camera_gain": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_out_radar_k1": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 925, "y": 722}, {"x": 925, "y": 700}], "E": 2}]}},
+    "w_out_camera_k1": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 946, "y": 650}, {"x": 946, "y": 900}], "E": 2}]}}
+  }
+}
+end

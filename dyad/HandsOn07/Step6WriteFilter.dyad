@@ -1,0 +1,197 @@
+"""
+Hands-on 07 step 6b: the predict step to write. As shipped it only holds the previous estimate.
+Replace the five equations marked below with the constant-rate predict and its covariance.
+"""
+component Step6Predict@[input clk extends Discrete]
+  gap_in = RealInput@[clk]() {^gap_in}
+  rate_in = RealInput@[clk]() {^rate_in}
+  p11_in = RealInput@[clk]() {^p11_in}
+  p12_in = RealInput@[clk]() {^p12_in}
+  p22_in = RealInput@[clk]() {^p22_in}
+  gap = RealOutput@[clk]() {^gap}
+  rate = RealOutput@[clk]() {^rate}
+  p11 = RealOutput@[clk]() {^p11}
+  p12 = RealOutput@[clk]() {^p12}
+  p22 = RealOutput@[clk]() {^p22}
+  "Process-noise intensity"
+  parameter q::Real = 1.0
+  "Gap estimate before the first tick"
+  parameter gap0::Length = 60.0
+  "Gap-rate estimate before the first tick"
+  parameter rate0::Velocity = 0.0
+  "Gap variance before the first tick"
+  parameter p11_0::Real = 100.0
+  "Gap-rate variance before the first tick"
+  parameter p22_0::Real = 25.0
+  "Filter tick, taken from the clock"
+  structural parameter Ts::Real = SampleTime()
+relations
+  initial gap_in@(clk-1) = gap0
+  initial rate_in@(clk-1) = rate0
+  initial p11_in@(clk-1) = p11_0
+  initial p12_in@(clk-1) = 0.0
+  initial p22_in@(clk-1) = p22_0
+  # Step 6b: replace these five equations with the predict step.
+  gap@clk = gap_in@(clk-1)
+  rate@clk = rate_in@(clk-1)
+  p11@clk = p11_in@(clk-1)
+  p12@clk = p12_in@(clk-1)
+  p22@clk = p22_in@(clk-1)
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/KalmanPredict.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}}
+  }
+}
+end
+
+"""
+Hands-on 07 step 6b: the radar range update to write. As shipped its gains are fixed numbers,
+`k1_fixed = 1` and `k2_fixed = 0`: the gap jumps to each fresh radar sample. Replace them with
+the Kalman gains. The gate `s` is given: 1 on a tick with a fresh, valid radar sample, else 0.
+"""
+component Step6RangeUpdate@[input clk extends Discrete]
+  gap_in = RealInput@[clk]() {^gap_in}
+  rate_in = RealInput@[clk]() {^rate_in}
+  p11_in = RealInput@[clk]() {^p11_in}
+  p12_in = RealInput@[clk]() {^p12_in}
+  p22_in = RealInput@[clk]() {^p22_in}
+  "Measured range"
+  z = RealInput@[clk]() {^z}
+  "Time the measurement was taken"
+  sample_time = RealInput@[clk]() {^sample_time}
+  "1 for a usable measurement"
+  valid = RealInput@[clk]() {^valid}
+  gap = RealOutput@[clk]() {^gap}
+  rate = RealOutput@[clk]() {^rate}
+  p11 = RealOutput@[clk]() {^p11}
+  p12 = RealOutput@[clk]() {^p12}
+  p22 = RealOutput@[clk]() {^p22}
+  "Measurement noise, one standard deviation"
+  parameter sigma::Length = 0.4
+  "Fixed gap gain, in place of the Kalman gain k1"
+  parameter k1_fixed::Real = 1.0
+  "Fixed rate gain [1/s], in place of the Kalman gain k2"
+  parameter k2_fixed::Real = 0.0
+  "1 on a tick that applies a measurement, 0 otherwise"
+  variable s::Real
+relations
+  initial sample_time@(clk-1) = -1.0
+  s@clk = ifelse(sample_time@clk > sample_time@(clk-1), valid@clk, 0.0)
+  # Step 6b: replace the fixed gains in these five equations with the Kalman gains.
+  gap@clk = gap_in@clk + s@clk * k1_fixed * (z@clk - gap_in@clk)
+  rate@clk = rate_in@clk + s@clk * k2_fixed * (z@clk - gap_in@clk)
+  p11@clk = (1 - s@clk * k1_fixed) * p11_in@clk
+  p12@clk = (1 - s@clk * k1_fixed) * p12_in@clk
+  p22@clk = p22_in@clk - s@clk * k2_fixed * p12_in@clk
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://VehicleSystemsComponents/HandsOn/Step6RangeUpdate.svg"},
+    "labels": [{"label": "$(instance)", "layer": "icon", "x": 500, "y": -80}]
+  },
+  "_links": {
+    "gap_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 185, "y2": 215}}}},
+    "rate_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 325, "y2": 355}}}},
+    "p11_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 465, "y2": 495}}}},
+    "p12_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 605, "y2": 635}}}},
+    "p22_in": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 745, "y2": 775}}}},
+    "z": {"Dyad": {"placement": {"icon": {"x1": 150, "x2": 250, "y1": 985, "y2": 1015}}}},
+    "sample_time": {"Dyad": {"placement": {"icon": {"x1": 450, "x2": 550, "y1": 985, "y2": 1015}}}},
+    "valid": {"Dyad": {"placement": {"icon": {"x1": 750, "x2": 850, "y1": 985, "y2": 1015}}}},
+    "gap": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 185, "y2": 215}}}},
+    "rate": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 325, "y2": 355}}}},
+    "p11": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 465, "y2": 495}}}},
+    "p12": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 605, "y2": 635}}}},
+    "p22": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 745, "y2": 775}}}}
+  }
+}
+end
+
+"""
+Hands-on 07 step 6b starter: the scene and the radar feeding the predict and the update you
+write, wired as `Perception.RadarTracker`. Radar samples cross to the 100 Hz filter clock
+through the `Latest` blocks, and the holds keep the estimate between ticks. Until you write the
+predict and the update, `hold_gap.y` is the last radar sample, held.
+"""
+component Step6WriteFilter
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  clock = DiscreteComponents.PeriodicClock(dt = 0.01) {^clock}
+  latest_range = DiscreteComponents.Latest(init = 60.0) {^latest_range}
+  latest_time = DiscreteComponents.Latest(init = -1.0) {^latest_time}
+  latest_valid = DiscreteComponents.Latest(init = 0.0) {^latest_valid}
+  predict = VehicleSystemsComponents.HandsOn07.Step6Predict(q = 1.0, gap0 = 60.0, p11_0 = 100.0) {^predict}
+  radar_update = VehicleSystemsComponents.HandsOn07.Step6RangeUpdate(sigma = 0.4) {^radar_update}
+  hold_gap = DiscreteComponents.ZeroOrderHold(initial_condition = 60.0) {^hold_gap}
+  hold_rate = DiscreteComponents.ZeroOrderHold() {^hold_rate}
+  hold_p11 = DiscreteComponents.ZeroOrderHold(initial_condition = 100.0) {^hold_p11}
+relations
+  connect(scene.gap, radar.target_range) {^gap_wire}
+  connect(scene.gap_rate, radar.target_range_rate) {^rate_wire}
+  connect(radar.range, latest_range.u) {^range_wire}
+  connect(radar.sample_time, latest_time.u) {^time_wire}
+  connect(radar.valid, latest_valid.u) {^valid_wire}
+  connect(latest_range.y, radar_update.z, clock.y) {^filter_range_wire}
+  connect(latest_time.y, radar_update.sample_time) {^filter_time_wire}
+  connect(latest_valid.y, radar_update.valid) {^filter_valid_wire}
+  connect(predict.gap, radar_update.gap_in) {^predicted_gap_wire}
+  connect(predict.rate, radar_update.rate_in) {^predicted_rate_wire}
+  connect(predict.p11, radar_update.p11_in) {^predicted_p11_wire}
+  connect(predict.p12, radar_update.p12_in) {^predicted_p12_wire}
+  connect(predict.p22, radar_update.p22_in) {^predicted_p22_wire}
+  connect(radar_update.gap, predict.gap_in, hold_gap.u) {^updated_gap_wire}
+  connect(radar_update.rate, predict.rate_in, hold_rate.u) {^updated_rate_wire}
+  connect(radar_update.p11, predict.p11_in, hold_p11.u) {^updated_p11_wire}
+  connect(radar_update.p12, predict.p12_in) {^updated_p12_wire}
+  connect(radar_update.p22, predict.p22_in) {^updated_p22_wire}
+metadata {
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 0, "x2": 200, "y1": 750, "y2": 950}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 280, "x2": 480, "y1": 750, "y2": 950}}}},
+    "latest_range": {"Dyad": {"placement": {"diagram": {"x1": 560, "x2": 590, "y1": 765, "y2": 795}}}},
+    "latest_time": {"Dyad": {"placement": {"diagram": {"x1": 560, "x2": 590, "y1": 857, "y2": 887}}}},
+    "latest_valid": {"Dyad": {"placement": {"diagram": {"x1": 560, "x2": 590, "y1": 903, "y2": 933}}}},
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 640, "x2": 670, "y1": 800, "y2": 830}}}},
+    "predict": {"Dyad": {"placement": {"diagram": {"x1": 640, "x2": 790, "y1": 200, "y2": 700}}}},
+    "radar_update": {"Dyad": {"placement": {"diagram": {"x1": 880, "x2": 1030, "y1": 200, "y2": 700}}}},
+    "hold_gap": {"Dyad": {"placement": {"diagram": {"x1": 1180, "x2": 1216, "y1": 282, "y2": 318}}}},
+    "hold_rate": {"Dyad": {"placement": {"diagram": {"x1": 1180, "x2": 1216, "y1": 352, "y2": 388}}}},
+    "hold_p11": {"Dyad": {"placement": {"diagram": {"x1": 1180, "x2": 1216, "y1": 422, "y2": 458}}}},
+    "gap_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "rate_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "range_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "time_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "valid_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "filter_range_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 910, "y": 780}], "E": 2}, {"S": -1, "M": [{"x": 615, "y": 815}], "E": 3}], "junctions": [{"x": 615, "y": 780}]}},
+    "filter_time_wire": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 955, "y": 872}], "E": 2}]}},
+    "filter_valid_wire": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 1000, "y": 918}], "E": 2}]}},
+    "predicted_gap_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "predicted_rate_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "predicted_p11_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "predicted_p12_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "predicted_p22_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "updated_gap_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 1055, "y": 130}, {"x": 625, "y": 130}, {"x": 625, "y": 300}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 1055, "y": 300}]}},
+    "updated_rate_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 1067, "y": 115}, {"x": 613, "y": 115}, {"x": 613, "y": 370}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 1067, "y": 370}]}},
+    "updated_p11_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [{"x": 1079, "y": 100}, {"x": 601, "y": 100}, {"x": 601, "y": 440}], "E": 2}, {"S": -1, "M": [], "E": 3}], "junctions": [{"x": 1079, "y": 440}]}},
+    "updated_p12_wire": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 1091, "y": 510}, {"x": 1091, "y": 85}, {"x": 589, "y": 85}, {"x": 589, "y": 510}], "E": 2}]}},
+    "updated_p22_wire": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 1103, "y": 580}, {"x": 1103, "y": 70}, {"x": 577, "y": 70}, {"x": 577, "y": 580}], "E": 2}]}}
+  }
+}
+end
+
+analysis Step6WriteFilterTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
+  model = Step6WriteFilter()
+end

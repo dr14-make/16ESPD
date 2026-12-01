@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 340" width="1100" height="340">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .bump { fill: #eaf1fa; stroke: #1f5fa8; stroke-width: 2; }
+    .s { fill: #009e73; }
+    .c1 { fill: none; stroke: #009e73; stroke-width: 2.5; stroke-dasharray: 8 6; }
+    .c2 { fill: none; stroke: #1f5fa8; stroke-width: 2.5; stroke-dasharray: 8 6; }
+    .ob { fill: #d55e00; }
+    .t { font-size: 17px; font-weight: 700; }
+    .lbl { font-size: 15px; fill: #4a5a6b; }
+  </style>
+  <defs><clipPath id="ce-front"><rect x="0" y="0" width="1100" height="262"/></clipPath></defs>
+  <rect class="bump" x="80" y="262" width="640" height="46" rx="16"/>
+  <text x="400" y="292" text-anchor="middle" class="lbl">front bumper</text>
+  <rect class="s" x="290" y="254" width="20" height="12" rx="3"/>
+  <rect class="s" x="490" y="254" width="20" height="12" rx="3"/>
+  <text x="300" y="246" text-anchor="middle" class="t">A</text>
+  <text x="500" y="246" text-anchor="middle" class="t">B</text>
+  <g clip-path="url(#ce-front)">
+    <circle class="c1" cx="300" cy="260" r="200"/>
+    <circle class="c2" cx="500" cy="260" r="171"/>
+  </g>
+  <circle class="ob" cx="420" cy="100" r="11"/>
+  <text x="438" y="92" class="t" style="fill:#d55e00">post</text>
+  <text x="760" y="70" class="t">One distance is a circle.</text>
+  <text x="760" y="96" class="lbl">A hears its own echo: the post is somewhere</text>
+  <text x="760" y="116" class="lbl">on A's circle.</text>
+  <text x="760" y="156" class="t">Two distances fix the point.</text>
+  <text x="760" y="182" class="lbl">B's own echo gives a second circle; they</text>
+  <text x="760" y="202" class="lbl">cross where the post is. B also hears A's</text>
+  <text x="760" y="222" class="lbl">burst (the cross-echo), a third check.</text>
+</svg>

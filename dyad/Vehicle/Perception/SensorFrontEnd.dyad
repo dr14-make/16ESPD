@@ -1,0 +1,35 @@
+"""Sample the target range and simulation time together on the sensor's periodic clock."""
+component SensorFrontEnd
+  structural parameter period::Time = 0.05
+  target_range = RealInput() {^target_range}
+  sampled_range = RealOutput() {^sampled_range}
+  sampled_time = RealOutput() {^sampled_time}
+  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
+  range_sampler = DiscreteComponents.Sampler() {^range_sampler}
+  sim_time = BlockComponents.Sources.ContinuousClock() {^sim_time}
+  time_sampler = DiscreteComponents.Sampler() {^time_sampler}
+  time_clock = DiscreteComponents.ClockPropagator() {^time_clock}
+relations
+  connect(target_range, range_sampler.u) {^w_range}
+  # Use a separate signal path for time, but carry the same clock to it.
+  connect(range_sampler.y, sampled_range, clock.y, time_clock.u) {^w_sample_range}
+  connect(sim_time.y, time_sampler.u) {^w_sim_time}
+  connect(time_sampler.y, sampled_time, time_clock.y) {^w_sample_time}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/SensorFrontEnd.svg"}},
+  "_links": {
+    "target_range": {"Dyad": {"placement": {"diagram": {"x1": -30, "x2": 30, "y1": 370, "y2": 430}, "icon": {"x1": -50, "x2": 50, "y1": 150, "y2": 250}}}},
+    "sampled_range": {"Dyad": {"placement": {"diagram": {"x1": 970, "x2": 1030, "y1": 370, "y2": 430}, "icon": {"x1": 950, "x2": 1050, "y1": 150, "y2": 250}}}},
+    "sampled_time": {"Dyad": {"placement": {"diagram": {"x1": 970, "x2": 1030, "y1": 670, "y2": 730}, "icon": {"x1": 950, "x2": 1050, "y1": 750, "y2": 850}}}},
+    "range_sampler": {"Dyad": {"placement": {"diagram": {"x1": 240, "x2": 320, "y1": 360, "y2": 440}}}},
+    "sim_time": {"Dyad": {"placement": {"diagram": {"x1": 80, "x2": 160, "y1": 660, "y2": 740}}}},
+    "time_sampler": {"Dyad": {"placement": {"diagram": {"x1": 240, "x2": 320, "y1": 660, "y2": 740}}}},
+    "clock": {"Dyad": {"placement": {"diagram": {"x1": 420, "x2": 500, "y1": 140, "y2": 220}}}},
+    "time_clock": {"Dyad": {"placement": {"diagram": {"x1": 640, "x2": 720, "y1": 480, "y2": 560}}}},
+    "w_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 390, "y": 180}], "E": 3}, {"S": -1, "M": [{"x": 390, "y": 492}], "E": 4}], "junctions": [{"x": 390, "y": 400}]}},
+    "w_sim_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 600, "y": 548}], "E": 3}], "junctions": [{"x": 600, "y": 700}]}}
+  }
+}
+end

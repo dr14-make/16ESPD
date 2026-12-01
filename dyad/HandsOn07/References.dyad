@@ -1,0 +1,260 @@
+"""
+Step 1 reference: the lead-car scene with the radar wired to it. Plot `radar.range` against
+`scene.gap`.
+"""
+component RadarScene
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+relations
+  connect(scene.gap, radar.target_range)
+  connect(scene.gap_rate, radar.target_range_rate)
+metadata {
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 100, "x2": 300, "y1": 400, "y2": 600}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 400, "y2": 600}}}}
+  }
+}
+end
+
+analysis RadarSceneTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
+  model = RadarScene()
+end
+
+"""Step 2 reference: camera and radar range on the same lead-car scene."""
+component CameraScene
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
+relations
+  connect(scene.gap, radar.target_range, camera.target_range) {^gap_wire}
+  connect(scene.gap_rate, radar.target_range_rate) {^rate_wire}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/CameraSensor.svg"}},
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 100, "x2": 300, "y1": 500, "y2": 700}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 500, "y2": 700}}}},
+    "camera": {"Dyad": {"placement": {"diagram": {"x1": 500, "x2": 700, "y1": 160, "y2": 360}}}},
+    "gap_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 400, "y": 220}], "E": 3}], "junctions": [{"x": 400, "y": 560}]}},
+    "rate_wire": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}}
+  }
+}
+end
+
+analysis CameraSceneTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
+  model = CameraScene()
+end
+
+"""
+Step 6b reference: the radar feeding the Kalman tracker. Plot `tracker.gap` and `radar.range`
+against `scene.gap`.
+"""
+component RadarTracking
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarTracker() {^tracker}
+relations
+  connect(scene.gap, radar.target_range)
+  connect(scene.gap_rate, radar.target_range_rate)
+  connect(radar.range, tracker.range) {^range_wire}
+  connect(radar.sample_time, tracker.sample_time) {^time_wire}
+  connect(radar.valid, tracker.valid) {^valid_wire}
+metadata {
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 50, "x2": 250, "y1": 400, "y2": 600}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 400, "x2": 600, "y1": 400, "y2": 600}}}},
+    "tracker": {"Dyad": {"placement": {"diagram": {"x1": 750, "x2": 950, "y1": 400, "y2": 600}}}},
+    "range_wire": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 700, "y": 430}, {"x": 700, "y": 440}], "E": 2}]}},
+    "time_wire": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 675, "y": 522}, {"x": 675, "y": 500}], "E": 2}]}},
+    "valid_wire": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 650, "y": 568}, {"x": 650, "y": 560}], "E": 2}]}}
+  }
+}
+end
+
+analysis RadarTrackingTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
+  model = RadarTracking()
+end
+
+"""
+Step 3 reference: radar range and camera pixels into the same gap tracker. Plot `tracker.gap`
+against `scene.gap` and compare `tracker.radar_k1` and `tracker.camera_k1` at their update ticks.
+"""
+component RadarCameraTracking
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraTracker() {^tracker}
+relations
+  connect(scene.gap, radar.target_range) {^w_radar_target_range}
+  connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
+  connect(scene.gap, camera.target_range) {^w_camera_target_range}
+  connect(radar.range, tracker.range) {^w_tracker_range}
+  connect(radar.sample_time, tracker.sample_time) {^w_tracker_sample_time}
+  connect(radar.valid, tracker.valid) {^w_tracker_valid}
+  connect(camera.pixel_row, tracker.pixel_row) {^w_tracker_pixel_row}
+  connect(camera.sample_time, tracker.camera_sample_time) {^w_tracker_camera_sample_time}
+  connect(camera.valid, tracker.camera_valid) {^w_tracker_camera_valid}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraTracker.svg"}},
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 60, "x2": 260, "y1": 150, "y2": 350}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 150, "y2": 350}}}},
+    "camera": {"Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 550, "y2": 750}}}},
+    "tracker": {"Dyad": {"placement": {"diagram": {"x1": 740, "x2": 980, "y1": 200, "y2": 800}}}},
+    "w_radar_target_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_radar_target_range_rate": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_camera_target_range": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 320, "y": 210}, {"x": 320, "y": 610}], "E": 2}]}},
+    "w_tracker_range": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 700, "y": 180}, {"x": 700, "y": 344}], "E": 2}]}},
+    "w_tracker_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 670, "y": 272}, {"x": 670, "y": 416}], "E": 2}]}},
+    "w_tracker_valid": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 640, "y": 318}, {"x": 640, "y": 488}], "E": 2}]}},
+    "w_tracker_pixel_row": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 700, "y": 590}, {"x": 700, "y": 572}], "E": 2}]}},
+    "w_tracker_camera_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 670, "y": 650}, {"x": 670, "y": 644}], "E": 2}]}},
+    "w_tracker_camera_valid": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 640, "y": 710}, {"x": 640, "y": 716}], "E": 2}]}}
+  }
+}
+end
+
+analysis RadarCameraTrackingTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
+  model = RadarCameraTracking()
+end
+"""
+Step 4 reference: add radar Doppler before the camera update. Compare the camera's gap gain
+and the estimated gap and gap rate with the step 3 reference.
+"""
+component RadarCameraRangeRateTracking
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraRangeRateTracker() {^tracker}
+relations
+  connect(scene.gap, radar.target_range, camera.target_range) {^w_radar_target_range}
+  connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
+  connect(radar.range, tracker.range) {^w_tracker_range}
+  connect(radar.range_rate, tracker.range_rate) {^w_tracker_range_rate}
+  connect(radar.sample_time, tracker.sample_time) {^w_tracker_sample_time}
+  connect(radar.valid, tracker.valid, tracker.rate_valid) {^w_tracker_valid}
+  connect(camera.pixel_row, tracker.pixel_row) {^w_tracker_pixel_row}
+  connect(camera.sample_time, tracker.camera_sample_time) {^w_tracker_camera_sample_time}
+  connect(camera.valid, tracker.camera_valid) {^w_tracker_camera_valid}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraRangeRateTracker.svg"}},
+  "_links": {
+    "scene": {"Dyad":{"placement":{"diagram":{"x1":60,"x2":260,"y1":150,"y2":350}}}},
+    "radar": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":580,"y1":150,"y2":350}}}},
+    "camera": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":580,"y1":550,"y2":750}}}},
+    "tracker": {"Dyad":{"placement":{"diagram":{"x1":740,"x2":980,"y1":200,"y2":800}}}},
+    "w_radar_target_range": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[{"x":320,"y":610}],"E":3}],"junctions":[{"x":320,"y":210}]}},
+    "w_radar_target_range_rate": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_tracker_range": {"Dyad":{"edges":[{"S":1,"M":[{"x":710,"y":180},{"x":710,"y":323}],"E":2}]}},
+    "w_tracker_range_rate": {"Dyad":{"edges":[{"S":1,"M":[{"x":675,"y":226},{"x":675,"y":365}],"E":2}]}},
+    "w_tracker_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":645,"y":272},{"x":645,"y":449}],"E":2}]}},
+    "w_tracker_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":615,"y":318}],"E":-1},{"S":-1,"M":[{"x":615,"y":491}],"E":2},{"S":-1,"M":[],"E":3}],"junctions":[{"x":615,"y":407}]}},
+    "w_tracker_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":700,"y":590},{"x":700,"y":572}],"E":2}]}},
+    "w_tracker_camera_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":670,"y":650},{"x":670,"y":644}],"E":2}]}},
+    "w_tracker_camera_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":640,"y":710},{"x":640,"y":716}],"E":2}]}}
+  }
+}
+end
+
+analysis RadarCameraRangeRateTrackingTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
+  model = RadarCameraRangeRateTracking()
+end
+
+"""
+Step 5 reference: skip camera updates from 12 to 14.5 s, around the closest approach.
+Radar range still updates the tracker. Plot `sqrt(tracker.p11)` and `tracker.camera_k1`
+to see how gap uncertainty changes when the camera stops and resumes contributing.
+"""
+component RadarCameraDropoutTracking
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor(drop_start = 12.0, drop_stop = 14.5) {^camera}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraTracker() {^tracker}
+relations
+  connect(scene.gap, radar.target_range, camera.target_range) {^w_radar_target_range}
+  connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
+  connect(radar.range, tracker.range) {^w_tracker_range}
+  connect(radar.sample_time, tracker.sample_time) {^w_tracker_sample_time}
+  connect(radar.valid, tracker.valid) {^w_tracker_valid}
+  connect(camera.pixel_row, tracker.pixel_row) {^w_tracker_pixel_row}
+  connect(camera.sample_time, tracker.camera_sample_time) {^w_tracker_camera_sample_time}
+  connect(camera.valid, tracker.camera_valid) {^w_tracker_camera_valid}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraTracker.svg"}},
+  "_links": {
+    "scene": {"Dyad": {"placement": {"diagram": {"x1": 60, "x2": 260, "y1": 150, "y2": 350}}}},
+    "radar": {"Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 150, "y2": 350}}}},
+    "camera": {"Dyad": {"placement": {"diagram": {"x1": 380, "x2": 580, "y1": 550, "y2": 750}}}},
+    "tracker": {"Dyad": {"placement": {"diagram": {"x1": 740, "x2": 980, "y1": 200, "y2": 800}}}},
+    "w_radar_target_range": {"Dyad": {"edges": [{"S": 1, "M": [], "E": -1}, {"S": -1, "M": [], "E": 2}, {"S": -1, "M": [{"x": 320, "y": 610}], "E": 3}], "junctions": [{"x": 320, "y": 210}]}},
+    "w_radar_target_range_rate": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}]}},
+    "w_tracker_range": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 700, "y": 180}, {"x": 700, "y": 344}], "E": 2}]}},
+    "w_tracker_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 670, "y": 272}, {"x": 670, "y": 416}], "E": 2}]}},
+    "w_tracker_valid": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 640, "y": 318}, {"x": 640, "y": 488}], "E": 2}]}},
+    "w_tracker_pixel_row": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 700, "y": 590}, {"x": 700, "y": 572}], "E": 2}]}},
+    "w_tracker_camera_sample_time": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 670, "y": 650}, {"x": 670, "y": 644}], "E": 2}]}},
+    "w_tracker_camera_valid": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 640, "y": 710}, {"x": 640, "y": 716}], "E": 2}]}}
+  }
+}
+end
+
+analysis RadarCameraDropoutTrackingTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
+  model = RadarCameraDropoutTracking()
+end
+
+"""
+Step 6a reference: wire a 10 Hz lidar into the step-4 filter chain. Compare gap and gap-rate
+errors with step 4 and plot the lidar gain on its update ticks.
+"""
+component RadarCameraLidarTracking
+  scene = VehicleSystemsComponents.Vehicle.Perception.LeadCarScene() {^scene}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
+  lidar = VehicleSystemsComponents.Vehicle.Perception.LidarSensor() {^lidar}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraLidarTracker() {^tracker}
+relations
+  connect(scene.gap, radar.target_range, camera.target_range, lidar.target_range) {^w_radar_target_range}
+  connect(scene.gap_rate, radar.target_range_rate) {^w_radar_target_range_rate}
+  connect(radar.range, tracker.range) {^w_tracker_range}
+  connect(radar.range_rate, tracker.range_rate) {^w_tracker_range_rate}
+  connect(radar.sample_time, tracker.sample_time) {^w_tracker_sample_time}
+  connect(radar.valid, tracker.valid, tracker.rate_valid) {^w_tracker_valid}
+  connect(camera.pixel_row, tracker.pixel_row) {^w_tracker_pixel_row}
+  connect(camera.sample_time, tracker.camera_sample_time) {^w_tracker_camera_sample_time}
+  connect(camera.valid, tracker.camera_valid) {^w_tracker_camera_valid}
+  connect(lidar.range, tracker.lidar_range) {^w_tracker_lidar_range}
+  connect(lidar.sample_time, tracker.lidar_sample_time) {^w_tracker_lidar_sample_time}
+  connect(lidar.valid, tracker.lidar_valid) {^w_tracker_lidar_valid}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Perception/RadarCameraLidarTracker.svg"}},
+  "_links": {
+    "scene": {"Dyad":{"placement":{"diagram":{"x1":60,"x2":260,"y1":100,"y2":300}}}},
+    "radar": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":580,"y1":100,"y2":300}}}},
+    "camera": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":560,"y1":400,"y2":580}}}},
+    "lidar": {"Dyad":{"placement":{"diagram":{"x1":380,"x2":560,"y1":690,"y2":870}}}},
+    "tracker": {"Dyad":{"placement":{"diagram":{"x1":670,"x2":1000,"y1":65,"y2":945}}}},
+    "w_radar_target_range": {"Dyad":{"edges":[{"S":1,"M":[],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[],"E":-2},{"S":-2,"M":[],"E":3},{"S":-2,"M":[{"x":320,"y":780}],"E":4}],"junctions":[{"x":320,"y":160},{"x":320,"y":454}]}},
+    "w_radar_target_range_rate": {"Dyad":{"edges":[{"S":1,"M":[],"E":2}]}},
+    "w_tracker_range": {"Dyad":{"edges":[{"S":1,"M":[{"x":655,"y":130},{"x":655,"y":232.2}],"E":2}]}},
+    "w_tracker_range_rate": {"Dyad":{"edges":[{"S":1,"M":[{"x":635,"y":176},{"x":635,"y":285.0}],"E":2}]}},
+    "w_tracker_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":615,"y":222},{"x":615,"y":337.8}],"E":2}]}},
+    "w_tracker_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":595,"y":268}],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[{"x":595,"y":425.8}],"E":3}],"junctions":[{"x":595,"y":390.6}]}},
+    "w_tracker_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":655,"y":436},{"x":655,"y":469.8}],"E":2}]}},
+    "w_tracker_camera_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":625,"y":490},{"x":625,"y":522.6}],"E":2}]}},
+    "w_tracker_camera_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":600,"y":544},{"x":600,"y":575.4}],"E":2}]}},
+    "w_tracker_lidar_range": {"Dyad":{"edges":[{"S":1,"M":[{"x":600,"y":726},{"x":600,"y":663.4}],"E":2}]}},
+    "w_tracker_lidar_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":625,"y":780},{"x":625,"y":716.2}],"E":2}]}},
+    "w_tracker_lidar_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":655,"y":834},{"x":655,"y":769.0}],"E":2}]}}
+  }
+}
+end
+
+analysis RadarCameraLidarTrackingTransient
+  extends VehicleSystemsComponents.Vehicle.Perception.LeadCarTransient
+  model = RadarCameraLidarTracking()
+end

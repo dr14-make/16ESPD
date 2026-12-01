@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 340" width="1100" height="340">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .glass { fill: #dbe7f5; stroke: #1f5fa8; stroke-width: 2; }
+    .part { fill: #ffffff; stroke: #16202c; stroke-width: 2; }
+    .ray { stroke: #b0413e; stroke-width: 3; fill: none; }
+    .leak { stroke: #b0413e; stroke-width: 3; fill: none; stroke-dasharray: 6 5; }
+    .drop { fill: #1f5fa8; opacity: 0.55; }
+    .t { font-size: 18px; font-weight: 700; }
+    .lbl { font-size: 15px; fill: #4a5a6b; }
+  </style>
+  <defs>
+    <marker id="rs-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b0413e"/></marker>
+  </defs>
+  <text x="20" y="30" class="t">Dry: all the light comes back</text>
+  <text x="580" y="30" class="t">Wet: a drop lets light out</text>
+  <text x="20" y="62" class="lbl">outside (air)</text>
+  <rect class="glass" x="20" y="80" width="500" height="60"/>
+  <text x="30" y="115" class="lbl">windshield glass</text>
+  <rect class="part" x="80" y="200" width="90" height="40" rx="5"/>
+  <text x="125" y="226" text-anchor="middle" class="lbl">IR LED</text>
+  <rect class="part" x="370" y="200" width="110" height="40" rx="5"/>
+  <text x="425" y="226" text-anchor="middle" class="lbl">photodiode</text>
+  <path class="ray" d="M125 200 L270 82 L425 200" marker-end="url(#rs-red)"/>
+  <text x="270" y="290" text-anchor="middle" class="lbl">at ≈ 45° the beam meets glass-to-air beyond its</text>
+  <text x="270" y="312" text-anchor="middle" class="lbl">critical angle (41.8°): total internal reflection</text>
+  <text x="580" y="62" class="lbl">outside (water)</text>
+  <rect class="glass" x="580" y="80" width="500" height="60"/>
+  <path class="drop" d="M790 80 Q830 30 870 80 Z"/>
+  <rect class="part" x="640" y="200" width="90" height="40" rx="5"/>
+  <text x="685" y="226" text-anchor="middle" class="lbl">IR LED</text>
+  <rect class="part" x="930" y="200" width="110" height="40" rx="5"/>
+  <text x="985" y="226" text-anchor="middle" class="lbl">photodiode</text>
+  <path class="ray" d="M685 200 L830 82" />
+  <path class="leak" d="M830 82 L880 20" marker-end="url(#rs-red)"/>
+  <path class="ray" d="M830 82 L985 200" stroke-opacity="0.35" marker-end="url(#rs-red)"/>
+  <text x="830" y="290" text-anchor="middle" class="lbl">glass-to-water needs 62.5° for total reflection:</text>
+  <text x="830" y="312" text-anchor="middle" class="lbl">at 45° light escapes, the photodiode sees less</text>
+</svg>
