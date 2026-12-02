@@ -43,18 +43,39 @@ while the gap closes.
 three bookkeeping ports: `range`, `sample_time` (when the sample was taken) and `valid` (1 for a
 usable sample, 0 for a missing one).
 
-| Sensor | Rate | Measures | Noise |
+- A **clock** ticks at a fixed rate. A sampled signal changes only on its clock's ticks and holds
+  its value in between.
+- **Gaussian noise** is a random error around zero. About two thirds of the errors fall within
+  ±σ, the **standard deviation**, and the **variance** is σ².
+- The noise is pseudo-random. An integer, the **seed**, starts the random-number generator, so the
+  same seed replays the same noise. Every run is therefore reproducible: your numbers match the
+  checkpoints, and two models can be compared on identical noise.
+- **Doppler:** a moving target shifts the frequency of the radar's echo in proportion to its
+  speed toward or away from the radar. So the radar measures `range_rate` directly, instead of
+  differencing two ranges.
+
+| Sensor | Rate | Measures | Noise σ |
 | --- | --- | --- | --- |
 | `Perception.RadarSensor` | 20 Hz | `range`, and `range_rate` from Doppler | σ<sub>r</sub> = 0.4 m, σ<sub>v</sub> = 0.1 m/s |
 | `Perception.CameraSensor` | 30 Hz | `pixel_row` of the lead car's wheels below the horizon; `range` from it | 1 px |
 | `Perception.LidarSensor` | 10 Hz | `range` | 0.05 m |
 
+The camera is level, so the horizon is a fixed image row. `pixel_row` counts the pixels [px] from
+the horizon down to the lead car's wheels: the nearer the car, the larger the row.
+
 **The trackers.** The trackers are given, in `Vehicle.Perception`: `RadarTracker` (radar range
 only), `RadarCameraTracker` (adds the camera), `RadarCameraRangeRateTracker` (adds Doppler) and
 `RadarCameraLidarTracker` (adds the lidar). Each runs every 10 ms and outputs its belief: `gap`,
-`gap_rate` and `p11`, the variance of the gap, which says how sure it is. Each also outputs the
-gain of every update it makes, such as `radar_k1` and `camera_k1`: how far that sample pulled the
-gap. A gain is zero on ticks without a fresh sample from its sensor.
+`gap_rate` and `p11`, the variance of the gap [m²], which says how sure it is. Its square root,
+√p11 [m], is the tracker's σ for the gap. The trackers that fuse several sensors also output the
+gain of every update they make, such as `radar_k1` and `camera_k1`. A gain is zero on ticks
+without a fresh sample from its sensor.
+
+**A gain** is the share of the miss that the tracker accepts. With `camera_k1 = 0.32`, the gap
+estimate moves 32 % of the way from its prediction to the camera's sample. A gain near 1 trusts the
+sample; a gain near 0 trusts the prediction. The tracker computes it as k1 = p11 / (p11 + R), where
+R is the sensor's own variance at that moment. So a noisy sensor, or a tracker that is already
+sure, gives a small gain. Gains named `k1` correct the gap, and gains named `k2` correct the rate.
 
 **Starters.** Each step starts from a starter model in the course library's `HandsOn07`. You
 duplicate the starter into your own `MyCar`, give the copy an analysis, and work on the copy
@@ -119,8 +140,9 @@ cost the most time:
 3. **Clocked models run only through a Dyad transient analysis.** Every starter comes with one;
    run that, not a plain simulation from the REPL.
 
-In equations, also give an `initial x@(clk-1) = …` for every value you read one tick back. The
-starters already have them.
+In equations, `x@clk` is the value of `x` at the current tick of the clock `clk`, and `x@(clk-1)`
+its value one tick earlier. Give an `initial x@(clk-1) = …` for every value you read one tick back,
+since the first tick has no tick before it. The starters already have them.
 
 :::
 
@@ -167,8 +189,11 @@ gain_mean(g, lo, hi) = mean(g.k[lo .<= g.gap .< hi])
 ```
 
 A sample is held until the next one, so the helpers read each held value half a period after it
-was taken and compare it with the truth at the moment it was taken. The tests check every RMS
-below to within 1 mm.
+was taken and compare it with the truth at the moment it was taken.
+
+Every checkpoint is an **RMS (root mean square) error**: square each error, average the squares,
+take the square root. It is a typical miss in meters, and for noise around zero it equals the
+noise's σ. The tests check every RMS below to within 1 mm.
 
 ## 0 · Setup — 10 min {#step-0}
 
@@ -191,7 +216,8 @@ tag `lecture-07-dyad-3.5-r1`: the Lecture 7 version for Dyad 3.5.
 3. Press F1 › **Dyad: Compile** and wait until it finishes. A diagram you open before then stays
    blank until the compile ends.
 4. Open the Dyad sidebar (its icon in the left activity bar) and check COMPONENTS (checkpoint
-   below). Then paste the block above into the REPL.
+   below). Then paste the helper block from **Reading results in the REPL**, the one that starts
+   `using VehicleSystemsComponents`, into the REPL.
 
 **Starting a step.** Every step starts this way:
 
@@ -284,10 +310,15 @@ Duplicate `Step1RadarScene` into your `MyCar` and create its analysis first (ste
    rms(s(held, idxs=m.radar.range_rate).u .- s(taken, idxs=m.scene.gap_rate).u)
    ```
 
+   The true gap rate is a straight line from −3 m/s at 12 s to +3 m/s at 16 s, crossing zero at
+   the closest point, 14 s. The Doppler dots sit in a tight band around it, much tighter than the
+   range dots around the gap.
+
 5. Select `radar`, click Edit Parameters (the sliders icon second right of **+**), set `seed` to
    `2`, save and run `Step1RadarSceneTransient` again.
 6. When the second run ends, paste the item-2 block again, which now keeps the seed-2 run as
-   `r1`, and read `radar_rms(r1)`: the dots move, the spread stays. Set `seed` back to `1`.
+   `r1`, and read `radar_rms(r1)`. Compare the new range plot with the seed-1 one, for example the
+   dots near 13 s: the dots move, the spread stays. Set `seed` back to `1`.
 
 ::: info Screenshot placeholder: `step01-radar-plot.png`
 
@@ -366,9 +397,11 @@ only the component you pick, so you copy the block you write as well and point t
    range@clk = f * h / max(pixel_row@clk, 1.0)
    ```
 
-   The first is the projection: on a flat road, a car at range d puts its wheels f·h/d pixels
-   below the horizon, and the frame adds its noise. The second is the inverse, and it reads the
-   **noisy** row, as a real camera must. The `max` terms keep both denominators away from zero.
+   The first is the projection: on a flat road, a car at range d [m] puts its wheels
+   f·h/d pixels below the horizon, and the frame adds its noise. Here f [px] is the focal length
+   expressed in pixels and h [m] the camera's height, so f·h/d is in pixels. The second is the
+   inverse, and it reads the **noisy** row, as a real camera must. The `max` terms keep both
+   denominators away from zero.
    The given `valid` equation marks rows at or below 1 px invalid.
 4. Save, wait for the compile, and run `Step2CameraSceneTransient`. If the camera still misses by
    more than 5 m everywhere, your starter copy still uses the library's block: check item 2.
@@ -410,9 +443,10 @@ errors a tight band below 20 m that fans out to several meters beyond 40 m.
 | Radar | 0.383 m | 0.407 m |
 
 Near, the camera beats the radar by more than two to one; far, it is more than ten times worse. A far car's
-wheels sit just below the horizon, where one pixel spans many meters: for a fixed pixel noise the
-camera's range error grows roughly with the gap squared. The radar's stays about the same at every
-gap.
+wheels sit just below the horizon, where one pixel spans many meters. Differentiating
+d = f·h / row gives Δd ≈ d² / (f·h) · Δrow: for a fixed pixel noise the camera's range error grows
+with the gap squared. With f·h = 1342 px·m, one pixel is 7 cm at 10 m and 1.2 m at 40 m. The
+radar's error stays about the same at every gap.
 
 :::
 
@@ -438,9 +472,11 @@ trust the camera near and the radar far: watch it follow from each sensor's nois
 `Perception.CameraSensor`, and the radar feeding `tracker`, a `Perception.RadarCameraTracker`. The
 tracker's three camera inputs, `pixel_row`, `camera_sample_time` and `camera_valid`, are wired to
 `placeholder`, which only ever says "no sample". The tracker takes the camera's pixel row rather
-than its range, and knows how that row's noise turns into range error at each gap. As shipped,
-`camera_k1` is zero throughout and the starter scores the radar-only tracker's **0.226 m**; you
-need not run it to see that.
+than its range, and knows how that row's noise turns into range error at each gap: it uses the
+camera variance R = (σ<sub>px</sub> · d² / (f·h))², with σ<sub>px</sub> = 1 px. R grows with the
+fourth power of the gap, so the camera's gain falls fast with distance. As shipped, `camera_k1`
+is zero throughout and the starter scores the radar-only tracker's overall gap RMS error,
+**0.226 m**; you need not run it to see that.
 
 The icons use short labels. `camera` has none: its four outputs, top to bottom, are `pixel_row`,
 `range`, `sample_time` and `valid`, about 6 px apart at Reset view, so zoom in (magnifier **+**)
@@ -506,7 +542,7 @@ Duplicate `Step3RadarCameraTracking` into your `MyCar` and create its analysis f
 
 ::: info Screenshot placeholder: `step03-gains-vs-gap.png`
 
-The plot of step 4: the camera's gain high at 10 m and falling toward zero past 40 m, the radar's
+The plot of item 4: the camera's gain high at 10 m and falling toward zero past 40 m, the radar's
 gain low near and rising with the gap, the two clouds crossing in the low twenties.
 
 :::
@@ -541,7 +577,7 @@ Lecture deck: [Doppler changes the trust](../../lecture-07/index.html#/doppler){
 #### Goal
 
 Give the tracker the radar's directly measured closing speed and see what it does to the camera's
-share.
+share. The closing speed is −`gap_rate`: positive while the gap shrinks.
 
 #### Given
 
@@ -593,7 +629,7 @@ Duplicate `Step4RadarCameraRangeRateTracking` into your `MyCar` and create its a
 
 ::: info Screenshot placeholder: `step04-camera-gain.png`
 
-The plot of step 4: step 3's camera gain falling from about 0.3 at 10 m, and step 4's far below
+The plot of item 4: step 3's camera gain falling from about 0.3 at 10 m, and step 4's far below
 it at every gap.
 
 :::
@@ -607,7 +643,9 @@ it at every gap.
 | mean camera gap gain, true gap 10–20 m | 0.257 | **0.042** |
 
 The camera's gain drops about **6.2×**. Once the radar measures the closing speed directly, the
-tracker's prediction is so good that a camera sample adds little. That is why radar runs adaptive
+tracker's prediction is so good that a camera sample adds little. With the rate known to about
+0.1 m/s, p11 barely grows between samples, and a small p11 makes k1 = p11 / (p11 + R) small for
+every sensor, the camera included. That is why radar runs adaptive
 cruise control, and it is what a camera-only car gives up (Lecture 9).
 
 :::
@@ -659,6 +697,9 @@ Duplicate `Step5RadarCameraDropoutTracking` into your `MyCar` and create its ana
    in_window(r) = (e = tracker_errors(r); rms(e.error[12 .<= e.t .< 14.5]))
    (in_window(r5), in_window(r3))
    ```
+
+   No `r3`? Run `r3 = H07.RadarCameraTrackingTransient();` first, or take step 3's number from the
+   checkpoint below.
 
 ::: info Screenshot placeholder: `step05-sigma.png`
 
@@ -755,7 +796,8 @@ to about 0.10 around 14 s.
 
 The lidar's mean gain on its update ticks is **0.143**. A sensor eight times more precise than the
 radar halves the gap error, but leaves the rate alone: the lidar measures no speed, and Doppler
-already sets the rate.
+already sets the rate. The lidar's gain dips near 14 s because the camera is at its best there,
+at the closest gap, and has already shrunk p11, so the lidar's share falls.
 
 :::
 
@@ -797,6 +839,23 @@ The icons of `predict` and `radar_update` label each state port by name, `gap`, 
 `p12`, `p22`: on the left these are the `*_in` inputs (`gap_in`, …), on the right the outputs.
 `radar_update`'s bottom inputs `z`, `t` and `valid` are `z` (the measured range), `sample_time`
 and `valid`.
+
+**The Kalman filter in words.** The filter keeps a belief: the gap d [m] and its rate ḋ [m/s],
+and how unsure it is about them, the covariance matrix P = [p11 p12; p12 p22].
+
+- p11 is the gap's variance [m²] and p22 the rate's [m²/s²].
+- p12 [m²/s] says how gap and rate errors move together: a rate that is too high makes the gap
+  drift too high.
+
+Every tick it runs two steps:
+
+- **Predict** assumes the rate stays constant over one tick of Ts = 0.01 s: the gap moves by
+  Ts · rate, and P grows, because the lead car may change speed. The process noise `q` [m²/s³]
+  sets how much it grows. With q = 1, the filter expects the rate to drift by about √(q·t), so
+  about 1 m/s in one second.
+- **Update**, on a tick with a fresh radar sample, compares the measured range `z` with the
+  predicted gap. The miss, z − gap, is the **innovation**. The filter moves the gap by k1 times
+  the innovation and the rate by k2 times it, and P shrinks.
 
 ::: info Screenshot placeholder: `step06b-tracker-canvas.png`
 
@@ -860,9 +919,13 @@ Items 3–5 edit your copies of the two blocks; open each from COMPONENTS › `M
    p22@clk = p22_in@clk - k2@clk * p12_in@clk
    ```
 
-   The update reads the prediction at the same tick, `@clk`. The gate `s` is given: 1 on a tick
-   with a fresh, valid radar sample, 0 otherwise, so on four ticks out of five both gains are 0
-   and the prediction passes through.
+   The update reads the prediction at the same tick, `@clk`. `z` is the radar range [m], and
+   `sigma` the radar's noise σ<sub>r</sub>, 0.4 m, so `sigma^2` is its variance R.
+   `z - gap_in` is the innovation, and `S` = p11 + R its variance [m²]. Capital `S` is not the
+   gate `s`. k1 = p11/S is the share of the innovation added to the gap, between 0 and 1. k2 [1/s]
+   corrects the rate through p12. The gate `s` is given: 1 on a tick with a fresh, valid radar
+   sample, 0 otherwise. So on four ticks out of five both gains are 0, and the prediction passes
+   through.
 6. Save, wait for the compile, and run `Step6WriteFilterTransient`. If the gap error is still
    0.430 m, your starter copy still uses the library's blocks: check item 2.
 7. Keep the run, name the held estimate, and read the filter's and the radar's gap RMS error:
@@ -917,8 +980,11 @@ The plot of item 8: the true gap, the radar dots and the Kalman estimate close t
 
 Your filter matches `Perception.RadarTracker`. The estimate misses by about half as much as a
 single radar sample. √p11 is a sawtooth: it grows on every 10 ms predict and drops at each radar
-sample. The radar's gain `k1` starts near 1 and settles at about 0.21 within a second; that
-settled value is the α of an alpha-beta filter.
+sample. The radar's gain `k1` starts near 1 and settles at about 0.21 within a second. An
+alpha-beta filter is the same predict and update with fixed gains, α for the gap and β/Ts for the
+rate. The settled k1 is its α. The deck's
+[gain is trust](../../lecture-07/index.html#/gain-as-trust){target="_self"} slide plots k1 settling
+over the first three seconds.
 
 The real error, 0.226 m, is a little larger than the 0.193 m the filter believes, because the lead
 car brakes at 1.5 m/s², harder than `q = 1` expects, and the estimate lags while the gap closes.
