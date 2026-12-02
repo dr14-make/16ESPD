@@ -130,8 +130,12 @@ each step with Studio's **Duplicate** on the library starter, which writes `MyCa
 every library name fully qualified but leaves the analysis behind, so they create one from
 `LeadCarTransient` on the copy. Duplicate copies one component, not the blocks beside it in the
 file, so in steps 2 and 6b the block to write sits directly in the starter: students duplicate
-that block too and repoint the one instance line at their copy. References run from the REPL as
-`H07.<Reference>Transient()`, since ▷ does not run an analysis of a dependency.
+that block too and repoint the one instance line at their copy. Every plot and checkpoint number
+is one call into the library's `scripts/handson07.jl`, which students `include` once per REPL and
+the `handson07` tests load the same way. A student who falls behind checks out that step's
+finished files from the golden MyCar branch `lecture-07-rehearsal`; references run from the REPL
+as `H07.<Reference>Transient()` only where a step compares with an earlier one, since ▷ does not
+run an analysis of a dependency.
 
 | Step | Students do (starter) | Checkpoint (reference) |
 |---|---|---|
@@ -221,8 +225,9 @@ update, the alpha-beta link) live in the speaker notes and the hands-on guide, n
 - **Coinciding ticks**: a radar sample taken at a time that is also a filter tick is sometimes
   applied one filter tick (10 ms) later, as the two clocks' tick times round apart. Harmless for
   the estimate; visible as a slightly larger gain on those samples.
-- **Deck**: sensor by sensor, one template per sensor (see Theory deck). The
-  guide's tag `lecture-07-dyad-3.5-r1` does not exist yet; create it at release.
+- **Deck**: sensor by sensor, one template per sensor (see Theory deck).
+- **Tag**: the guide pins `lecture-07-dyad-3.5-r2`, the first tag with `scripts/handson07.jl`;
+  `r1` predates the script.
 - Sensor rates and noise levels start from the theory notes and are confirmed on the reference
   model: radar σ_r 0.4 m and σ_v 0.1 m/s at 20 Hz (Continental ARS 408 scale); camera
   f ≈ 1100 px, h = 1.22 m, σ_px 1 px at 30 Hz; lidar σ_r 0.05 m at 10 Hz; filter 100 Hz.

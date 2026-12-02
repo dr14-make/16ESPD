@@ -147,49 +147,20 @@ since the first tick has no tick before it. The starters already have them.
 :::
 
 **Reading results in the REPL.** `solution` always holds the most recent run; keep a run you want
-to compare later under its own name, such as `r3 = solution`. Paste this into the REPL once; it
-defines the checkpoint measures. Paste code blocks rather than typing them: the REPL closes
-brackets for you, and a typed line break submits half a call.
+to compare later under its own name, such as `r3 = solution`. Every plot and checkpoint number in
+this guide is one function call from the course library's
+[`scripts/handson07.jl`](https://github.com/dr14-make/16ESPD/blob/lecture-07-dyad-3.5-r2/scripts/handson07.jl). Load it once per REPL:
 
 ```julia
 using VehicleSystemsComponents
-H07 = VehicleSystemsComponents.HandsOn07
-using DyadInterface: symbolic_container
-using Plots
-using Statistics: mean
-rms(x) = sqrt(mean(abs2, x))
-"Each `sensor` sample taken in 2–30 s: the true gap when it was taken, and the range error"
-function sensor_errors(r, sensor, period)
-    s, m = r.sol, symbolic_container(r)
-    held = collect(2.0:period:(30 - period / 2)) .+ period / 2
-    taken = s(held, idxs=getproperty(m, sensor).sample_time).u
-    gap = s(taken, idxs=m.scene.gap).u
-    (gap = gap, error = s(held, idxs=getproperty(m, sensor).range).u .- gap)
-end
-radar_rms(r) = rms(sensor_errors(r, :radar, 0.05).error)
-"The tracker's errors on every 10 ms filter tick in 2–30 s, with the tick and the true gap"
-function tracker_errors(r)
-    s, m = r.sol, symbolic_container(r)
-    t = collect(2.0:0.01:29.99)
-    gap = s(t, idxs=m.scene.gap).u
-    (t = t, gap = gap, error = s(t .+ 0.005, idxs=m.tracker.gap).u .- gap,
-     rate_error = s(t .+ 0.005, idxs=m.tracker.gap_rate).u .- s(t, idxs=m.scene.gap_rate).u)
-end
-tracker_rms(r) = rms(tracker_errors(r).error)
-"A tracker gain on its own update ticks in 2–30 s (the zeros between them dropped)"
-function gain_ticks(r, port)
-    s, m = r.sol, symbolic_container(r)
-    t = collect(2.0:0.01:29.99)
-    k = s(t .+ 0.005, idxs=getproperty(m.tracker, port)).u
-    on = k .> 0
-    (t = t[on], gap = s(t, idxs=m.scene.gap).u[on], k = k[on])
-end
-"Mean of a gain over its update ticks with the true gap in [lo, hi)"
-gain_mean(g, lo, hi) = mean(g.k[lo .<= g.gap .< hi])
+include(joinpath(pkgdir(VehicleSystemsComponents), "scripts", "handson07.jl"))
 ```
 
-A sample is held until the next one, so the helpers read each held value half a period after it
-was taken and compare it with the truth at the moment it was taken.
+Each function takes a finished run, such as `radar_plot(r1)`. Open the file to see how a plot or a
+number is computed: each function is a few lines of plain Julia, with a one-line description.
+
+A sample is held until the next one, so the functions read each held value half a period after
+it was taken and compare it with the truth at the moment it was taken.
 
 Every checkpoint is an **RMS (root mean square) error**: square each error, average the squares,
 take the square root. It is a typical miss in meters, and for noise around zero it equals the
@@ -199,7 +170,7 @@ noise's σ. The tests check every RMS below to within 1 mm.
 
 Start this before the talk ends: adding the library, the first compile and the first REPL start
 take several minutes. You work in your own `MyCar`, with the course library as a dependency at the
-tag `lecture-07-dyad-3.5-r1`: the Lecture 7 version for Dyad 3.5.
+tag `lecture-07-dyad-3.5-r2`: the Lecture 7 version for Dyad 3.5.
 
 1. Open your `MyCar` folder in Studio. No `MyCar` of your own, or yours does not compile? Fork
    the course's as in [Lecture 3's setup](../lecture-03/#step-00), then come back here.
@@ -207,7 +178,7 @@ tag `lecture-07-dyad-3.5-r1`: the Lecture 7 version for Dyad 3.5.
 
    ```julia
    using Pkg
-   Pkg.add(url = "https://github.com/dr14-make/16ESPD", rev = "lecture-07-dyad-3.5-r1")
+   Pkg.add(url = "https://github.com/dr14-make/16ESPD", rev = "lecture-07-dyad-3.5-r2")
    ```
 
    Wait until it stops printing; the download takes a few minutes. Then close the REPL tab and
@@ -216,8 +187,8 @@ tag `lecture-07-dyad-3.5-r1`: the Lecture 7 version for Dyad 3.5.
 3. Press F1 › **Dyad: Compile** and wait until it finishes. A diagram you open before then stays
    blank until the compile ends.
 4. Open the Dyad sidebar (its icon in the left activity bar) and check COMPONENTS (checkpoint
-   below). Then paste the helper block from **Reading results in the REPL**, the one that starts
-   `using VehicleSystemsComponents`, into the REPL.
+   below). Then load the guide's functions into the REPL with the two lines under **Reading
+   results in the REPL**.
 
 **Starting a step.** Every step starts this way:
 
@@ -241,9 +212,20 @@ To start a step over, duplicate the starter again under a new name, such as
 so to reuse the old name, delete your copy first. The library's starters and references stay as
 shipped.
 
-The references live in the course library, and ▷ does not run an analysis there from `MyCar`. Run
-a reference in the REPL instead, as each step's "Fell behind?" shows, such as
-`r3 = H07.RadarCameraTrackingTransient();`, and use that run where a snippet reads `solution`.
+**Fell behind?** Every finished step is on the course `MyCar`'s
+[`lecture-07-rehearsal`](https://github.com/dr14-make/MyCar/tree/lecture-07-rehearsal) branch, one commit per step. Fetch it once, in a terminal in
+your `MyCar` folder (Terminal › New Terminal):
+
+```sh
+git fetch https://github.com/dr14-make/MyCar lecture-07-rehearsal:lecture-07-golden
+```
+
+Each step's "Fell behind?" then gives one `git checkout` line that copies that step's finished
+files over yours. Compile (F1 › **Dyad: Compile**), run the step's analysis with ▷, and go on.
+
+A step that compares with an earlier one, such as step 4 with step 3, can also run the earlier
+step's finished model from the course library in the REPL, such as
+`r3 = H07.RadarCameraTrackingTransient();`. ▷ does not run an analysis of the library from `MyCar`.
 
 To start a fresh REPL, close the REPL tab first: while one is open, **Dyad: Open Julia REPL** only
 brings it to the front.
@@ -290,20 +272,15 @@ Duplicate `Step1RadarScene` into your `MyCar` and create its analysis first (ste
    dots:
 
    ```julia
-   r1 = solution; s, m = r1.sol, symbolic_container(r1);
-   tc = 12:0.005:16; tk = 12:0.05:16;
-   plot(tc, s(tc, idxs=m.scene.gap).u, label="true gap", lw=2, xlabel="time [s]", ylabel="gap [m]")
-   scatter!(tk, s(tk .+ 0.025, idxs=m.radar.range).u, label="radar")
+   r1 = solution; radar_plot(r1)
    ```
 
 3. Read the spread as a number: `radar_rms(r1)`.
 4. Plot the range rate over the same four seconds, and read its spread as a number:
 
    ```julia
-   plot(tc, s(tc, idxs=m.scene.gap_rate).u, label="true gap rate", lw=2, xlabel="time [s]", ylabel="gap rate [m/s]")
-   scatter!(tk, s(tk .+ 0.025, idxs=m.radar.range_rate).u, label="radar Doppler")
-   held = collect(2.0:0.05:29.95) .+ 0.025; taken = s(held, idxs=m.radar.sample_time).u;
-   rms(s(held, idxs=m.radar.range_rate).u .- s(taken, idxs=m.scene.gap_rate).u)
+   radar_rate_plot(r1)
+   radar_rate_rms(r1)
    ```
 
    The true gap rate is a straight line from −3 m/s at 12 s to +3 m/s at 16 s, crossing zero at
@@ -312,8 +289,8 @@ Duplicate `Step1RadarScene` into your `MyCar` and create its analysis first (ste
 
 5. Select `radar`, click Edit Parameters (the sliders icon second right of **+**), set `seed` to
    `2`, save and run `Step1RadarSceneTransient` again.
-6. When the second run ends, paste the item-2 block again, which now keeps the seed-2 run as
-   `r1`, and read `radar_rms(r1)`. Compare the new range plot with the seed-1 one, for example the
+6. When the second run ends, run item 2's line again, which now keeps the seed-2 run as `r1`,
+   and read `radar_rms(r1)`. Compare the new range plot with the seed-1 one, for example the
    dots near 13 s: the dots move, the spread stays. Set `seed` back to `1`.
 
 [![Step 1, item 2: the true gap as a line dipping to 10 m at 14 s, the radar samples scattered about it by about 0.4 m.](/lecture/lecture-07/img/step01-radar-plot.png)](/lecture/lecture-07/img/step01-radar-plot.png)
@@ -337,8 +314,14 @@ so your plot matches your neighbor's.
 
 #### Fell behind?
 
-`HandsOn07.RadarScene` is the same model. Run it in the REPL, `r1 = H07.RadarSceneTransient();`,
-and skip `r1 = solution` in item 2.
+Copy the finished step from the course `MyCar` (step 0 shows how to fetch it), compile, and run
+`Step1RadarSceneTransient`:
+
+```sh
+git checkout lecture-07-golden -- dyad/step1radarscene.dyad dyad/step1radarscenetransient.dyad
+```
+
+Then go on from item 2.
 
 ## 2 · Camera projection and range — 20 min {#step-2}
 
@@ -397,18 +380,10 @@ only the component you pick, so you copy the block you write as well and point t
    was taken:
 
    ```julia
-   r2 = solution;
-   cam = sensor_errors(r2, :camera, 1/30); rad = sensor_errors(r2, :radar, 0.05);
-   scatter(cam.gap, cam.error, ms=2, label="camera", xlabel="true gap [m]", ylabel="range error [m]")
-   scatter!(rad.gap, rad.error, ms=2, label="radar")
+   r2 = solution; range_error_plot(r2)
    ```
 
-6. Read both errors near and far:
-
-   ```julia
-   near(e) = rms(e.error[e.gap .< 20]); far(e) = rms(e.error[e.gap .> 40])
-   (camera = (near(cam), far(cam)), radar = (near(rad), far(rad)))
-   ```
+6. Read both errors near and far: `near_far(r2)`.
 
 [![Step2CameraCore in code view with the projection and its inverse written in under the two TODO lines.](/lecture/lecture-07/img/step02-camera-code.png)](/lecture/lecture-07/img/step02-camera-code.png)
 
@@ -434,8 +409,14 @@ radar's error stays about the same at every gap.
 
 #### Fell behind?
 
-`HandsOn07.CameraScene` is the finished step, with `Perception.CameraSensor`. Run it in the REPL,
-`r2 = H07.CameraSceneTransient();`, and skip `r2 = solution` in item 5.
+Copy the finished step from the course `MyCar` (step 0 shows how to fetch it), compile, and run
+`Step2CameraSceneTransient`:
+
+```sh
+git checkout lecture-07-golden -- dyad/step2cameracore.dyad dyad/step2camerascene.dyad dyad/step2camerascenetransient.dyad
+```
+
+Then go on from item 5.
 
 ## 3 · Fuse the camera — 15 min {#step-3}
 
@@ -496,25 +477,19 @@ Duplicate `Step3RadarCameraTracking` into your `MyCar` and create its analysis f
    `HandsOn07.RadarTracking`, the same scene with `Perception.RadarTracker`):
 
    ```julia
-   close_rms(r) = (e = tracker_errors(r); rms(e.error[e.gap .< 20]))
    close_rms(r3)
    ```
 
 4. Plot both gains against the true gap, each on its own update ticks:
 
    ```julia
-   cam = gain_ticks(r3, :camera_k1); rad = gain_ticks(r3, :radar_k1);
-   scatter(cam.gap, cam.k, ms=2, label="camera k1", xlabel="true gap [m]", ylabel="gap gain")
-   scatter!(rad.gap, rad.k, ms=2, label="radar k1")
+   gains_plot(r3)
    ```
 
-5. Read the camera's gain at three ranges:
-   `gain_mean(cam, 10, 11), gain_mean(cam, 20, 21), gain_mean(cam, 40, Inf)`.
-6. Find where the two gains cross: compare their means in adjacent 1 m bins.
-
-   ```julia
-   [(gap = lo, camera = gain_mean(cam, lo, lo + 1), radar = gain_mean(rad, lo, lo + 1)) for lo in 20:25]
-   ```
+5. Read the camera's mean gain at three ranges: `camera_gains(r3)`.
+6. Find where the two gains cross: `gain_crossing(r3)` lists both mean gains in 1 m bins from
+   20 m to 26 m. They cross between the last row where the camera's is larger and the first
+   where it is smaller.
 
 [![Step 3, item 4: gap gains against true gap. The camera's gain is about 0.34 at 10 m and falls toward zero past 40 m; the radar's is low near and rises with the gap; the two clouds cross at about 23 m.](/lecture/lecture-07/img/step03-gains-vs-gap.png)](/lecture/lecture-07/img/step03-gains-vs-gap.png)
 
@@ -541,8 +516,14 @@ how unsure it is and how noisy that sensor is at this gap: that is fusion by gai
 
 #### Fell behind?
 
-`HandsOn07.RadarCameraTracking` is the finished step. Run it in the REPL,
-`r3 = H07.RadarCameraTrackingTransient();`, and go on from item 3.
+Copy the finished step from the course `MyCar` (step 0 shows how to fetch it), compile, and run
+`Step3RadarCameraTrackingTransient`:
+
+```sh
+git checkout lecture-07-golden -- dyad/step3radarcameratracking.dyad dyad/step3radarcameratrackingtransient.dyad
+```
+
+Then go on from item 2.
 
 ## 4 · Radar Doppler — 15 min {#step-4}
 
@@ -581,24 +562,22 @@ Duplicate `Step4RadarCameraRangeRateTracking` into your `MyCar` and create its a
    below, or run `r3 = H07.RadarCameraTrackingTransient();` in the REPL):
 
    ```julia
-   e3, e4 = tracker_errors(r3), tracker_errors(r4);
-   (gap = (rms(e3.error), rms(e4.error)), rate = (rms(e3.rate_error), rms(e4.rate_error)))
-   c3, c4 = gain_ticks(r3, :camera_k1), gain_ticks(r4, :camera_k1);
-   (gain_mean(c3, 10, 20), gain_mean(c4, 10, 20))
+   doppler_numbers(r3, r4)
    ```
+
+   Each pair is step 3, then step 4: the gap and rate RMS errors, and the camera's mean gain with
+   the true gap in 10–20 m.
 
 4. Plot the camera's gain against the gap without and with Doppler:
 
    ```julia
-   scatter(c3.gap, c3.k, ms=2, label="step 3", xlabel="true gap [m]", ylabel="camera gap gain")
-   scatter!(c4.gap, c4.k, ms=2, label="step 4, with Doppler")
+   camera_gain_plot(r3, r4)
    ```
 
 5. Plot how much weight the filter gives Doppler, on the radar's update ticks:
 
    ```julia
-   g = gain_ticks(r4, :rate_k2);
-   scatter(g.t, g.k, ms=2, label="rate k2", xlabel="time [s]", ylabel="Doppler rate gain")
+   rate_gain_plot(r4)
    ```
 
 [![Step 4, item 4: camera gap gain against true gap. Step 3's starts at about 0.34 at 10 m; step 4's, with Doppler, starts at about 0.07; both reach almost zero beyond about 60 m.](/lecture/lecture-07/img/step04-camera-gain.png)](/lecture/lecture-07/img/step04-camera-gain.png)
@@ -631,8 +610,14 @@ cruise control, and it is what a camera-only car gives up (Lecture 9).
 
 #### Fell behind?
 
-`HandsOn07.RadarCameraRangeRateTracking` is the finished step. Run it in the REPL,
-`r4 = H07.RadarCameraRangeRateTrackingTransient();`, and go on from item 3.
+Copy the finished step from the course `MyCar` (step 0 shows how to fetch it), compile, and run
+`Step4RadarCameraRangeRateTrackingTransient`:
+
+```sh
+git checkout lecture-07-golden -- dyad/step4radarcamerarangeratetracking.dyad dyad/step4radarcamerarangeratetrackingtransient.dyad
+```
+
+Then go on from item 2.
 
 ## 5 · Camera dropout — 15 min {#step-5}
 
@@ -661,19 +646,13 @@ Duplicate `Step5RadarCameraDropoutTracking` into your `MyCar` and create its ana
 3. Plot the tracker's own standard deviation, √p11, above the camera's gain, both against time:
 
    ```julia
-   s, m = r5.sol, symbolic_container(r5); tc = 10:0.005:18;
-   g = gain_ticks(r5, :camera_k1); w = 10 .<= g.t .< 18;
-   p1 = plot(tc, sqrt.(s(tc, idxs=m.tracker.p11).u), legend=false, title="√p11", ylabel="gap σ [m]");
-   p2 = scatter(g.t[w], g.k[w], ms=2, legend=false, title="camera k1", xlabel="time [s]", ylabel="gain");
-   plot(p1, p2; layout = (2, 1))
+   dropout_plot(r5)
    ```
 
 4. Read σ just before, at the end of, and after the dropout, and the gap error inside it:
 
    ```julia
-   σ(t) = sqrt(s(t, idxs=m.tracker.p11))
-   (σ(11.995), σ(14.495), σ(16.505))
-   in_window(r) = (e = tracker_errors(r); rms(e.error[12 .<= e.t .< 14.5]))
+   dropout_sigmas(r5)
    (in_window(r5), in_window(r3))
    ```
 
@@ -711,8 +690,14 @@ the belief is good enough to act on.
 
 #### Fell behind?
 
-`HandsOn07.RadarCameraDropoutTracking` is the finished step. Run it in the REPL,
-`r5 = H07.RadarCameraDropoutTrackingTransient();`, and go on from item 3.
+Copy the finished step from the course `MyCar` (step 0 shows how to fetch it), compile, and run
+`Step5RadarCameraDropoutTrackingTransient`:
+
+```sh
+git checkout lecture-07-golden -- dyad/step5radarcameradropouttracking.dyad dyad/step5radarcameradropouttrackingtransient.dyad
+```
+
+Then go on from item 2.
 
 ## 6a · Lidar (extension) — 10 min {#step-6a}
 
@@ -748,13 +733,12 @@ Duplicate `Step6aRadarCameraLidarTracking` into your `MyCar` and create its anal
 
    Check in code view that no `connect(tracker.…, tracker.…)` line remains.
 2. Save and run `Step6aRadarCameraLidarTrackingTransient`; keep it as `r6 = solution;`.
-3. Read `tracker_rms(r6)` and `rms(tracker_errors(r6).rate_error)`, and the lidar's mean gain,
-   `mean(gain_ticks(r6, :lidar_k1).k)`.
+3. Read the gap and rate RMS errors and the lidar's mean gain on its update ticks:
+   `lidar_numbers(r6)`.
 4. Plot `lidar_k1` on its update ticks against time:
 
    ```julia
-   g = gain_ticks(r6, :lidar_k1);
-   scatter(g.t, g.k, ms=2, label="lidar k1", xlabel="time [s]", ylabel="lidar gap gain")
+   lidar_gain_plot(r6)
    ```
 
 [![Step 6a, item 4: the lidar's gap gain on its 10 Hz ticks, in two bands near 0.150 and 0.155, dipping from about 9.5 s to 19.5 s to a minimum of about 0.10 at 14 s.](/lecture/lecture-07/img/step06a-lidar-gain.png)](/lecture/lecture-07/img/step06a-lidar-gain.png)
@@ -778,8 +762,14 @@ at the closest gap, and has already shrunk p11, so the lidar's share falls.
 
 #### Fell behind?
 
-`HandsOn07.RadarCameraLidarTracking` is the finished step. Run it in the REPL,
-`r6 = H07.RadarCameraLidarTrackingTransient();`, and go on from item 3.
+Copy the finished step from the course `MyCar` (step 0 shows how to fetch it), compile, and run
+`Step6aRadarCameraLidarTrackingTransient`:
+
+```sh
+git checkout lecture-07-golden -- dyad/step6aradarcameralidartracking.dyad dyad/step6aradarcameralidartrackingtransient.dyad
+```
+
+Then go on from item 2.
 
 ## 6b · Write the filter (extension) — 30 min {#step-6b}
 
@@ -897,30 +887,23 @@ Items 3–5 edit your copies of the two blocks; open each from COMPONENTS › `M
    through.
 6. Save, wait for the compile, and run `Step6WriteFilterTransient`. If the gap error is still
    0.430 m, your starter copy still uses the library's blocks: check item 2.
-7. Keep the run, name the held estimate, and read the filter's and the radar's gap RMS error:
+7. Keep the run, and read the filter's and the radar's gap RMS error, and the filter's own σ,
+   √mean(p11):
 
    ```julia
-   r6b = solution; s, m = r6b.sol, symbolic_container(r6b);
-   gap_est, p11_est = m.hold_gap.y, m.hold_p11.y;
-   t = collect(2.0:0.01:29.99);
-   (filter = rms(s(t .+ 0.005, idxs=gap_est).u .- s(t, idxs=m.scene.gap).u), radar = radar_rms(r6b))
+   r6b = solution; filter_numbers(r6b)
    ```
 
 8. Plot the estimate over the radar:
 
    ```julia
-   tc = 12:0.002:14; tk = 12:0.05:14;
-   plot(tc, s(tc, idxs=m.scene.gap).u, label="true gap", lw=2, xlabel="time [s]", ylabel="gap [m]")
-   scatter!(tk, s(tk .+ 0.025, idxs=m.radar.range).u, label="radar")
-   plot!(tc, s(tc, idxs=gap_est).u, label="Kalman", lw=2)
+   filter_plot(r6b)
    ```
 
-9. Plot the filter's own standard deviation over the same two seconds, and read its mean over
-   the run:
+9. Plot the filter's own standard deviation over the same two seconds:
 
    ```julia
-   plot(tc, sqrt.(s(tc, idxs=p11_est).u), label="√p11", xlabel="time [s]", ylabel="gap σ [m]")
-   sqrt(mean(s(t .+ 0.005, idxs=p11_est).u))
+   filter_sigma_plot(r6b)
    ```
 
 If the compile stops with "does not have any associated clock", one of your equations reads no
@@ -960,11 +943,11 @@ The trackers of steps 3–6a are this filter with one more update block per sens
 
 #### Fell behind?
 
-`HandsOn07.RadarTracking` is the finished step, with `Perception.RadarTracker`, whose outputs
-are the estimate. Run it in the REPL and name them in place of the holds, then go on from item 7
-without its first two lines:
+Copy the finished step from the course `MyCar` (step 0 shows how to fetch it), compile, and run
+`Step6WriteFilterTransient`:
 
-```julia
-r6b = H07.RadarTrackingTransient(); s, m = r6b.sol, symbolic_container(r6b);
-gap_est, p11_est = m.tracker.gap, m.tracker.p11;
+```sh
+git checkout lecture-07-golden -- dyad/step6predict.dyad dyad/step6rangeupdate.dyad dyad/step6writefilter.dyad dyad/step6writefiltertransient.dyad
 ```
+
+Then go on from item 7.
