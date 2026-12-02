@@ -279,11 +279,7 @@ and that the same seed gives the same noise on every run.
 `HandsOn07 › Step1RadarScene`: the scene's `gap` and `gap_rate` wired to the radar's
 `target_range` and `target_range_rate`.
 
-::: info Screenshot placeholder: `step01-scene-canvas.png`
-
-The `Step1RadarScene` diagram as it opens: `scene` on the left, `radar` on the right, two wires.
-
-:::
+[![The Step1RadarScene diagram as it opens: scene on the left, radar on the right, the gap and gap-rate wires between them.](/lecture/lecture-07/img/step01-scene-canvas.png)](/lecture/lecture-07/img/step01-scene-canvas.png)
 
 #### Do this
 
@@ -320,12 +316,10 @@ Duplicate `Step1RadarScene` into your `MyCar` and create its analysis first (ste
    `r1`, and read `radar_rms(r1)`. Compare the new range plot with the seed-1 one, for example the
    dots near 13 s: the dots move, the spread stays. Set `seed` back to `1`.
 
-::: info Screenshot placeholder: `step01-radar-plot.png`
+[![Step 1, item 2: the true gap as a line dipping to 10 m at 14 s, the radar samples scattered about it by about 0.4 m.](/lecture/lecture-07/img/step01-radar-plot.png)](/lecture/lecture-07/img/step01-radar-plot.png)
 
-The plot of item 2 above: the light-blue true-gap curve dipping to 10 m at 14 s, the radar dots
-scattered about it.
-
-:::
+You should see the true gap dip to 10 m at 14 s, with the radar dots scattered about it by roughly
+±0.4 m, a few as far as 0.6 m off.
 
 ::: tip Checkpoint 1
 
@@ -370,13 +364,7 @@ focal length `f = 1100` px and its height above the road `h = 1.22` m. Its icon 
 As shipped, `Step2CameraCore`'s two equations are placeholders: the pixel row is only the noise,
 and the range is that row read as meters. Every camera range misses by more than 5 m.
 
-::: info Screenshot placeholder: `step02-camera-canvas.png`
-
-The `Step2CameraScene` diagram as it opens: `scene` and `radar` along the bottom; above them
-`front_end` feeding `camera`, with `pixel_noise` wired into `camera` from below, and `camera`'s
-four outputs on the right, unwired.
-
-:::
+[![The Step2CameraScene diagram as it opens: scene and radar; front_end, fed from the scene's gap wire, feeding camera; pixel_noise wired into camera's bottom noise input; camera's four outputs on the right, unwired.](/lecture/lecture-07/img/step02-camera-canvas.png)](/lecture/lecture-07/img/step02-camera-canvas.png)
 
 #### Do this
 
@@ -422,18 +410,12 @@ only the component you pick, so you copy the block you write as well and point t
    (camera = (near(cam), far(cam)), radar = (near(rad), far(rad)))
    ```
 
-::: info Screenshot placeholder: `step02-camera-code.png`
+[![Step2CameraCore in code view with the projection and its inverse written in under the two TODO lines.](/lecture/lecture-07/img/step02-camera-code.png)](/lecture/lecture-07/img/step02-camera-code.png)
 
-`Step2CameraCore` in code view with the projection and the inverse written in.
+[![Step 2, item 5: range error against true gap. The radar's errors form a band of the same width at every gap; the camera's are tight below 20 m and fan out with the gap, to about ±7 m by 60 m and ±15 m near 100 m.](/lecture/lecture-07/img/step02-error-vs-gap.png)](/lecture/lecture-07/img/step02-error-vs-gap.png)
 
-:::
-
-::: info Screenshot placeholder: `step02-error-vs-gap.png`
-
-The plot of item 5: the radar's errors a flat band of the same width at every gap; the camera's
-errors a tight band below 20 m that fans out to several meters beyond 40 m.
-
-:::
+You should see the radar's errors as a band of the same width at every gap, and the camera's as a
+tight band below 20 m that fans out with the gap: about ±7 m by 60 m and ±15 m near 100 m.
 
 ::: tip Checkpoint 2
 
@@ -489,13 +471,7 @@ before you wire. On `tracker`:
 | `gap`, `rate`, `p11` | `gap`, `gap_rate`, `p11` |
 | `k1 radar`, `k1 cam` | `radar_k1`, `camera_k1` |
 
-::: info Screenshot placeholder: `step03-starter-canvas.png`
-
-The `Step3RadarCameraTracking` diagram as it opens: `scene` top left, `radar` above `camera` in
-the middle, the tall `tracker` on the right with three radar wires in, and `placeholder` wired to
-its three camera inputs.
-
-:::
+[![The Step3RadarCameraTracking diagram as it opens: scene and radar along the top, camera below radar, the tall tracker on the right with the radar's range, sample time and valid wired in, and placeholder wired to its three camera inputs. The radar's range-rate output is unwired.](/lecture/lecture-07/img/step03-starter-canvas.png)](/lecture/lecture-07/img/step03-starter-canvas.png)
 
 #### Do this
 
@@ -540,12 +516,10 @@ Duplicate `Step3RadarCameraTracking` into your `MyCar` and create its analysis f
    [(gap = lo, camera = gain_mean(cam, lo, lo + 1), radar = gain_mean(rad, lo, lo + 1)) for lo in 20:25]
    ```
 
-::: info Screenshot placeholder: `step03-gains-vs-gap.png`
+[![Step 3, item 4: gap gains against true gap. The camera's gain is about 0.34 at 10 m and falls toward zero past 40 m; the radar's is low near and rises with the gap; the two clouds cross at about 23 m.](/lecture/lecture-07/img/step03-gains-vs-gap.png)](/lecture/lecture-07/img/step03-gains-vs-gap.png)
 
-The plot of item 4: the camera's gain high at 10 m and falling toward zero past 40 m, the radar's
-gain low near and rising with the gap, the two clouds crossing in the low twenties.
-
-:::
+You should see the camera's gain at about 0.34 at 10 m, falling toward zero past 40 m, and the
+radar's gain low near and rising with the gap. The two clouds cross at about 23 m.
 
 ::: tip Checkpoint 3
 
@@ -627,12 +601,17 @@ Duplicate `Step4RadarCameraRangeRateTracking` into your `MyCar` and create its a
    scatter(g.t, g.k, ms=2, label="rate k2", xlabel="time [s]", ylabel="Doppler rate gain")
    ```
 
-::: info Screenshot placeholder: `step04-camera-gain.png`
+[![Step 4, item 4: camera gap gain against true gap. Step 3's starts at about 0.34 at 10 m; step 4's, with Doppler, starts at about 0.07; both reach almost zero beyond about 60 m.](/lecture/lecture-07/img/step04-camera-gain.png)](/lecture/lecture-07/img/step04-camera-gain.png)
 
-The plot of item 4: step 3's camera gain falling from about 0.3 at 10 m, and step 4's far below
-it at every gap.
+You should see step 4's camera gain far below step 3's at short range, about 0.07 against 0.34 at 10
+m. Beyond about 60 m both are almost zero.
 
-:::
+[![Step 4, item 5: the Doppler rate gain k2 against time, three flat bands at about 0.83, 0.85 and 0.87 from 2 s to 30 s.](/lecture/lecture-07/img/step04-rate-gain.png)](/lecture/lecture-07/img/step04-rate-gain.png)
+
+You should see `rate_k2` stay between 0.83 and 0.87 for the whole run, in three flat bands. The
+filter takes about 85 % of each Doppler miss into its rate: Doppler, with σ<sub>v</sub> = 0.1 m/s,
+is far more precise than anything the filter could derive from ranges, so the rate follows it
+closely.
 
 ::: tip Checkpoint 4
 
@@ -701,14 +680,12 @@ Duplicate `Step5RadarCameraDropoutTracking` into your `MyCar` and create its ana
    No `r3`? Run `r3 = H07.RadarCameraTrackingTransient();` first, or take step 3's number from the
    checkpoint below.
 
-::: info Screenshot placeholder: `step05-sigma.png`
+[![Step 5, item 3. Top: √p11 against time, a sawtooth band falling from about 0.125 m at 10 s to 0.071 m at 12 s, jumping to about 0.20 m within half a second of the dropout and staying there, dropping to about 0.05 m right after 14.5 s and climbing back to about 0.12 m by 18 s. Bottom: the camera's gain dots stopping at 12 s and resuming at 14.5 s with a first gain near 0.85.](/lecture/lecture-07/img/step05-sigma.png)](/lecture/lecture-07/img/step05-sigma.png)
 
-The plot of item 3. Top: √p11 falling from about 0.13 m at 10 s to 0.071 m at 12 s, rising to
-about 0.20 m through the dropout, dropping to about 0.05 m right after 14.5 s and climbing back to
-about 0.13 m by 18 s as the gap opens. Bottom: the camera's gain dots stopping at 12 s and resuming
-at 14.5 s.
-
-:::
+You should see √p11 as a sawtooth band: about 0.07 m at 12 s, up to about 0.20 m within half a
+second of the dropout and flat there, then down to about 0.05 m just after 14.5 s. The camera's gain
+dots stop at 12 s; when they resume at 14.5 s the first gain is near 0.85, then about 0.5 and 0.4,
+and they decay from there.
 
 ::: tip Checkpoint 5
 
@@ -780,12 +757,10 @@ Duplicate `Step6aRadarCameraLidarTracking` into your `MyCar` and create its anal
    scatter(g.t, g.k, ms=2, label="lidar k1", xlabel="time [s]", ylabel="lidar gap gain")
    ```
 
-::: info Screenshot placeholder: `step06a-lidar-gain.png`
+[![Step 6a, item 4: the lidar's gap gain on its 10 Hz ticks, in two bands near 0.150 and 0.155, dipping from about 9.5 s to 19.5 s to a minimum of about 0.10 at 14 s.](/lecture/lecture-07/img/step06a-lidar-gain.png)](/lecture/lecture-07/img/step06a-lidar-gain.png)
 
-The plot of item 4: `lidar_k1` on its 10 Hz update ticks, near 0.15 most of the run and dipping
-to about 0.10 around 14 s.
-
-:::
+You should see the lidar's gain in two bands near 0.15 for most of the run, dipping from about 9.5 s
+to 19.5 s to a minimum of about 0.10 at 14 s.
 
 ::: tip Checkpoint 6a
 
@@ -857,13 +832,7 @@ Every tick it runs two steps:
   predicted gap. The miss, z − gap, is the **innovation**. The filter moves the gap by k1 times
   the innovation and the rate by k2 times it, and P shrinks.
 
-::: info Screenshot placeholder: `step06b-tracker-canvas.png`
-
-The `Step6WriteFilter` diagram as it opens: `scene` and `radar` at the bottom left, the three
-`Latest` blocks and the clock right of them, `predict` and `radar_update` side by side above with
-five wires between them and five back over the top, the three holds on the right.
-
-:::
+[![The Step6WriteFilter diagram as it opens: scene and radar at the bottom left; the radar's outputs through the small Latest blocks latest_range, latest_time and latest_valid, with the clock beside them, into radar_update's z, t and valid; predict and radar_update side by side above with five wires between them and five looping back over the top; the three holds on the right.](/lecture/lecture-07/img/step06b-tracker-canvas.png)](/lecture/lecture-07/img/step06b-tracker-canvas.png)
 
 #### Do this
 
@@ -957,17 +926,13 @@ Items 3–5 edit your copies of the two blocks; open each from COMPONENTS › `M
 If the compile stops with "does not have any associated clock", one of your equations reads no
 clocked input: compare it with the block above, character by character.
 
-::: info Screenshot placeholder: `step06b-predict-code.png`
+[![Step6Predict in code view with the five predict equations written in.](/lecture/lecture-07/img/step06b-predict-code.png)](/lecture/lecture-07/img/step06b-predict-code.png)
 
-`Step6Predict` in code view with the five predict equations written in.
+[![Step 6b, item 8: from 12 s to 14 s, the true gap, the radar dots and the Kalman estimate as a staircase slightly below the true gap while it closes.](/lecture/lecture-07/img/step06b-tracker-plot.png)](/lecture/lecture-07/img/step06b-tracker-plot.png)
 
-:::
-
-::: info Screenshot placeholder: `step06b-tracker-plot.png`
-
-The plot of item 8: the true gap, the radar dots and the Kalman estimate close to the curve.
-
-:::
+You should see the Kalman estimate as a staircase that runs through the middle of the radar dots, a
+little below the true gap while the gap closes, up to about 0.5 m: it lags, as Checkpoint 6b
+explains.
 
 ::: tip Checkpoint 6b
 
