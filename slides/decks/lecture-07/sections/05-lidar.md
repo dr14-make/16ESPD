@@ -102,21 +102,19 @@ routeAlias: lidar-clustering
 
 ## Ground removal, clustering, boxes
 
-<img src="/diagrams/05-lidar-clustering.svg" alt="Three top-view panels. Left: a point cloud with gray points scattered on the road and blue points on three objects. Middle: the gray ground points removed, three blue groups left. Right: a green box fitted around each group: a car ahead, a pedestrian, a car beside."/>
-
-<div class="figure-slot">Figure slot <code>05-lidar-clustering</code>: a real or simulated scan with
-its ground removed and its clusters boxed (lidar notebook, separate ticket).</div>
+<img src="/figures/05-lidar-clustering.png" alt="Three top-view panels of a simulated 64-channel scan, x forward 0 to 30 m, y to the right. Left: the raw scan, rings of dark road points around the car with shadows behind brighter objects. Middle: the road removed, four groups of points left: an L along a car alongside on the left, a short line across the tail of the car ahead, a small corner of a pedestrian on the right, and an L along a car parked at an angle. Right: a colored box fitted around each group, beside the true objects dashed in gray; the car alongside and the parked car are boxed at their full size and heading, the car ahead only as a thin box across its tail."/>
 
 <!--
-The same chain as pictures, from above. Left, a scan: gray points on the road, blue points on
-objects. Middle, the ground removed. Right, each group of points boxed: a car ahead, a pedestrian,
-a car alongside.
+The same chain on a simulated scan, from above, computed in the lecture's lidar notebook. Left,
+the scan: rings of road points around our car, and the shadows the objects cast behind them.
+Middle, the ground removed: the road is the plane that most points lie on, and every point near
+it goes. What is left falls into four groups, one per object. Right, each group boxed, with the
+true objects dashed: the car alongside and the parked car show two faces, an L, and get their
+full box and heading; the car ahead shows only its tail, so its box is a thin slab across it.
 
 The hard cases are where this simple picture breaks: two pedestrians walking side by side become
-one cluster; a truck's long side splits into two. Tracking over time, and the camera's class,
-repair much of that.
-
-The figure slot will hold a real scan processed in a notebook; the sketch stands in until then.
+one cluster; a truck's long side seen at a grazing angle splits into two. Tracking over time, and
+the camera's class, repair much of that.
 -->
 
 ---
