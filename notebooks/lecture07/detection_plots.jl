@@ -20,8 +20,8 @@ above it, in image pixel coordinates, `width` pixels wide at the image's aspect 
 """
 function boxes_plot(img, dets::AbstractVector{Detection}; fontsize = 16, width = 960)
     h, w = size(img)
-    # Plots' plotly backend draws a color matrix transposed and bottom-up; this undoes both.
-    p = plot(permutedims(draw_boxes(img, dets)); yflip = true, xlims = (0.5, w + 0.5),
+    # Plotly draws a heatmap's first row at the bottom; image rows count down from the top.
+    p = plot(draw_boxes(img, dets); yflip = true, xlims = (0.5, w + 0.5),
         ylims = (0.5, h + 0.5), size = (width, round(Int, width * h / w)), axis = false,
         ticks = false, grid = false, legend = false, margin = 0Plots.mm)
     px = w / width

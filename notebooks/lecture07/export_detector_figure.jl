@@ -19,6 +19,15 @@ p = boxes_plot(frames[1], detections[1]; fontsize = 22, width = 1280)
 width, height = p[:size]
 PlotlyKaleido.is_running() || PlotlyKaleido.restart()
 figure = Plots.plotlybase_syncplot(p)
+# Plots hands the image's `z` over already transposed, and PlotlyBase flags any matrix `z` with
+# `transpose = true` on top: the image comes out transposed. Rows, unflagged.
+for trace in figure.data
+    z = get(trace.fields, :z, nothing)
+    if z isa AbstractMatrix
+        trace["z"] = [collect(c) for c in eachcol(z)]
+        trace["transpose"] = false
+    end
+end
 # The image fills the figure edge to edge, with no room kept for the axes Plots hides.
 figure.layout[:margin] = Dict(:l => 0, :r => 0, :t => 0, :b => 0)
 for axis in (:xaxis, :yaxis)
