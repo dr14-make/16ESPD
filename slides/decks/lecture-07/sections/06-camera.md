@@ -230,8 +230,11 @@ frame, with a **class** and a **score**: what the camera hands the tracker. YOLO
 16 ms a frame on a laptop CPU.
 
 </div>
-<div class="figure-slot">Figure slot <code>06-detector-boxes</code>: YOLOX boxes, classes and
-scores on a dashcam still (detection notebook, #285).</div>
+<div>
+
+<img src="/figures/06-detector-boxes.jpg" alt="A dashcam still on a Florida interstate: blue sky, trees, a rest-area sign, the road curving right. YOLOX-nano draws three boxes, all on the right: a flatbed trailer in the right lane labeled truck 0.24, and two distant cars ahead of it at 0.21 and 0.14. The parked cars at the far left have no box."/>
+
+</div>
 </div>
 
 <!--
@@ -244,9 +247,114 @@ it from the shift between its two images. What leaves is an object list: class, 
 direction.
 
 We use YOLOX in the course, a small open detector that runs about 16 milliseconds a frame on a
-laptop processor. Detection gets its own notebook; the figure slot will show it on a real dashcam
-still. Scores flicker from frame to frame, and an object can be missed in one frame and found in the
-next: one more job for the tracker.
+laptop processor. On the right is its output on a real dashcam still, from the detection
+notebook: the trailer in the right lane is a truck, but only at 0.24, and the parked cars on the
+far left are not found at all. The next two slides say where such a detector comes from and what
+exactly it hands on.
+-->
+
+---
+routeAlias: detection-features
+---
+
+## From hand-made features to learned ones
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### Hand-crafted (2000s)
+
+- slide a window over the image, at every position and scale
+- describe each window by a feature a person designed: **Haar** edges (Viola–Jones, 2001),
+  **HOG** gradient histograms (Dalal–Triggs, 2005, pedestrians)
+- a linear classifier says object or not
+- breaks on poses, light and objects the designer did not foresee
+
+</div>
+<div>
+
+### CNN detectors (2012 on)
+
+- a convolutional network **learns** its features from labeled images
+- one-stage detectors (YOLO 2016, YOLOX 2021) look **once**: every cell of a grid predicts a
+  box, how likely it holds an object, and the class
+- YOLOX-nano: 3549 cells, 85 numbers each, one pass
+
+</div>
+</div>
+
+Both end the same way: many overlapping candidates per object, and **non-maximum suppression**
+keeps the best of each.
+
+<!--
+How do you find a car in an image? Until about 2012, by hand-made features. Slide a window over the
+image, at every position and at every scale, and ask for each window: is this a car? To answer, a
+person designed a feature. Viola and Jones in 2001 found faces with simple light-dark edge
+patterns. Dalal and Triggs in 2005 found pedestrians with histograms of gradient directions, HOG.
+A linear classifier, trained on examples, then decides. This was the era of the first driver
+assistance cameras. It works, but only for what the designer foresaw: an unusual pose, low sun or
+a trailer seen from behind, and the feature no longer fits.
+
+Since 2012 the features are learned. A convolutional network is trained on hundreds of thousands
+of labeled images and finds its own features, layer by layer. One-stage detectors like YOLO, "you
+only look once", from 2016, and YOLOX from 2021, which we use, do not slide a window at all. They
+lay grids over the image, 52 by 52, 26 by 26 and 13 by 13 cells for YOLOX-nano, 3549 cells in all.
+Every cell predicts 85 numbers: four for a box, one for how likely it holds an object, and 80 class
+probabilities. The score is objectness times class probability. One pass of the network gives all
+of them at once.
+
+Both approaches produce many overlapping candidates around every object. Non-maximum suppression
+keeps the highest-scoring box and drops every box of the same class that overlaps it by more than
+about half. Ten lines of code, in the notebook's detector.
+-->
+
+---
+routeAlias: detector-to-tracker
+---
+
+## What the detector hands the tracker
+
+<div class="grid grid-cols-[1fr_1.2fr] gap-8 items-start">
+<div>
+
+Per frame, at 30 Hz, a list:
+
+| class | score | box (px) |
+|---|---|---|
+| truck | 0.24 | 987–1170 × 499–616 |
+| car | 0.21 | 928–983 × 513–542 |
+| car | 0.14 | 908–945 × 518–543 |
+
+YOLOX-nano on the still on the last slides, at a threshold of 0.1.
+
+</div>
+<div>
+
+- **no distance**: the box's bottom edge and the flat-ground formula give it
+- **no identity**: this frame's truck and the next frame's are two unrelated rows
+- **scores jump**: a threshold of 0.25 deletes the truck
+- **misses**: the parked cars on the left are not in the list
+
+> Turning these rows into objects that persist is the tracker's job: section 07.
+
+</div>
+</div>
+
+<!--
+This is everything a detector delivers, every frame: a list of rows, each a class, a score and a
+box in pixels. Here are the three rows YOLOX-nano gives for our still.
+
+Look at what is missing. There is no distance; the camera chain adds it from the box's bottom
+edge, with the flat-ground formula from the start of this section. There is no identity: the
+detector forgets everything between frames, so the truck in this frame and the truck in the next
+are two rows that nobody has linked. The scores are low and they jump: a truck at 0.24 disappears
+if you set the threshold at 0.25, and in a video the same truck goes above and below such a line
+from frame to frame. And objects are simply missed: the parked cars on the left.
+
+So the detector's list is a measurement, not a picture of the world. Linking the rows over time,
+smoothing their positions and riding through the missed frames is the tracker's job, in the
+tracking section. The detection notebook has a frame slider and a per-frame score plot, ready for a
+recorded sequence.
 -->
 
 ---
@@ -460,7 +568,7 @@ sees is a car or a pedestrian, so the car does not brake for a manhole cover.
 
 Adaptive high beam: at night the camera finds the headlamps of oncoming cars and the tail lamps of
 cars ahead, and a matrix LED headlamp switches off only the segments aimed at them, keeping high
-beam everywhere else. Europe allowed it from 2006; the US only from 2022. The source deck showed
+beam everywhere else. The US allowed it only from 2022. The source deck showed
 Mercedes' 2009 version that only shortened the beam's range.
 
 Surround view stitches the fisheye cameras into one top view.
