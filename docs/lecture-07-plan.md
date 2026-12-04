@@ -226,8 +226,9 @@ update, the alpha-beta link) live in the speaker notes and the hands-on guide, n
   applied one filter tick (10 ms) later, as the two clocks' tick times round apart. Harmless for
   the estimate; visible as a slightly larger gain on those samples.
 - **Deck**: sensor by sensor, one template per sensor (see Theory deck).
-- **Tag**: the guide pins `lecture-07-dyad-3.5-r3`, which spreads and labels the camera's output
-  ports; `r2` is the first tag with `scripts/handson07.jl`, and `r1` predates it.
+- **Tag**: the guide pins `lecture-07-dyad-3.5-r4`. `r3` spread and labeled the camera's output
+  ports and `r4` moves the camera wires' bends to match; `r2` is the first tag with
+  `scripts/handson07.jl`, and `r1` predates it.
 - Sensor rates and noise levels start from the theory notes and are confirmed on the reference
   model: radar σ_r 0.4 m and σ_v 0.1 m/s at 20 Hz (Continental ARS 408 scale); camera
   f ≈ 1100 px, h = 1.22 m, σ_px 1 px at 30 Hz; lidar σ_r 0.05 m at 10 Hz; filter 100 Hz.

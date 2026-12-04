@@ -34,9 +34,9 @@ metadata {
     "w_tracker_range_rate": {"Dyad":{"edges":[{"S":1,"M":[{"x":635,"y":176},{"x":635,"y":285.0}],"E":2}]}},
     "w_tracker_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":615,"y":222},{"x":615,"y":337.8}],"E":2}]}},
     "w_tracker_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":595,"y":268}],"E":-1},{"S":-1,"M":[],"E":2},{"S":-1,"M":[{"x":595,"y":425.8}],"E":3}],"junctions":[{"x":595,"y":390.6}]}},
-    "w_tracker_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":655,"y":436},{"x":655,"y":469.8}],"E":2}]}},
-    "w_tracker_camera_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":625,"y":490},{"x":625,"y":522.6}],"E":2}]}},
-    "w_tracker_camera_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":600,"y":544},{"x":600,"y":575.4}],"E":2}]}}
+    "w_tracker_pixel_row": {"Dyad":{"edges":[{"S":1,"M":[{"x":655,"y":427},{"x":655,"y":469.8}],"E":2}]}},
+    "w_tracker_camera_sample_time": {"Dyad":{"edges":[{"S":1,"M":[{"x":625,"y":509.8},{"x":625,"y":522.6}],"E":2}]}},
+    "w_tracker_camera_valid": {"Dyad":{"edges":[{"S":1,"M":[{"x":600,"y":551.2},{"x":600,"y":575.4}],"E":2}]}}
   }
 }
 end
