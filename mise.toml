@@ -38,6 +38,10 @@ run = "julia +dyad-3.5.0 --project=. scripts/export_lecture06_figures.jl"
 description = "Run the HandsOn07 radar and tracker references and write the Lecture 7 deck's figures into its public/figures/"
 run = "julia +dyad-3.5.0 --project=. scripts/export_lecture07_figures.jl"
 
+[tasks."figures:lecture-07-detector"]
+description = "Run the Lecture 7 detection notebook in its own environment and write its YOLOX boxes figure into the deck's public/figures/"
+run = "julia +dyad-3.5.0 --project=notebooks/lecture07/detection-env notebooks/lecture07/export_detector_figure.jl"
+
 # The suite resolves snapshots against test/, so both tasks run from there.
 [tasks.test]
 description = "Run the Julia test suite, each group in its own process, and summarize the groups"
