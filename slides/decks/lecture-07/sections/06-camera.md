@@ -422,23 +422,22 @@ routeAlias: lane-offset-heading
 
 ## Two numbers for lane keeping
 
-<div class="diagram-wide">
+<div class="diagram-band">
 
 <img src="/diagrams/06-lane-bev.svg" alt="Three panels. The camera image of a lane in perspective, the lines converging; the same lane in bird's-eye view, the lines parallel; the fitted lane lines with the car between them, its lateral offset from the dashed lane center and its heading measured at a look-ahead line."/>
 
 </div>
 
-<div class="grid grid-cols-[1.4fr_1fr] gap-8 items-start">
+<div class="grid grid-cols-[1fr_1.3fr] gap-8 items-start">
 <div>
 
-- **lateral offset**: how far the car is from the lane center
-- **heading**: the angle between the car and the lane, at the look-ahead
+- **lateral offset**: how far the car is from the lane center, + to the left
+- **heading**: the angle between the car and the lane, + turned left
 
 > Lecture 8's lane keeping steers on exactly these two numbers.
 
 </div>
-<div class="figure-slot">Figure slot <code>06-lane-fit</code>: a road image warped to a bird's-eye
-view with the fitted lane lines (camera-geometry notebook, #283).</div>
+<img src="/figures/06-lane-fit.svg" alt="The synthetic road warped to a bird's-eye view, the car on the left heading right, 0.4 m left of the lane center and turned 2 degrees left. Two fitted lane lines and the dashed lane center run down to the right, away from the car's dotted axis. At the 15 m look-ahead line the car's axis is 0.92 m left of the lane center; the heading reads 2.0 degrees."/>
 </div>
 
 <!--
@@ -449,7 +448,14 @@ the look-ahead distance.
 Lecture 8's lane keeping takes exactly these two numbers and steers to bring both to zero. In that
 lecture we treat them as an ideal sensor, with a one-slide recap of this chain.
 
-The figure slot will hold a real road image warped to a bird's-eye view, from the camera notebook.
+The figure is the lane-detection notebook. The car sits 0.4 meters left of the lane center and is
+turned 2 degrees to the left. The road image is warped to the bird's-eye view, the paint is picked
+out as cells brighter than the road on both sides, and a curve is fitted through each line; the
+dashed line is the lane center, midway between them. At 15 meters ahead the car's axis, dotted,
+is 0.92 meters left of the lane center: the car's own 0.4 meters plus what 2 degrees of heading
+add over 15 meters. The heading reads 2.0 degrees. Both are positive because the car is to the
+left and points to the left, the ISO sign convention, so lane keeping steers right to bring both
+back to zero. On this road the fit is within about a centimeter and a tenth of a degree.
 -->
 
 ---
