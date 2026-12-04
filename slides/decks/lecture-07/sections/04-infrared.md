@@ -27,7 +27,7 @@ routeAlias: infrared-theory
 
 </div>
 
-Infrared is light our eyes do not see. **Near infrared**, just beyond red (≈ 0.8–1 µm), behaves like
+Infrared is light our eyes do not see. **Near infrared**, just beyond red (≈ 0.8–1.6 µm, which includes the 905 and 1550 nm lidars), behaves like
 light: it reflects, and needs a source. **Far infrared** (≈ 8–14 µm) is heat: every body emits it
 by itself, the warmer, the more.
 

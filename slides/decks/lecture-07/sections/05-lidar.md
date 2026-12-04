@@ -332,7 +332,7 @@ routeAlias: lidar-use
 
 | Car or system | Lidar |
 |---|---|
-| Waymo robotaxi (Level 4) | one long-range 360° lidar on the roof, "> 300 m", and four perimeter lidars |
+| Waymo robotaxi (Level 4), 5th-generation Driver | one long-range 360° lidar on the roof, "> 300 m", and four perimeter lidars |
 | Mercedes S-Class and EQS with DRIVE PILOT (Level 3) | one Valeo SCALA 2 in the grille, next to radar and a stereo camera |
 | Many Chinese cars from about 2022 | a roof or windshield-top lidar for highway and city assistance |
 | Tesla | none: cameras only |
