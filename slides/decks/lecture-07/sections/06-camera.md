@@ -72,6 +72,145 @@ exposures. And they must catch LED traffic lights that flicker faster than the e
 -->
 
 ---
+routeAlias: camera-pinhole
+---
+
+## From a point to a pixel
+
+<div class="grid grid-cols-[1.5fr_1fr] gap-8 items-start">
+<div>
+
+<img src="/figures/06-camera-view.svg" alt="A synthetic road seen by a level camera 1.22 m above it with a 1100-pixel focal length on a 1280 by 720 image: sky above a dashed horizon line through the middle row, two lane lines meeting at the horizon, a checkerboard on the road ahead. A point on the right lane line 20 m ahead lands 67 pixels below the horizon."/>
+
+</div>
+<div>
+
+Three steps take a point on the road to a pixel:
+
+1. **mounting pose**: the point moves into the camera's frame
+2. **pinhole**: divide by the depth *Z* along the optical axis
+3. **intrinsics** *K*: scale by the focal length *f* in pixels, shift to the principal point
+
+$$u = c_x + f\,\frac{X}{Z}$$
+
+</div>
+</div>
+
+<!--
+How a camera turns a point into a pixel. The figure is the notebook's synthetic road, seen by
+exactly the camera in our Dyad model: 1.22 meters up, focal length 1100 pixels, level.
+
+First the mounting pose. The point is given in the car's frame, x forward, y left, z up. Rotate
+and shift it into the camera's own frame: x to the right in the image, y down, z forward along the
+optical axis. In symbols p_cam = R times (p minus c), where c is where the camera sits and the rows
+of R are the camera's right, down and forward axes.
+
+Second, the pinhole. Every ray passes through one point, so the image is the scene scaled by one
+over the depth: X over Z and Y over Z.
+
+Third, the intrinsics, the camera matrix K. Multiply by the focal length in pixels and add the
+principal point, the pixel where the optical axis hits the chip, near the image center. The
+formula on the slide is the horizontal half; the vertical one is v = c_y + f Y over Z. Together,
+the pixel is K times p_cam divided by its third component.
+
+The figure shows what that gives. The red point is on the right lane line 20 meters ahead. It sits
+67 pixels below the horizon: 1100 times 1.22 divided by 20. That is the flat-ground formula of the
+last slide, now as a consequence of the projection rather than a separate rule. The horizon, where
+the road meets infinity, is the principal point's row for a level camera.
+-->
+
+---
+routeAlias: camera-pose
+---
+
+## Mounting pose and calibration
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### Mounting pose (extrinsics)
+
+- **height** above the road, **pitch** down, **yaw**: measured for every car at the end of the
+  line, then tracked while driving
+- pitch moves the horizon: **1° = 19 pixels** at *f* = 1100 px
+- uncorrected, 1° of pitch turns a car at 40 m into **25 m or 94 m**
+
+</div>
+<div>
+
+### Intrinsics from a checkerboard
+
+- photograph a board of known squares in 10–20 poses
+- find every corner in every image to a fraction of a pixel
+- solve for *f*, the principal point, the lens distortion and each board pose so that the corners
+  reproject onto what was seen: residuals under half a pixel
+
+</div>
+</div>
+
+<!--
+The two halves of calibration.
+
+On the left, the mounting pose, the extrinsics: where the camera sits and where it looks, relative
+to the car. For a front camera three numbers matter: height, pitch and yaw. At the end of the
+assembly line every car is parked in front of targets at known positions and the camera measures
+its own pose against them. While driving, it keeps tracking the pose, for instance from where the
+lane lines meet.
+
+Pitch matters most. The horizon row is c_y minus f times the tangent of the pitch, so with our
+1100-pixel focal length one degree of pitch is 19 pixels. Feed that through the flat-ground
+formula: a car at 40 meters reads 25 meters if the nose comes up by a degree, and 94 meters if it
+dips by a degree under braking. That is why the camera's pitch is estimated continuously.
+
+On the right, the intrinsics. They belong to the camera and lens, not to the car, so they are
+calibrated once, with a checkerboard. Why a checkerboard: its corners are easy to find exactly, and
+their positions on the board are known, so many point pairs come from one photo. Take ten to twenty
+photos with the board tilted and turned. Find the corners to a fraction of a pixel. Then solve one
+least-squares problem: the focal length, the principal point, the lens distortion coefficients, and
+the pose of the board in each photo, chosen so that projecting the known corners gives the pixels
+that were measured. That is Zhang's method, OpenCV's calibrateCamera. A good calibration leaves less
+than half a pixel of reprojection error. Lens distortion is then removed from every image before
+anything else runs, which is the lens correction box in the chains that follow.
+
+The notebook has a checkerboard lying on the road, and moving the pitch slider shows the horizon
+and every range moving with it.
+-->
+
+---
+routeAlias: camera-depth-error
+---
+
+## One pixel, many meters
+
+<div class="grid grid-cols-[1.6fr_1fr] gap-8 items-center">
+<div>
+
+<img src="/figures/06-depth-error.svg" alt="The range error caused by one pixel of row error against distance, for f = 1100 px and h = 1.22 m: a parabola from zero, 7 cm at 10 m, 1.2 m at 40 m, 4.8 m at 80 m."/>
+
+</div>
+<div>
+
+$$\sigma_d = \frac{d^2}{f\,h}\,\sigma_v$$
+
+Twice the distance, four times the error: the camera's range is good near and poor far.
+
+</div>
+</div>
+
+<!--
+The error of the flat-ground range, drawn for the Dyad camera: 1100 pixels, 1.22 meters.
+
+The derivation: the range is d = f h over delta v. Differentiate with respect to delta v: the
+derivative is minus f h over delta v squared, and replacing delta v by f h over d gives minus d
+squared over f h. So a row error of sigma_v pixels becomes a range error of d squared over f h
+times sigma_v. Seven centimeters at 10 meters, 1.2 meters at 40, almost 5 meters at 80.
+
+Two ways out: more pixels, a longer focal length, or a camera mounted higher; or a second sensor
+for range, which is the fusion in the tracking section. The Dyad camera block adds exactly this
+error, one pixel of noise on the row, and step 2 of the build plots it against the radar's.
+-->
+
+---
 routeAlias: camera-to-objects
 ---
 
@@ -240,6 +379,41 @@ belongs to one point on the road, so the image can be redrawn as seen from above
 lines, which converge in the camera image, are parallel again. A curve is fitted through the paint
 of each line. At a chosen look-ahead distance ahead of the car, two numbers are read off: how far
 the car is from the lane center, and at what angle it is heading against the lane.
+-->
+
+---
+routeAlias: camera-bird-eye
+---
+
+## The road from above
+
+<div class="diagram-wide">
+
+<img src="/figures/06-bird-eye.svg" alt="Left: the synthetic road through the level front camera, lane lines meeting at the horizon, a checkerboard in perspective. Right: the same image mapped onto a metric grid of the road from 4 to 34 m ahead and 6 m to each side: the lane lines are straight, parallel and 3.5 m apart, and the checkerboard's squares are square."/>
+
+</div>
+
+Each cell of a grid on the road is projected into the image and takes the pixel it lands on: lanes
+come out parallel and **metric**. Only what lies flat, and only with the right pose: half a degree
+of pitch and the lane narrows from 3.3 m at 10 m to 2.9 m at 30 m.
+
+<!--
+How the bird's-eye view is made: inverse perspective mapping. Lay a grid on the road, here 4 to 34
+meters ahead, 6 meters to each side, 20 cells per meter. For each cell, take its center, a point on
+the road, and project it into the image with the camera chain of the earlier slides. Read the pixel
+there. Because the road is assumed flat, that is one fixed 3-by-3 matrix, a homography, computed
+once per camera pose.
+
+On the right the lane lines are parallel and 3.5 meters apart, and the checkerboard's squares are
+square: distances can be measured in meters, which is what lets the lane fit report an offset in
+meters.
+
+Two limits. Only what lies flat on the road maps correctly: a car or a pedestrian is smeared away
+from the camera. And the map is only as good as the pose: if the pitch it assumes is off by half a
+degree, the lane narrows from 3.3 meters at 10 meters to 2.9 at 30. The notebook has a slider for
+exactly that error.
+
+Surround view, in the subtypes, is four of these maps, one per camera, blended into one picture.
 -->
 
 ---
