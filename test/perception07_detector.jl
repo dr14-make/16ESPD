@@ -3,8 +3,8 @@ import Pkg
 
 const DETECTION_ENV = normpath(@__DIR__, "..", "notebooks", "lecture07", "detection-env")
 
-# The detector's packages are test extras, not library deps: `Pkg.test` brings them in, while a
-# `--project` run of this suite borrows them from the detection notebook's own environment.
+# The detector's packages stay out of the library's project, which students install; the suite
+# borrows them from the detection notebook's own environment.
 if Base.find_package("ONNXRunTime") === nothing
     Pkg.activate(Pkg.instantiate, DETECTION_ENV)
     push!(LOAD_PATH, DETECTION_ENV)
