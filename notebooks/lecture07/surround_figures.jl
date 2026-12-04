@@ -23,8 +23,8 @@ const BLUE = "#0072B2"
 const VERMILLION = "#D55E00"
 
 const STYLE = (; legend = false, left_margin = 2Plots.mm, bottom_margin = 6Plots.mm,
-    top_margin = 2Plots.mm, right_margin = 2Plots.mm, guidefontsize = 16, tickfontsize = 14,
-    titlefontsize = 18)
+    top_margin = 2Plots.mm, right_margin = 8Plots.mm, guidefontsize = 22, tickfontsize = 20,
+    titlefontsize = 22)
 
 gray(x, y, Z; kw...) = heatmap(x, y, Z; c = :grays, clims = (0, 1), colorbar = false, kw...)
 
@@ -59,7 +59,7 @@ function surround_view()
     b = top_panel(torn; title = "<span style=\"color:$VERMILLION\">Left camera 2° off</span>, " *
                                 "$(e(torn))")
     return plot(views..., a, b;
-        layout = @layout([grid(2, 2){0.4w} a{0.3w} b{0.3w}]), size = (1600, 640), STYLE...)
+        layout = @layout([grid(2, 2){0.4w} a{0.3w} b{0.3w}]), size = (1300, 560), STYLE...)
 end
 
 const FIGURES = Dict("06-surround-view" => surround_view)
