@@ -139,10 +139,6 @@ rd_plot = let r = RADAR, rd = radar.rd, det = radar.cfar.detected
         title = "Range–Doppler map: CFAR detections white, $(colored("targets", VERMILLION))")
     heatmap!(a, ranges[shown], speeds, Z; c = :viridis, clims = (floor_db - 25, floor_db + 30),
         colorbar_title = "power [dB]")
-    # Plots transposes a heatmap's matrix for a JSON writer that wrote matrices column by
-    # column; the JSON 1.x on the dyad-3.5 kernel writes them row by row, so the transpose
-    # is undone here or plotly draws the map on its side.
-    a.series_list[end][:z] = Plots.Surface(permutedims(Z))
     cells = findall(det[shown, :])
     scatter!(a, ranges[first.(Tuple.(cells))], speeds[last.(Tuple.(cells))]; color = :white,
         markersize = 2.5, markerstrokewidth = 0)
