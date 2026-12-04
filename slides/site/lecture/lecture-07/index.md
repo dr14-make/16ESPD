@@ -149,7 +149,7 @@ since the first tick has no tick before it. The starters already have them.
 **Reading results in the REPL.** `solution` always holds the most recent run; keep a run you want
 to compare later under its own name, such as `r3 = solution`. Every plot and checkpoint number in
 this guide is one function call from the course library's
-[`scripts/handson07.jl`](https://github.com/dr14-make/16ESPD/blob/lecture-07-dyad-3.5-r2/scripts/handson07.jl). Load it once per REPL:
+[`scripts/handson07.jl`](https://github.com/dr14-make/16ESPD/blob/lecture-07-dyad-3.5-r3/scripts/handson07.jl). Load it once per REPL:
 
 ```julia
 using VehicleSystemsComponents
@@ -170,7 +170,7 @@ noise's σ. The tests check every RMS below to within 1 mm.
 
 Start this before the talk ends: adding the library, the first compile and the first REPL start
 take several minutes. You work in your own `MyCar`, with the course library as a dependency at the
-tag `lecture-07-dyad-3.5-r2`: the Lecture 7 version for Dyad 3.5.
+tag `lecture-07-dyad-3.5-r3`: the Lecture 7 version for Dyad 3.5.
 
 1. Open your `MyCar` folder in Studio. No `MyCar` of your own, or yours does not compile? Fork
    the course's as in [Lecture 3's setup](../lecture-03/#step-00), then come back here.
@@ -178,7 +178,7 @@ tag `lecture-07-dyad-3.5-r2`: the Lecture 7 version for Dyad 3.5.
 
    ```julia
    using Pkg
-   Pkg.add(url = "https://github.com/dr14-make/16ESPD", rev = "lecture-07-dyad-3.5-r2")
+   Pkg.add(url = "https://github.com/dr14-make/16ESPD", rev = "lecture-07-dyad-3.5-r3")
    ```
 
    Wait until it stops printing; the download takes a few minutes. Then close the REPL tab and
@@ -441,9 +441,8 @@ fourth power of the gap, so the camera's gain falls fast with distance. As shipp
 is zero throughout and the starter scores the radar-only tracker's overall gap RMS error,
 **0.226 m**; you need not run it to see that.
 
-The icons use short labels. `camera` has none: its four outputs, top to bottom, are `pixel_row`,
-`range`, `sample_time` and `valid`, about 6 px apart at Reset view, so zoom in (magnifier **+**)
-before you wire. On `tracker`:
+The icons use short labels. On `camera`, top to bottom: `row` is `pixel_row`, then `range`, `t`
+(`sample_time`) and `valid`. On `tracker`:
 
 | Label on the icon | Port in code |
 | --- | --- |
