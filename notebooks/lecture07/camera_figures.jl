@@ -84,13 +84,14 @@ function depth_error()
 end
 
 function bird_eye()
-    cells = BevGrid(; x_min = 4.0, x_max = 34.0, y_min = -6.0, y_max = 6.0, scale = 20.0)
+    cells = BevGrid(; x_min = 4.0, x_max = 28.0, y_min = -6.0, y_max = 6.0, scale = 20.0)
     bev = inverse_perspective_map(IMAGE, CAM, cells)
     xs, ys = bev_axes(cells)
     a = image_panel(; title = "Camera image")
     b = gray(reverse(ys), reverse(xs), reverse(bev); xflip = true, aspect_ratio = :equal,
-        xlims = (-6, 6), ylims = (4, 34), xlabel = "y, left [m]", ylabel = "x, ahead [m]", title = "Bird's-eye view")
-    return plot(a, b; layout = grid(1, 2; widths = [0.66, 0.34]), size = (1280, 620), STYLE...)
+        xlims = (-6, 6), ylims = (4, 28), xticks = -4:4:4, xlabel = "y, left [m]",
+        ylabel = "x, ahead [m]", title = "Bird's-eye view")
+    return plot(a, b; layout = grid(1, 2; widths = [0.64, 0.36]), size = (1000, 460), PART...)
 end
 
 const FIGURES = Dict("06-camera-view" => camera_view, "06-depth-error" => depth_error,

@@ -232,7 +232,7 @@ frame, with a **class** and a **score**: what the camera hands the tracker. YOLO
 </div>
 <div>
 
-<img src="/figures/06-detector-boxes.jpg" alt="A dashcam still on a Florida interstate: blue sky, trees, a rest-area sign, the road curving right. YOLOX-nano draws three boxes, all on the right: a flatbed trailer in the right lane labeled truck 0.24, and two distant cars ahead of it at 0.21 and 0.14. The parked cars at the far left have no box."/>
+<img src="/figures/06-detector-boxes.jpg" alt="The right part of a dashcam still on a Florida interstate: a rest-area sign, trees, the road curving right. YOLOX-nano draws three boxes: a flatbed trailer in the right lane labeled truck 0.24, and two distant cars ahead of it at 0.21 and 0.14."/>
 
 </div>
 </div>
