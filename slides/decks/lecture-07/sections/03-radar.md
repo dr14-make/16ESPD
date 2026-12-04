@@ -119,35 +119,30 @@ routeAlias: range-doppler-cfar
 
 <div class="diagram-wide">
 
-<img src="/diagrams/03-range-doppler-cfar.svg" alt="Left: a range–Doppler map sketch with range across and radial speed up; a lead car and an overtaking car at the same range sit in different speed cells, a sign at another. Right: the cells along one row of the map, a noisy floor with two peaks, and a dashed threshold that follows the local noise level; only the two peaks cross it."/>
+<img src="/figures/03-range-doppler-cfar.svg" alt="Left: a range–Doppler map computed from simulated chirps, range 0 to 100 m across and radial speed from −25.6 to +25.6 m/s up, power as color over a speckled noise floor. The lead car closing at 3 m/s and an overtaking car pulling away at 6 m/s sit at the same 40 m, in different speed cells; a stopped car at 75 m closes at −20 m/s; each is a cluster of white CFAR detections inside an orange ring. The pedestrian at 60 m, −1.5 m/s, has no detection: missed. Right: the range cut at −1.4 m/s, the power a noisy line between 22 and 48 dB; the dashed CFAR threshold runs near 51 dB, and the pedestrian's 48 dB peak at 60 m stays under it."/>
 
 </div>
-
-<div class="grid grid-cols-[1.4fr_1fr] gap-8 items-start">
-<div>
 
 - two cars at the same range separate by **speed**
 - **CFAR** (constant false-alarm rate): each cell is compared with its neighbors, so the threshold
-  rises where clutter is high
+  rises where clutter is high; a weak target under it is **missed**
 - the map is also where a stopped car and a bridge look alike: both close at our own speed
 
-</div>
-<div class="figure-slot">Figure slot <code>03-range-doppler-cfar</code>: a notebook-simulated
-range–Doppler map of three targets with its CFAR detections (radar notebook, separate ticket).</div>
-</div>
-
 <!--
-The range-Doppler map, sketched. Range runs across, radial speed up. Each target is a bright cell.
-The lead car and a car overtaking it are at the same range, but at different speeds, so they land
-in different cells: the radar separates them by speed even when it cannot by range.
+The range-Doppler map, computed in the lecture's radar notebook from simulated chirps of a 77
+gigahertz radar. Range runs across, radial speed up. Each target is a bright spot, and the white
+dots are the cells the detector accepted. The lead car and a car overtaking it are both at 40
+meters, but at different speeds, so they land in different cells: the radar separates them by
+speed even when it cannot by range. The stopped car at 75 meters closes at our own 20 meters per
+second, exactly like a bridge would.
 
-On the right, how detections are picked. A fixed threshold would either miss weak targets or flood
-the radar with false ones where there is clutter, a guardrail or rain. CFAR, constant false-alarm
-rate, compares each cell with the average of its neighbors and only accepts it when it stands
-clearly above them. The threshold, dashed, follows the noise.
-
-The figure slot will hold a real map computed in a notebook from simulated chirps; until then the
-sketch carries the idea.
+On the right, how detections are picked: one row of the map, at the pedestrian's speed. A fixed
+threshold would either miss weak targets or flood the radar with false ones where there is
+clutter, a guardrail or rain. CFAR, constant false-alarm rate, compares each cell with the
+average of its neighbors and only accepts it when it stands clearly above them. The threshold,
+dashed, follows the noise. The pedestrian at 60 meters is a small reflector, and at this noise
+level its peak stays under the threshold: the radar misses it. In the notebook you can lower the
+noise and watch it come back.
 
 Notes on the numbers behind the map, for questions: speed comes from the phase step 4 pi v_r T_c
 over lambda between chirps; the largest unambiguous speed is lambda over 4 T_c, about 92 km/h in
