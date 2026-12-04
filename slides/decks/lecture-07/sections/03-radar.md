@@ -179,8 +179,8 @@ Each type runs its own chirp setting: long, shallow chirps for long range, steep
 
 ### The band: 76–81 GHz
 
-76–77 GHz long range, 77–81 GHz short range. **24 GHz** is closed to new cars in the EU (from
-2013 and 2018).
+76–77 GHz long range, 77–81 GHz short range. **24 GHz wideband (UWB)** is closed to new cars in the EU (from
+2013 and 2018); narrowband 24 GHz stays, for example in blind-spot radars.
 
 </div>
 </div>

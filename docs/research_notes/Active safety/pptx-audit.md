@@ -179,7 +179,7 @@ Slides that feed L7/L8 first; dropped slides after, kept short because they will
   "Automotive LiDAR Technology: A Survey", *IEEE T-ITS* 23(7), 2022,
   https://doi.org/10.1109/TITS.2021.3086804.
 - **5:16 ultrasonic "distance to the road surface and vehicle"** — overhead roadside detector.
-  On cars, ultrasonic sensors are bumper-mounted parking/near-field sensors (≈40–50 kHz,
+  On cars, ultrasonic sensors are bumper-mounted parking/near-field sensors (≈40–60 kHz; Bosch generation 6 runs 43–60 kHz,
   a few meters). Tesla removed them from Model 3/Y from October 2022 and replaced them with
   camera-based occupancy ("Tesla Vision"); relevant to L9. Source:
   https://www.tesla.com/en_eu/support/transitioning-tesla-vision (blocks scripted fetch; contents

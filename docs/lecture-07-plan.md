@@ -31,7 +31,7 @@ as follows:
 
 Deck 5's sensor slides (10–18) come from a roadside traffic-detection course: the sensors look
 down from a gantry, not out of a car. They carry the physics (time of flight, Doppler) and need
-the car's view and bands put back (76–81 GHz radar; the 24 GHz band is closed to new cars).
+the car's view and bands put back (76–81 GHz radar; the 24 GHz wideband band is closed to new cars).
 The audit lists the errors to correct.
 
 The decks have no lidar, no FMCW radar, no camera geometry beyond one slide, no detection and no
