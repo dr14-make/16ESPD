@@ -127,23 +127,15 @@ routeAlias: lidar-localization
 
 <div class="diagram-wide">
 
-<img src="/diagrams/05-scan-matching.svg" alt="Left: a recorded map of points, a building corner, two poles and a curb, in gray, with the current scan in blue, shifted and turned where GPS puts the car. Right: after scan matching, the blue scan lies on the gray map. The shift and turn that make them fit is the car's pose."/>
+<img src="/figures/05-scan-matching.svg" alt="Two top views of a street, its recorded point map in gray: building fronts with recesses and side streets, and poles on both curbs. Left: the car's scan in blue, placed where a guess 1 m and 5 degrees off puts it, lies skewed across the map. Right: after ICP the blue scan lies on the gray map and the car's estimated pose is off by 2 mm."/>
 
 </div>
-
-<div class="grid grid-cols-[1.4fr_1fr] gap-8 items-start">
-<div>
 
 1. a **mapping drive** records a point-cloud map: walls, poles, curbs
 2. each new scan is **shifted and turned** until it fits the map: scan matching (ICP, NDT)
 3. the shift and turn is the car's **pose**, to centimeters
 
 GPS alone is good to meters, worse between buildings.
-
-</div>
-<div class="figure-slot">Figure slot <code>05-scan-matching</code>: a scan before and after ICP
-against a recorded map (lidar notebook, separate ticket).</div>
-</div>
 
 <!--
 Lidar does a second job besides finding objects: it tells the car exactly where it is.
@@ -160,7 +152,11 @@ GPS alone gives meters, and worse in a street between tall buildings. A robotaxi
 its lane needs centimeters. Mercedes' DRIVE PILOT, for comparison, combines corrected GPS with
 landmarks matched against its HD map.
 
-The figure slot will show a real scan matched by ICP in a notebook.
+In the picture, from the Lecture 7 scan-matching notebook: on the left the scan where a guess a
+meter and five degrees off puts it, on the right the same scan after ICP, lying on the map. The
+pose it ends at is two millimeters from the truth. In the notebook a slider steps through the
+iterations, and a street of plain walls shows the failure: nothing pins the car along the road,
+and the match slides.
 -->
 
 ---
