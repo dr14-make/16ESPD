@@ -395,6 +395,44 @@ In-cabin: a camera that watches the driver, lit by near-infrared LEDs, from the 
 -->
 
 ---
+routeAlias: camera-surround-view
+---
+
+## Surround view: four maps, one picture
+
+<div class="diagram-wide">
+
+<img src="/figures/06-surround-view.svg" alt="Left: the four camera images of a synthetic road around a car, front, rear, left and right, a checkerboard mat at each of the car's corners. Middle: the four images mapped onto one grid of the road and blended, the car in blue in the middle, lane lines straight past it, the four mats square, seam error 0.039. Right: the same stitch with the left mirror camera pitched 2° off its calibration: both left mats are torn and doubled where the left view meets the front and rear views, seam error 0.211."/>
+
+</div>
+
+Each camera's image is mapped onto **one** grid around the car and blended where views overlap.
+The stitch trusts the calibrated poses: 2° of pitch on one camera and the seam tears.
+Real surround cameras are fisheyes: their distortion is corrected first.
+
+<!--
+The top view on the parking screen is not taken from above. Four wide-angle cameras take it: in
+the grille, on the tailgate, under each mirror. Each image goes through the bird's-eye map from
+earlier, but all four onto one grid of the road around the car. Where two cameras see the same
+patch of road, at the corners of the car, their maps are blended, each weighted by how far that
+patch is from the edge of its image.
+
+On the left the four images of a synthetic road, with a calibration mat at each corner, exactly
+where the views overlap. In the middle the stitch: the mats are square, the lane lines run
+straight past the car, and the seam error, how much two cameras disagree over the road they both
+see, is 0.04 on a brightness scale of 0 to 1, only blur.
+
+On the right the left mirror camera is pitched 2 degrees down, a knocked mirror. The stitch still
+assumes the calibrated pose, so the left camera's road lands in the wrong place: both left mats are
+torn, and the seam error is five times larger. That is why the factory calibrates the rig on mats
+like these, and why a replaced mirror needs recalibration.
+
+Real surround cameras are fisheyes of about 190 degrees. Their images are first undistorted to this
+pinhole model, and then everything here applies unchanged. The notebook has a pitch slider per
+camera.
+-->
+
+---
 routeAlias: camera-pros-cons
 ---
 
