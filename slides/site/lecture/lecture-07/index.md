@@ -451,7 +451,7 @@ The icons use short labels. On `camera`, top to bottom: `row` is `pixel_row`, th
 | `gap`, `rate`, `p11` | `gap`, `gap_rate`, `p11` |
 | `k1 radar`, `k1 cam` | `radar_k1`, `camera_k1` |
 
-[![The Step3RadarCameraTracking diagram as it opens: scene and radar along the top, camera below radar, the tall tracker on the right with the radar's range, sample time and valid wired in, and placeholder wired to its three camera inputs. The radar's range-rate output is unwired.](/lecture/lecture-07/img/step03-starter-canvas.png)](/lecture/lecture-07/img/step03-starter-canvas.png)
+[![The Step3RadarCameraTracking diagram as it opens: scene and radar along the top, camera below radar with its outputs labeled row, range, t and valid, the tall tracker on the right with the radar's range, sample time and valid wired in, and placeholder wired to its three camera inputs. The radar's range-rate output is unwired.](/lecture/lecture-07/img/step03-starter-canvas.png)](/lecture/lecture-07/img/step03-starter-canvas.png)
 
 #### Do this
 
