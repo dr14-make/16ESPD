@@ -29,6 +29,7 @@ const GROUPS = [
     "lecture06" => ["lecture06_plausibility.jl"],
     "handson07" => ["handson07.jl"],
     "lecture07" => ["lecture07_plausibility.jl"],
+    "perception07" => ["perception07_detector.jl"],
     "switching" => ["switching_plausibility.jl"],
     "planar_wltc" => ["planar_wltc_plausibility.jl"],
     "realtime" => ["realtime.jl"],
