@@ -18,6 +18,13 @@ function save_svg(p, path)
     figure = Plots.plotlybase_syncplot(p)
     for trace in figure.data
         haskey(trace.fields, :line) && (trace["line.simplify"] = false)
+        # Plots hands a heatmap's `z` over already transposed, and PlotlyBase flags any matrix
+        # `z` with `transpose = true` on top: the image comes out transposed. Rows, unflagged.
+        z = get(trace.fields, :z, nothing)
+        if z isa AbstractMatrix
+            trace["z"] = [collect(c) for c in eachcol(z)]
+            trace["transpose"] = false
+        end
     end
     place_legends!(figure, p)
     PlotlyKaleido.is_running() || PlotlyKaleido.restart()
