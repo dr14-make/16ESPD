@@ -85,6 +85,68 @@ it is under the noise. Hold that thought; the second FFT, across chirps, brings 
 -->
 
 ---
+routeAlias: radar-pulse-compression
+---
+
+## Why a chirp: pulse compression
+
+<div class="grid grid-cols-[2.1fr_1fr] gap-5 items-start">
+<div>
+
+<PulseCompression />
+
+</div>
+<div>
+
+- A **plain pulse** resolves c·τ/2: a short pulse separates targets but carries little energy, so
+  noise wins
+- A **chirp** is long, for energy, and wide, for resolution: c/(2B), compressed B·τ times
+- A car radar gets the same result by mixing the echo down to a **beat tone** and taking an FFT,
+  not by matched filtering: one mechanism, two ways to compute it
+
+</div>
+</div>
+
+<!--
+This slide answers "why not pulses?" from the last slide, live.
+
+The radar slides a copy of what it sent, the template, along what it received, and at every
+position adds up how well the two match. That is the matched filter, the bottom trace. Where the
+template sits on an echo, the match peaks.
+
+Start with the plain pulse, two targets 4 meters apart. Press sweep: the template slides along
+and the bottom trace builds up. A plain pulse gives a triangle per target, as wide as the pulse,
+and two targets closer than c tau over 2, here 6 meters, merge into one hump.
+
+Raise the noise to about 3: the received trace is a mess, but the filter still finds the hump. It
+adds up the whole pulse's energy. Now shorten the pulse to 10 nanoseconds. The two targets
+separate, but look at the noise in the bottom trace: a short pulse at the same transmitter power
+carries a quarter of the energy, and the peaks drown. That is the trade a plain pulse forces:
+resolution or range, not both.
+
+Switch to the chirp, back at 40 nanoseconds and 300 megahertz. Same length, same power, same
+energy as the long plain pulse, so it survives the noise. But the output is a narrow spike: the
+resolution is now c over 2B, half a meter, and the two targets 4 meters apart are clearly two. The
+chirp compressed itself B tau times, here 12. Real car radars go much further: a 40 microsecond
+chirp over 1 gigahertz is compressed forty thousand times.
+
+Last, speed. Set 30 meters per second. At 77 gigahertz the Doppler shift is 15 kilohertz, far too
+small to see here, so turn the exaggeration up to 10 to the 3.5. The chirp's peak stays sharp, but
+it moves: an approaching target reads closer than it is. That is the range-Doppler coupling from
+the next slide: within one chirp, a shift in frequency looks like a shift in time. With the plain
+pulse the peak stays put but shrinks instead.
+
+The sentence at the bottom matters. Car radars do not run a matched filter like this. They mix
+the echo with the chirp being sent and take an FFT of the beat tone, the stretch processing from
+the last slide. Mathematically it gives the same compressed peak at the same c over 2B: it is one
+mechanism, computed in a way a cheap chip can afford.
+
+The numbers are scaled so the screen can draw them: pulses of nanoseconds instead of
+microseconds, the carrier drawn at a few hundred megahertz. The readouts under the plot are the
+true values.
+-->
+
+---
 routeAlias: radar-doppler
 ---
 
@@ -129,7 +191,8 @@ a little higher, a receding one a little lower.
 Right picture, the same in the chirp view. Now the echo ramp is shifted twice: to the right by the
 delay, and up by the Doppler shift. Within one chirp both just change the beat a little, and one
 chirp cannot tell a bit more range from a bit of speed. At 10 meters per second the Doppler shift
-is 5 kilohertz, while one range cell is about 40 kilohertz of beat.
+is 5 kilohertz, while one range cell is about 40 kilohertz of beat. That is the same coupling the pulse
+compression demo showed: turn the speed up there and the chirp's peak walks in range.
 
 So the speed comes from somewhere else: from the phase of the beat tone, which turns a little from
 one chirp to the next as the target moves a fraction of a wavelength. A second FFT, across the
