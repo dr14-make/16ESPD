@@ -64,9 +64,7 @@ single target is located far better than that.
 Closing speed. A moving target shifts the frequency of the echo, the Doppler effect you know from
 an ambulance siren. For a reflection the shift happens twice, on the way out and on the way back,
 hence the factor 2 in the one formula on this slide. At 77 gigahertz that is 142.7 hertz per
-kilometer per hour, 141.8 at 76.5 gigahertz. The source deck gave "19 and 44 hertz per kilometer"
-for its old 10 and 24 gigahertz radars: the unit is per kilometer per hour, and it used the
-one-way formula without the factor 2.
+kilometer per hour, 141.8 at 76.5 gigahertz.
 
 Only the radial part of the speed counts: a car crossing in front of us reads about zero.
 
@@ -209,7 +207,7 @@ settings so that a speed that folds over in one is resolved by another.
 
 Then the band. Today's car radars use 76 to 81 gigahertz: 76 to 77 for long range, 77 to
 81 for short range, where 4 gigahertz of bandwidth separates targets 4 centimeters apart. The
-source deck still showed 10 and 24 gigahertz. The 24 gigahertz wideband band is closed to new cars
+24 gigahertz wideband band is closed to new cars
 in the European Union, the lower part since 2013 and the upper part since 2018, with four more
 years for cars type-approved before. 77 gigahertz also needs an antenna three times smaller than 24
 for the same beam, and gives three times more Doppler shift per meter per second.

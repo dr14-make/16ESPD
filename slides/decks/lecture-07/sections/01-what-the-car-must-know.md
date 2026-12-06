@@ -29,7 +29,7 @@ class: big-figure
 <img src="/diagrams/01-spectrum.svg" alt="A logarithmic electromagnetic spectrum from 10 cm to 100 nm: microwaves, infrared, the narrow visible band and ultraviolet. Radar sits at 76–81 GHz, about 4 mm; thermal cameras at 8–14 µm in the far infrared; lidar at 1550 and 905 nm and the rain sensor's IR LED in the near infrared; the camera and the human eye in the visible band, 380–750 nm. Below, a separate strip for sound in air: human hearing from 20 Hz to 20 kHz, and the ultrasonic parking sensor at 43–60 kHz."/>
 
 <!--
-This is the source deck's spectrum slide, redrawn for the car. The top axis is the electromagnetic
+The top axis is the electromagnetic
 spectrum, from 10 centimeters wavelength on the left to 100 nanometers on the right. Both axes are
 logarithmic: every tick is a factor of ten.
 

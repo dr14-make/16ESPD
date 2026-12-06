@@ -61,9 +61,6 @@ outside temperature from the CAN bus, Lecture 6, and corrects for it.
 
 Second, sound is slow. A 5 meter round trip takes 29 milliseconds. One sensor can measure at most
 about thirty times a second. Fine at parking speed, useless at road speed.
-
-The source deck showed ultrasonic detectors on a gantry above the road, looking down at traffic.
-In a car they sit in the bumper and look out a few meters.
 -->
 
 ---

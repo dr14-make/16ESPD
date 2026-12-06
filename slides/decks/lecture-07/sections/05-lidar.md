@@ -63,8 +63,7 @@ a tire or asphalt: about 200 to 250 meters for today's units. A range without th
 marketing number. Received power falls with the square of distance for a target that fills the
 beam, so the range grows with the square root of reflectivity.
 
-The source deck described lidar as LED-based. It uses pulsed laser diodes, not LEDs, and every
-production unit is eye-safe, Class 1.
+Lidar uses pulsed laser diodes, not LEDs, and every production unit is eye-safe, Class 1.
 -->
 
 ---

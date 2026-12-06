@@ -103,8 +103,8 @@ A thermal camera sees the heat people and animals give off. Nothing is sent.
 </div>
 </div>
 
-<div class="caption text-left">IEEE Spectrum, Jones, 2006. The source deck's "10¹³ Hz ≈ 0.85 µm" mixes the two: 0.85 µm
-is 3.5·10¹⁴ Hz (near IR), 10¹³ Hz is 30 µm (far IR).</div>
+<div class="caption text-left">IEEE Spectrum, Jones, 2006. Near IR: 0.85 µm, 3.5·10¹⁴ Hz. Far IR: 8–14 µm, about
+3·10¹³ Hz.</div>
 
 <!--
 Night vision comes in the two flavors.
@@ -118,9 +118,8 @@ Right, passive far infrared, the thermal camera. Nothing is sent. The camera see
 pedestrian or a deer glows white against the cold background, far beyond the reach of the low
 beam: about 300 meters in BMW's system. It was over 1,200 dollars per unit.
 
-The caption corrects the source deck, which wrote "10 to the 13 hertz, near infrared, about 0.85
-micrometers". Those do not match: 0.85 micrometers is 3.5 times 10 to the 14 hertz, near infrared,
-and 10 to the 13 hertz is 30 micrometers, far infrared.
+The caption puts numbers on the two bands: near infrared at 0.85 micrometers is 3.5 times 10 to
+the 14 hertz; far infrared at 8 to 14 micrometers is about 3 times 10 to the 13 hertz.
 
 The same near-infrared trick is used inside the car: driver-monitoring cameras light the driver's
 face with near-infrared LEDs, so they work at night without dazzling.
@@ -155,7 +154,7 @@ photodiode.
 Right: a raindrop on the outside. Now the outer surface is glass to water, and water's refractive
 index of 1.33 is close to glass. The critical angle rises to 62.5 degrees. At 45 degrees the beam
 is no longer totally reflected: part of it escapes into the drop, and the photodiode sees less.
-Less light means more rain, and the wiper speed follows. The source deck's physics here was correct.
+Less light means more rain, and the wiper speed follows.
 
 The text under the picture: the same photodiode also measures the ambient light, which makes it the
 light sensor for automatic headlamps. And the LED is pulsed, around 10 kilohertz in one patent; the
