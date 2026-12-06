@@ -17,7 +17,8 @@ module RadarChain
 using Random: AbstractRNG, default_rng
 using Statistics: mean
 
-export Chirp, RADAR, Target, TARGETS, beat_signal, fft!, fft, range_doppler, ca_cfar,
+export Chirp, RADAR, Target, TARGETS, beat_signal, fft!, fft, range_spectrum,
+    range_doppler_spectrum, range_doppler, ca_cfar,
     cluster_detections, radar_objects, range_axis, speed_axis, range_resolution,
     speed_resolution, max_range, max_speed
 
@@ -171,26 +172,46 @@ fft(x::AbstractVector) = fft!(ComplexF64.(x))
 hann(n) = [0.5 - 0.5 * cos(2π * (k - 1) / n) for k in 1:n]
 
 """
-    range_doppler(r::Chirp, beat) -> (; power, power_db)
+    range_spectrum(r::Chirp, beat) -> Matrix{ComplexF64}
 
-The range–Doppler map of one frame: a Hann-windowed FFT down each chirp (range), then across
-the chirps for each range bin (Doppler), centered so zero speed sits in the middle row.
-`power` is `|X|²`, `n_samples × n_chirps`, rows along [`range_axis`](@ref) and columns along
-[`speed_axis`](@ref). The windows keep a strong target's sidelobes out of its neighbors' cells.
+The range FFT alone: a Hann-windowed FFT down each chirp, `n_samples × n_chirps`, rows along
+[`range_axis`](@ref). Each target is a stripe at its range, across all chirps.
 """
-function range_doppler(r::Chirp, beat::AbstractMatrix)
+function range_spectrum(r::Chirp, beat::AbstractMatrix)
     N, M = size(beat)
     (N, M) == (r.n_samples, r.n_chirps) ||
         throw(DimensionMismatch("beat is $N×$M, the chirp setting $(r.n_samples)×$(r.n_chirps)"))
-    X = ComplexF64.(beat) .* hann(N) .* hann(M)'
+    X = ComplexF64.(beat) .* hann(N)
     for m in 1:M
         fft!(view(X, :, m))
     end
-    for n in 1:N
+    return X
+end
+
+"""
+    range_doppler_spectrum(r::Chirp, beat) -> Matrix{ComplexF64}
+
+The complex range–Doppler spectrum: [`range_spectrum`](@ref), then a Hann-windowed FFT across
+the chirps for each range bin, centered so zero speed sits in the middle column. Linear in
+`beat`, so the spectra of separate targets and of noise add.
+"""
+function range_doppler_spectrum(r::Chirp, beat::AbstractMatrix)
+    X = range_spectrum(r, beat) .* hann(r.n_chirps)'
+    for n in 1:r.n_samples
         fft!(view(X, n, :))
     end
-    X = circshift(X, (0, M ÷ 2))
-    power = abs2.(X)
+    return circshift(X, (0, r.n_chirps ÷ 2))
+end
+
+"""
+    range_doppler(r::Chirp, beat) -> (; power, power_db)
+
+The range–Doppler map of one frame, `|X|²` of [`range_doppler_spectrum`](@ref),
+`n_samples × n_chirps`, rows along [`range_axis`](@ref) and columns along [`speed_axis`](@ref).
+The windows keep a strong target's sidelobes out of its neighbors' cells.
+"""
+function range_doppler(r::Chirp, beat::AbstractMatrix)
+    power = abs2.(range_doppler_spectrum(r, beat))
     return (; power, power_db = 10 .* log10.(power .+ eps()))
 end
 
