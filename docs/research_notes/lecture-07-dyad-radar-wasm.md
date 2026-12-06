@@ -154,3 +154,25 @@ Timing (warm, this machine):
   steps per simulated second on the dechirp chain because it must resolve the 2.5–5 kHz chirp
   and the mixer's sum tone. 9× native margin; wasm overhead could eat most of it. A smaller
   `slowdown` or a lower `f_start` (on screen) trades that back.
+
+## The wasm build (2026-12-07)
+
+**Built and verified.** `PulseCompressionTransient` exported with DyadWasm 0.9 on dyad-lang's export
+environment v4.5 (`pg/dyad-export-first-take` 17e0624b7), plain Julia 1.13.2: a 14.4 MB module in
+684 s at 2.9 GB peak. Run in Node 24 for the five scenes above, each from t = 0, it matches Dyad
+3.5's native run to 5.4e-16 of the peak in `out_mag` and exactly in `range_axis`, at 37× real time
+(one 4 s sweep in about 27 ms). In Chrome a sweep takes 90–160 ms, with no console errors.
+
+What changed from the plan above:
+
+- DyadWasm 0.9 removed `build_component` and the co-simulation units. The module is the whole
+  analysis: the page sets the nine scenario parameters and calls `solve_to(4.005)` for one sweep,
+  instead of stepping and setting inputs between steps. Every slider move reruns the sweep.
+- Outputs come from the clock partition, not named outputs: `disc_u(1, i, 6)` is `out_mag` and
+  `disc_u(1, i, 7)` is `range_axis` for tick `i` (1–401). These indices are this build's; a model
+  change can move them.
+- `disc_u` traps on the partition's second buffer, the filter's tap arrays (values 34–37), so the
+  loader's `run` throws. A page reads the scalar buffer with the raw exports instead.
+- The library's exact compat pins (`BlockComponents = "=5.0.0"`, `=3.0.0` for the component
+  libraries) do not resolve in the v4.5 environment; the build used a copy with them relaxed.
+- Zero continuous states was not a problem; no inert state was needed.
