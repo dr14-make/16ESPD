@@ -107,6 +107,25 @@ circle. A second sensor gives a second circle, and the two cross at the post. Th
 trilateration. The cross-echo, B hearing the burst A sent, gives a third measurement that checks
 the first two. This is why parking sensors come in rows of four to six: one sensor alone can only
 say how far, not where.
+
+The cross-echo is used on purpose. A's own echo gives the path from A to the post and back; the
+cross-echo gives the path from A to the post to B. Together they fix where the post is sideways,
+not just how far, and the ECU fires the sensors in a pattern that collects both.
+
+But the same effect is also the main source of ghosts. Every sensor in the row sends at the same
+43 to 60 kilohertz, so a sensor cannot tell from the sound alone whether an echo is from its own
+ping or a neighbor's. If it takes a neighbor's ping for its own, it times the wrong path and
+reports an obstacle that is not there: a ghost. Cars handle that in four ways, usually combined.
+Time multiplexing: only one sensor sends at a time, the others listen. Coded pulses: each sensor
+sends its own pattern, or a short chirp, and the receiver correlates against its own code, so a
+foreign ping does not match; driver chips like TI's PGA460 or the Elmos parts do this. Frequency
+separation: neighbors use slightly different frequencies, with a band-pass filter on each
+receiver. And plausibility over time: an obstacle that appears in one cycle and is gone in the
+next, or jumps around, is dropped.
+
+The same countermeasures protect against sound that is not ours at all: the parking sensors of
+the car next to us, and the hiss of a truck's or bus's air brakes, which is loud right in the
+ultrasonic band.
 -->
 
 ---
