@@ -66,7 +66,7 @@ slower (2.56 s per chirp), target at 30 m. The beat measured from zero crossings
 
 ### Inputs and outputs for `/dyad-wasm`
 
-`scripts/lecture07_pulse_compression_wasm_spec.jl` is the spec `build_unit.jl` takes.
+The module is built from the analysis, not from these ports: see "The wasm build" below.
 
 | Inputs (tunable parameters of the bench) | default | slide control |
 |---|---|---|
@@ -176,3 +176,9 @@ What changed from the plan above:
 - The library's exact compat pins (`BlockComponents = "=5.0.0"`, `=3.0.0` for the component
   libraries) do not resolve in the v4.5 environment; the build used a copy with them relaxed.
 - Zero continuous states was not a problem; no inert state was needed.
+
+Reproducing it: `scripts/lecture07_pulse_compression_wasm.jl` exports the module (in the export
+environment), `scripts/lecture07_pulse_compression_scenes.jl` writes the per-scene native reference
+`docs/research_notes/data/lecture07_pulse_compression_scenes.json` (Dyad 3.5), and
+`scripts/lecture07_pulse_compression_check.mjs` compares the two in Node 24. The module itself is
+not committed: 14.4 MB, rebuilt in about 11 minutes.
