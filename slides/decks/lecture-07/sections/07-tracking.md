@@ -135,6 +135,60 @@ tracker makes that choice by itself.
 -->
 
 ---
+routeAlias: why-a-tracker
+---
+
+## Why not use each sample directly?
+
+<div class="grid grid-cols-[1fr_1.35fr] gap-6 items-start">
+<div class="tight">
+
+- **range**: each sample misses by σ<sub>r</sub> = 0.4 m, and that jitter goes straight into the
+  ACC
+- **speed by differencing** two samples Δt = 50 ms apart:
+  $\sigma_v = \sqrt{2}\,\sigma_r / \Delta t \approx 11$ m/s. Subtracting adds the noise of
+  both; dividing by a small Δt magnifies it, so sampling faster makes it worse
+- **dropouts, ghosts, outliers**: raw samples cannot bridge a gap or say "I don't know"
+- **just average?** A 10-sample moving average is half a second of samples: it lags, here by over
+  a meter while the gap closes. A tracker smooths with a motion model instead, without the lag
+
+</div>
+<img src="/figures/07-raw-vs-belief.svg" alt="Two panels over one second while the lead car brakes, from the hands-on reference RadarTracking. Top: the true gap falls from 52 to 45 m; the radar samples scatter about 0.4 m around it; a 10-sample moving average runs as a staircase more than a meter above the truth; the updated belief with its narrow plus-or-minus sigma band stays on the truth. Bottom: the gap rate; two samples differenced scatter from minus 24 to plus 14 m/s around the true minus 6 to minus 8 m/s, while the belief's gap rate follows the truth."/>
+</div>
+
+<div class="caption text-left">Moving average: fixed weights, no motion model. Alpha-beta: fixed gain plus a
+constant-speed model. Kalman: a gain that adapts, <Link to="gain-as-trust">the gain is trust</Link>.</div>
+
+<!--
+Why do we need a tracker at all? Why not hand each radar sample to the adaptive cruise control as
+it comes?
+
+First, the range. Every sample misses by about 0.4 meters, and if the cruise control reads it
+directly, that jitter goes straight into the throttle and the brake.
+
+Second, the speed. The cruise control needs the closing speed. The obvious way is to difference two
+samples: subtract the ranges, divide by the 50 milliseconds between them. Subtracting two noisy
+numbers adds their noise, root two times 0.4. And dividing by a small time magnifies it, by 20. That
+gives a noise of about 11 meters per second, bottom panel: the red dots jump between minus 24 and
+plus 14 while the truth sits near minus 7. And it gets worse, not better, if the radar samples
+faster.
+
+Third, a raw sample stream has no memory. When a sample is missing, or a ghost from a guardrail
+appears, or one sample is simply wrong, using samples directly has no way to bridge the gap, and no
+way to say: I am not sure right now.
+
+So why not just average? Top panel, green. A moving average of the last ten samples is smooth, but
+it is half a second old: while the lead car brakes, it runs more than a meter behind the truth.
+The blue line is the tracker's belief, with its band of plus or minus one sigma. It is about as
+smooth, but it stays on the truth, because it also knows how the gap moves: it predicts with the
+rate, and only corrects with each sample.
+
+The caption is the map for the next slides. A moving average is a fixed weighting with no model of
+motion. An alpha-beta filter adds a constant-speed model but keeps its gain fixed. A Kalman filter
+adapts its gain: that is the slide after next.
+-->
+
+---
 routeAlias: belief
 ---
 
@@ -142,19 +196,20 @@ routeAlias: belief
 
 <div class="diagram-band">
 
-<img src="/diagrams/07-predict-update.svg" alt="The gap along a horizontal axis. Left: the belief, a narrow bell. An arrow labeled predict moves it ahead with the rate to a wider dashed bell. Right: the predicted bell and a radar sample's bell side by side; the new belief is a narrower bell between them, closer to whichever of the two is narrower."/>
+<img src="/diagrams/07-predict-update.svg" alt="The gap along a horizontal axis. Left: the belief, a narrow bell. An arrow labeled predict moves it ahead with the rate to a wider dashed bell, the predicted belief. Right: the predicted belief and a radar sample's bell side by side; the updated belief is a narrower solid bell between them, closer to whichever of the two is narrower."/>
 
 </div>
 
 <div class="grid grid-cols-2 gap-8 items-start">
 <div>
 
-A tracker keeps a **belief**: the gap, its rate, and how unsure it is about them. Every 10 ms:
+A tracker keeps a **belief**: the gap, its rate, and how unsure it is about them. One belief per
+object is a **track**. Every 10 ms:
 
-1. **Predict**: move the belief ahead with the rate. The lead car may brake without telling us,
-   so the belief grows wider.
-2. **Update**: when a sample arrives, pull the belief toward it. The new belief is narrower than
-   either.
+1. **Predict**: move the belief ahead with the rate: the **predicted belief**. The lead car may
+   brake without telling us, so it grows wider.
+2. **Update**: when a sample arrives, pull the predicted belief toward it by the **gain**. The
+   **updated belief** is narrower than either.
 
 </div>
 <div>
@@ -169,16 +224,21 @@ How far to pull is the **gain**:
 </div>
 
 <!--
-Why not use each sample as it comes? It misses by 0.4 meters. And the closing speed from two
-samples 50 milliseconds apart has a noise of root 2 times 0.4 divided by 0.05: 11 meters per
-second. Useless.
+A tracker keeps a belief. Draw it as a bell: its peak is the best guess of the gap, its width how
+unsure the tracker is. A car tracks every object it sees this way, one belief per object, and that
+is what the word track means: today we follow just one, the car in front.
 
-A tracker keeps a belief instead. Draw it as a bell: its peak is the best guess of the gap, its
-width how unsure the tracker is. Every filter tick, 100 times a second, it predicts: the bell
-slides ahead by the rate, and since the lead car may brake without telling us, it gets wider. When
+Every filter tick, 100 times a second, it predicts: the bell slides ahead by the rate, and since
+the lead car may brake without telling us, it gets wider. That is the predicted belief, dashed. When
 a radar sample arrives, the sample is a bell too, as wide as the radar's noise. The update puts the
-two together: the new belief lies between them, closer to the narrower one, and it is narrower than
-both. Two uncertain opinions that agree make a more certain one.
+two together: the updated belief lies between them, closer to the narrower one, and it is narrower
+than both. Two uncertain opinions that agree make a more certain one.
+
+In the textbooks you will meet other names for the same three things. The belief is the estimate:
+a state and its covariance, x and P. The predicted belief is the prior, x-minus and P-minus. The
+updated belief is the posterior. The difference between the sample and the predicted belief is the
+innovation, nu, and the gain is K. On these slides we keep belief, predicted belief and updated
+belief.
 
 How far the belief moves toward the sample is the gain, the right column. Unsure belief or good
 sensor: move most of the way. Confident belief or noisy sensor: barely move. No sample, or a sample
@@ -193,7 +253,7 @@ p11-minus = p11 + 2 T p12 + T squared p22 + q T cubed over 3;
 p12-minus = p12 + T p22 + q T squared over 2;
 p22-minus = p22 + q T.
 Update with a range sample z of variance R = sigma_r squared and the gate s, 1 on a fresh valid
-sample: nu = z - d-minus; S = p11-minus + R; k1 = s p11-minus / S; k2 = s p12-minus / S;
+sample; nu is the innovation: nu = z - d-minus; S = p11-minus + R; k1 = s p11-minus / S; k2 = s p12-minus / S;
 d = d-minus + k1 nu; d-dot = d-dot-minus + k2 nu; p11 = (1 - k1) p11-minus;
 p12 = (1 - k1) p12-minus; p22 = p22-minus - k2 p12-minus.
 q is about the target, how much its motion departs from constant speed; R is about the sensor.
@@ -221,7 +281,7 @@ alpha-beta filter's α.
 <!--
 The fraction from the last slide has a name, the gain. It is the belief's uncertainty as a share of
 the belief's plus the sensor's. If the belief is unsure, the gain approaches one: trust the sample.
-If the sensor is noisy, the gain approaches zero: trust the prediction. The gain is trust. In
+If the sensor is noisy, the gain approaches zero: trust the predicted belief. The gain is trust. In
 symbols, k = P over P plus R, with P the belief's variance and R the sensor's.
 
 The figure is the gain of the radar-only tracker at each radar sample. At the start the filter
@@ -242,9 +302,9 @@ class: big-figure
 
 ## The belief beats the radar
 
-<img src="/figures/07-tracker.svg" alt="Top: two seconds near the closest point, the true gap curving down to 10 m, the radar samples scattered around it, and the Kalman estimate as a fine staircase close to the curve, a little below it while the gap closes. Bottom: the filter's own standard deviation, the square root of p11, a sawtooth between 0.18 and 0.20 m that drops at every radar sample, far below the radar's 0.4 m."/>
+<img src="/figures/07-tracker.svg" alt="Top: two seconds near the closest point, the true gap curving down to 10 m, the radar samples scattered around it, and the updated belief as a fine staircase with its plus-or-minus sigma band close to the curve, a little below it while the gap closes. Bottom: the belief's standard deviation, the square root of p11, a sawtooth between 0.18 and 0.20 m that drops at every radar sample, far below the radar's 0.4 m."/>
 
-| over 2–30 s | radar sample | Kalman estimate | filter's own σ |
+| over 2–30 s | radar sample | belief | belief's own σ |
 |---|---:|---:|---:|
 | gap RMS error | 0.406 m | **0.226 m** | 0.193 m |
 
@@ -253,14 +313,15 @@ And this is the result of the radar-only tracker, Perception.RadarTracker, on ou
 where build 03 starts.
 
 Top: two seconds near the closest point. Gray is the true gap, orange the radar samples, blue the
-Kalman estimate. It follows the truth far more closely than any single sample.
+updated belief, with its band of plus or minus one sigma. It follows the truth far more closely
+than any single sample.
 
 Bottom: the belief's own uncertainty, the square root of p11. A sawtooth: it grows at every 10
 millisecond predict and drops at each radar sample, around 0.19 meters, half the radar's 0.4.
 
-The table: the raw radar misses by 0.406 meters RMS, the estimate by 0.226, and the filter believes
-0.193. Why is the real error a bit larger than the belief? While the gap closes, the estimate lags
-slightly below the truth: the lead car brakes at 1.5 meters per second squared, harder than the
+The table: the raw radar misses by 0.406 meters RMS, the belief by 0.226, and the belief's own sigma
+says 0.193. Why is the real error a bit larger than the belief claims? While the gap closes, the
+belief lags slightly below the truth: the lead car brakes at 1.5 meters per second squared, harder than the
 filter's process noise expects.
 -->
 
@@ -272,7 +333,7 @@ routeAlias: kalman-in-dyad
 
 <div class="diagram-wide">
 
-<img src="/diagrams/07-filter-chain.svg" alt="Block chain on the filter clock: predict, then the radar range update fed by the 20 Hz radar's sample, sample time and valid flag, then a dashed box for the next sensor's update; the estimate goes to ACC and back to predict, read one tick later."/>
+<img src="/diagrams/07-filter-chain.svg" alt="Block chain on the filter clock: predict, then the radar range update fed by the 20 Hz radar's sample, sample time and valid flag, then a dashed box for the next sensor's update; the updated belief goes to ACC and back to predict, read one tick later."/>
 
 </div>
 
@@ -304,7 +365,7 @@ radar update yourself. <a href="../lecture/lecture-07/#step-6a">page: step 6a</a
 What the tracker looks like inside. It runs on its own clock, 100 hertz; each sensor on its own,
 the radar at 20 hertz, the camera at 30. A sensor's samples cross to the filter's clock together
 with their sample time and valid flag, which the update turns into a gate: a fresh, valid sample
-pulls the belief; anything else leaves the prediction alone. The chain: predict, then one update
+pulls the belief; anything else leaves the predicted belief alone. The chain: predict, then one update
 per sensor, and the result goes back into predict, read one tick later.
 
 So a second sensor is one more block in the chain. The library has the chain built four ways:
@@ -357,13 +418,13 @@ The camera's and the radar's gains cross near **23 m**.
 <a href="../lecture/lecture-07/#step-3">page: step 3</a> · reference <code>HandsOn07.RadarCameraTracking</code></div>
 
 <!--
-Now the camera joins the radar. Picture both as bells around the prediction. The radar's bell has
+Now the camera joins the radar. Picture both as bells around the predicted belief. The radar's bell has
 the same width at every gap. The camera's is very narrow near and spreads out far, because its
 error grows with the square of the gap.
 
 Near, at 10 meters, the camera's bell is the narrowest thing on the slide, and the update moves the
 belief most of the way to it: a camera gain of about a third. Far, at 50 meters, the camera's bell
-is nearly flat; its gain is half a percent, and the radar carries the estimate.
+is nearly flat; its gain is half a percent, and the radar carries the update.
 
 Nobody programmed that rule. The tracker knows each sensor's noise, and for the camera how that
 noise grows with distance, and the gain does the rest. The two gains cross near 23 meters. Below
@@ -382,8 +443,8 @@ routeAlias: doppler
 <div class="grid grid-cols-[1fr_1.2fr] gap-8 items-start">
 <div>
 
-Give the tracker the radar's measured closing speed, and its prediction becomes so good that a
-camera sample adds little.
+Give the tracker the radar's measured closing speed, and its predicted belief becomes so good that
+a camera sample adds little.
 
 <div class="tight">
 
@@ -408,7 +469,7 @@ camera sample adds little.
 One more update: the radar's range rate, from the Doppler shift, with only 0.1 meters per second of
 noise. The tracker no longer has to guess the closing speed from changing ranges; it is told.
 
-The prediction becomes so good that its bell is narrower than the camera's even near the car, so the
+The predicted belief becomes so good that its bell is narrower than the camera's even near the car, so the
 camera's gain drops about six times, from a quarter to four percent. The gap error falls from 18
 centimeters to 4, and the error in the closing speed from 0.6 meters per second to under 0.1.
 
