@@ -25,7 +25,7 @@
   <rect x="400" y="120" width="469" height="30" fill="url(#sp-ir)"/>
   <rect x="869" y="120" width="44" height="30" fill="url(#sp-vis)"/>
   <rect x="913" y="120" width="87" height="30" fill="#e6dcf3"/>
-  <text x="250" y="141" text-anchor="middle" class="band">microwaves</text>
+  <text x="185" y="141" text-anchor="middle" class="band">microwaves</text>
   <text x="560" y="141" text-anchor="middle" class="band">infrared</text>
   <text x="956" y="141" text-anchor="middle" class="band">UV</text>
 
@@ -45,6 +45,10 @@
 
   <path class="lead" d="M891 114 V108 H1000 V30"/>
   <text x="1095" y="22" text-anchor="end" class="t" style="fill:#2b8a3e">camera and the eye: visible, 380–750 nm</text>
+
+  <rect x="265" y="114" width="22" height="42" fill="none" stroke="#009e73" stroke-width="2.5" stroke-dasharray="5 3"/>
+  <path d="M285 156 V222" fill="none" stroke="#009e73" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="277" y="240" class="t" style="fill:#009e73">ultrasonic at 43–60 kHz in air, λ ≈ 6–8 mm: acoustic, not EM</text>
 
   <path class="axis" d="M100 160 H1000"/>
   <g class="tick">
@@ -81,5 +85,5 @@
     <text x="640" y="365">10 kHz</text><text x="820" y="365">100 kHz</text><text x="1000" y="365">1 MHz</text>
   </g>
   <text x="-62" y="365" class="lbl">frequency</text>
-  <text x="550" y="392" text-anchor="middle" class="lbl">Both axes logarithmic. Redrawn for the car's sensors from the source deck's "Position within electromagnetic spectrum".</text>
+  <text x="550" y="392" text-anchor="middle" class="lbl">Both axes logarithmic, every tick a factor of ten.</text>
 </svg>

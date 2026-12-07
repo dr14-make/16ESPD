@@ -39,7 +39,7 @@ works, which kinds exist, what it is good and bad at, and where it is used in ca
 
 | # | Section | What it covers | Build |
 |---|---|---|---|
-| <Link to="what-the-car-must-know">01</Link> | What the car must know | the spectrum the sensors work in; where they sit on the car | |
+| <Link to="what-the-car-must-know">01</Link> | What the car must know | the spectrum the sensors work in; why weather blinds some of them; where they sit on the car | |
 | <Link to="ultrasonic">02</Link> | Ultrasonic | sound echoes for parking; trilateration | |
 | <Link to="radar">03</Link> | Radar | range and closing speed in any weather; the range–Doppler map, CFAR | |
 | <Link to="infrared">04</Link> | Infrared | night vision; the rain and light sensor | |

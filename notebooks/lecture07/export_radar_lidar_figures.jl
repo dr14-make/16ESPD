@@ -1,13 +1,13 @@
 """
-Writes the Lecture 7 deck's radar and lidar processing-chain figures into
+Writes the Lecture 7 deck's lidar processing-chain figure into
 `slides/decks/lecture-07/public/figures/`.
 
     julia +dyad-3.5.0 --project=. notebooks/lecture07/export_radar_lidar_figures.jl
 
 Runs `02-radar-lidar-chain.pluto.jl` top to bottom with its sliders at their defaults and saves
-its two chain plots: `03-range-doppler-cfar.svg` (the range–Doppler map with its CFAR detections
-and a range cut with the threshold) and `05-lidar-clustering.png` (a scan, its clusters after
-ground removal, and their boxes). The lidar figure is a PNG: as SVG its 50 000 points are 14 MB.
+`05-lidar-clustering.png` (a scan, its clusters after ground removal, and their boxes), a PNG
+because as SVG its 50 000 points are 14 MB. The deck's radar figures come from
+`export_radar_theory_figures.jl`.
 
 With a directory as argument it also writes a PNG of each into it, for checking by eye.
 """
@@ -16,7 +16,6 @@ module RadarLidarFigures
 using Plots
 import PlotlyBase, PlotlyKaleido
 plotly()
-include(joinpath(@__DIR__, "..", "..", "scripts", "plotly_svg.jl"))
 
 const OUT = joinpath(@__DIR__, "..", "..", "slides", "decks", "lecture-07", "public", "figures")
 
@@ -34,8 +33,7 @@ function save_png(p, path)
 end
 
 mkpath(OUT)
-for (name, plot, save) in (("03-range-doppler-cfar.svg", :rd_plot, save_svg),
-        ("05-lidar-clustering.png", :lidar_plot, save_png))
+for (name, plot, save) in (("05-lidar-clustering.png", :lidar_plot, save_png),)
     p = Core.eval(Notebook, plot)
     path = Base.invokelatest(save, p, joinpath(OUT, name))
     println("  $name  $(filesize(path) ÷ 1000) kB")

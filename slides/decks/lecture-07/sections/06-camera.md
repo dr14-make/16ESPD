@@ -612,8 +612,8 @@ sees is a car or a pedestrian, so the car does not brake for a manhole cover.
 
 Adaptive high beam: at night the camera finds the headlamps of oncoming cars and the tail lamps of
 cars ahead, and a matrix LED headlamp switches off only the segments aimed at them, keeping high
-beam everywhere else. The US allowed it only from 2022. The source deck showed
-Mercedes' 2009 version that only shortened the beam's range.
+beam everywhere else. The US allowed it only from 2022. Mercedes' first version, in 2009, only
+shortened the beam's range.
 
 Surround view stitches the fisheye cameras into one top view.
 

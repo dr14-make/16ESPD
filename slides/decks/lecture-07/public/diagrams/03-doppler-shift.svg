@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" width="1100" height="420">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .axis { stroke: #16202c; stroke-width: 2; fill: none; }
+    .tx { stroke: #1f5fa8; stroke-width: 4; fill: none; }
+    .rx { stroke: #d55e00; stroke-width: 4; fill: none; stroke-dasharray: 10 6; }
+    .ghost { stroke: #4a5a6b; stroke-width: 2; fill: none; stroke-dasharray: 2 5; }
+    .beat { stroke: #009e73; stroke-width: 2.5; fill: none; }
+    .dim { stroke: #16202c; stroke-width: 1.5; fill: none; }
+    .guide { stroke: #4a5a6b; stroke-width: 1; stroke-dasharray: 3 4; }
+    .sep { stroke: #c5ccd4; stroke-width: 1.5; }
+    .t { font-size: 20px; font-weight: 600; }
+    .h { font-size: 20px; font-weight: 600; fill: #4a5a6b; }
+    .lbl { font-size: 18px; fill: #4a5a6b; }
+    .s { font-size: 18px; }
+  </style>
+  <defs>
+    <marker id="dp-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+    <marker id="dp-beat" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#009e73"/></marker>
+  </defs>
+
+  <!-- left: a steady tone and its echoes -->
+  <text x="40" y="32" class="h">A steady tone: the echo moves by f<tspan dy="5" font-size="15">d</tspan></text>
+  <path class="axis" d="M50 300 H510" marker-end="url(#dp-ink)"/>
+  <text x="510" y="326" text-anchor="end" class="lbl">frequency</text>
+  <line class="tx" x1="275" y1="300" x2="275" y2="100"/>
+  <circle cx="275" cy="100" r="6" fill="#1f5fa8"/>
+  <text x="275" y="86" text-anchor="middle" class="t" style="fill:#1f5fa8">TX, f₀</text>
+  <line class="rx" x1="385" y1="300" x2="385" y2="170"/>
+  <circle cx="385" cy="170" r="6" fill="#d55e00"/>
+  <text x="385" y="132" text-anchor="middle" class="s" style="fill:#d55e00">approaching</text>
+  <text x="385" y="156" text-anchor="middle" class="t" style="fill:#d55e00">f₀ + f<tspan dy="5" font-size="15">d</tspan></text>
+  <line class="rx" x1="165" y1="300" x2="165" y2="170"/>
+  <circle cx="165" cy="170" r="6" fill="#d55e00"/>
+  <text x="165" y="132" text-anchor="middle" class="s" style="fill:#d55e00">receding</text>
+  <text x="165" y="156" text-anchor="middle" class="t" style="fill:#d55e00">f₀ − f<tspan dy="5" font-size="15">d</tspan></text>
+  <path class="dim" d="M279 240 H381" marker-start="url(#dp-ink)" marker-end="url(#dp-ink)"/>
+  <text x="330" y="230" text-anchor="middle" class="t">f<tspan dy="5" font-size="15">d</tspan></text>
+  <path class="dim" d="M169 240 H271" marker-start="url(#dp-ink)" marker-end="url(#dp-ink)"/>
+  <text x="220" y="230" text-anchor="middle" class="t">f<tspan dy="5" font-size="15">d</tspan></text>
+  <text x="275" y="360" text-anchor="middle" class="t">f<tspan dy="5" font-size="15">d</tspan><tspan dy="-5"> = 2 v</tspan><tspan dy="5" font-size="15">r</tspan><tspan dy="-5"> / λ: 10 m/s closing → 5.1 kHz</tspan></text>
+
+  <line class="sep" x1="560" y1="20" x2="560" y2="405"/>
+
+  <!-- right: the same shift on a chirp -->
+  <text x="600" y="32" class="h">A chirp: shifted in time and in frequency</text>
+  <path class="axis" d="M620 320 V50" marker-end="url(#dp-ink)"/>
+  <path class="axis" d="M620 320 H1085" marker-end="url(#dp-ink)"/>
+  <text x="612" y="296" text-anchor="end" class="lbl">f₀</text>
+  <line class="guide" x1="620" y1="290" x2="770" y2="290"/>
+  <path class="tx" d="M640 290 L900 80"/>
+  <path class="ghost" d="M750 290 L1010 80"/>
+  <path class="rx" d="M750 264 L1010 54"/>
+  <text x="770" y="170" text-anchor="end" class="t" style="fill:#1f5fa8">TX</text>
+  <text x="1020" y="64" class="t" style="fill:#d55e00">RX</text>
+  <text x="1085" y="112" text-anchor="end" class="lbl">delay alone</text>
+  <path class="dim" d="M644 304 H746" marker-start="url(#dp-ink)" marker-end="url(#dp-ink)"/>
+  <text x="695" y="296" text-anchor="middle" class="t">τ</text>
+  <path class="dim" d="M762 289 V266" marker-start="url(#dp-ink)" marker-end="url(#dp-ink)"/>
+  <text x="770" y="286" class="t">f<tspan dy="5" font-size="15">d</tspan></text>
+  <path class="beat" d="M880 96.2 V159" marker-start="url(#dp-beat)" marker-end="url(#dp-beat)"/>
+  <text x="872" y="134" text-anchor="end" class="t" style="fill:#009e73">f<tspan dy="5" font-size="15">b</tspan></text>
+  <text x="850" y="352" text-anchor="middle" class="s">one chirp's beat f<tspan dy="5" font-size="14">b</tspan><tspan dy="-5"> = S·τ − f</tspan><tspan dy="5" font-size="14">d</tspan><tspan dy="-5"> mixes range and speed:</tspan></text>
+  <text x="850" y="380" text-anchor="middle" class="t">one chirp can't tell them apart</text>
+  <text x="850" y="406" text-anchor="middle" class="t">→ a second FFT across chirps</text>
+</svg>
