@@ -60,7 +60,7 @@ perceives is taught here; Lecture 8 only uses it.
 
 Section 07 puts them side by side, and shows that none of them sees everything. That is where
 fusion and tracking come in, and where you build: first you look at a noisy radar against the
-truth, then you write a Kalman filter that beats it.
+truth, then you wire it into a tracker whose belief beats it.
 
 Section 08 closes with what Lecture 8 does with the result.
 -->

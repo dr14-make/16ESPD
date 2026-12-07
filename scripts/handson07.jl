@@ -192,38 +192,38 @@ end
 
 # Step 6b
 
-# Step6WriteFilter holds the estimate in `hold_gap` and `hold_p11`; the reference RadarTracking
-# outputs it from `tracker`.
-function estimate(r)
+# Step6WriteFilter holds the updated belief in `hold_gap` and `hold_p11`; the reference
+# RadarTracking outputs it from `tracker`.
+function belief(r)
     m = symbolic_container(r)
     hasproperty(m, :hold_gap) ? (gap = m.hold_gap.y, p11 = m.hold_p11.y) :
         (gap = m.tracker.gap, p11 = m.tracker.p11)
 end
 
-"Step 6b: the filter's and the radar's gap RMS error, and the filter's own σ, √mean(p11)."
+"Step 6b: the belief's and the radar's gap RMS error, and the belief's own σ, √mean(p11)."
 function filter_numbers(r)
     s, m = r.sol, symbolic_container(r)
-    est = estimate(r)
+    est = belief(r)
     t = collect(2.0:0.01:29.99)
     (filter = rms(s(t .+ 0.005, idxs = est.gap).u .- s(t, idxs = m.scene.gap).u),
      radar = radar_rms(r), sigma = sqrt(mean(s(t .+ 0.005, idxs = est.p11).u)))
 end
 
-"Step 6b: the true gap, the radar samples and the filter's estimate, 12–14 s."
+"Step 6b: the true gap, the radar samples and the updated belief, 12–14 s."
 function filter_plot(r)
     s, m = r.sol, symbolic_container(r)
-    est = estimate(r)
+    est = belief(r)
     tc, tk = 12:0.002:14, 12:0.05:14
     plot(tc, s(tc, idxs = m.scene.gap).u, label = "true gap", lw = 2, xlabel = "time [s]",
         ylabel = "gap [m]")
     scatter!(tk, s(tk .+ 0.025, idxs = m.radar.range).u, label = "radar")
-    plot!(tc, s(tc, idxs = est.gap).u, label = "Kalman", lw = 2)
+    plot!(tc, s(tc, idxs = est.gap).u, label = "belief", lw = 2)
 end
 
-"Step 6b: the filter's own σ, √p11, 12–14 s."
+"Step 6b: the belief's own σ, √p11, 12–14 s."
 function filter_sigma_plot(r)
     s = r.sol
     tc = 12:0.002:14
-    plot(tc, sqrt.(s(tc, idxs = estimate(r).p11).u), label = "√p11", xlabel = "time [s]",
+    plot(tc, sqrt.(s(tc, idxs = belief(r).p11).u), label = "√p11", xlabel = "time [s]",
         ylabel = "gap σ [m]")
 end
