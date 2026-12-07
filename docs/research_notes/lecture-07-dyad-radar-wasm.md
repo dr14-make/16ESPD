@@ -157,7 +157,7 @@ Timing (warm, this machine):
 
 ## The wasm build (2026-12-07)
 
-**Built and verified.** `PulseCompressionTransient` exported with DyadWasm 0.9 on dyad-lang's export
+**Built and verified.** `PulseCompressionTransient` exported with DyadWasm 0.10.1 (f030079) on dyad-lang's export
 environment v4.5 (`pg/dyad-export-first-take` 17e0624b7), plain Julia 1.13.2: a 14.4 MB module in
 684 s at 2.9 GB peak. Run in Node 24 for the five scenes above, each from t = 0, it matches Dyad
 3.5's native run to 5.4e-16 of the peak in `out_mag` and exactly in `range_axis`, at 37× real time
@@ -165,7 +165,7 @@ environment v4.5 (`pg/dyad-export-first-take` 17e0624b7), plain Julia 1.13.2: a 
 
 What changed from the plan above:
 
-- DyadWasm 0.9 removed `build_component` and the co-simulation units. The module is the whole
+- DyadWasm 0.9.0 removed `build_component` and the co-simulation units. The module is the whole
   analysis: the page sets the nine scenario parameters and calls `solve_to(4.005)` for one sweep,
   instead of stepping and setting inputs between steps. Every slider move reruns the sweep.
 - Outputs come from the clock partition, not named outputs: `disc_u(1, i, 6)` is `out_mag` and
