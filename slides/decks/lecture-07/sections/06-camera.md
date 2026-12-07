@@ -466,7 +466,7 @@ are two rows that nobody has linked. The scores are low and they jump: a truck a
 if you set the threshold at 0.25, and in a video the same truck goes above and below such a line
 from frame to frame. And objects are simply missed: the parked cars on the left.
 
-So the detector's list is a measurement, not a picture of the world. Linking the rows over time,
+So the detector's list is a sample, not a picture of the world. Linking the rows over time,
 smoothing their positions and riding through the missed frames is the tracker's job, in the
 tracking section. The detection notebook has a frame slider and a per-frame score plot, ready for a
 recorded sequence.
