@@ -10,8 +10,10 @@ layout: section
 Laser pulses in the near infrared: a 3-D point cloud with centimeter range, at a price.
 
 <!--
-Section 05, lidar: light detection and ranging. Radar with light instead of radio. Its narrow beam
-gives what radar lacks, exact geometry, and that is why every robotaxi carries one.
+Section five, lidar. The name stands for light detection and ranging. It is radar with light
+instead of radio, laser pulses in the near infrared. Its narrow beam gives what radar lacks: exact
+geometry, a three-D point cloud with centimeter range. That is why every robotaxi carries one,
+despite the price.
 -->
 
 ---
@@ -45,25 +47,31 @@ with range and direction. A frame of points is the **point cloud**.
 </div>
 
 <!--
-A lidar fires a short laser pulse and times the echo, like radar, but with light, and again there
-and back. The pulse is steered across the scene in small steps. Each echo gives one point: a range,
-and the direction the beam pointed. A whole sweep of points is the point cloud, a 3-D picture of
-the scene made of dots. In the picture, the dots on the rear of the lead car outline its shape.
+The picture first. A lidar fires a short laser pulse and times the echo. It works like radar, but
+with light, and again the light goes there and back. The beam is steered across the scene in small
+steps. Each echo gives one point: a range, and the direction the beam pointed. A whole sweep of
+points is the point cloud, a three-D picture of the scene made of dots. In the picture, the dots
+on the rear of the lead car outline its shape.
 
-On the right, the numbers that explain its behavior. Light is fast, so one centimeter of range is
-67 picoseconds of round trip: lidar timing is far finer than radar's. The beam is narrow: 0.1
-degrees at 100 meters is 17 centimeters, against 1.75 meters for a one-degree radar cell. That is
-lidar's strength, geometry.
+The left column says the same in words. The right column has the numbers that explain how a lidar
+behaves.
 
-But one scan gives no speed. A pulsed lidar must compare two scans to see motion. Only the newer
-FMCW lidars measure speed directly, like a radar.
+First, timing. Light is fast, so one centimeter of range is sixty-seven picoseconds of round trip.
+Lidar timing is far finer than radar's.
 
-Lidar range is always quoted for a target that reflects 10 percent of the light, like a dark car,
-a tire or asphalt: about 200 to 250 meters for today's units. A range without that 10 percent is a
-marketing number. Received power falls with the square of distance for a target that fills the
-beam, so the range grows with the square root of reflectivity.
+Second, the beam is narrow. Zero point one degrees at one hundred meters is seventeen centimeters.
+A one-degree radar cell is one point seven five meters there. That is lidar's strength: geometry.
 
-Lidar uses pulsed laser diodes, not LEDs, and every production unit is eye-safe, Class 1.
+Third, one scan gives no speed. A pulsed lidar must compare two scans to see motion. Only the newer
+FMCW lidars, which chirp like a radar, measure speed directly.
+
+Fourth, lidar range is always quoted for a target that reflects ten percent of the light. That is
+like a dark car, a tire or asphalt. For today's units it is about two hundred to two hundred fifty
+meters. A range without that ten percent is a marketing number. For a target that fills the beam,
+the received power falls with the square of distance. So the range grows with the square root of
+how well the target reflects.
+
+Lidar uses pulsed laser diodes, not LEDs. Every production unit is eye-safe, Class one.
 -->
 
 ---
@@ -82,17 +90,18 @@ A lidar sends points, not objects: the chain runs on the car's computer, scan by
 a second.
 
 <!--
-The lidar's chain. Raw data is the point cloud, hundreds of thousands of points per scan, each a
-range and a direction, often with the strength of the echo.
+The lidar's chain. The raw data is the point cloud: hundreds of thousands of points per scan. Each
+point is a range and a direction, often with the strength of the echo.
 
 Most of those points lie on the road. Ground removal fits the road surface and drops them. What
-remains sits on objects. Clustering groups points that lie close together: one cluster, one object.
-A box is fitted around each cluster, giving its position, size and heading. The result is an
-object list, like the radar's, but with shape and size and without speed: speed comes from
-following the boxes from scan to scan, which is tracking again.
+remains sits on objects. Clustering groups points that lie close together: one cluster, one
+object. A box is fitted around each cluster. It gives the object's position, size and heading.
 
-Unlike the radar, most lidars hand over raw points, and this chain runs on the car's central
-computer.
+The result is an object list, like the radar's. But it has shape and size, and no speed. Speed
+comes from following the boxes from scan to scan, which is tracking again.
+
+The line under the chain: unlike the radar, most lidars hand over raw points. This chain runs on
+the car's central computer, ten to twenty times a second.
 -->
 
 ---
@@ -104,16 +113,21 @@ routeAlias: lidar-clustering
 <img src="/figures/05-lidar-clustering.png" alt="Three top-view panels of a simulated 64-channel scan, x forward 0 to 30 m, y to the right. Left: the raw scan, rings of dark road points around the car with shadows behind brighter objects. Middle: the road removed, four groups of points left: an L along a car alongside on the left, a short line across the tail of the car ahead, a small corner of a pedestrian on the right, and an L along a car parked at an angle. Right: a colored box fitted around each group, beside the true objects dashed in gray; the car alongside and the parked car are boxed at their full size and heading, the car ahead only as a thin box across its tail."/>
 
 <!--
-The same chain on a simulated scan, from above, computed in the lecture's lidar notebook. Left,
-the scan: rings of road points around our car, and the shadows the objects cast behind them.
-Middle, the ground removed: the road is the plane that most points lie on, and every point near
-it goes. What is left falls into four groups, one per object. Right, each group boxed, with the
-true objects dashed: the car alongside and the parked car show two faces, an L, and get their
-full box and heading; the car ahead shows only its tail, so its box is a thin slab across it.
+The same chain on a simulated scan, seen from above. It comes from the lecture's lidar notebook.
 
-The hard cases are where this simple picture breaks: two pedestrians walking side by side become
-one cluster; a truck's long side seen at a grazing angle splits into two. Tracking over time, and
-the camera's class, repair much of that.
+Left, the raw scan. You see rings of road points around our car, and the shadows that objects cast
+behind them.
+
+Middle, the ground removed. The road is the plane that most points lie on, and every point near it
+goes. What is left falls into four groups, one per object.
+
+Right, each group gets a box, with the true objects dashed in gray. The car alongside and the
+parked car show two of their sides, an L shape, so they get their full box and heading. The car
+ahead shows only its tail, so its box is a thin slab across it.
+
+The hard cases are where this simple picture breaks. Two pedestrians walking side by side become
+one cluster. A truck's long side, seen at a grazing angle, splits into two. Tracking over time,
+and the camera's class, repair much of that.
 -->
 
 ---
@@ -135,25 +149,29 @@ routeAlias: lidar-localization
 GPS alone is good to meters, worse between buildings.
 
 <!--
-Lidar does a second job besides finding objects: it tells the car exactly where it is.
+Lidar does a second job besides finding objects. It tells the car exactly where it is.
 
-First, someone drives the road with a lidar car and records a map made of points: building walls,
-poles, curbs, everything that does not move. That is the HD map.
+The list on the slide has three steps. First, someone drives the road with a lidar car and records
+a map made of points. It holds building walls, poles, curbs: everything that does not move. That
+is the HD map, the high-definition map.
 
-When the car drives the road later, each new scan is compared with the map. The scan is shifted and
-turned, a little at a time, until its points lie on the map's points. The standard algorithms are
-ICP, iterative closest point, and NDT, the normal distributions transform. The shift and turn that
-makes them fit is the car's position and heading, to a few centimeters.
+Second, when a car drives the road later, it compares each new scan with the map. The scan is
+shifted and turned, a little at a time, until its points lie on the map's points. This is called
+scan matching. The standard methods are ICP, iterative closest point, and NDT, the normal
+distributions transform.
+
+Third, the shift and turn that make them fit is the car's pose: its position and heading, to a few
+centimeters.
 
 GPS alone gives meters, and worse in a street between tall buildings. A robotaxi that must keep to
 its lane needs centimeters. Mercedes' DRIVE PILOT, for comparison, combines corrected GPS with
 landmarks matched against its HD map.
 
-In the picture, from the Lecture 7 scan-matching notebook: on the left the scan where a guess a
-meter and five degrees off puts it, on the right the same scan after ICP, lying on the map. The
-pose it ends at is two millimeters from the truth. In the notebook a slider steps through the
-iterations, and a street of plain walls shows the failure: nothing pins the car along the road,
-and the match slides.
+The picture comes from the Lecture seven scan-matching notebook. Left, the scan placed where a
+guess one meter and five degrees off puts it: it lies skewed across the map. Right, the same scan
+after ICP, lying on the map. The pose it ends at is two millimeters from the truth. In the
+notebook, a slider steps through the iterations. A street of plain walls shows how it fails:
+nothing pins the car along the road, and the match slides.
 -->
 
 ---
@@ -177,15 +195,15 @@ the map** so that it lines up with what I see? That shift is the car's position.
 
 <!--
 A joke that is also exactly right. In Futurama, Professor Farnsworth explains his spaceship's
-engines: they do not move the ship at all; the ship stays where it is, and the engines move the
+engines. They do not move the ship at all. The ship stays where it is, and the engines move the
 universe around it.
 
-That is how a lidar sees the world. Every scan is taken from the car, so the car is always at the
-origin of its own data and never moves. What moves is the world. Scan matching asks how far, and in
-which direction, the map has to be shifted and turned to line up with the scan, and that shift,
-read backwards, is where the car is.
+That is how a lidar sees the world. Every scan is taken from the car. So the car always sits at
+the origin of its own data, and it never moves. What moves is the world. Scan matching asks how
+far, and in which direction, the map must be shifted and turned to line up with the scan. That
+shift, read backwards, is where the car is.
 
-The same change of viewpoint, the car's own frame against the world's, comes back in tracking: our
+The same change of viewpoint comes back in tracking: the car's own frame against the world's. Our
 gap is measured in the car's frame, not on the map.
 -->
 
@@ -220,16 +238,17 @@ routeAlias: lidar-map-cost
 </div>
 
 <!--
-What the map buys: centimeter position, the road ahead known before any sensor sees it, and the
-geofence, the area where a Level 3 or Level 4 system is allowed to switch on at all. Waymo's
-robotaxis serve mapped cities; DRIVE PILOT works only on mapped motorways.
+Left, what the map buys. Centimeter position, where GPS gives meters. The road ahead, known before
+any sensor sees it: lanes, curbs, stop lines. And the geofence: the area where a Level three or
+Level four system is allowed to switch on at all. Waymo's robotaxis serve mapped cities. DRIVE
+PILOT works only on mapped motorways.
 
-What it costs: every road has to be driven and recorded first, and the map must be kept current,
-because roadworks, a new lane or a moved sign make it wrong. Outside the map, the system does not
-work.
+Right, what it costs. Every road has to be driven and recorded first. The map must be kept
+current, because roadworks, a new lane or a moved sign make it wrong. Outside the map, the system
+stops.
 
-That is the bet. Waymo and Mercedes pay for maps and lidar to be sure. Tesla bets that cameras and
-a neural network can drive without an HD map. Lecture 9 weighs the two.
+That is the bet in the box. Waymo and Mercedes pay for maps and lidar to be sure. Tesla bets that
+cameras and a neural network can drive without an HD map. Lecture nine weighs the two.
 -->
 
 ---
@@ -254,22 +273,30 @@ routeAlias: lidar-subtypes
 dearer detectors, worse in rain.
 
 <!--
-Lidars differ mainly in how they steer the beam.
+Lidars differ mainly in how they steer the beam. The table has one row per type.
 
-The classic is mechanical spinning: the whole stack of lasers rotates, giving 360 degrees. That is
-the spinning bucket on robotaxi roofs.
+The classic is mechanical spinning. The whole stack of lasers rotates, which gives three hundred
+sixty degrees. It is proven, but bulky. That is the spinning bucket on robotaxi roofs, Velodyne for
+example.
 
-Rotating-mirror lidars keep the lasers fixed and spin a mirror. They are compact and automotive
-grade: the Hesai AT128P on many Chinese cars, and Valeo's SCALA in the Mercedes with DRIVE PILOT.
+Rotating-mirror lidars keep the lasers fixed and spin a mirror. They are compact and built to
+automotive standards. Examples are the Hesai AT128P on many Chinese cars, and Valeo's SCALA in the
+Mercedes with DRIVE PILOT.
 
-MEMS lidars steer with a tiny tilting mirror on a chip. Flash lidars send one wide pulse and image
-the whole scene at once with a sensor array, with no moving parts at all, but because the eye-safe
-energy is spread over the whole view they reach under 100 meters. FMCW lidars chirp the laser like
-an FMCW radar, and measure range and speed together.
+MEMS lidars steer with a tiny tilting mirror on a chip, so they have few moving parts. Luminar
+builds them at fifteen hundred fifty nanometers.
 
-At the bottom, the wavelength choice. 905 nanometers uses cheap silicon detectors and is the
-mainstream. 1550 nanometers is absorbed in the eye before the retina, so a lidar may send more
-power and reach further, but its detectors are expensive and water absorbs it more.
+Flash lidars send one wide pulse and image the whole scene at once with a sensor array. They have
+no moving parts at all. But the eye-safe energy is spread over the whole view, so they reach less
+than one hundred meters. Continental's HFL is one.
+
+FMCW lidars chirp the laser like an FMCW radar. They measure range and speed together. They are
+still in development.
+
+At the bottom, the choice of wavelength. Nine hundred five nanometers uses cheap silicon detectors
+and is the mainstream. At fifteen hundred fifty nanometers, the eye absorbs the light before it
+reaches the retina. So the lidar may send more power and reach further. But its detectors are
+expensive, and water absorbs it more, so it does worse in rain.
 -->
 
 ---
@@ -305,16 +332,17 @@ routeAlias: lidar-pros-cons
 </div>
 
 <!--
-Good at: geometry. Range to a few centimeters, and fine angles in three dimensions, so it sees the
-outline of a car, a pedestrian, the curb. It brings its own light, so darkness is no problem. It
-separates objects that a radar blurs together.
+Left, good at. Geometry: range to a few centimeters, about plus or minus five, and fine angles in
+three dimensions. So it sees the outline of a car, a pedestrian, the curb. It brings its own
+light, so darkness and glare are no problem. And it separates objects that a radar blurs together.
 
-Bad at: weather. Light scatters in fog, rain and snow. Daimler tested four lidars in a fog
-chamber: below 40 meters of visibility they saw less than 25 meters. Radar at 77 gigahertz barely
-notices fog: that is the core case for fusion. A pulsed lidar gives no speed from one scan. Its
-window must be kept clean. It has no color, so it cannot read a sign or a traffic light. And it
-costs, though the price is falling fast: RoboSense's average lidar price fell from about 4,300
-yuan in 2022 to about 1,500 in late 2025.
+Right, bad at. First, weather. Light scatters in fog, rain and snow. Daimler tested four lidars in
+a fog chamber. Below forty meters of visibility, they saw less than twenty-five meters. Radar at
+seventy-seven gigahertz barely notices fog: that is the core case for fusion. A pulsed lidar gives
+no speed from one scan. Its window must be kept clean, or it is blind. It costs, though the price
+is falling fast: RoboSense's average lidar price fell from about four thousand three hundred yuan
+in twenty twenty-two to about fifteen hundred in late twenty twenty-five. And it has no color, so
+it cannot read a sign or a traffic light.
 -->
 
 ---
@@ -331,14 +359,16 @@ routeAlias: lidar-use
 | Tesla | none: cameras only |
 
 <!--
-Where lidar is used. Waymo's robotaxis, which drive with nobody at the wheel, carry a long-range
-360-degree lidar on the roof, with a range Waymo gives as over 300 meters, and four short-range
-perimeter lidars around the sides.
+Where lidar is used, row by row. Waymo's robotaxis drive with nobody at the wheel. Its
+fifth-generation Driver carries a long-range three-hundred-sixty-degree lidar on the roof. Waymo
+gives its range as over three hundred meters. Four short-range perimeter lidars sit around the
+sides.
 
-Mercedes' DRIVE PILOT, the first Level 3 system approved in Germany, adds one Valeo SCALA lidar in
-the grille to the car's radars and its stereo camera.
+Mercedes' DRIVE PILOT was the first Level three system approved in Germany. It adds one Valeo SCALA
+lidar in the grille to the car's radars and its stereo camera.
 
-Many Chinese brands now put a lidar on the roof or at the top of the windshield, as prices fell.
+Many Chinese brands, from about twenty twenty-two, put a lidar on the roof or at the top of the
+windshield, as prices fell. They use it for highway and city assistance.
 
-And Tesla uses none. Whether cameras alone are enough is Lecture 9's question.
+And Tesla uses none: cameras only. Whether cameras alone are enough is Lecture nine's question.
 -->

@@ -10,9 +10,10 @@ layout: section
 Light just beyond red: thermal night vision, and the small optical sensor on every windshield.
 
 <!--
-Section 04, infrared. Two very different sensors live here. A night-vision camera that sees the
-heat of a pedestrian 300 meters ahead. And a tiny sensor behind the windshield that decides when
-to wipe and when to switch the headlamps on. We start with the physics they share.
+Section four, infrared. Two very different sensors live here. One is a night-vision camera that
+sees the heat of a pedestrian three hundred meters ahead. The other is a tiny sensor behind the
+windshield. It decides when to wipe and when to switch the headlamps on. We start with the physics
+they share.
 -->
 
 ---
@@ -33,16 +34,25 @@ by itself, the warmer, the more.
 
 <!--
 Infrared is light with a longer wavelength than red, so our eyes do not see it. It comes in two
-very different flavors.
+very different flavors. The text under the picture names them.
 
-Near infrared, just beyond red, around 0.8 to 1 micrometer. It behaves like ordinary light: it
-reflects off things, and you need a source to light the scene. A silicon camera chip sees it.
+Near infrared lies just beyond red, from about zero point eight to one point six micrometers. That
+range includes the nine-hundred-five and fifteen-hundred-fifty nanometer lidars. Near infrared
+behaves like ordinary light. It reflects off things, and you need a source to light the scene. A
+silicon camera chip sees it, at least the shorter part of it.
 
-Far infrared, around 8 to 14 micrometers, is heat radiation. You need no lamp: every body emits
-it by itself, and the warmer the body, the more it emits. A person at 37 degrees glows against a
-road at 5 degrees. It needs a special detector, a microbolometer, not an ordinary camera chip.
+Far infrared, about eight to fourteen micrometers, is heat radiation. You need no lamp. Every body
+gives it off by itself, and the warmer the body, the more it gives off. A person at thirty-seven
+degrees glows against a road at five degrees. Seeing it takes a special detector, a
+microbolometer, not an ordinary camera chip.
 
-That difference is the two kinds of night vision on the slide, next.
+The picture shows that difference as the two kinds of night vision. Left, active near infrared.
+An infrared lamp on the car lights the pedestrian with light we cannot see. A camera films the
+reflection, and the image looks ordinary. It reaches one hundred fifty to two hundred meters.
+
+Right, passive far infrared. Nothing is sent. A thermal camera sees the heat that the body at
+thirty-seven degrees gives off. People glow against the cool road, up to about three hundred
+meters.
 -->
 
 ---
@@ -62,12 +72,17 @@ one is in or heading for the car's path.
 
 <!--
 The chain of a thermal night-vision system. The raw data is the thermal image: one heat value per
-pixel. Regions clearly warmer than the road are hot spots: people, animals, but also engines,
+pixel.
+
+Regions clearly warmer than the road are hot spots. They are people and animals, but also engines,
 exhausts and street lamps. A classifier keeps those with the shape of a pedestrian or an animal.
-Their distance comes from where they stand in the image, the same flat-ground geometry as the
-camera's, and following them over a few frames says whether they are crossing into the car's path.
-What leaves the chain is a warning: the pedestrian highlighted on the display, and a chime when the
-car is heading for them.
+Their distance comes from where they stand in the image. That is the same flat-ground geometry as
+the camera's, which we meet in section six. Following them over a few frames shows whether they
+are crossing into the car's path.
+
+What leaves the chain is a warning. As the line under the chain says, night vision does not just
+show a picture. It highlights the pedestrian on the display, and it sounds a chime when the car is
+heading for them.
 -->
 
 ---
@@ -108,26 +123,28 @@ A thermal camera sees the heat people and animals give off. Nothing is sent.
 Authority, 2025. Aftermarket night-vision cameras: about $300 to over $1,000 (Kelley Blue Book, 2025).</div>
 
 <!--
-Night vision comes in the two flavors.
+Night vision comes in the two flavors from the last slide.
 
-Left, active near infrared. Lamps near the headlights light the road with infrared the other
+Left, active near infrared. Lamps near the headlights light the road with infrared that other
 drivers cannot see, and a camera films it. The image is sharp and looks like a black-and-white
-photo, out to about 150 to 200 meters. It is cheap: the camera chip is an ordinary one, and the
-lamps are simple LEDs or filtered halogen. Mercedes and Lexus used it.
+photo. It reaches about one hundred fifty to two hundred meters. It is cheap: the camera chip is an
+ordinary one, and the lamps are simple LEDs or filtered halogen lamps. Mercedes and Lexus used it.
 
 Right, passive far infrared, the thermal camera. Nothing is sent. The camera sees heat, so a
-pedestrian or a deer glows white against the cold background, far beyond the reach of the low
-beam: about 300 meters in BMW's system. It costs several times more than near infrared: the
-sensor is a microbolometer, a grid of tiny heat-sensitive resistors, and glass is opaque at these
-wavelengths, so the lens is germanium. Prices keep falling with volume, but it is still a
-premium option: on the 2025 Cadillac Escalade, thermal night vision is a 2,000 dollar option.
-Aftermarket night-vision cameras cost from about 300 dollars to more than 1,000.
+pedestrian or a deer glows white against the cold background. It sees far beyond the reach of the
+low beam: about three hundred meters in BMW's system, and pedestrians beyond four hundred meters in
+some systems. It costs several times more than near infrared. The sensor is a microbolometer, a
+grid of tiny heat-sensitive resistors. And glass blocks these wavelengths, so the lens is made of
+germanium. Prices keep falling with volume, but it is still a premium option. On the twenty
+twenty-five Cadillac Escalade, thermal night vision is a two-thousand-dollar option.
 
-The caption puts numbers on the two bands: near infrared at 0.85 micrometers is 3.5 times 10 to
-the 14 hertz; far infrared, the thermal band, is 8 to 14 micrometers.
+The caption puts numbers on the two bands. Near infrared at zero point eight five micrometers is
+three point five times ten to the fourteen hertz. Far infrared, the thermal band, is eight to
+fourteen micrometers. Aftermarket night-vision cameras cost from about three hundred dollars to
+more than one thousand.
 
-The same near-infrared trick is used inside the car: driver-monitoring cameras light the driver's
-face with near-infrared LEDs, so they work at night without dazzling.
+The same near-infrared trick is used inside the car. Driver-monitoring cameras light the driver's
+face with near-infrared LEDs. So they work at night without dazzling the driver.
 -->
 
 ---
@@ -147,23 +164,28 @@ switches the headlamps on in a tunnel. The LED is pulsed, and the sensor listens
 pulse rate, so sunlight does not fool it.
 
 <!--
-The infrared sensor that almost every car has is the rain and light sensor, the small dark patch
-behind the windshield near the mirror. It is an optical sensor in the near infrared, and a nice
-worked example of physics doing the measurement.
+The infrared sensor that almost every car has is the rain and light sensor. It is the small dark
+patch behind the windshield, near the mirror. It works in the near infrared, and it is a nice
+example of physics doing the measurement.
 
-An infrared LED shines up into the windshield at about 45 degrees. Left: on dry glass, the beam
-meets the outer surface, glass to air, beyond its critical angle. For glass with a refractive index
-of 1.5 that angle is 41.8 degrees. So the beam is totally reflected, all of it, and it returns to a
+An infrared LED shines up into the windshield at about forty-five degrees.
+
+Left, dry glass. The beam meets the outer surface, where glass meets air. A beam that hits such a
+surface at more than a certain angle, the critical angle, cannot leave the glass. It is totally
+reflected. For glass, with a refractive index of one point five, that angle is forty-one point
+eight degrees. Forty-five is more than that, so all of the beam is reflected, and it returns to a
 photodiode.
 
-Right: a raindrop on the outside. Now the outer surface is glass to water, and water's refractive
-index of 1.33 is close to glass. The critical angle rises to 62.5 degrees. At 45 degrees the beam
-is no longer totally reflected: part of it escapes into the drop, and the photodiode sees less.
-Less light means more rain, and the wiper speed follows.
+Right, a raindrop on the outside. Now the outer surface is glass to water. Water's refractive
+index, one point three three, is close to glass. So the critical angle rises to sixty-two point
+five degrees. At forty-five degrees, the beam is no longer totally reflected. Part of it escapes
+into the drop, and the photodiode sees less. Less light means more rain, and the wiper speed
+follows.
 
-The text under the picture: the same photodiode also measures the ambient light, which makes it the
-light sensor for automatic headlamps. And the LED is pulsed, around 10 kilohertz in one patent; the
-electronics listen only at that rate, so bright sunlight cannot fool the rain measurement.
+The text under the picture. With the LED off, the same photodiode measures the daylight. That makes
+it the light sensor for the automatic headlamps, for example in a tunnel. And the LED is pulsed, at
+around ten kilohertz in one patent. The electronics listen only at that rate, so bright sunlight
+cannot fool the rain measurement.
 -->
 
 ---
@@ -196,15 +218,15 @@ routeAlias: infrared-pros-cons
 </div>
 
 <!--
-Good at. Thermal cameras do not care about darkness at all, and pick out living things by heat,
-far beyond the low beam. Active near-infrared gives a sharp image from a normal camera chip. And
-the rain sensor is a cheap piece of optics that measures a physical effect directly.
+Left, good at. Thermal cameras do not care about darkness at all. They pick out people and animals
+by their heat, far beyond the low beam. Active near infrared gives a sharp image from an ordinary
+camera chip. And the rain sensor is a few cents of optics that measures a physical effect directly.
 
-Bad at. Thermal cameras have low resolution and cost a lot. They see heat, not color, so they cannot
-read signs or lane paint. And windshield glass blocks far infrared, so the thermal camera cannot
-sit behind the windshield; it sits in the grille. Active near-infrared can be dazzled by other
-cars' IR lamps and the sun. And neither one measures distance or speed by itself: they are
-cameras.
+Right, bad at. Thermal cameras have low resolution and cost a lot. They see heat, not color, so
+they cannot read signs or lane paint. And windshield glass blocks far infrared. So the thermal
+camera cannot sit behind the windshield; it sits in the grille. Active near infrared can be
+dazzled by other cars' infrared lamps and by the sun. And neither one measures distance or speed by
+itself: they are cameras.
 -->
 
 ---
@@ -221,9 +243,9 @@ routeAlias: infrared-use
 | Driver monitoring: eyes on the road, drowsiness | in-cabin camera lit by near-IR LEDs |
 
 <!--
-Where you meet infrared in a car. Night vision with a warning when a pedestrian or an animal is in
-the dark ahead, with a thermal camera at BMW or an active near-infrared system at Mercedes and
-Lexus. Automatic wipers, from the rain sensor. Automatic headlamps and tunnel detection, from the
-light sensor in the same housing. And driver monitoring, a camera that watches the driver's eyes,
-lit by near-infrared LEDs so it works at night.
+Where you meet infrared in a car, row by row. Night vision, with a warning when a pedestrian or an
+animal is in the dark ahead. BMW uses a thermal camera for it; Mercedes and Lexus use active near
+infrared. Automatic wipers, from the rain sensor. Automatic headlamps and tunnel detection, from
+the light sensor in the same housing. And driver monitoring: a camera that watches the driver's
+eyes for attention and drowsiness. It is lit by near-infrared LEDs, so it works at night.
 -->
