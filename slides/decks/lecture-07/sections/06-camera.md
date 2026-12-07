@@ -232,28 +232,30 @@ routeAlias: camera-pose
 <div class="grid grid-cols-2 gap-8 items-start">
 <div>
 
+<img src="/diagrams/06-camera-pitch.svg" alt="Side view, heights exaggerated: a camera at height h on a car, the horizon as a dashed line at camera height, the optical axis pitched down with dashed lines one degree above and below it, and a ray to the wheels of a car 40 m ahead. One degree of pitch moves the horizon 19 pixels, so the 40 m car reads 25 m or 94 m."/>
+
 ### Mounting pose (extrinsics)
 
-- **height** above the road, **pitch** down, **yaw**: measured for every car at the end of the
-  line, then tracked while driving
-- pitch moves the horizon: **1° = 19 pixels** at *f* = 1100 px
-- uncorrected, 1° of pitch turns a car at 40 m into **25 m or 94 m**
+- **height**, **pitch**, **yaw**: measured for every car at the end of the line, then tracked
+  while driving
+- **1° of pitch = 19 px** at *f* = 1100 px: a car at 40 m reads **25 m or 94 m**
 
 </div>
 <div>
 
+<img src="/figures/06-calibration.svg" alt="Left: a 1280 by 720 image holding the corners of one checkerboard photographed in four poses, each pose in its own color; every detected corner, a dot, has a black cross on it, the corner reprojected by the fitted calibration. Right: one corner zoomed to plus or minus one pixel: the dot and the cross sit a third of a pixel apart."/>
+
 ### Intrinsics from a checkerboard
 
-- photograph a board of known squares in 10–20 poses
-- find every corner in every image to a fraction of a pixel
-- solve for *f*, the principal point, the lens distortion and each board pose so that the corners
-  reproject onto what was seen: residuals under half a pixel
+- photograph a board of known squares in 10–20 poses; find every corner to a fraction of a pixel
+- solve for *f*, the principal point, the lens distortion and each board pose so the corners
+  reproject onto what was seen: here 0.33 px RMS
 
 </div>
 </div>
 
 <!--
-The two halves of calibration.
+The two halves of calibration, now with pictures.
 
 On the left, the mounting pose, the extrinsics: where the camera sits and where it looks, relative
 to the car. For a front camera three numbers matter: height, pitch and yaw. At the end of the
@@ -261,23 +263,32 @@ assembly line every car is parked in front of targets at known positions and the
 its own pose against them. While driving, it keeps tracking the pose, for instance from where the
 lane lines meet.
 
-Pitch matters most. The horizon row is c_y minus f times the tangent of the pitch, so with our
-1100-pixel focal length one degree of pitch is 19 pixels. Feed that through the flat-ground
-formula: a car at 40 meters reads 25 meters if the nose comes up by a degree, and 94 meters if it
-dips by a degree under braking. That is why the camera's pitch is estimated continuously.
+The sketch shows why pitch matters most. The camera sits at height h, its axis pitched down a
+little; the horizon is the dashed line at the camera's height. The dashed lines around the axis
+are one degree of pitch either way, drawn much larger than one degree. The horizon row is c_y
+minus f times the tangent of the pitch, so with our 1100-pixel focal length one degree of pitch is
+19 pixels. Feed that through the flat-ground formula: a car at 40 meters sits about 34 pixels below
+the horizon. Take 19 away and it reads 94 meters; add 19 and it reads 25. Which way depends on
+whether the nose comes up or dips under braking. That is why the camera's pitch is estimated
+continuously.
 
 On the right, the intrinsics. They belong to the camera and lens, not to the car, so they are
-calibrated once, with a checkerboard. Why a checkerboard: its corners are easy to find exactly, and
-their positions on the board are known, so many point pairs come from one photo. Take ten to twenty
-photos with the board tilted and turned. Find the corners to a fraction of a pixel. Then solve one
-least-squares problem: the focal length, the principal point, the lens distortion coefficients, and
-the pose of the board in each photo, chosen so that projecting the known corners gives the pixels
-that were measured. That is Zhang's method, OpenCV's calibrateCamera. A good calibration leaves less
-than half a pixel of reprojection error. Lens distortion is then removed from every image before
-anything else runs, which is the lens correction box in the chains that follow.
+calibrated once, with a checkerboard. Its corners are easy to find exactly, and their positions on
+the board are known, so one photo gives many point pairs. The figure is a calibration run in the
+notebook code on synthetic photos: one board seen in four poses by a camera with a barrel-distorting
+lens, the corners found with a quarter of a pixel of noise. The dots are the corners found; the
+black crosses are where the fitted camera model puts them. Zoomed in on the right, one corner: the
+dot and the cross a third of a pixel apart. That is the least-squares problem behind Zhang's method
+and OpenCV's calibrateCamera: the focal length, the principal point, the distortion coefficients
+and every board pose, chosen together so that the known corners reproject onto what was seen.
 
-The notebook has a checkerboard lying on the road, and moving the pitch slider shows the horizon
-and every range moving with it.
+One honest detail from this run: with only four photos the residual is small, a third of a pixel,
+but the focal length comes out at 1089 instead of 1100, one percent off. The fit can trade focal
+length against board distance when the boards are not tilted enough. That is why the recipe says
+ten to twenty photos, tilted and turned. Lens distortion is then removed from every image before
+anything else runs, the lens correction box in the chains that follow.
+
+What one pixel of row error costs in meters is the next slide.
 -->
 
 ---
