@@ -160,46 +160,67 @@ routeAlias: camera-pinhole
 
 ## From a point to a pixel
 
-<div class="grid grid-cols-[1.5fr_1fr] gap-8 items-start">
+<div class="diagram-wide">
+
+<img src="/diagrams/06-projection-chain.svg" alt="A pipeline of five boxes: a world point X_w; the camera-frame point X_c by the pose, X_c = R X_w + t; normalized coordinates x = X_c over Z_c, y = Y_c over Z_c by the pinhole, where depth is lost, with a sketch of two points on one ray landing on one pixel; distorted coordinates by the lens, x_d = x times 1 plus k1 r squared plus k2 r to the fourth plus k3 r to the sixth, plus tangential terms, with a straight grid beside a barrel-distorted one; and the pixel by the intrinsics, u = f_x x_d plus c_x, v = f_y y_d plus c_y."/>
+
+</div>
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-6 items-start">
 <div>
+
+$$s\begin{bmatrix}u\\v\\1\end{bmatrix} = K\,[R\,|\,t]\begin{bmatrix}X\\Y\\Z\\1\end{bmatrix},\quad K = \begin{bmatrix}f_x & s_k & c_x\\0 & f_y & c_y\\0&0&1\end{bmatrix},\quad s = Z_c$$
+
+(without the lens step). On a flat road (*Z* = 0) *K*[*R*|*t*] collapses to a 3×3 homography
+*H* = *K*[*r*₁ *r*₂ *t*]; inverting it gives the <Link to="camera-bird-eye">bird's-eye view</Link>.
+
+</div>
+<div class="diagram-short">
 
 <img src="/figures/06-camera-view.svg" alt="A synthetic road seen by a level camera 1.22 m above it with a 1100-pixel focal length on a 1280 by 720 image: sky above a dashed horizon line through the middle row, two lane lines meeting at the horizon, a checkerboard on the road ahead. A point on the right lane line 20 m ahead lands 67 pixels below the horizon."/>
 
 </div>
-<div>
-
-Three steps take a point on the road to a pixel:
-
-1. **mounting pose**: the point moves into the camera's frame
-2. **pinhole**: divide by the depth *Z* along the optical axis
-3. **intrinsics** *K*: scale by the focal length *f* in pixels, shift to the principal point
-
-$$u = c_x + f\,\frac{X}{Z}$$
-
 </div>
-</div>
+
+<div class="caption text-left">Where K, the lens coefficients and [R|t] come from: <Link to="camera-pose">mounting pose and calibration</Link>.</div>
 
 <!--
-How a camera turns a point into a pixel. The figure is the notebook's synthetic road, seen by
-exactly the camera in our Dyad model: 1.22 meters up, focal length 1100 pixels, level.
+How a camera turns a point into a pixel, in four steps, one formula per arrow.
 
-First the mounting pose. The point is given in the car's frame, x forward, y left, z up. Rotate
-and shift it into the camera's own frame: x to the right in the image, y down, z forward along the
-optical axis. In symbols p_cam = R times (p minus c), where c is where the camera sits and the rows
-of R are the camera's right, down and forward axes.
+First, the pose, the extrinsics. The point is given in the world, here the car's frame: x forward,
+y left, z up. X_c equals R X_w plus t says where that point is as seen from the camera, given how
+the camera is mounted: its rotation R and its position. In the camera's own frame x points right in
+the image, y down, z forward along the optical axis.
 
-Second, the pinhole. Every ray passes through one point, so the image is the scene scaled by one
-over the depth: X over Z and Y over Z.
+Second, the pinhole. Every ray passes through one point, so the image is the scene divided by the
+depth: x is X over Z, y is Y over Z. This is where depth is lost. Every point on one ray, near or
+far, divides down to the same x and y: the sketch shows two points on one ray landing on one pixel.
+That is the earlier slide's "every pixel is a direction", and the reason the stereo slide needs a
+second camera.
 
-Third, the intrinsics, the camera matrix K. Multiply by the focal length in pixels and add the
-principal point, the pixel where the optical axis hits the chip, near the image center. The
-formula on the slide is the horizontal half; the vertical one is v = c_y + f Y over Z. Together,
-the pixel is K times p_cam divided by its third component.
+Third, the lens. A real lens bends straight lines, most at the edges: x_d is x times one plus k1 r
+squared plus k2 r to the fourth plus k3 r to the sixth, where r is the distance from the image
+center, plus two tangential terms, p1 and p2, for a lens that sits slightly tilted. It is a
+function, not a matrix. Very wide fisheye lenses, like the surround-view cameras, use their own
+model. The sketch: a straight grid, and the same grid through a barrel-distorting lens.
 
-The figure shows what that gives. The red point is on the right lane line 20 meters ahead. It sits
-67 pixels below the horizon: 1100 times 1.22 divided by 20. That is the flat-ground formula of the
-last slide, now as a consequence of the projection rather than a separate rule. The horizon, where
-the road meets infinity, is the principal point's row for a level camera.
+Fourth, the intrinsics, the camera matrix K. Multiply by the focal length in pixels, f_x and f_y,
+and add the principal point, c_x and c_y, the pixel where the optical axis hits the chip. The skew
+term s_k in K is effectively zero for every modern chip, so the arrow leaves it out. Our Dyad camera has square pixels, f_x equals f_y equals 1100,
+and no distortion.
+
+At the bottom left, the whole chain in one line, leaving out the lens: the pixel, scaled by the
+depth, is K times R t times the world point. And one consequence for later: for points on a flat
+road, Z is zero, so the third column of R drops out, and K R t becomes a plain 3-by-3 matrix, a
+homography. Inverting it maps the image back onto the road: that is the bird's-eye view in the
+lane-detection part.
+
+The figure on the right is that chain applied to the notebook's synthetic road, seen by exactly
+our camera, 1.22 meters up and level. The red point is on the right lane line 20 meters ahead. It
+sits 67 pixels below the horizon: 1100 times 1.22 divided by 20, the flat-ground formula of the
+first slide, now as a consequence of the projection.
+
+Where K, the lens coefficients and the pose come from is the next slide.
 -->
 
 ---
@@ -476,9 +497,13 @@ routeAlias: camera-bird-eye
 
 </div>
 
-Each cell of a grid on the road is projected into the image and takes the pixel it lands on: lanes
-come out parallel and **metric**. Only what lies flat, and only with the right pose: half a degree
-of pitch and the lane narrows from 3.3 m at 10 m to 2.9 m at 30 m.
+Each cell of a grid on the road goes through the <Link to="camera-pinhole">projection chain</Link>,
+which on a flat road is one homography, and takes the pixel it lands on: lanes come out parallel
+and **metric**. Only what lies flat: cars and poles are smeared away from the camera. And only with
+the right pose: half a degree of pitch and the lane narrows from 3.3 m at 10 m to 2.9 m at 30 m.
+
+<div class="caption text-left">Learned multi-camera bird's-eye views (Lift-Splat-Shoot, BEVFormer) lift every camera's features into
+one top-view grid, a common frame for fusing cameras with radar and lidar.</div>
 
 <!--
 How the bird's-eye view is made: inverse perspective mapping. Lay a grid on the road, here 4 to 34
@@ -497,6 +522,11 @@ degree, the lane narrows from 3.3 meters at 10 meters to 2.9 at 30. The notebook
 exactly that error.
 
 Surround view, in the subtypes, is four of these maps, one per camera, blended into one picture.
+
+The caption is where research has gone. Instead of warping pixels with a flat-road homography,
+networks such as Lift-Splat-Shoot and BEVFormer learn to lift each camera's features into one
+top-view grid around the car, with height and depth estimated rather than assumed. That grid is
+then the common frame where camera, radar and lidar are fused.
 -->
 
 ---
