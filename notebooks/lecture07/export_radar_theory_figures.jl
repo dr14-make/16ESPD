@@ -8,8 +8,10 @@ Into `slides/decks/lecture-07/public/`:
 
 - `figures/03-beat-spectrum.svg`: the FFT of one chirp's beat samples, peaks read as range;
 - `figures/03-rd-pipeline.svg`: raw beat samples → range FFT → Doppler FFT;
-- `figures/03-chirp-settings.svg`: a long-range and a short-range chirp setting, what each
+- `figures/03-chirp-settings.svg`: long-, mid- and short-range chirp profiles, what each
   resolves and reaches, and how two chirp periods together undo speed folding;
+- `figures/03-range-rcs.svg`: received power against range for a truck, a car and a
+  pedestrian, and the reach where each crosses the detection threshold;
 - `radar/rd-scene.json`: the scene's noise-free complex range–Doppler spectrum, which the deck's
   `RangeDopplerMap` adds noise to and runs CFAR on in the browser.
 
@@ -107,39 +109,65 @@ function pipeline_arrows!(figure)
     return figure
 end
 
-const LONG_RANGE = Chirp(; f0 = 76e9, slope = 4e12, fs = 10e6, n_samples = 256,
-    t_chirp = 38e-6, n_chirps = 1)
-const SHORT_RANGE = Chirp(; f0 = 77e9, slope = 60e12, fs = 10e6, n_samples = 256,
-    t_chirp = 38e-6, n_chirps = 1)
+"""
+Three chirp profiles a radar alternates frame by frame, all sampled at 20 MHz complex, so the ADC
+caps the beat at 20 MHz and the reach is `N·ΔR = fs·c/(2S)`: a shallow 300 MHz chirp (0.5 m
+cells, 512 m of ADC reach; power, not the ADC, ends it near 300 m), a 1 GHz chirp (15 cm, 77 m),
+and a steep 4 GHz chirp (3.7 cm, 38 m).
+"""
+const PROFILES = [
+    (; name = "long", color = BLUE, idle = 8e-6,
+        r = Chirp(; f0 = 76.0e9, slope = 300e6 / 51.2e-6, fs = 20e6, n_samples = 1024,
+            t_chirp = 60e-6, n_chirps = 1)),
+    (; name = "mid", color = GREEN, idle = 8e-6,
+        r = Chirp(; f0 = 77.0e9, slope = 1e9 / 25.6e-6, fs = 20e6, n_samples = 512,
+            t_chirp = 34e-6, n_chirps = 1)),
+    (; name = "short", color = VERMILLION, idle = 8e-6,
+        r = Chirp(; f0 = 77.0e9, slope = 4e9 / 51.2e-6, fs = 20e6, n_samples = 1024,
+            t_chirp = 60e-6, n_chirps = 1)),
+]
 
 """
-Two chirp settings over one scene: two reflectors 0.5 m apart at 15 m and a truck at 150 m. The
-long, shallow chirp reaches the truck but merges the pair; the steep one splits the pair but its
-ADC stops at 25 m, where the radar's IF filter cuts every farther echo. Right, one target
-closing at 30 m/s seen with chirp periods of 38 and 45 µs: each Doppler spectrum repeats every
-2 v_max, and only the true speed is a peak in both.
+The three profiles over one scene: two reflectors 0.4 m apart at 12 m and a truck at 150 m. Left,
+frequency against time, one frame of each profile after the other. Middle, each profile's range
+spectrum around the pair, with whether it reaches the truck: the IF filter cuts every echo whose
+beat lies beyond the ADC. Right, one target closing at 30 m/s seen with chirp periods of 38 and
+45 µs: each Doppler spectrum repeats every 2 v_max, and only the true speed is a peak in both.
 """
 function chirp_settings_plot()
-    scene = [Target(15.0, 0.0, 1.0), Target(15.5, 0.0, 1.0), Target(150.0, 0.0, 300.0)]
-    ramp = plot(; xlabel = "time [µs]", ylabel = "frequency [GHz]",
-        title = "$(colored("long range", BLUE)) and $(colored("short range", VERMILLION))")
-    spectra = map(((LONG_RANGE, BLUE, 200.0), (SHORT_RANGE, VERMILLION, 30.0))) do (r, color, xmax)
+    pair = [Target(12.0, 0.0, 1.0), Target(12.4, 0.0, 1.0)]
+    truck = Target(150.0, 0.0, 100.0)
+    ramp = plot(; xlabel = "time [µs]", ylabel = "frequency [GHz]", ylims = (75.8, 81.6),
+        title = "frames: " * join((colored(p.name, p.color) for p in PROFILES), ", "))
+    t0 = 0.0
+    for (k, p) in enumerate(PROFILES)
+        r = p.r
         t_ramp = r.n_samples / r.fs
-        f(t) = (r.f0 + r.slope * t) / 1e9
-        for k in 0:2
-            t0 = k * r.t_chirp
-            plot!(ramp, 1e6 .* [t0, t0 + t_ramp], [f(0), f(t_ramp)]; color, lw = 3)
+        for _ in 1:2
+            plot!(ramp, 1e6 .* [t0, t0 + t_ramp], [r.f0, r.f0 + r.slope * t_ramp] ./ 1e9;
+                color = p.color, lw = 3)
+            t0 += t_ramp + p.idle
         end
-        reachable = filter(t -> t.range < max_range(r), scene)
-        spectrum = db(abs2.(range_spectrum(r, beat_signal(r, reachable))[:, 1]))
-        spectrum .-= maximum(spectrum)
-        ranges = range_axis(r)
-        shown = findall(<=(xmax), ranges)
-        title = @sprintf("ΔR = %.2f m, reach %.0f m", range_resolution(r), max_range(r))
-        plot(ranges[shown], spectrum[shown]; color, lw = 2, xlims = (0, xmax),
-            ylims = (-60, 5), xlabel = "range [m]", ylabel = "dB", title)
+        t0 += 20e-6
     end
-    plot!(ramp; ylims = (75.9, 78.7))
+    spectra = map(PROFILES) do p
+        r = p.r
+        reaches = truck.range < max_range(r)
+        scene = reaches ? [pair; truck] : pair
+        spectrum = db(abs2.(range_spectrum(r, beat_signal(r, scene))[:, 1]))
+        ranges = range_axis(r)
+        shown = findall(x -> 9 <= x <= 14.5, ranges)
+        spectrum .-= maximum(spectrum[shown])
+        title = @sprintf("%s: ΔR = %s, reach %.0f m", p.name,
+            range_resolution(r) < 0.1 ? @sprintf("%.1f cm", 100range_resolution(r)) :
+            @sprintf("%.2f m", range_resolution(r)), max_range(r))
+        q = plot(ranges[shown], spectrum[shown]; color = p.color, lw = 2, xlims = (9, 14.5),
+            ylims = (-40, 5), ylabel = "dB", title, titlefontsize = 13)
+        annotate!(q, 9.1, 2, text(reaches ? "truck at 150 m: seen" : "truck at 150 m: cut",
+            11, reaches ? p.color : GRAY, :left, :top))
+        q
+    end
+    plot!(spectra[end]; xlabel = "range [m]")
 
     target = Target(40.0, -30.0, 10.0)
     fold = plot(; xlabel = "radial speed [m/s]", ylabel = "dB", xlims = (-80, 80),
@@ -160,9 +188,38 @@ function chirp_settings_plot()
     annotate!(fold, target.speed + 3, 3, text("true −30 m/s", 12, :black, :left))
     plot!(fold; legend = :bottomright, legendfontsize = 11)
 
-    l = @layout [a{0.3w} [b; c] d{0.36w}]
-    return plot(ramp, spectra..., fold; layout = l, size = (1280, 470), STYLE...,
-        legend = [false false false :bottomright])
+    l = @layout [a{0.33w} [b; c; d] e{0.33w}]
+    return plot(ramp, spectra..., fold; layout = l, size = (1280, 520), STYLE...,
+        legend = [false false false false :bottomright])
+end
+
+"Typical radar cross-sections at 77 GHz, m²: round numbers; a real target swings by ±10 dB with aspect."
+const RCS = [("truck", 100.0, VERMILLION), ("car", 10.0, BLUE), ("pedestrian", 0.5, GREEN)]
+const CAR_REACH = 200.0
+
+"""
+Received power against range for the three targets, `P ∝ σ/R⁴`, in dB above a detection
+threshold chosen so the car is lost at 200 m. Each line falls 40 dB per decade; where it crosses
+the threshold is that target's reach, `R_max ∝ σ^¼`.
+"""
+function range_rcs_plot()
+    R = 10 .^ range(1, 3; length = 200)
+    p = plot(; xscale = :log10, xlims = (10, 1000), ylims = (-25, 85),
+        xticks = ([10, 20, 50, 100, 200, 500, 1000], ["10", "20", "50", "100", "200", "500", "1000"]),
+        xlabel = "range [m]", ylabel = "dB above the threshold",
+        title = "received power ∝ σ / R⁴", size = (640, 420), STYLE...)
+    # The plotly backend places annotations on a log axis at 10^x, so they take log10(x).
+    lx = log10
+    hline!(p, [0]; color = :black, lw = 2, linestyle = :dash, label = "")
+    annotate!(p, lx(11), 3, text("detection threshold", 12, :black, :left, :bottom))
+    for (name, σ, color) in RCS
+        y = 10log10(σ / 10) .- 40 .* log10.(R ./ CAR_REACH)
+        plot!(p, R, y; color, lw = 3, label = @sprintf("%s, %g m²", name, σ))
+        reach = CAR_REACH * (σ / 10)^0.25
+        scatter!(p, [reach], [0]; color, markersize = 7, markerstrokewidth = 0, label = "")
+        annotate!(p, lx(reach), -4, text(@sprintf("%.0f m", reach), 13, color, :center, :top))
+    end
+    return plot!(p; legend = :topright, legendfontsize = 13)
 end
 
 """
@@ -214,7 +271,8 @@ mkpath(joinpath(DECK, "figures"))
 mkpath(joinpath(DECK, "radar"))
 for (name, p, edit) in (("03-beat-spectrum", beat_spectrum_plot(beat), identity),
         ("03-rd-pipeline", pipeline_plot(beat), pipeline_arrows!),
-        ("03-chirp-settings", chirp_settings_plot(), identity))
+        ("03-chirp-settings", chirp_settings_plot(), identity),
+        ("03-range-rcs", range_rcs_plot(), identity))
     path = save_svg(p, joinpath(DECK, "figures", "$name.svg"); edit)
     println("  $name.svg  $(filesize(path) ÷ 1000) kB")
     isempty(ARGS) || save_png(p, joinpath(ARGS[1], "$name.png"); edit)
