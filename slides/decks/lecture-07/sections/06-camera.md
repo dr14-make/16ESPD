@@ -72,6 +72,89 @@ exposures. And they must catch LED traffic lights that flicker faster than the e
 -->
 
 ---
+routeAlias: camera-stereo
+---
+
+## Distance from two cameras: stereo
+
+<div class="grid grid-cols-[1fr_1.1fr] gap-6 items-start">
+<div>
+
+<img src="/diagrams/06-stereo.svg" alt="Top view of two cameras side by side, a baseline B apart, each with its image plane a focal length f in front. A point a depth Z ahead projects to u_L on the left image and u_R on the right; the disparity is d = u_L minus u_R."/>
+
+</div>
+<div>
+
+$$Z = \frac{f\,B}{d} \qquad \delta Z \approx \frac{Z^2}{f\,B}\,\delta d$$
+
+*f* = 1100 px, *B* = 0.3 m, at 40 m: *d* = 8.25 px. One pixel of disparity error is **4.8 m**;
+sub-pixel matching, 0.1–0.25 px, brings it to **0.5–1.2 m**.
+
+Not better far away, but it needs **no flat road**, is **not fooled by pitch**, and ranges **any
+object**, not only its wheels.
+
+</div>
+</div>
+
+<div class="grid grid-cols-2 gap-6 text-sm">
+<div>
+
+**Hard parts:** finding the same point in both images (blank surfaces, repeated patterns,
+glare), and a calibration that stays right to a fraction of a pixel.
+
+</div>
+<div>
+
+**Depth cameras:** passive stereo; active stereo and structured light (RealSense, Kinect v1);
+time of flight, in the cabin; monocular depth networks, an estimate, not a measurement.
+
+</div>
+</div>
+
+<div class="caption text-left">In cars: Subaru EyeSight; Mercedes' stereo camera with 6D-Vision (S- and E-Class, 2013);
+Autoliv, later Veoneer, stereo cameras. Szeliski, <em>Computer Vision: Algorithms and Applications</em>, stereo chapter.</div>
+
+<!--
+One camera sees directions, not distances. Two cameras side by side give distance back, the way
+our two eyes do.
+
+The picture, from above. Two cameras a baseline B apart, both looking forward. A point ahead lands
+at u_L in the left image and u_R in the right one, measured from each image's center. The
+difference is the disparity, d. A near point shifts a lot between the two images, a far point
+hardly at all. Similar triangles give the one formula: depth is focal length times baseline,
+divided by the disparity.
+
+Now the error, the same way as for one camera: differentiate, and a disparity error delta d
+becomes a depth error of Z squared over f B times delta d. Again it grows with the square of the
+distance. Numbers: our camera's 1100-pixel focal length and a baseline of 30 centimeters. A car at
+40 meters has a disparity of about eight and a quarter pixels. One pixel of matching error is then
+almost five meters. Matching to a tenth or a quarter of a pixel, which good stereo matchers do,
+brings it to half a meter to a meter and twenty.
+
+Compare that with the flat-ground formula: one pixel of row error at 40 meters was 1.2 meters,
+because there the camera's height, 1.22 meters, plays the part of the baseline, and it is four
+times longer than 30 centimeters. So stereo is not automatically better far away. What it buys is
+different: it needs no flat road, a pitching car does not move its distances, and it ranges any
+object, a pole, a wall, a lost load, not just something whose wheels touch the road.
+
+The hard parts, bottom left. Stereo has to find the same point in both images. On a blank wall, a
+uniform truck side, a fence with repeated bars or in glare, that matching fails or finds the wrong
+partner. And the two cameras must stay calibrated against each other to a fraction of a pixel
+while the windshield heats up and the car shakes.
+
+Bottom right, the family of depth cameras. Passive stereo is what we just did. Active stereo and
+structured light project a pattern so that even a blank surface has texture to match: Intel's
+RealSense, the first Kinect. Time-of-flight cameras time light pulses per pixel; in cars they sit
+in the cabin, short range. And neural networks that guess depth from one image: useful, but an
+estimate learned from data, not a measurement.
+
+In production cars: Subaru's EyeSight has used two cameras beside the mirror for years. Mercedes
+introduced a stereo camera with its 6D-Vision, tracking points in three dimensions and their
+motion, in the 2013 S- and E-Class, and Autoliv, later Veoneer, built stereo cameras for Mercedes
+too. The reference for the math is the stereo chapter of Szeliski's book, free online.
+-->
+
+---
 routeAlias: camera-pinhole
 ---
 
