@@ -44,7 +44,7 @@ end
     @test optimistic.mean_nis > 10
     @test pessimistic.mean_nis < 0.2
     @test optimistic.windows_inside == 0 && pessimistic.windows_inside == 0
-    @test FilterTuning.estimate_plot(honest) isa Plots.Plot
+    @test FilterTuning.belief_plot(honest) isa Plots.Plot
     @test FilterTuning.error_plot(honest; reference = optimistic) isa Plots.Plot
     @test FilterTuning.consistency_plot(honest) isa Plots.Plot
 end

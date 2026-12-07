@@ -40,7 +40,7 @@ $$R = \frac{a\,t}{2}$$
 
 - The speed of sound changes with temperature: 319 m/s at −20 °C. A sensor calibrated at 20 °C
   reads 7 % long in winter, so it reads the car's outside temperature.
-- Sound is slow: a 5 m round trip takes 29 ms, so one sensor gives at most about 30 readings a
+- Sound is slow: a 5 m round trip takes 29 ms, so one sensor gives at most about 30 samples a
   second.
 
 </div>
@@ -104,7 +104,7 @@ routeAlias: ultrasonic-trilateration
 <!--
 One sensor gives one distance, which is a circle around it: the post could be anywhere on that
 circle. A second sensor gives a second circle, and the two cross at the post. That is
-trilateration. The cross-echo, B hearing the burst A sent, gives a third measurement that checks
+trilateration. The cross-echo, B hearing the burst A sent, gives a third distance that checks
 the first two. This is why parking sensors come in rows of four to six: one sensor alone can only
 say how far, not where.
 
@@ -189,7 +189,7 @@ routeAlias: ultrasonic-pros-cons
 ### Bad at
 
 - range: a few meters at most
-- speed: slow sound, about 30 readings a second
+- speed: slow sound, about 30 samples a second
 - angle: a broad cone, so one sensor cannot say where
 - thin or soft objects (a chain, a sloped surface) can send no echo back
 - mud, ice or snow on the bumper; temperature must be compensated

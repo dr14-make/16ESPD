@@ -453,7 +453,7 @@ presence: Euro NCAP Safe Driving Occupant Monitoring Protocol v1.2 (direct sensi
 
 Each type runs its own chirp setting: long, shallow chirps for long range, steep wide-band chirps
 (up to 4 GHz) for fine short range; several settings alternate to undo speed aliasing.
-<Link to="radar-chirp-settings">Example →</Link>
+<Link to="radar-chirp-settings">Three profiles, plotted →</Link>
 
 ### The band: 76–81 GHz
 
@@ -497,31 +497,31 @@ for the same beam, and gives three times more Doppler shift per meter per second
 routeAlias: radar-chirp-settings
 ---
 
-## One radar, several chirp settings
+## Chirp profiles: the slope trades reach for resolution
 
 <div class="diagram-wide">
 
-<img src="/figures/03-chirp-settings.svg" style="max-height: 27rem" alt="Three simulated panels. Left: frequency against time for two chirp settings, a long-range chirp rising only 0.1 GHz from 76 GHz and a short-range chirp rising 1.5 GHz from 77 GHz, three chirps each. Middle: the same scene, two reflectors at 15 and 15.5 m and a truck at 150 m, seen by each: the long-range setting, 1.46 m cells reaching 375 m, merges the pair into one peak but sees the truck; the short-range setting, 0.10 m cells reaching 25 m, splits the pair but cannot see the truck. Right: the Doppler spectrum of a target closing at 30 m/s with chirp periods of 38 and 45 µs, each repeating every twice its largest speed; the 38 µs setting folds it to +21 m/s, the 45 µs one to +13 m/s, and the only speed where both have a peak is the true −30 m/s."/>
+<img src="/figures/03-chirp-settings.svg" style="max-height: 26rem" alt="Three simulated panels. Left: frequency against time, two chirps of each of three profiles in turn: long range rising 300 MHz from 76 GHz over 51 µs, mid range rising 1 GHz from 77 GHz over 26 µs, short range rising 4 GHz from 77 GHz over 51 µs. Middle: the same scene, two reflectors 0.4 m apart at 12 m and a truck at 150 m, seen by each: long range, 0.50 m cells reaching 512 m, merges the pair but sees the truck; mid range, 0.15 m cells reaching 77 m, splits the pair just, and the truck is cut; short range, 3.7 cm cells reaching 38 m, splits the pair cleanly, and the truck is cut. Right: the Doppler spectrum of a target closing at 30 m/s with chirp periods of 38 and 45 µs, each repeating every twice its largest speed; the only speed where both have a peak is the true −30 m/s."/>
 
 </div>
 
 <div class="grid grid-cols-3 gap-6 text-sm">
 <div>
 
-**Shallow slope** (4 MHz/µs): a low beat per meter, so the ADC reaches far, but little bandwidth:
-coarse cells.
+$f_b = \dfrac{2SR}{c}$, and the ADC caps $f_b$ (here 20 MHz): **steep slope** → short reach, fine
+cells; **shallow slope** → long reach, coarse cells.
 
 </div>
 <div>
 
-**Steep slope** (60 MHz/µs): 1.5 GHz swept, 10 cm cells, but the beat runs out of the ADC's band
-at 25 m.
+**Long** 300 MHz: ΔR 0.5 m. **Mid** 1 GHz: 15 cm, 77 m. **Short** 4 GHz: 3.7 cm, 38 m. The long
+profile's real reach, about 300 m, is set by echo power, not the ADC.
 
 </div>
 <div>
 
-**Two chirp periods**: each folds a fast target to a different wrong speed; only the true speed
-fits both.
+**Profiles alternate** frame by frame; two chirp periods fold a fast target to two different wrong
+speeds, and only the true speed fits both.
 
 </div>
 </div>
@@ -530,17 +530,24 @@ fits both.
 The sentence on the subtypes slide, as pictures. All three panels are simulated with the same
 radar chain as the rest of the section.
 
-Left: two chirp settings on one time axis. The long-range setting barely rises, 4 megahertz per
-microsecond. The short-range setting climbs steeply, 60 megahertz per microsecond, one and a half
-gigahertz in a chirp.
+The rule first, bottom left. The beat is 2 S R over c: slope times round trip. The ADC samples the
+beat, here at 20 megahertz, so it caps the beat, and with it the range: the steeper the slope, the
+sooner the beat runs out of the ADC's band. And the range cell is c over twice the bandwidth swept,
+so the steeper the slope, the more bandwidth and the finer the cells. One slope, two consequences
+pulling against each other.
 
-Middle: what each sees of the same scene, two reflectors half a meter apart at 15 meters, think a
-car and a pedestrian beside it, and a truck at 150 meters. The ADC samples the same 10 megahertz
-in both. With the shallow slope the beat grows slowly with range, so 10 megahertz reaches 375
-meters and the truck is there; but only 100 megahertz is swept while sampling, so a range cell is
-one and a half meters and the pair is one blob. With the steep slope the cells are 10 centimeters
-and the pair splits cleanly; but the beat reaches 10 megahertz already at 25 meters, and the truck
-is gone. Range resolution and maximum range pull against each other through the slope.
+Left: three profiles, one frame of each after the other, which is what a radar does. Long range:
+300 megahertz over about 51 microseconds, a shallow ramp in the 76 to 77 gigahertz band. Mid range:
+1 gigahertz in 26 microseconds. Short range: 4 gigahertz over 51 microseconds, the full 77 to 81
+gigahertz band, a steep ramp.
+
+Middle: what each sees of the same scene, two reflectors 40 centimeters apart at 12 meters, think a
+car and a pedestrian beside it, and a truck at 150 meters. The long profile has half-meter cells:
+the pair is one blob, but its ADC would reach 512 meters, and the truck is there. In a real
+long-range radar the reach ends near 300 meters for a car, and that limit is set by the echo power,
+which falls with the fourth power of range, two slides on. The mid profile, 15 centimeter cells,
+just splits the pair and reaches 77 meters. The short profile, under 4 centimeter cells, splits the
+pair cleanly, but its beat leaves the ADC's band at 38 meters, and the truck is cut.
 
 Right: speed folding. The phase step between chirps can only be measured within plus or minus pi,
 so the speed is unambiguous only up to lambda over 4 T_c. A target closing at 30 meters per second,
@@ -576,9 +583,16 @@ routeAlias: radar-pros-cons
 - **stopped objects**: a stopped car closes at our own speed, like every bridge and sign; classic
   ACC ignores stationary targets it never saw moving (ISO 15622 allows it)
 - **ghosts**: guardrails and tunnel walls act as mirrors
-- **what it is**: a radar sees a point, not a pedestrian
+- **what it is**: a detection is range, radial speed and azimuth (horizontal angle): a point,
+  not a pedestrian
 
 </div>
+</div>
+
+<div class="diagram-band">
+
+<img src="/diagrams/03-radar-azimuth.svg" alt="Top view: the radar at the origin with its boresight to the right; a target at range R along a line of sight at azimuth θ from the boresight. The target moves with velocity v; only its part along the line of sight, v_r, shifts the echo. Across the line of sight at the target, one degree of azimuth spans about 1.75 m at 100 m."/>
+
 </div>
 
 <!--
@@ -593,11 +607,77 @@ towards us at our own speed, exactly like a bridge, an overhead sign or a manhol
 radars had no elevation to tell them apart, so classic ACC ignores stationary targets it never saw
 moving, and the ACC standard, ISO 15622, section 6.2.2, allows it. Third, ghosts: at millimeter
 wavelengths guardrails and tunnel walls are mirrors, and an echo by a detour shows up as a phantom.
-Fourth, a radar does not know what it sees. A detection is a point with range, speed and angle.
+Fourth, a radar does not know what it sees. A detection is three numbers: range, radial speed and
+azimuth, the horizontal angle.
 
-One more physical limit for the notes: the echo power falls with the fourth power of distance, so
-doubling the range costs 12 decibels, and a pedestrian's small radar cross-section is lost much
-sooner than a truck's.
+The sketch below says which angle. The radar looks along its boresight; the target sits at range R
+and azimuth theta off that line. Azimuth comes from the phase difference of the echo across the
+receive antennas, side by side, as on the angle slide. Classic radars have antennas in one row
+only, so they measure no elevation, and that is exactly why they cannot separate a bridge from a
+stopped car; the imaging radar adds the second row. Speed is only the part along the line of sight,
+v_r. And across the line of sight one degree is 1.75 meters at 100 meters: that is the "where,
+sideways" problem from the right column.
+
+One more physical limit: the echo power falls with the fourth power of distance, so small targets
+are lost first. That is the next slide.
+-->
+
+---
+routeAlias: radar-range-rcs
+---
+
+## Why small targets vanish first: R⁴
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-8 items-start">
+<div>
+
+<img src="/figures/03-range-rcs.svg" alt="Received power in dB above a detection threshold against range on a log axis from 10 to 1000 m, for a truck of 100 m², a car of 10 m² and a pedestrian of 0.5 m². Each is a straight line falling 40 dB per decade, the truck highest. With the threshold set so the car is lost at 200 m, the pedestrian crosses it at 95 m and the truck at 356 m."/>
+
+</div>
+<div>
+
+$$P_{rx} \propto \frac{\sigma}{R^4} \qquad R_{max} \propto \sigma^{1/4}$$
+
+1/R² on the way out, 1/R² back: twice the range is **−12 dB**, ten times **−40 dB**.
+
+<div class="tight">
+
+| Target | RCS σ, roughly | dBsm | reach, car at 200 m |
+|---|---|---|---|
+| truck | 100 m² | 20 | 356 m |
+| car | 10 m² | 10 | 200 m |
+| pedestrian | 0.5–1 m² | −3…0 | 95–112 m |
+
+</div>
+
+<div class="caption text-left">RCS: order-of-magnitude values; a real target swings by ten decibels and more with the
+angle it is seen from.</div>
+
+</div>
+</div>
+
+<!--
+Why a radar loses a pedestrian long before a truck.
+
+The radar's wave spreads out on the way to the target, so the power reaching it falls with the
+square of the range. The target scatters it back, and it spreads again on the way home: another
+square. So the received power falls with the fourth power of range. Twice the range, sixteen times
+less power, minus 12 decibels. Ten times the range, ten thousand times less, minus 40 decibels.
+
+What a target sends back is its radar cross-section, sigma, in square meters, or in decibels
+relative to one square meter, dBsm. Rough values: a truck about 100 square meters, 20 dBsm; a car
+about 10, 10 dBsm; a pedestrian half a square meter to one, minus 3 to 0 dBsm. These are orders of
+magnitude: the same car can change by ten decibels and more as it turns.
+
+The plot: received power against range, on a log axis, so each target is a straight line falling 40
+decibels per decade. The dashed line is the detection threshold, set here so a car is lost at 200
+meters. Where a line crosses it is that target's reach. Since power goes with sigma over R to the
+fourth, the reach goes with the fourth root of sigma. A pedestrian against a car: the fourth root of
+one twentieth, about 0.47, so 95 meters where the car reaches 200. A truck reaches 356. And a
+pedestrian against a truck, the fourth root of one two-hundredth, about 0.27: a radar that sees a
+truck at 300 meters sees a pedestrian at about 80.
+
+That is why the long-range profile's real reach, about 300 meters, is set by power, not by its ADC.
 -->
 
 ---

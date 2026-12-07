@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .ink { stroke: #16202c; stroke-width: 2; fill: none; }
+    .guide { stroke: #4a5a6b; stroke-width: 1.5; stroke-dasharray: 8 6; fill: none; }
+    .los { stroke: #1f5fa8; stroke-width: 3; fill: none; }
+    .vel { stroke: #4a5a6b; stroke-width: 3; fill: none; }
+    .vr { stroke: #d55e00; stroke-width: 4; fill: none; }
+    .lat { stroke: #009e73; stroke-width: 3; fill: none; }
+    .t { font-size: 20px; font-weight: 600; }
+    .lbl { font-size: 17px; fill: #4a5a6b; }
+  </style>
+  <defs>
+    <marker id="az-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+    <marker id="az-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4a5a6b"/></marker>
+    <marker id="az-vr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#d55e00"/></marker>
+    <marker id="az-lat" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#009e73"/></marker>
+  </defs>
+
+  <!-- radar at the origin, boresight to the right; target at R = 420 px, θ = 22° -->
+  <rect x="34" y="268" width="56" height="34" rx="6" fill="#dfe6ee" stroke="#16202c" stroke-width="2"/>
+  <rect x="86" y="276" width="10" height="18" fill="#1f5fa8"/>
+  <text x="62" y="328" text-anchor="middle" class="lbl">radar</text>
+
+  <path class="guide" d="M96 285 H690"/>
+  <text x="690" y="310" text-anchor="end" class="lbl">boresight</text>
+
+  <path class="los" d="M96 285 L485 128"/>
+  <text x="300" y="186" text-anchor="middle" class="t" style="fill:#1f5fa8" transform="rotate(-22 300 186)">range R</text>
+
+  <path class="ink" d="M236 285 A140 140 0 0 0 226 233"/>
+  <text x="250" y="266" class="t">θ</text>
+  <text x="262" y="266" class="lbl" dx="12">azimuth</text>
+
+  <!-- target car, driving across the line of sight -->
+  <g transform="translate(500 122) rotate(-8)">
+    <rect x="-30" y="-15" width="60" height="30" rx="6" fill="#f3d9c6" stroke="#16202c" stroke-width="2"/>
+  </g>
+  <text x="500" y="88" text-anchor="middle" class="lbl">target</text>
+
+  <path class="vel" d="M536 114 L640 100" marker-end="url(#az-gray)"/>
+  <text x="646" y="96" class="lbl">v</text>
+  <!-- v_r: the share of v along the line of sight, outward from the radar -->
+  <path class="vr" d="M536 114 L624 79" marker-end="url(#az-vr)"/>
+  <text x="586" y="66" class="t" style="fill:#d55e00">v<tspan font-size="14" dy="5">r</tspan></text>
+  <text x="704" y="28" text-anchor="end" class="lbl">only v<tspan font-size="12" dy="4">r</tspan><tspan dy="-4">, along the line of sight, shifts the echo</tspan></text>
+
+  <!-- one degree of azimuth at the target's range: across the line of sight -->
+  <path class="lat" d="M445 118 L465 164" marker-start="url(#az-lat)" marker-end="url(#az-lat)"/>
+  <text x="476" y="186" class="lbl" style="fill:#009e73">1° ≈ 1.75 m sideways at 100 m</text>
+</svg>

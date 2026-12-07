@@ -85,7 +85,7 @@ IR lamps near the headlights light the road; an ordinary camera chip films the r
 
 - sharp image that looks like a black-and-white photo
 - about 150–200 m
-- cheaper: about $300 per unit (2006)
+- cheap: an ordinary camera chip plus IR lamps
 - Mercedes S-Class, Lexus
 
 </div>
@@ -97,29 +97,34 @@ A thermal camera sees the heat people and animals give off. Nothing is sent.
 
 - warm bodies stand out, even far beyond the headlights
 - about 300 m (BMW); pedestrians beyond 400 m in some systems
-- dearer: over $1,200 per unit (2006)
-- BMW Night Vision
+- several times dearer: a microbolometer chip and germanium optics, cost falling with volume;
+  a $2,000 option on the 2025 Cadillac Escalade
+- BMW Night Vision, Cadillac Night Vision
 
 </div>
 </div>
 
-<div class="caption text-left">IEEE Spectrum, Jones, 2006. Near IR: 0.85 µm, 3.5·10¹⁴ Hz. Far IR: 8–14 µm, about
-3·10¹³ Hz.</div>
+<div class="caption text-left">Near IR ≈ 0.85 µm ≈ 3.5·10¹⁴ Hz; far IR (thermal) 8–14 µm. Escalade option price: GM
+Authority, 2025. Aftermarket night-vision cameras: about $300 to over $1,000 (Kelley Blue Book, 2025).</div>
 
 <!--
 Night vision comes in the two flavors.
 
 Left, active near infrared. Lamps near the headlights light the road with infrared the other
 drivers cannot see, and a camera films it. The image is sharp and looks like a black-and-white
-photo, out to about 150 to 200 meters. In 2006 it cost about 300 dollars per unit. Mercedes and
-Lexus used it.
+photo, out to about 150 to 200 meters. It is cheap: the camera chip is an ordinary one, and the
+lamps are simple LEDs or filtered halogen. Mercedes and Lexus used it.
 
 Right, passive far infrared, the thermal camera. Nothing is sent. The camera sees heat, so a
 pedestrian or a deer glows white against the cold background, far beyond the reach of the low
-beam: about 300 meters in BMW's system. It was over 1,200 dollars per unit.
+beam: about 300 meters in BMW's system. It costs several times more than near infrared: the
+sensor is a microbolometer, a grid of tiny heat-sensitive resistors, and glass is opaque at these
+wavelengths, so the lens is germanium. Prices keep falling with volume, but it is still a
+premium option: on the 2025 Cadillac Escalade, thermal night vision is a 2,000 dollar option.
+Aftermarket night-vision cameras cost from about 300 dollars to more than 1,000.
 
 The caption puts numbers on the two bands: near infrared at 0.85 micrometers is 3.5 times 10 to
-the 14 hertz; far infrared at 8 to 14 micrometers is about 3 times 10 to the 13 hertz.
+the 14 hertz; far infrared, the thermal band, is 8 to 14 micrometers.
 
 The same near-infrared trick is used inside the car: driver-monitoring cameras light the driver's
 face with near-infrared LEDs, so they work at night without dazzling.

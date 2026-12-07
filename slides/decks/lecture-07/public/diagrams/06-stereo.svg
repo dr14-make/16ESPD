@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" width="640" height="470">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .t { font-size: 20px; font-weight: 600; }
+    .lbl { font-size: 18px; fill: #4a5a6b; }
+    .f { font-size: 19px; font-family: serif; font-style: italic; }
+    .ink { stroke: #16202c; stroke-width: 2; fill: none; }
+    .dim { stroke: #16202c; stroke-width: 1.5; fill: none; }
+    .axis { stroke: #4a5a6b; stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+    .ray { stroke: #d55e00; stroke-width: 2.5; fill: none; }
+    .ray2 { stroke: #1f5fa8; stroke-width: 2.5; fill: none; }
+    .plane { stroke: #16202c; stroke-width: 4; }
+    
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+  </defs>
+  <path class="axis" d="M170 400 V40"/>
+  <line class="plane" x1="90" y1="310" x2="250" y2="310"/>
+  <circle cx="170" cy="400" r="7" fill="#16202c"/>
+  <text x="170.0" y="432.0" class="lbl" text-anchor="middle">left camera</text>
+  <path class="axis" d="M370 400 V40"/>
+  <line class="plane" x1="290" y1="310" x2="450" y2="310"/>
+  <circle cx="370" cy="400" r="7" fill="#16202c"/>
+  <text x="370.0" y="432.0" class="lbl" text-anchor="middle">right camera</text>
+  <path class="ray" d="M245 70 L170 400"/>
+  <circle cx="190.5" cy="310" r="6" fill="#d55e00"/>
+  <path class="ray" d="M245 70 L370 400"/>
+  <circle cx="335.9" cy="310" r="6" fill="#d55e00"/>
+  <circle cx="245" cy="70" r="9" fill="#d55e00"/>
+  <text x="261.0" y="76.0" class="t" text-anchor="start" style="fill:#d55e00">point</text>
+  <path class="dim" d="M170 326 L190.45454545454544 326" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="198.5" y="332.0" class="f" text-anchor="start">u<tspan baseline-shift='sub' font-size='14'>L</tspan></text>
+  <path class="dim" d="M335.9090909090909 326 L370 326" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="327.9" y="332.0" class="f" text-anchor="end">u<tspan baseline-shift='sub' font-size='14'>R</tspan></text>
+  <path class="dim" d="M170 452 L370 452" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="270.0" y="447.0" class="lbl" text-anchor="middle">baseline B</text>
+  <path class="dim" d="M70 400 L70 310" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="62.0" y="361.0" class="f" text-anchor="end">f</text>
+  <path class="dim" d="M500 400 L500 70" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="510.0" y="235.0" class="f" text-anchor="start">Z</text>
+  <path class="axis" d="M450 70 H510"/>
+  <text x="20.0" y="40.0" class="f" text-anchor="start">d = u<tspan baseline-shift='sub' font-size='14'>L</tspan> − u<tspan baseline-shift='sub' font-size='14'>R</tspan></text>
+  <text x="620.0" y="458.0" class="lbl" text-anchor="end">top view, not to scale</text>
+</svg>
