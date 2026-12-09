@@ -288,13 +288,16 @@ class: big-figure
 
 ## AEB when the car in front brakes
 
-<img src="/figures/05-aeb-ccrb.svg" alt="Braking target, 12 m initial gap: TTC staging reaches full braking too late. Negative gap indicates contact.">
+<img src="/figures/05-aeb-ccrb.svg"
+  alt="Gap, speed, request and acceleration: TTC only makes contact; the full reference stops
+  with 10.256 m clearance.">
 
 <!--
-At 1.2 s, TTC is still above the warning threshold, but required deceleration already exceeds
-6 m/s². That diagnostic includes scripted lead braking; the controller does not. Even full
-braking comes too late: the gap crosses zero. The −1.937 m endpoint is geometric overlap,
-not a simulated crash response.
+The two runs differ only in the second trigger. TTC alone waits for the gap to shrink; its
+−1.937 m endpoint indicates contact, not a crash response. The full reference estimates lead
+acceleration from radar gap rate plus ego speed. While closing on a lead braking harder than
+1 m/s², it requests full braking when required deceleration exceeds 5.5 m/s². Minimum gap is
+9.695 m; final gap is 10.256 m because the lead keeps moving after the closest approach.
 -->
 
 ---
@@ -330,8 +333,8 @@ routeAlias: aeb-requirements
 |---|---|---|
 | CCRs | Ego 10, 20, 30, 40, 50 km/h | 3.125, 3.932, 3.870, 1.834, 3.069 |
 | CCRm | Ego 50, 80 km/h | 2.450, 1.493 |
-| CCRb | 12 m; lead braking at 2, 6 m/s² | 0.965, −1.937 (contact) |
-| CCRb | 40 m; lead braking at 2, 6 m/s² | 2.003, 3.062 |
+| CCRb | 12 m; lead braking at 2, 6 m/s² | 0.965, 9.695 |
+| CCRb | 40 m; lead braking at 2, 6 m/s² | 4.156, 37.560 |
 
 <!--
 The second step of the practical. An empty block: gap, gap rate and own speed in; a deceleration
@@ -341,6 +344,6 @@ It passes when it avoids every collision in the three Euro NCAP scenarios and do
 normal follow run. The staging slide is a starting point, not the answer; the braking-lead test
 will tell you whether TTC alone is enough.
 
-The smallest margin here is 1.493 m against the moving target at 80 km/h. These are
+The smallest margin here is 0.965 m in CCRb at 12 m and 2 m/s². These are
 simulated clearances for the listed tests, not margins guaranteed at other speeds.
 -->

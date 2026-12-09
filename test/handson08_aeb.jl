@@ -66,6 +66,8 @@ end
         ramp = 0.5 .<= x.t .<= 1.5
         @test lead[ramp] ≈ 50 / 3.6 .- braking .* max.(0., x.t[ramp] .- 1.) atol=1e-4
         if case === :ccrb12_6
+            active = r.sol[m.aeb.required_active] .!= 0
+            @test any(active .& (x.ttc .> 0.9) .& (x.request .== -9.))
             i = findfirst(>=(1.2), x.t)
             @test x.ttc[i] > 2.6 && x.required[i] >= 6
         end
@@ -100,4 +102,12 @@ end
          cmd = late, measured = late, gap = ones(4), v = ones(4), warning = trues(4))
     c = AEBPractical.aeb_checkpoint(x)
     @test isnothing(c.command_delay) && isnothing(c.achieved_delay)
+end
+
+@testset "TTC-only: $case" for case in filter(c -> startswith(String(c), "ccrb"), AEBPractical.AEB_CASES)
+    r = AEBPractical.aeb_run(case; use_required = false)
+    c = AEBPractical.aeb_checkpoint(AEBPractical.aeb_trace(r))
+    @info "TTC-only checkpoint" case c
+    @test string(r.sol.retcode) == "Success" && last(r.sol.t) ≈ 20
+    @test (c.min_gap <= 0) == (case === :ccrb12_6)
 end

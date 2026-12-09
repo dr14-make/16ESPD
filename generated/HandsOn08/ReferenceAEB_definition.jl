@@ -5,13 +5,14 @@
 
 
 @doc Markdown.doc"""
-   ReferenceAEB(; name, hold_enabled, __overrides)
+   ReferenceAEB(; name, hold_enabled, use_required, __overrides)
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
 | `hold_enabled`         |                          | --  |   true |
+| `use_required`         |                          | --  |   true |
 
 ## Connectors
 
@@ -25,11 +26,15 @@
 
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
+| `filtered_speed`         |                          | m/s  |
+| `lead_accel`         |                          | m/s2  |
+| `required`         |                          | m/s2  |
+| `required_active`         |                          | --  |
 | `staged`         |                          | m/s2  |
 | `memory`         |                          | --  |
 | `near_stop`         |                          | --  |
 """
-@component function ReferenceAEB(; name = nothing, var"hold_enabled"=true, __overrides = Dict{String, Any}())
+@component function ReferenceAEB(; name = nothing, var"hold_enabled"=true, var"use_required"=true, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -49,6 +54,7 @@
 
   ### Keyword argument overrides
   haskey(__overrides, "hold_enabled") && (hold_enabled = pop!(__overrides, "hold_enabled"))
+  haskey(__overrides, "use_required") && (use_required = pop!(__overrides, "use_required"))
 
   ### Structural Parameters (functions)
 
@@ -66,6 +72,9 @@
   __local__hold_enabled = hold_enabled
   append!(__params, @parameters (hold_enabled::Bool))
   __dyad_seed_parameter!(__initial_conditions, __bindings, hold_enabled, __local__hold_enabled)
+  __local__use_required = use_required
+  append!(__params, @parameters (use_required::Bool))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, use_required, __local__use_required)
 
   ### Final Parameters (assignments)
 
@@ -77,11 +86,27 @@
   append!(__vars, @variables (warning(t)::Bool), [output = true])
 
   ### Variables (declarations)
+  append!(__vars, @variables (filtered_speed(t)::Real))
+  append!(__vars, @variables (lead_accel(t)::Real))
+  append!(__vars, @variables (required(t)::Real))
+  append!(__vars, @variables (required_active(t)::Bool))
   append!(__vars, @variables (staged(t)::Real))
   append!(__vars, @variables (memory(t)::Real))
   append!(__vars, @variables (near_stop(t)::Bool))
 
   ### Variables (assignments)
+  __ovr_filtered_speed = pop!(__overrides, "filtered_speed", nothing); isnothing(__ovr_filtered_speed) || push!(__eqs, filtered_speed ~ __ovr_filtered_speed)
+  __ovr_filtered_speed__initial = pop!(__overrides, "filtered_speed.initial", nothing); isnothing(__ovr_filtered_speed__initial) || (__initial_conditions[filtered_speed] = __ovr_filtered_speed__initial)
+  __ovr_filtered_speed__guess = pop!(__overrides, "filtered_speed.guess", nothing)
+  __ovr_lead_accel = pop!(__overrides, "lead_accel", nothing); isnothing(__ovr_lead_accel) || push!(__eqs, lead_accel ~ __ovr_lead_accel)
+  __ovr_lead_accel__initial = pop!(__overrides, "lead_accel.initial", nothing); isnothing(__ovr_lead_accel__initial) || (__initial_conditions[lead_accel] = __ovr_lead_accel__initial)
+  __ovr_lead_accel__guess = pop!(__overrides, "lead_accel.guess", nothing)
+  __ovr_required = pop!(__overrides, "required", nothing); isnothing(__ovr_required) || push!(__eqs, required ~ __ovr_required)
+  __ovr_required__initial = pop!(__overrides, "required.initial", nothing); isnothing(__ovr_required__initial) || (__initial_conditions[required] = __ovr_required__initial)
+  __ovr_required__guess = pop!(__overrides, "required.guess", nothing)
+  __ovr_required_active = pop!(__overrides, "required_active", nothing); isnothing(__ovr_required_active) || push!(__eqs, required_active ~ __ovr_required_active)
+  __ovr_required_active__initial = pop!(__overrides, "required_active.initial", nothing); isnothing(__ovr_required_active__initial) || (__initial_conditions[required_active] = __ovr_required_active__initial)
+  __ovr_required_active__guess = pop!(__overrides, "required_active.guess", nothing)
   __ovr_staged = pop!(__overrides, "staged", nothing); isnothing(__ovr_staged) || push!(__eqs, staged ~ __ovr_staged)
   __ovr_staged__initial = pop!(__overrides, "staged.initial", nothing); isnothing(__ovr_staged__initial) || (__initial_conditions[staged] = __ovr_staged__initial)
   __ovr_staged__guess = pop!(__overrides, "staged.guess", nothing)
@@ -101,22 +126,31 @@
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
+  isnothing(__ovr_filtered_speed__guess) || (__guesses[filtered_speed] = __ovr_filtered_speed__guess)
+  isnothing(__ovr_lead_accel__guess) || (__guesses[lead_accel] = __ovr_lead_accel__guess)
+  isnothing(__ovr_required__guess) || (__guesses[required] = __ovr_required__guess)
+  isnothing(__ovr_required_active__guess) || (__guesses[required_active] = __ovr_required_active__guess)
   isnothing(__ovr_staged__guess) || (__guesses[staged] = __ovr_staged__guess)
   isnothing(__ovr_memory__guess) || (__guesses[memory] = __ovr_memory__guess)
   isnothing(__ovr_near_stop__guess) || (__guesses[near_stop] = __ovr_near_stop__guess)
 
   ### Initialization Equations
+  push!(__initialization_eqs, filtered_speed ~ v + gap_rate)
   push!(__initialization_eqs, memory ~ 0.0)
 
   ### Assertions
   __assertions = []
 
   ### Equations
+  push!(__eqs, lead_accel ~ (v + gap_rate - filtered_speed) / 0.15)
+  push!(__eqs, ModelingToolkit.D_nounits(filtered_speed) ~ lead_accel)
+  push!(__eqs, required ~ max(0.0, -lead_accel + max(0.0, -gap_rate) ^ 2 / (2.0 * max(0.1, gap))))
+  push!(__eqs, required_active ~ (((use_required) & (gap_rate < 0.0)) & (lead_accel < -1.0)) & (required > 5.5))
   push!(__eqs, near_stop ~ abs(v) < 0.5)
   push!(__eqs, ModelingToolkit.D_nounits(memory) ~ ifelse(staged < 0.0, (1.0 - memory) / 0.1, ifelse(near_stop, 0.0, -memory / 2.0)))
   push!(__eqs, a_req ~ ifelse(((hold_enabled) & (near_stop)) & (memory > 0.01), min(staged, -2.0), staged))
-  push!(__eqs, warning ~ (gap < 2.6 * max(0.0, -gap_rate)) & (gap_rate < 0.0))
-  push!(__eqs, staged ~ ifelse(gap_rate >= 0.0, 0.0, ifelse(gap < -0.9 * gap_rate, -9.0, ifelse(gap < -1.6 * gap_rate, -4.0, 0.0))))
+  push!(__eqs, warning ~ (required_active) | ((gap < 2.6 * max(0.0, -gap_rate)) & (gap_rate < 0.0)))
+  push!(__eqs, staged ~ ifelse(required_active, -9.0, ifelse(gap_rate >= 0.0, 0.0, ifelse(gap < -0.9 * gap_rate, -9.0, ifelse(gap < -1.6 * gap_rate, -4.0, 0.0)))))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

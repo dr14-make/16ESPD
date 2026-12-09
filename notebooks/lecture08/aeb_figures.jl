@@ -9,7 +9,17 @@ include(joinpath(@__DIR__, "..", "..", "scripts", "plotly_svg.jl"))
 const OUT = normpath(@__DIR__, "..", "..", "slides", "decks", "lecture-08", "public", "figures")
 const FIGURES = Dict("05-aeb-ccrs" => :ccrs50, "05-aeb-ccrb" => :ccrb12_6)
 
-function draw(x, case)
+function draw(x, case, comparison)
+    if !isnothing(comparison)
+        panels = map((:gap, :v, :request, :measured),
+                     ("True gap (m)", "Ego speed (m/s)", "Request (m/s²)", "Measured (m/s²)")) do field, axis
+            p = plot(x.t, x[field]; ylabel=axis, legend=:topright, xlabel="Time (s)", label="Full reference (stop)")
+            plot!(p, comparison.t, comparison[field]; linestyle=:dash, label="TTC only (contact)")
+            field == :gap && hline!(p, [0.]; color=:black, label="Contact boundary")
+            p
+        end
+        return plot(panels...; layout=(2,2), size=(1040,480), link=:x)
+    end
     opts = (; xlabel="Time (s)", linewidth=2, legend=:topright)
     g = plot(x.t, x.gap; opts..., ylabel="Gap (m)", label="")
     i = argmin(x.gap)
@@ -22,14 +32,10 @@ function draw(x, case)
         hline!(tc, [level]; linestyle=:dash, label="$stage: $level s")
     end
     # An inactive AEB has no braking request; do not plot its arbitration sentinel.
-    a = plot(x.t, min.(0, x.request); opts..., ylabel="Acceleration (m/s²)", label="AEB brake request")
+    a = plot(x.t, min.(0, x.request); opts..., ylabel="Acceleration (m/s²)", label="Full reference request")
     plot!(a, x.t, x.cmd; label="Command", linestyle=:dash)
     plot!(a, x.t, x.measured; label="Measured")
-    q = if case == :ccrs50
-        plot(x.t, x.v; opts..., ylabel="Ego speed (m/s)", label="")
-    else
-        plot(x.t[approach], x.required[approach]; opts..., ylabel="Deceleration (m/s²)", label="Required (scripted lead)")
-    end
+    q = plot(x.t, x.v; opts..., ylabel="Ego speed (m/s)", label="")
     plot(g, tc, a, q; layout=(2,2), size=(1040,480), link=:x)
 end
 
@@ -39,7 +45,8 @@ function main(names=sort(collect(keys(FIGURES))))
         case = FIGURES[name]
         r = aeb_run(case)
         string(r.sol.retcode) == "Success" || error("$case: $(r.sol.retcode)")
-        println("wrote ", save_svg(draw(aeb_trace(r), case), joinpath(OUT, name * ".svg")))
+        comparison = case == :ccrb12_6 ? aeb_trace(aeb_run(case; use_required=false)) : nothing
+        println("wrote ", save_svg(draw(aeb_trace(r), case, comparison), joinpath(OUT, name * ".svg")))
     end
 end
 end

@@ -51,20 +51,26 @@ Repeat for `AEB_CASES` and `:follow`; omit `student = true` for the reference. S
 samples of **true bumper gap**, not the ideal or estimated range. A minimum ≤ 0 means contact.
 Stationary and moving target tests start at TTC 4 s; braking-lead tests start at equal speed and the lead brakes from
 1 s until stopped. Trials last 20 s; follow uses the original 62 s slowdown and recovery.
-After TTC braking, a memory state (0.1 s rise, 2 s decay) freezes below 0.5 m/s ego speed.
+After either braking trigger, a memory state (0.1 s rise, 2 s decay) freezes below 0.5 m/s ego speed.
 If memory exceeds 0.01, the reference requests at least 2 m/s² of braking there. The pedal
 command remains rate-limited. Hold releases at 0.5 m/s or when disabled (driver takeover);
 a departing target alone does not release it. Matching the moving target at 20 km/h is not
 a stop. CCRm50 engages four times; CCRm80 engages twice, including hold after stopping.
 
-TTC staging avoids contact in three CCRb runs. At 12 m and 6 m/s² it brakes too late. Required deceleration in the figure uses
-the scripted braking magnitude to explain the hazard; it is not fed to the controller.
+To pass CCRb 12/6, extend the TTC stages with a required-deceleration trigger. Estimate lead
+acceleration by differentiating measured lead speed (`v + gap_rate`) with a 0.15 s first-order
+filter initialized at that speed. While closing, required braking is closing speed squared divided
+by twice the gap (floored at 0.1 m), minus estimated lead acceleration, clipped below at zero.
+Warn and request −9 m/s² when this exceeds 5.5 m/s² and estimated lead braking exceeds 1 m/s².
+The latter gate preserves TTC staging for constant-speed targets. Release the extra request when
+any condition clears; the harder active request and the standstill hold still apply. Compare with
+`aeb_run(:ccrb12_6; use_required = false)`: TTC alone reaches −1.937 m.
 
 | Reference checkpoint | Minimum true gaps (m), in order |
 |---|---|
 | CCRs, ego 10/20/30/40/50 km/h | 3.125 / 3.932 / 3.870 / 1.834 / 3.069 |
 | CCRm, ego 50/80 km/h | 2.450 / 1.493 |
-| CCRb, 12 m then 40 m, each at 2/6 m/s² | 0.965 / −1.937 (contact); 2.003 / 3.062 |
+| CCRb, 12 m then 40 m, each at 2/6 m/s² | 0.965 / 9.695; 4.156 / 37.560 |
 | Follow | 30.917; no warning or brake request |
 
 Compare the request, continuous command and measured acceleration. From the first full request
