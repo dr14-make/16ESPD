@@ -275,8 +275,10 @@ class: big-figure
 
 <!--
 Read the thresholds on the TTC axis, not the elapsed-time axis: 2.6 s for warning,
-1.6 s for partial and 0.9 s for full braking. These first occur at elapsed times of 1.41, 2.41 and 3.57 s. Follow the request and measured acceleration
-through the stop at about 4.7 s. Even after TTC becomes infinite, the holding request keeps the car stopped through 20 s at 3.065 m.
+1.6 s for partial and 0.9 s for full braking. These first occur at elapsed times of 1.41, 2.41 and
+3.57 s. Follow the request and measured acceleration
+through the stop at about 4.7 s. Even after TTC becomes infinite, the holding request keeps the car
+stopped through 20 s at 3.065 m.
 -->
 
 ---
@@ -289,10 +291,12 @@ class: big-figure
 <img src="/figures/05-aeb-ccrb.svg" alt="Braking target, 12 m initial gap: gap falls to 2.692 m; TTC is still infinite at 1.2 s while required deceleration is 6 m/s². The request and measured acceleration panel shows partial braking.">
 
 <!--
-At 1.2 seconds, TTC is still infinite, but the required deceleration is already 6 m/s². TTC extrapolates
+At 1.2 seconds, TTC is still infinite, but the required deceleration is already 6 m/s². TTC
+extrapolates
 that small closing speed, while the required-deceleration curve already includes the scripted
 lead braking. That curve is a diagnostic, not a sensor input. TTC staging alone passes this
-case with partial braking. After the stop, ACC would close toward 2 m, but the hold wins: the final gap is 2.692 m at 20 s; the run illustrates TTC's delayed response, not a collision.
+case with partial braking. After the stop, ACC would close toward 2 m, but the hold wins: the final
+gap is 2.692 m at 20 s; the run illustrates TTC's delayed response, not a collision.
 -->
 
 ---
