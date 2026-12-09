@@ -1,0 +1,499 @@
+---
+routeAlias: acc
+layout: section
+---
+
+###### Section 03
+
+# From cruise control to ACC
+
+A speed controller that learned to see the car in front: two control levels, a gap that grows with
+speed, and the limits ISO 15622 sets.
+
+<!--
+Section 03, the longest today: twenty minutes. We start from the plain cruise control, add a radar,
+and end with exactly the controller you write in the practical's first step.
+-->
+
+---
+routeAlias: cruise-control
+---
+
+## Cruise control
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### What it does
+
+- holds a **set speed** chosen by the driver, with no foot on the pedal
+- buttons: on/off, set, resume, faster, slower; any brake press cancels it
+- relieves the driver on long, empty roads; holds speed more evenly than a foot
+
+### Where it came from
+
+- Ralph Teetor, a blind engineer, patent filed 1948, granted 1950 (US 2,519,859)
+- first in production: Chrysler "Auto-Pilot", 1958
+
+</div>
+<div>
+
+### What it cannot do
+
+- it does not see the car in front: the driver must brake, then resume
+- on a slippery road it keeps driving the wheels, where a driver would back off
+- it tempts the driver to pay less attention
+
+</div>
+</div>
+
+<!--
+Ralph Teetor filed the patent in 1948, and it was granted in 1950. Teetor was blind; the story
+goes that he got the idea riding with his lawyer, who slowed down while talking and sped up while
+listening.
+
+What cruise control does is simple: it holds the speed the driver set. You press set at the speed
+you want, take your foot off, and the car holds it uphill and downhill. Touch the brake and it
+lets go; resume takes you back to the set speed.
+
+What it cannot do is the reason this lecture exists. It does not see the car in front. Every time
+you catch up with a slower car you brake, it switches off, and you resume when the road is clear.
+On a slippery road it keeps pushing torque where a driver would back off. And it invites the
+driver to drift off. Adaptive cruise control fixes the first; the others stay.
+-->
+
+---
+routeAlias: speed-loop
+---
+
+## The speed loop, then and now
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### One loop
+
+$$
+a_\text{req} = k_v\,(v_\text{set} - v)
+$$
+
+- measure speed, compare with the set speed, open or close the throttle
+- a proportional term alone leaves an error on a hill; an integral term removes it
+
+</div>
+<div>
+
+### On today's car
+
+- cruise control is software in the powertrain ECU, or in a separate ADAS ECU
+- it sends a **torque or acceleration request over CAN** (Lecture 6) to the drive and, for ACC,
+  to the brake controller
+- no cable to a throttle: the drive and brake ECUs decide how to deliver it
+
+</div>
+</div>
+
+<!--
+A classic cruise control was a small box of its own: a speed sensor, a timer sampling every 100
+milliseconds, five buttons and an actuator pulling the throttle cable. Today's cars do it
+differently.
+
+The control idea is one loop: compare the speed with the set speed, and request more acceleration
+the slower you are. A proportional term alone leaves a steady error on a hill, because it needs an
+error to produce the extra torque. An integral term removes it; you met the same story with the
+motor's speed control in Lecture 4.
+
+On a car today, nothing pulls on the throttle. Cruise control is a piece of software, in the
+powertrain ECU or in an ADAS ECU, and it sends a request over CAN, the bus from Lecture 6: "I want
+this much torque", or "I want this acceleration". The drive ECU decides how to deliver it, and for
+ACC the brake ECU too.
+-->
+
+---
+routeAlias: acc-history
+---
+
+## Adaptive cruise control: add a sensor
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+- a forward sensor measures the **gap** and the **gap rate** to the car in front
+- with nobody ahead, it is a cruise control; with a slower car ahead, it **follows** it
+- it brakes too, gently, through the brake controller (ESC), not through ABS
+
+</div>
+<div>
+
+| Year | System | Sensor |
+|---|---|---|
+| 1995 | Mitsubishi Preview Distance Control | lidar |
+| 1997 | Toyota laser ACC | lidar |
+| 1999 | Mercedes Distronic | radar |
+| today | most cars | 77 GHz radar fused with the windshield camera |
+
+</div>
+</div>
+
+<!--
+The idea: add a forward sensor. With an empty road ahead, ACC is a cruise control. When it finds a
+slower car, it slows down and follows it at a safe gap, and when that car leaves, it speeds back up
+to the set speed.
+
+It brakes, too, but gently. It is often said to work with ABS; it doesn't. It asks the
+brake control unit, the ESC, to build pressure actively. ABS is the part that releases pressure
+when a wheel locks, which ACC never gets close to.
+
+The first systems in the mid-nineties used lidar: Mitsubishi in 1995, Toyota in 1997. Lidar
+struggled in rain and fog, which you know why from Lecture 7. Mercedes brought radar ACC with
+Distronic in 1999. Today it is the 77 GHz radar from Lecture 7, fused with the windshield camera.
+-->
+
+---
+routeAlias: two-levels
+---
+
+## Two control levels
+
+| | Upper level | Lower level |
+|---|---|---|
+| **decides** | what acceleration the car should have | how to get it: drive torque or brake pressure |
+| **reads** | gap, gap rate, own speed, set speed | requested and measured acceleration, speed |
+| **outputs** | acceleration request $a_\text{req}$, m/s² | torque request to the drive, pressure request to the brakes |
+| **knows about** | the traffic | the car: mass, road load, the motor's lag |
+| **in the practical** | **you write it** | given |
+
+> Splitting the levels means the traffic logic never needs to know the car.
+
+<!--
+Every ACC is built in two levels, and this split is the most useful idea of the section.
+
+The upper level looks at traffic: the gap, how fast it changes, our speed and the set speed. It
+decides one number: the acceleration the car should have right now. It knows nothing about motors
+or brakes.
+
+The lower level knows the car. It gets the requested acceleration and turns it into a motor torque
+or a brake pressure, using the car's mass and its road load, and it corrects for whatever the car
+does differently.
+
+The split means the same traffic logic works on a petrol car, an electric car or a truck: only the
+lower level changes. In the practical you write the upper level. The lower level is given.
+-->
+
+---
+routeAlias: lower-level
+---
+
+## The lower level you are given
+
+$$
+F = m\,a_\text{req} + F_\text{road}(v) \;+\; \text{PI}\big(a_\text{req} - a_\text{meas}\big)
+$$
+
+- **feed-forward**: the force that would give $a_\text{req}$ on a flat road, plus rolling resistance
+  and drag (Lecture 1)
+- **PI on measured acceleration**: corrects for slope, mass and model error
+- **rate limit** on $a_\text{req}$: no step in torque reaches the drive
+- positive force → motor torque; negative → regeneration first, then the friction brakes
+
+<!--
+The lower level you get in the practical works like this. First a feed-forward: the force that
+would produce the requested acceleration on a flat road, which is mass times acceleration, plus
+the road load: rolling resistance and aerodynamic drag, from Lecture 1. Most of the work is done
+here, with no error needed.
+
+Then a small PI controller on the measured acceleration, to correct what the feed-forward got
+wrong: a hill, extra luggage, a wrong drag coefficient.
+
+And a rate limit. The request may jump, but the torque must not: a real drive cannot step its
+torque, the passengers feel it as a jolt, and our electric-drive model cannot either: a torque step
+at high speed stops the solver.
+
+A positive force goes to the motor; a negative one is regeneration first, then the friction brakes,
+like the blending you saw in Lecture 4.
+-->
+
+---
+routeAlias: spacing-policy
+---
+
+## How big a gap?
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### Constant distance
+
+$$
+d_\text{des} = d_0
+$$
+
+the same gap at every speed
+
+### Constant time gap
+
+$$
+d_\text{des} = d_0 + h\,v
+$$
+
+$h$ in seconds: how long until we reach the point where the lead is now
+
+</div>
+<div>
+
+With $d_0 = 2$ m and $h = 1.8$ s:
+
+| Speed | Desired gap |
+|---|---|
+| 50 km/h | 27 m |
+| 80 km/h | 42 m |
+| 130 km/h | 67 m |
+
+</div>
+</div>
+
+<!--
+The upper level first needs a target: how big should the gap be?
+
+The obvious answer is a constant distance: thirty meters, always. It is wrong, for two reasons.
+Thirty meters at 130 is less than a second; thirty meters at walking pace is absurd. And it makes a
+column of cars unstable, which is section 04.
+
+The answer every ACC uses is a constant time gap: a standstill distance d0, plus the time gap h
+times our speed. h is a time: how long it takes us to reach the point where the car in front is
+right now. That is exactly the "two-second rule" driving instructors teach, as a formula.
+
+With the practical's numbers, 2 meters plus 1.8 seconds times speed: 27 meters at 50 km/h, 42 at
+80, 67 at 130. Those three numbers are what your ACC must hold.
+-->
+
+---
+routeAlias: iso-15622
+---
+
+## What ISO 15622 allows
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### Time gap, above 8 m/s
+
+- the shortest selectable gap $\tau_\text{min} \ge$ **0.8 s**
+- at least one setting between **1.5 and 2.2 s**
+- production cars: about 1 to 2.5 s, in three to five steps
+
+</div>
+<div>
+
+### Also in the standard
+
+- **comfort**: acceleration and deceleration are limited (about +2 and −3.5 m/s² at speed); ACC is
+  not an emergency brake
+- the driver must be warned when ACC cannot brake hard enough
+- ACC may ignore **stationary** objects, if the owner's manual says so
+
+</div>
+</div>
+
+<div class="caption">ISO 15622:2018 §6.2.</div>
+
+<!--
+ISO 15622 is the standard for ACC. You will sometimes read that ACC keeps two, three or four
+seconds; that is not what the standard says. It says the shortest gap the driver can select must be at least 0.8 seconds,
+and at least one setting must lie between 1.5 and 2.2 seconds. Cars on the market offer about one
+to two and a half seconds, in three to five steps on a button.
+
+The standard also limits how hard ACC may accelerate and brake, so it stays comfortable: at speed,
+about 2 m/s² up and 3.5 down. The exact limits and the jerk limits are in the paid part of the
+standard; the practical uses these round numbers. The consequence matters: ACC cannot avoid every
+crash. When the car in front brakes harder than ACC may, ACC warns the driver, and AEB, section 05,
+takes over.
+
+And one surprise for drivers: ACC is allowed to ignore stationary objects, if the manual says so.
+That is why a classic ACC drives at full speed toward the end of a standing queue. A standing car
+on a highway looks to a radar like a bridge or a sign.
+-->
+
+---
+routeAlias: stop-and-go
+---
+
+## Speed ranges: stop-and-go
+
+| Type | Works | At a standstill |
+|---|---|---|
+| limited speed range ACC (LSRA) | above a minimum speed, about 30 km/h | switches off, hands back to the driver |
+| full speed range ACC (FSRA) | down to a stop behind a tracked car | holds the car; resumes when the driver confirms, or by itself after a short stop |
+
+<div class="caption">ISO 15622:2018 covers both; it absorbed ISO 22179 (FSRA).</div>
+
+<!--
+Early ACC worked only above a minimum speed, about 30 km/h, and handed back to the driver in slow
+traffic. That is limited speed range ACC. Today most cars have full speed range ACC: it follows the
+car in front down to a stop, holds the car there, and drives off again, by itself after a short
+stop or when the driver taps a button or the pedal after a longer one.
+
+That is why the formula has the standstill distance d0: at zero speed the time-gap term vanishes,
+and d0 is how close you stop behind the car in front.
+-->
+
+---
+routeAlias: two-modes
+---
+
+## Two modes, one request
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### Speed mode: nobody ahead, or far away
+
+$$
+a_\text{speed} = k_v\,(v_\text{set} - v)
+$$
+
+### Gap mode: following
+
+$$
+a_\text{gap} = f(d,\ \dot d,\ v)
+$$
+
+</div>
+<div>
+
+### The request
+
+$$
+a_\text{req} = \min\left(a_\text{speed},\ a_\text{gap}\right)
+$$
+
+then limited to the comfort band.
+
+The smaller request is always the safer one: the car never goes faster than the set speed, and
+never closer than the gap allows.
+
+</div>
+</div>
+
+<!--
+An ACC has two jobs, and they are easy to combine.
+
+Speed mode: the old cruise control, a request proportional to the speed error. Gap mode: a request
+that holds the desired gap, which is the law on the next slide.
+
+Both are computed all the time, and the car gets the smaller one. If nobody is ahead, or the car in
+front is far away, the speed request is smaller and the car cruises. As we close in on a
+slower car, the gap request drops below and takes over. When the car in front speeds up beyond our
+set speed, the speed request becomes the smaller again, and we never exceed the set speed. Picking
+the minimum is always on the safe side.
+
+Then the request is limited to the comfort band from the standard.
+-->
+
+---
+routeAlias: gap-law
+---
+
+## A gap law to start from
+
+$$
+a_\text{gap} = k_1\,\big(d - d_\text{des}\big) + k_2\,\dot d, \qquad d_\text{des} = d_0 + h\,v
+$$
+
+| Term | When it acts | Pushes |
+|---|---|---|
+| $k_1\,(d - d_\text{des})$ | gap too short or too long | toward the desired gap |
+| $k_2\,\dot d$ | gap closing ($\dot d < 0$) or opening | matches the lead's speed: damping |
+
+At rest in the follow: $d = d_\text{des}$ and $\dot d = 0$, so $a_\text{gap} = 0$.
+
+> This is a starting point, not the answer. You choose the law and tune it against the tests.
+
+<!--
+Here is a gap law to start from. Two terms. The first pushes the gap toward the desired gap: too
+close, it brakes; too far, it accelerates. The second uses the gap rate, the lead's speed minus
+ours. When we are closing in, the gap rate is negative and the term brakes, before the gap error
+has even built up. It matches our speed to the lead's, and it damps the first term, which on its
+own would make the car oscillate around the desired gap like a spring.
+
+In a steady follow both terms are zero: the gap is right and the speeds match.
+
+How big should k1 and k2 be? That depends on the car, the lag of its drive and the tests. Too
+small, and the car falls behind when the lead speeds up and closes in too far when it slows. Too
+large, and it jerks and breaks the comfort limits. That trade-off is your first practical step. You
+are free to use a different law; only the tests count.
+-->
+
+---
+routeAlias: acc-follow
+class: big-figure
+---
+
+## ACC following a lead that slows and speeds up
+
+<div class="todo">TODO(#313): figure — the reference ACC on the planar car behind a scripted lead
+that slows and speeds up: gap and desired gap, both speeds, and the acceleration request against
+time, with the comfort limits marked.</div>
+
+<!--
+[Fill in from #313 once the figure exists: describe the run. The lead slows, the gap closes, the
+gap request takes over and brakes, the car settles at the new desired gap. The lead speeds up, the
+car follows, and stops at the set speed when the lead goes faster than it.]
+-->
+
+---
+routeAlias: acc-mode-switch
+class: big-figure
+---
+
+## Speed mode to gap mode and back
+
+<div class="todo">TODO(#313): figure — a lead slower than the set speed, then faster: which request
+is the smaller one over time, and the car's speed against the set speed.</div>
+
+<!--
+[Fill in from #313: the hand-over between speed and gap mode. Point at the moment the gap request
+drops below the speed request, and at the moment the lead outruns the set speed and the car stops
+following.]
+-->
+
+---
+routeAlias: acc-requirements
+---
+
+## Practical, step 1: your ACC
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### The block
+
+- **in**: gap $d$, gap rate $\dot d$, own speed $v$, set speed $v_\text{set}$
+- **out**: acceleration request $a_\text{req}$, m/s²
+- behind it: the given lower level and the planar car
+
+</div>
+<div>
+
+### Passes when, in every follow run
+
+- it settles to $2\text{ m} + 1.8\text{ s} \times v$ within 2 m
+- it never exceeds the set speed
+- acceleration and deceleration stay inside the ISO 15622 comfort band
+
+</div>
+</div>
+
+<div class="handson">Step 1 of the practical. Measured on the reference ACC:
+<span class="todo">TODO(#313): settled gap error, peak acceleration, peak deceleration</span>.</div>
+
+<!--
+This is the first step of the practical. You get an empty block with fixed ports: gap, gap rate,
+own speed and set speed in, the acceleration request out. Behind it sits the lower level you just
+saw, and the planar car.
+
+It passes when, in every follow run, it settles at the desired gap within two meters, never goes
+faster than the set speed, and stays within the comfort limits.
+
+[Fill in from #313: the reference ACC's measured numbers, so students know what is achievable.]
+-->

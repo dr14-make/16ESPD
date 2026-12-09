@@ -1,0 +1,305 @@
+---
+routeAlias: lane-keeping
+layout: section
+---
+
+###### Section 09
+
+# Lane departure and lane keeping
+
+First warn, then steer: what the driver feels, what the law requires, and a steering law that looks
+ahead.
+
+<!--
+Section 09, fifteen minutes. From longitudinal to lateral: the car keeps its lane.
+-->
+
+---
+routeAlias: ldw-lka
+---
+
+## Four lane functions
+
+<div class="tight">
+
+| Function | What it does | Who steers |
+|---|---|---|
+| lane departure warning (LDW) | warns when a wheel crosses the line without the indicator | the driver |
+| lane keeping assist (LKA) | nudges the car back near the line | the driver, with a nudge |
+| lane centering | holds the car in the middle, continuously | the car, driver supervises |
+| emergency lane keeping (ELKS) | steers back when the car would leave the road or hit oncoming traffic | the car, in an emergency |
+
+</div>
+
+> ELKS is mandatory on every new EU car since July 2024 (GSR 2019/2144).
+
+<!--
+Lane functions are often lumped together as warning and keeping. Today there are four, from least
+to most.
+
+Lane departure warning only warns: a wheel crosses the line and the indicator is off. Lane keeping
+assist nudges the car back when it gets close to the line, and otherwise leaves the steering to the
+driver. Lane centering steers all the time and keeps the car in the middle; with ACC, that is what
+most people call a highway assistant. Emergency lane keeping intervenes only when the car is about
+to leave the road or drift into oncoming traffic.
+
+Emergency lane keeping is the one the law makes mandatory.
+-->
+
+---
+routeAlias: lane-sensors
+---
+
+## How the car sees the lane
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### Then, 2004
+
+- infrared sensors **under the bumper**, looking at the line directly below (Citroën)
+- saw the line only when already on it: warning, no steering
+
+</div>
+<div>
+
+### Now
+
+- the **windshield camera** from Lecture 7, with learned lane detection
+- gives offset, heading and curvature **ahead** of the car
+- maps and the lidar help where lines are worn or missing
+
+</div>
+</div>
+
+<!--
+The first lane departure warnings used lasers, video, or infrared sensors under the vehicle. The
+under-bumper infrared sensors were in Citroën cars around 2004, and they saw the line only when
+the car was already on it. Good enough to warn, useless to steer.
+
+Today it is the windshield camera from Lecture 7. Its lane detection, now done with neural
+networks, gives the car's offset, its heading relative to the lane, and the lane's curvature,
+tens of meters ahead. Where lines are worn or covered by snow, maps and the lidar help in cars that
+have them.
+-->
+
+---
+routeAlias: lane-feedback
+---
+
+## What the driver feels
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### Warning
+
+- **sound**, often from the side the car drifts to
+- **visual**: the lane symbol in the cluster
+- **haptic**: the steering wheel or the seat vibrates
+
+</div>
+<div>
+
+### Intervention
+
+- **steering torque** through the electric power steering, a few N·m the driver can overrule
+- **one-sided braking** through ESP, which yaws the car back, in cars without electric steering
+
+</div>
+</div>
+
+<!--
+A warning can be heard, seen or felt. Sound, often from the side the car is drifting toward, so the
+driver knows which way to correct. The lane symbol in the instrument cluster. Or a vibration in the
+steering wheel or the seat, imitating the rumble strip.
+
+To intervene, the car either adds torque through the electric power steering, a few newton meters
+the driver can easily overrule, or, in cars without electric steering, brakes the wheels on one
+side through ESP, which yaws the car back toward the lane. You know that mechanism from ESP in
+Lecture 3.
+-->
+
+---
+routeAlias: lane-rules
+---
+
+## What the rules say
+
+- **UN R79** governs steering systems, including automatic corrective and lane-keeping steering:
+  how much the car may steer, and that the driver can always overrule it
+- **GSR 2019/2144 and Regulation 2021/646**: ELKS on every new car; the driver can switch it off
+  only for the current drive, and it is on again at the next start
+- lane keeping that steers continuously is an **assist**: hands on the wheel, the driver stays
+  responsible (Lecture 9: when that stops being true)
+
+<!--
+Two sets of rules. UN Regulation 79 governs every steering system, including steering the car does
+by itself: how strongly it may steer, and that the driver can always overrule it with the wheel.
+
+The General Safety Regulation, detailed in 2021/646, makes emergency lane keeping mandatory. The
+driver can switch it off, but only for the current drive; at the next start it is back on.
+
+And an important line: lane centering on today's cars is an assist. Hands on the wheel, the driver
+is responsible. When the car may take that responsibility is Lecture 9.
+-->
+
+---
+routeAlias: look-ahead-geometry
+---
+
+## The error at the look-ahead point
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+- $y$: the car's offset from the lane center
+- $\psi$: the angle between the car and the lane
+- at a distance $L$ ahead, if nothing changes, the car will be off by
+
+$$
+y_L = y + L\,\sin\psi \;\approx\; y + L\,\psi
+$$
+
+</div>
+<div>
+
+### Why look ahead
+
+- $y$ alone reacts when the car is already off; it steers too late and overshoots
+- $\psi$ tells where the car **is going**
+- $L$ weighs the two: a short $L$ watches the offset, a long $L$ the heading
+- it is also where the camera actually measures
+
+</div>
+</div>
+
+<!--
+The geometry. The car is off the center by y, and points at an angle psi to the lane. If nothing
+changes, at a distance L ahead it will be off by y plus L times psi, for small angles.
+
+Why not just steer on y? Because y only tells where the car is, not where it is going. A car right
+on the center line but pointing toward the edge looks perfect to a controller that sees only y,
+and it will steer only once the car has drifted off, then overshoot. Psi tells where the car is
+going. The look-ahead combines both into one number, and L sets the weights: a short L mostly
+watches the offset, a long one mostly the heading.
+
+And L is where the camera measures anyway: it sees the lane tens of meters ahead, not under the
+car.
+-->
+
+---
+routeAlias: look-ahead-law
+---
+
+## A look-ahead law to start from
+
+$$
+\delta_\text{sw} = -K\,y_L = -K\,\big(y + L\,\psi\big)
+$$
+
+- one gain $K$ and one look-ahead $L$; $\delta_\text{sw}$ is the steering-wheel angle
+- the minus sign: offset to the left, steer to the right
+- in a curve the car needs a steady angle; a feed-forward from the lane's curvature $\kappa$ adds
+  it: $\delta_\text{sw,ff} = i_s\,\ell\,\kappa$ ($i_s$ steering ratio, $\ell$ wheelbase)
+
+> A starting point. Pure pursuit and Stanley are the classic alternatives; Stanley gets a slide in
+> Lecture 9.
+
+<!--
+The simplest law: steer proportional to the error at the look-ahead point, the other way. One gain,
+one look-ahead.
+
+On a straight road that is enough. In a curve the car needs a steady steering angle just to follow
+the lane, and a pure feedback law needs an error to produce it, so it sits off-center through the
+curve. A feed-forward from the lane's curvature fixes that: the angle a kinematic car needs for
+that curvature, times the steering ratio.
+
+This is a starting point. Pure pursuit, which steers toward the lane point at the look-ahead on a
+circle, is the classic alternative, and Stanley, from the 2005 DARPA challenge, gets a slide in
+Lecture 9.
+-->
+
+---
+routeAlias: tuning-look-ahead
+---
+
+## Tuning the look-ahead
+
+| Look-ahead | Behavior |
+|---|---|
+| too short | reacts to the offset alone; overshoots; the car **weaves** in the lane |
+| too long | smooths everything; in a curve it aims at the inside: **cuts the corner** |
+| in between | settles without weaving, follows the curve |
+
+- the right $L$ grows with speed: think of it as a **preview time**, $L = t_p\,v$
+- humans look about one to two seconds ahead
+
+<!--
+L is the knob. Too short, and the controller reacts to the offset alone: it steers back, the car
+crosses the center with some heading, steers back again, and weaves from side to side. Too long,
+and it looks so far ahead that in a curve the look-ahead point lies on the inside of the bend: the
+car cuts the corner.
+
+In between, it settles without weaving and follows the curve. The right L grows with speed, so it
+is natural to think of it as a time: how many seconds ahead the controller looks. Drivers do the
+same: we look one to two seconds ahead, further on a highway than in town.
+-->
+
+---
+routeAlias: lane-keeping-figure
+class: big-figure
+---
+
+## Three look-aheads on the curved road
+
+<div class="todo">TODO(#317): figure — the reference lane keeper on the curved road (#316) at 80
+km/h with a short, a good and a long look-ahead: lateral offset against distance, with the ±0.5 m
+band.</div>
+
+<!--
+[Fill in from #317: the short look-ahead weaves, the long one cuts the corner and leaves the band in
+the curve, the middle one stays inside. Read off the peak offsets.]
+-->
+
+---
+routeAlias: lane-keeping-requirements
+---
+
+## Practical, extra step 2: your lane keeper
+
+<div class="grid grid-cols-2 gap-8 items-start">
+<div>
+
+### The block
+
+- **in**: lane offset $y$ and heading error $\psi$ at your look-ahead $L$
+- **out**: steering-wheel angle
+- on the curved road, behind the same scripted lead, so your ACC keeps working
+
+</div>
+<div>
+
+### Passes when, at 80 km/h
+
+- within **±0.5 m** of the lane center
+- no weaving: a bounded number of steering reversals
+- steering rate within what a driver does
+
+</div>
+</div>
+
+<div class="handson">Extra step 2. Limits and the reference's numbers:
+<span class="todo">TODO(#317): reversal count, steering-rate limit, reference peak offset</span>.</div>
+
+<!--
+The second extra step of the practical, for those who finish ACC and AEB. You get an empty block:
+lane offset and heading error in, steering-wheel angle out, and you choose the law and the
+look-ahead.
+
+It passes when it keeps within half a meter of the center at 80 km/h, does not weave, and does not
+turn the wheel faster than a driver would.
+
+[Fill in from #317: the exact reversal count and steering-rate limits, and the reference's peak
+offset.]
+-->
