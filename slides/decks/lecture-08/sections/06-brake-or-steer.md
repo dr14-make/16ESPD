@@ -101,13 +101,17 @@ class: big-figure
 
 ## Brake or steer, dry and wet
 
-<div class="todo">TODO(#319): figure — braking distance and swerve distance against speed, on dry
-and on wet road, with the crossover speed marked and the values of μ and w stated on the
-figure.</div>
+<img src="/figures/06-brake-or-steer.svg" alt="Distance to the obstacle against speed from 0 to 150 km/h, for mu 0.9 on a dry road in blue and 0.5 on a wet road in orange, lane width w 3.5 m, a_x equal to a_y equal to mu g. Each road has a solid braking curve rising as a parabola and a dashed swerve line rising straight. The wet curves cross at 42 km/h, the dry ones at 57 km/h, both at 14 m. At 150 km/h the wet road needs 177 m to brake and 50 m to swerve, the dry road 98 m and 37 m."/>
 
 <!--
-[Fill in from #319: read the two crossover speeds off the figure, dry and wet, and the gap between
-the curves at highway speed.]
+Here are the numbers, with mu 0.9 on a dry road, 0.5 on a wet one, and one lane of 3.5 meters.
+
+On the dry road the lines cross at 57 kilometers per hour, on the wet road at 42. Both crossings sit
+at the same distance, 14 meters: that is four lane widths, whatever the grip.
+
+At 130 on the motorway, dry: braking takes 74 meters, swerving 32. A gap of 42 meters. Wet: braking
+takes 133 meters, swerving 43. A gap of 90 meters. So at motorway speed a swerve clears the obstacle
+in less than half the braking distance, on a wet road in a third, if the next lane is free.
 -->
 
 ---
