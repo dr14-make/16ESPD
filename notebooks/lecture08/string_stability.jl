@@ -17,7 +17,7 @@ module StringStability
 using Plots
 
 export Platoon, BrakeTap, PlatoonRun, simulate, gap_errors, peak_errors, amplification,
-    string_gain, stable_time_gap, gap_error_plot, speed_plot
+    string_gain, stable_time_gap, constant_distance, gap_error_plot, speed_plot, column_figure
 
 """
     Platoon(; n = 5, tau = 0.5, k1 = 0.2, k2 = 0.5, h = 1.8, d0 = 2.0, v0 = 25.0, length = 4.5)
@@ -52,8 +52,8 @@ end
 (b::BrakeTap)(t) = b.start <= t < b.start + b.duration ? -b.decel : 0.0
 
 """
-One simulated column: time `t`, and per car (columns) the position `x`, speed `v`, delivered
-acceleration `a` and desired gap `d_des` (zero for the leader).
+One simulated column: time `t`, and per car (columns) the position `x`, speed `v` and delivered
+acceleration `a`. [`gap_errors`](@ref) derives each follower's gap error.
 """
 struct PlatoonRun
     platoon::Platoon
@@ -65,12 +65,20 @@ end
 
 desired_gap(p::Platoon, v) = p.d0 + p.h * v
 
-function derivative(p::Platoon, leader, t, x, v, a)
+"""
+    constant_distance(p::Platoon)
+
+The column with `p`'s drive and gains that holds, at every speed, the gap `p` has at `p.v0`.
+"""
+constant_distance(p::Platoon) = Platoon(; n = p.n, tau = p.tau, k1 = p.k1, k2 = p.k2, h = 0.0,
+    d0 = desired_gap(p, p.v0), v0 = p.v0, length = p.length)
+
+function derivative(p::Platoon, a_lead, x, v, a)
     dx, dv, da = similar(x), similar(v), similar(a)
     dx .= v
     dv .= a
     da[1] = 0.0
-    dv[1] = leader(t)
+    dv[1] = a_lead
     for i in 2:p.n
         gap = x[i - 1] - x[i] - p.length
         request = p.k1 * (gap - desired_gap(p, v[i])) + p.k2 * (v[i - 1] - v[i])
@@ -82,8 +90,9 @@ end
 """
     simulate(p::Platoon = Platoon(); leader = BrakeTap(), duration = 60.0, dt = 0.01)
 
-Integrate the column with classic fourth-order Runge–Kutta at the fixed step `dt`. Keep the
-leader's switching times on multiples of `dt`: the step does not locate them.
+Integrate the column with classic fourth-order Runge–Kutta at the fixed step `dt`. The leader's
+acceleration is held at its value at the start of each step, so a script whose switching times lie
+on multiples of `dt` is followed exactly.
 """
 function simulate(p::Platoon = Platoon(); leader = BrakeTap(), duration = 60.0, dt = 0.01)
     steps = round(Int, duration / dt)
@@ -92,16 +101,16 @@ function simulate(p::Platoon = Platoon(); leader = BrakeTap(), duration = 60.0, 
     x = [-(i - 1) * (desired_gap(p, p.v0) + p.length) for i in 1:p.n]
     v = fill(p.v0, p.n)
     a = zeros(p.n)
+    a[1] = leader(0.0)
     X[1, :], V[1, :], A[1, :] = x, v, a
     for k in 1:steps
-        tk = t[k]
-        k1x, k1v, k1a = derivative(p, leader, tk, x, v, a)
-        k2x, k2v, k2a = derivative(p, leader, tk + dt / 2, x .+ dt / 2 .* k1x,
-            v .+ dt / 2 .* k1v, a .+ dt / 2 .* k1a)
-        k3x, k3v, k3a = derivative(p, leader, tk + dt / 2, x .+ dt / 2 .* k2x,
-            v .+ dt / 2 .* k2v, a .+ dt / 2 .* k2a)
-        k4x, k4v, k4a = derivative(p, leader, tk + dt, x .+ dt .* k3x, v .+ dt .* k3v,
-            a .+ dt .* k3a)
+        a_lead = leader(t[k])
+        k1x, k1v, k1a = derivative(p, a_lead, x, v, a)
+        k2x, k2v, k2a = derivative(p, a_lead, x .+ dt / 2 .* k1x, v .+ dt / 2 .* k1v,
+            a .+ dt / 2 .* k1a)
+        k3x, k3v, k3a = derivative(p, a_lead, x .+ dt / 2 .* k2x, v .+ dt / 2 .* k2v,
+            a .+ dt / 2 .* k2a)
+        k4x, k4v, k4a = derivative(p, a_lead, x .+ dt .* k3x, v .+ dt .* k3v, a .+ dt .* k3a)
         x = x .+ dt / 6 .* (k1x .+ 2k2x .+ 2k3x .+ k4x)
         v = v .+ dt / 6 .* (k1v .+ 2k2v .+ 2k3v .+ k4v)
         a = a .+ dt / 6 .* (k1a .+ 2k2a .+ 2k3a .+ k4a)
@@ -204,6 +213,25 @@ function speed_plot(run::PlatoonRun; title = "", window = (0, 40), kw...)
         plot!(p, run.t[drawn], 3.6 .* run.v[drawn, j]; color, lw = 3, label = "car $j")
     end
     return p
+end
+
+number(x) = isinteger(x) ? string(Int(x)) : string(x)
+
+policy(p::Platoon) = p.h == 0 ? "Constant distance $(number(round(p.d0; digits = 1))) m" :
+    "Constant time gap $(number(p.d0)) m + $(number(p.h)) s · v"
+
+"""
+    column_figure(run; kw...)
+
+Every car's speed above and each follower's gap error below, titled with the spacing policy and
+the peaks: the deck's figure and the notebook's plot. `kw` styles the whole figure.
+"""
+function column_figure(run::PlatoonRun; kw...)
+    peaks = round.(peak_errors(run); digits = 1)
+    a = speed_plot(run; title = "$(policy(run.platoon)): speeds", ylims = (0, 110), xlabel = "")
+    b = gap_error_plot(run; legend = false,
+        title = "Gap errors, peaks " * join(number.(peaks), " → ") * " m")
+    return plot(a, b; layout = grid(2, 1), kw...)
 end
 
 end # module

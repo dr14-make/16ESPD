@@ -56,56 +56,60 @@ follower starts in a steady follow at its desired gap. The code is `string_stabi
 md"""
 ### The column
 
-Both runs use the same drive lag and gains. The constant-distance run holds the gap the
-time-gap run has at 90 km/h, `d₀ + h·v₀`, at every speed.
+Both runs use the same drive lag and gains, the `Platoon` defaults: τ = 0.5 s, k₁ = 0.2 1/s²,
+k₂ = 0.5 1/s, and the practical's d₀ = 2 m, h = 1.8 s. The constant-distance run holds, at every
+speed, the gap the default 1.8 s time gap gives at 90 km/h: `d₀ + h·v₀` = 47 m. It stays at 47 m
+when the slider moves.
 """
 
 # ╔═╡ ab3de122-268f-47f5-bf5c-dfb19485006e
-base = Platoon(; tau = 0.5, k1 = 0.2, k2 = 0.5, h = 1.8, d0 = 2.0, v0 = 25.0)
+base = Platoon()
 
 # ╔═╡ 660477af-601b-4d35-a0cf-0b18ee9422c9
-constant_distance = Platoon(; tau = base.tau, k1 = base.k1, k2 = base.k2, h = 0.0,
-    d0 = base.d0 + base.h * base.v0, v0 = base.v0)
+distance_platoon = constant_distance(base)
 
 # ╔═╡ 06cdbecc-4419-4e0a-a950-a74f8f78e867
 md"""
 ## 1. Constant distance: `d_des = d₀`
 
-The second car loses gap while it is still catching up with the leader's braking, and it must
-brake harder than the leader to win it back. The third car sees that harder braking, and so on
-down the column.
+The second car's drive lags, so it loses gap while the leader brakes. To win the gap back it keeps
+braking after the leader has stopped braking, and drops to 60 km/h while the leader holds 68. The
+third car sees that longer, deeper slowdown and slows longer and deeper still, and so on down the
+column.
 """
 
 # ╔═╡ bb25ff03-c955-4a5d-8db5-0e992c6d07c1
-distance_run = simulate(constant_distance);
+distance_run = simulate(distance_platoon);
 
 # ╔═╡ 14a54951-a297-4285-b5ac-93a447b625f3
-plot(speed_plot(distance_run), gap_error_plot(distance_run); layout = (2, 1), size = (900, 700))
+column_figure(distance_run; size = (900, 700))
 
 # ╔═╡ c434dc9f-28d1-442f-b7dd-627f681a165f
 md"""
 ## 2. Constant time gap: `d_des = d₀ + h·v`
 
-**Time gap** `h` [s] — the practical asks for 1.8. Pull it down and watch the column turn.
+**Time gap** `h` [s] — the practical asks for 1.8. Pull it down and watch the column turn. The
+slider stops at 0.5 s: below that the cars in this run collide.
 """
 
 # ╔═╡ 4dea547d-530d-48aa-91a4-1315a570b258
-@bind h Slider(0.2:0.1:3.0; default = 1.8, show_value = true)
+@bind h Slider(0.5:0.1:3.0; default = 1.8, show_value = true)
 
 # ╔═╡ 31cb3228-9a7b-42a1-a7c8-7a106ecf36f4
-time_gap = Platoon(; tau = base.tau, k1 = base.k1, k2 = base.k2, h, d0 = base.d0, v0 = base.v0)
+time_gap = Platoon(; tau = base.tau, k1 = base.k1, k2 = base.k2, h, d0 = base.d0, v0 = base.v0,
+    length = base.length)
 
 # ╔═╡ 5a0e6f43-0b2a-4a8e-9a3c-7d1f2b9e4c61
 gap_run = simulate(time_gap);
 
 # ╔═╡ 7c2d9b15-3e4f-4f6a-8b1d-2e5a6c7f8d92
-plot(speed_plot(gap_run), gap_error_plot(gap_run); layout = (2, 1), size = (900, 700))
+column_figure(gap_run; size = (900, 700))
 
 # ╔═╡ 9e4f1a27-5b6c-4d8e-a0f3-4a7b8c9d0e13
 let
     f(x) = round(x; digits = 2)
     row(name, run) = "| $name | " * join(f.(peak_errors(run)), " | ") *
-                     " | $(f(amplification(run))) | $(f(string_gain(run.platoon))) |"
+                     " | $(f(amplification(run))) | $(round(string_gain(run.platoon); digits = 3)) |"
     Markdown.parse("""
     | peak gap error [m] | car 2 | car 3 | car 4 | car 5 | car 5 / car 2 | max \\|Γ(jω)\\| |
     |---|---:|---:|---:|---:|---:|---:|

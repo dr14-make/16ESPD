@@ -28,7 +28,7 @@ routeAlias: phantom-jam
 
 - the leader brakes briefly, then drives on
 - each follower sees only the car directly in front
-- each reacts a little late, and a little harder
+- each reacts a little late, and slows a little longer and deeper
 - far down the column, cars stop for no visible reason: a **phantom jam**
 
 </div>
@@ -51,10 +51,11 @@ $e_i$: car $i$'s gap error.
 Picture five cars on a highway, each with ACC, each following the one in front. The leader taps
 the brake briefly and drives on.
 
-The second car sees the gap shrink and brakes. Its drive has a lag, so it reacts a little late, and
-to recover the lost gap it brakes a little harder than the leader did. The third car sees the
-second car brake harder, and brakes harder still. Far down the line, the brake tap has grown into
-a full stop. That is a phantom jam: a queue with no accident and no bottleneck, only amplification.
+The second car sees the gap shrink and brakes. Its drive has a lag, so it reacts a little late and
+loses some gap. To win it back it keeps braking after the leader has already let go, and its speed
+drops further than the leader's did. The third car sees that longer, deeper slowdown, and slows
+longer and deeper still. Far down the line, the brake tap has grown into a full stop. That is a
+phantom jam: a queue with no accident and no bottleneck, only amplification.
 
 A column of controllers is string stable when a disturbance shrinks as it travels down the column:
 every car's gap error is no larger than the one in front of it. That is a property of the column,
@@ -73,7 +74,7 @@ routeAlias: why-time-gap
 ### Constant distance $d_\text{des} = d_0$
 
 - a car only reacts once the gap has **already** changed
-- with any lag in the drive, it must over-react to catch up
+- with any lag in the drive, it must slow down further than the car in front to win the gap back
 - using only the car in front, no gains fix this
 
 </div>
@@ -95,9 +96,9 @@ IEEE TCST 22(2), 2014.</div>
 Why does the spacing policy decide this?
 
 With a constant distance, a car only reacts once the gap has already changed, and its drive takes
-time to respond. To get the gap back it has to brake harder than the car in front did. It has been
-shown that a controller with a constant distance that only sees the car in front cannot be string
-stable at all, whatever the gains.
+time to respond. To get the gap back it has to slow down further than the car in front did. It
+has been shown that a controller with a constant distance that only sees the car in front cannot
+be string stable at all, whatever the gains.
 
 With a constant time gap, slowing down shrinks the desired gap by itself: at a lower speed the car
 needs less gap. So when the car in front brakes, part of the gap loss is accepted, not corrected.

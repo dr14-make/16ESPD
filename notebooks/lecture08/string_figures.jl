@@ -3,7 +3,7 @@ Writes the Lecture 8 deck's string-stability figures into `slides/decks/lecture-
 
     julia +dyad-3.5.0 --project=. notebooks/lecture08/string_figures.jl
 
-Both are the string-stability notebook's column at its defaults: five cars at 90 km/h, drive lag
+Both are the string-stability notebook's `column_figure` at its defaults: five cars at 90 km/h, drive lag
 τ = 0.5 s, gains k1 = 0.2 1/s², k2 = 0.5 1/s, and the leader braking at 3 m/s² for 2 s.
 
 - `04-string-constant-distance`: every car's speed and each follower's gap error with a constant
@@ -25,26 +25,18 @@ const STYLE = (; grid = true, gridalpha = 0.25, left_margin = 10Plots.mm,
     bottom_margin = 7Plots.mm, top_margin = 1Plots.mm, right_margin = 4Plots.mm,
     guidefontsize = 16, tickfontsize = 14, titlefontsize = 17, legendfontsize = 14)
 
-const TIME_GAP = Platoon(; h = 1.8, d0 = 2.0)
-const CONSTANT_DISTANCE = Platoon(; h = 0.0, d0 = TIME_GAP.d0 + TIME_GAP.h * TIME_GAP.v0)
-
-function column(platoon, policy)
-    run = simulate(platoon)
-    peaks = round.(peak_errors(run); digits = 1)
-    a = speed_plot(run; title = "$policy: speeds", ylims = (0, 110), xlabel = "")
-    b = gap_error_plot(run; legend = false,
-        title = "Gap errors, peaks " * join(peaks, " → ", " → ") * " m")
-    return plot(a, b; layout = grid(2, 1), size = (1280, 760), STYLE...)
-end
+const TIME_GAP = Platoon()
+const CONSTANT_DISTANCE = constant_distance(TIME_GAP)
 
 const FIGURES = Dict(
-    "04-string-constant-distance" => () -> column(CONSTANT_DISTANCE, "Constant distance 47 m"),
-    "04-string-time-gap" => () -> column(TIME_GAP, "Constant time gap 2 m + 1.8 s · v"))
+    "04-string-constant-distance" => CONSTANT_DISTANCE,
+    "04-string-time-gap" => TIME_GAP)
 
 function main(names = collect(keys(FIGURES)))
     mkpath(OUT)
     for name in names
-        path = save_svg(FIGURES[name](), joinpath(OUT, name * ".svg"))
+        figure = column_figure(simulate(FIGURES[name]); size = (1280, 760), STYLE...)
+        path = save_svg(figure, joinpath(OUT, name * ".svg"))
         println("wrote ", path, " (", round(Int, filesize(path) / 1024), " KiB)")
     end
     for (name, platoon) in (("constant distance", CONSTANT_DISTANCE), ("time gap", TIME_GAP))
