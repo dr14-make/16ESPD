@@ -118,8 +118,8 @@ same AEB stop and road: passive, skyhook, anti-dive from the braking request, an
 for the front axle, the front axle for the rear). Scored on body pitch, seat acceleration and the
 ISO 2631 frequency-weighted RMS. Built so a student step can be added later (#321).
 
-**S12 — Lane keeping uses a look-ahead law, and is an extra step.** Steer from the lateral offset
-and heading error at a look-ahead distance L, where the camera measures the lane; the deck adds a
+**S12 — Lane keeping uses a look-ahead law, and is an extra step.** The reference steers from the measured lateral offset
+at a look-ahead distance L, where the camera measures the lane; the deck adds a
 curvature feed-forward. Too short an L weaves, too long cuts corners. Students choose the law and L.
 Tests at 80 km/h: within ±0.5 m, a bounded number of steering reversals, steering rate within driver
 limits (#317). The road is a new curved OpenCRG file: straight lead-in, a constant-radius curve at
@@ -140,7 +140,7 @@ the lower level are given. The laws on the slides are starting points; only the 
 | 1 | ACC (in: `gap`, `gap_rate`, `v`, `v_set`; out: `a_req`) | settles to 2 m + 1.8 s × v within 2 m; never above the set speed; inside the ISO 15622 comfort band | Worst settled gap error (constant / slow–recover / switch): 0.000004 / 0.222 / 0.228 m. Max speed 20.641 / 20.641 / 23.99999983 m/s (set 24); whole-run requests −0.629 to +0.891 and measured acceleration −0.629 to +0.877 m/s². |
 | 2 | AEB and its hand-over with ACC (in: `gap`, `gap_rate`, `v`; out: deceleration request, `warning`) | no collision in CCRs, CCRm, CCRb; no braking in the follow run; full braking ramps in without stopping the solver | |
 | extra 1 | nothing: swap the ideal sensor for the Lecture 7 radar, camera and tracker | the same tests rerun; which fail | |
-| extra 2 | lane keeping on the curved road (in: lane offset, heading error; out: steering-wheel angle) | 80 km/h: ±0.5 m, ≤12 wheel reversals (0.5° excursion), ≤90°/s (assumed) | 12 m preview: 0.226 m, 11, 43.8°/s; 9.5 m: 14 reversals; 30 m: 1.269 m |
+| extra 2 | lane keeping on the curved road (in: lane offset, heading error; out: steering-wheel angle) | 80 km/h: ±0.5 m, ≤12 wheel reversals (0.5° excursion), ≤90°/s (assumed) | 12 m preview: 0.226 m, 11, 43.8°/s; 6 m: 0.799 m, 23, 51.4°/s (alternating swings); 30 m: 1.269 m, 3, 28.2°/s (inside the right bend) |
 
 The checkpoint column stays empty until each reference is measured (#313, #314, #315, #317).
 `dyad/HandsOn08/README.md` becomes the source of truth for each step's edit and checkpoint, as

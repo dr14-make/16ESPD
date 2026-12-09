@@ -8,9 +8,11 @@ component IdealLaneSensor
   lane_offset = RealOutput()
   heading_error = RealOutput()
   station = RealOutput()
+  car_heading_error = RealOutput()
 relations
   lane_offset = VehicleSystemsComponents.lane_offset(surface, x, y, psi, L)
   heading_error = VehicleSystemsComponents.lane_heading(surface, x, y, psi, L)
+  car_heading_error = VehicleSystemsComponents.lane_heading(surface, x, y, psi, 0.0)
   station = VehicleSystemsComponents.lane_station(surface, x, y)
 end
 partial component LaneController
@@ -51,7 +53,8 @@ relations
   lane.y = ego.motion.y
   lane.psi = ego.car.body.phi
   lead.x_ego = lane.station
-  lead.v_ego = ego.motion.vx
+  # The lead measures closing speed along the road, not the body axis.
+  lead.v_ego = ego.motion.vx * cos(lane.car_heading_error)
   connect(lead.gap, sensor.gap_in)
   connect(lead.gap_rate, sensor.rate_in)
   connect(sensor.gap, acc.gap)

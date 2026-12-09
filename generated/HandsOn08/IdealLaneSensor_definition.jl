@@ -23,6 +23,7 @@
  * `lane_offset` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `heading_error` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `station` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `car_heading_error` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
 @component function IdealLaneSensor(; name = nothing, var"road_file"="dyad://VehicleSystemsComponents/roads/curve_mu.crg", var"L"=Float64(12.0), var"surface"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -77,6 +78,7 @@
   append!(__vars, @variables (lane_offset(t)::Real), [output = true])
   append!(__vars, @variables (heading_error(t)::Real), [output = true])
   append!(__vars, @variables (station(t)::Real), [output = true])
+  append!(__vars, @variables (car_heading_error(t)::Real), [output = true])
 
   ### Variables (declarations)
 
@@ -100,6 +102,7 @@
   ### Equations
   push!(__eqs, lane_offset ~ VehicleSystemsComponents.lane_offset(surface, x, y, psi, L))
   push!(__eqs, heading_error ~ VehicleSystemsComponents.lane_heading(surface, x, y, psi, L))
+  push!(__eqs, car_heading_error ~ VehicleSystemsComponents.lane_heading(surface, x, y, psi, 0.0))
   push!(__eqs, station ~ VehicleSystemsComponents.lane_station(surface, x, y))
 
   # Return completely constructed System

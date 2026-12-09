@@ -34,17 +34,22 @@ Start with `StarterLaneKeeper` in `LaneKeeping.dyad`: it commands zero steering-
 The lead integrates a constant 80 km/h along the route, initially 42 m bumper to bumper.
 ACC compares its station with the ego's projected station, not its world x position.
 
-The law δ = −K(y + Lψ) is the small-angle form of steering on the offset at the look-ahead,
-which the sensor already measures. The reference uses K = 0.65 rad/m without curvature
+Steer = −K · y_L, where y_L is the measured look-ahead offset. On a straight lane at small
+angles, y_L ≈ y + Lψ with both errors at the car. Do not add heading to the sensor offset again. The reference uses K = 0.65 rad/m without curvature
 feed-forward. Score chassis-center offset at zero preview, independently of the sensor setting.
 
 | Preview | Peak center offset | Wheel reversals | Peak wheel rate |
 |---|---:|---:|---:|
-| 9.5 m | 0.451 m | 14 | 48.4°/s |
+| 6 m | 0.799 m | 23 | 51.4°/s |
 | 12 m | 0.226 m | 11 | 43.8°/s |
 | 30 m | 1.269 m | 3 | 28.2°/s |
 
 Over the 1,400 m road, allow ±0.5 m, at most 12 reversals, and at most 90°/s (an assumed
 exercise limit). Count a reversal after 0.5° of travel back from a running steering-wheel
 extreme; the first motion establishes direction. Rate uses successive saved actuator samples.
-Run `julia +dyad-3.5.0 --project=. test/runtests.jl handson08_lane` to compare all three.
+At 6 m, the chassis swings to alternating sides by more than 0.05 m four times after the last bend.
+At 30 m, it cuts inside the right bend (negative offset).
+
+After editing your block, recompile with `npx -y @juliacomputing/dyad-cli@3.5.0 compile .`.
+Run `julia +dyad-3.5.0 --project=. scripts/handson08_lane.jl` to score **your** scene against all three limits.
+The separate `handson08_lane` regression group checks the untouched starter and the preview comparison.

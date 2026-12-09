@@ -105,7 +105,7 @@
   push!(__eqs, lane.y ~ ego.motion.y)
   push!(__eqs, lane.psi ~ ego.car.body.phi)
   push!(__eqs, lead.x_ego ~ lane.station)
-  push!(__eqs, lead.v_ego ~ ego.motion.vx)
+  push!(__eqs, lead.v_ego ~ ego.motion.vx * cos(lane.car_heading_error))
   push!(__eqs, acc.v_set ~ speed)
   push!(__eqs, acc.v ~ ego.motion.vx)
   push!(__eqs, pedals.v ~ ego.motion.vx)

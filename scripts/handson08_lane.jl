@@ -2,7 +2,7 @@ using VehicleSystemsComponents
 using DyadInterface: symbolic_container
 
 const Lane08 = VehicleSystemsComponents.HandsOn08
-const lane_previews = (short = 9.5, reference = 12.0, long = 30.0)
+const lane_previews = (short = 6.0, reference = 12.0, long = 30.0)
 
 function lane_run(L)
     Lane08.ReferenceLaneTransient(model = Lane08.ReferenceLaneScene(name = :scene, L = L))
@@ -18,6 +18,21 @@ function lane_trace(result)
     e = first.(VehicleSystemsComponents.lane_errors.(Ref(surface), sol[m.lane.x][i], sol[m.lane.y][i], sol[m.lane.psi][i]))
     return (; s = s[i], t = sol.t[i], e, w = rad2deg.(sol[m.ego.motion.delta_sw][i]),
             v = sol[m.ego.motion.vx][i], gap = sol[m.lead.gap][i])
+end
+
+# One signed peak per excursion across the centerline. A dead band suppresses
+# numerical zero crossings; flat tops and repeated samples count only once.
+function lane_peaks(errors; deadband = 0.05)
+    peaks = Float64[]
+    for e in errors
+        abs(e) <= deadband && continue
+        if isempty(peaks) || signbit(e) != signbit(last(peaks))
+            push!(peaks, e)
+        elseif abs(e) > abs(last(peaks))
+            peaks[end] = e
+        end
+    end
+    return peaks
 end
 
 function lane_score(z)
@@ -37,5 +52,13 @@ function lane_score(z)
     end
     dt = diff(z.t)
     rate = diff(z.w)[dt .> 0] ./ dt[dt .> 0]
-    return (; offset = maximum(abs, z.e), reversals, rate = maximum(abs, rate))
+    # After the final bend, further crossings are corrections, not road inputs.
+    exit_peaks = lane_peaks(z.e[z.s .>= 880])
+    return (; offset = maximum(abs, z.e), reversals, rate = maximum(abs, rate), exit_peaks)
+end
+
+if abspath(PROGRAM_FILE) == @__FILE__
+    score = lane_score(lane_trace(Lane08.StarterLaneTransient()))
+    @show score.offset score.reversals score.rate
+    score.offset <= 0.5 && score.reversals <= 12 && score.rate <= 90 || error("Student lane keeper exceeds a scoring limit")
 end
