@@ -4,8 +4,9 @@ swerve past it by one lane width, as on the Lecture 8 slides.
 
     s_brake = v² / (2 a_x)        s_steer = v √(2 w / a_y)
 
-Both decelerations are capped by the same tire grip, `a_x = a_y = μ g`. Speeds are in m/s,
-distances in meters. Notebook `06-brake-or-steer.pluto.jl` draws the figure and
+`a_x` is the braking deceleration and `a_y` the lateral acceleration of the swerve, at constant
+forward speed. The slides and `crossover_speed(μ)` set both to the full tire grip, `μ g`; the
+keyword methods take them separately. Speeds are in m/s, distances in meters. Notebook `06-brake-or-steer.pluto.jl` draws the figure and
 `test/lecture08_brake_or_steer.jl` checks the crossover.
 """
 module BrakeOrSteer
@@ -15,9 +16,9 @@ export G, LANE_WIDTH, MU_DRY, MU_WET, braking_distance, swerve_distance, crossov
 const G = 9.81
 "Lateral offset to clear the obstacle: one motorway lane."
 const LANE_WIDTH = 3.5
-"Peak tire–road friction on dry asphalt."
+"Tire–road friction assumed for dry asphalt in this example."
 const MU_DRY = 0.9
-"Peak tire–road friction on wet asphalt."
+"Tire–road friction assumed for wet asphalt in this example."
 const MU_WET = 0.5
 
 "Distance to stop from `v` at a constant deceleration `a_x`."

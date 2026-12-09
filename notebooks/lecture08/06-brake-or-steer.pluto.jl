@@ -34,7 +34,8 @@ md"""
 # Lecture 8 — Brake or steer
 
 A standing obstacle ahead. The car can stop in front of it, or swerve past it by one lane width
-``w``. With constant decelerations, both limited by the same tire grip ``a_x = a_y = \mu g``:
+``w``. Braking at a constant deceleration ``a_x``, or swerving at a constant lateral acceleration
+``a_y`` and unchanged forward speed, both at the full tire grip ``a_x = a_y = \mu g``:
 
 ```math
 s_\text{brake} = \frac{v^2}{2\,a_x}, \qquad
@@ -45,8 +46,8 @@ v^\ast = 2\,a_x\,\sqrt{\frac{2\,w}{a_y}} = 2\sqrt{2\,w\,\mu\,g}
 Braking grows with ``v^2``, swerving with ``v``, so above ``v^\ast`` swerving needs less
 distance. The formulas are in `brake_or_steer.jl`.
 
-Values: ``\mu = 0.9`` on dry asphalt and ``0.5`` on wet, the usual textbook peak friction
-coefficients for a car tire; ``w = 3.5`` m, one motorway lane; ``g = 9.81`` m/s². The model
+Values: μ = $(MU_DRY) on dry asphalt and $(MU_WET) on wet, this example's assumed friction;
+w = $(LANE_WIDTH) m, one motorway lane; g = $(G) m/s². The model
 ignores the time to build brake pressure and steering angle.
 """
 
@@ -90,8 +91,8 @@ end
 md"""
 ## Try other grip and lane widths
 
-μ $(@bind μ Slider(0.1:0.05:1.2; default = 0.9, show_value = true))
-w [m] $(@bind w Slider(1.0:0.25:5.0; default = 3.5, show_value = true))
+μ $(@bind μ Slider(0.1:0.05:1.2; default = MU_DRY, show_value = true))
+w [m] $(@bind w Slider(1.0:0.25:5.0; default = LANE_WIDTH, show_value = true))
 """
 
 # ╔═╡ f8dd80ab-0de8-4b15-a4f5-0559c15e9c40
@@ -99,7 +100,7 @@ let
     a = μ * G
     vx = crossover_speed(μ; w)
     v = range(0, 150 / 3.6; length = 301)
-    plot(kmh.(v), braking_distance.(v; a_x = a); lw = 3, label = "brake", ylims = (0, 300),
+    plot(kmh.(v), braking_distance.(v; a_x = a); lw = 3, label = "brake",
         xlabel = "speed v [km/h]", ylabel = "distance [m]", legend = :topleft,
         title = @sprintf("v* = %.0f km/h", kmh(vx)))
     plot!(kmh.(v), swerve_distance.(v; a_y = a, w); lw = 3, ls = :dash, label = "swerve")

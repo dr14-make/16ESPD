@@ -1,7 +1,7 @@
 """
 Writes the Lecture 8 deck's `06-brake-or-steer` figure from notebook `06-brake-or-steer.pluto.jl`.
 
-    julia --project=. notebooks/lecture08/export_brake_or_steer_figure.jl
+    julia +dyad-3.5.0 --project=. notebooks/lecture08/export_brake_or_steer_figure.jl
 
 Runs the notebook top to bottom in a module of its own and saves its `brake_or_steer_figure` as
 SVG into `slides/decks/lecture-08/public/figures/`.

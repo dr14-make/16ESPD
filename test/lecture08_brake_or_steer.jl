@@ -22,4 +22,9 @@ end
     end
     @test crossover_speed(MU_DRY) ≈ 2sqrt(2LANE_WIDTH * MU_DRY * G)
     @test kmh(crossover_speed(MU_WET)) < kmh(crossover_speed(MU_DRY))
+    # The slide's numbers: dry crossover at 57 km/h, where both maneuvers need 4w = 14 m.
+    v = crossover_speed(MU_DRY)
+    @test kmh(v) ≈ 57 atol = 0.5
+    @test braking_distance(v; a_x = dry) ≈ 14 atol = 0.05
+    @test swerve_distance(v; a_y = dry) ≈ 14 atol = 0.05
 end
