@@ -1,0 +1,15 @@
+partial component ACCInterface
+  gap = RealInput()
+  gap_rate = RealInput()
+  v = RealInput()
+  v_set = RealInput()
+  a_req = RealOutput()
+end
+
+component StarterACC
+  extends ACCInterface()
+relations
+  # Replace the zero request with your speed and time-gap laws.
+  a_req = 0.0
+end
+

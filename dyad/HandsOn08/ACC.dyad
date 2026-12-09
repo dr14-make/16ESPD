@@ -1,0 +1,68 @@
+component ScriptedLead
+  parameter x0::Length = 50.0
+  parameter v0::Velocity = 12.0
+  parameter dv::Velocity = 0.0
+  parameter t_change::Time = 8.0
+  parameter duration::Time = 6.0
+  parameter recovery::Velocity = 0.0
+  parameter t_recover::Time = 34.0
+  x_ego = RealInput()
+  v_ego = RealInput()
+  parameter car_length::Length = 4.5
+  gap = RealOutput()
+  gap_rate = RealOutput()
+  v = RealOutput()
+  variable position::Length
+relations
+  initial position = x0
+  v = v0 + dv * min(1.0, max(0.0, (time - t_change) / duration)) + recovery * min(1.0, max(0.0, (time - t_recover) / duration))
+  der(position) = v
+  gap = position - x_ego - car_length
+  gap_rate = v - v_ego
+end
+
+component IdealGapSensor
+  gap_in = RealInput()
+  rate_in = RealInput()
+  gap = RealOutput()
+  gap_rate = RealOutput()
+  p11 = RealOutput()
+relations
+  gap = gap_in
+  gap_rate = rate_in
+  p11 = 0.0
+end
+
+component AccelerationPedals
+  a_req = RealInput()
+  v = RealInput()
+  throttle = RealOutput()
+  brake = RealOutput()
+  parameter v0::Velocity = 12.0
+  parameter m::Mass = 1500.0
+  parameter radius::Length = 0.31
+  parameter ratio::Real = 8.193
+  parameter tau_max::Torque = 320.0
+  parameter T_full::Torque = 2500.0
+  parameter jerk_max::Real = 2.0
+  parameter tau_cmd::Time = 0.18
+  parameter tau_measure::Time = 0.14
+  parameter kp::Real = 0.22
+  parameter ki::Real = 0.42
+  variable a_cmd::Acceleration
+  variable v_filter::Velocity
+  variable a_meas::Acceleration
+  variable trim::Acceleration
+  variable force_cmd::Force
+relations
+  initial a_cmd = 0.0
+  initial v_filter = v0
+  initial trim = 0.0
+  der(a_cmd) = min(jerk_max, max(-jerk_max, (a_req - a_cmd) / tau_cmd))
+  a_meas = (v - v_filter) / tau_measure
+  der(v_filter) = a_meas
+  der(trim) = ki * (a_cmd - a_meas)
+  force_cmd = m * (a_cmd + kp * (a_cmd - a_meas) + trim + 9.80665 * 0.012) + 0.5 * 1.2 * 0.63 * v * v
+  throttle = min(1.0, max(0.0, force_cmd * radius / (ratio * tau_max)))
+  brake = min(1.0, max(0.0, -force_cmd * radius / (4.0 * T_full)))
+end

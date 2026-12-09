@@ -1,0 +1,74 @@
+partial component ACCScene
+  parameter ego_v0::Velocity = 20.0
+  parameter lead_v0::Velocity = 20.0
+  parameter gap0::Length = 42.0
+  parameter car_length::Length = 4.5
+  parameter v_set::Velocity = 24.0
+  parameter lead_dv::Velocity = 0.0
+  parameter t_change::Time = 16.0
+  parameter duration::Time = 6.0
+  parameter recovery::Velocity = 0.0
+  ego = VehicleSystemsComponents.Vehicle.Planar.RoadBEVDrive(v0 = ego_v0)
+  lead = ScriptedLead(car_length = car_length, x0 = gap0 + car_length, v0 = lead_v0, dv = lead_dv, t_change = t_change, duration = duration, recovery = recovery)
+  sensor = IdealGapSensor()
+  pedals = AccelerationPedals(v0 = ego_v0)
+relations
+  connect(lead.gap, sensor.gap_in)
+  connect(lead.gap_rate, sensor.rate_in)
+  lead.x_ego = ego.motion.x
+  lead.v_ego = ego.motion.vx
+  pedals.v = ego.motion.vx
+  connect(pedals.throttle, ego.throttle)
+  connect(pedals.brake, ego.brake)
+  ego.steer = 0.0
+end
+
+component StarterFollow
+  extends ACCScene()
+  acc = StarterACC()
+relations
+  connect(sensor.gap, acc.gap)
+  connect(sensor.gap_rate, acc.gap_rate)
+  acc.v = ego.motion.vx
+  acc.v_set = v_set
+  connect(acc.a_req, pedals.a_req)
+end
+
+component ReferenceFollow
+  extends ACCScene()
+  acc = ReferenceACC()
+relations
+  connect(sensor.gap, acc.gap)
+  connect(sensor.gap_rate, acc.gap_rate)
+  acc.v = ego.motion.vx
+  acc.v_set = v_set
+  connect(acc.a_req, pedals.a_req)
+end
+
+component ReferenceSlowRecover
+  extends ReferenceFollow(lead_dv = -4.0, recovery = 4.0)
+end
+
+component ReferenceLeadChange
+  extends ReferenceFollow(lead_dv = 6.0)
+end
+
+analysis ACCConstantTransient
+  extends TransientAnalysis(stop = 62.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+  model = ReferenceFollow()
+end
+
+analysis ACCFollowTransient
+  extends TransientAnalysis(stop = 62.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+  model = ReferenceSlowRecover()
+end
+
+analysis ACCModeSwitchTransient
+  extends TransientAnalysis(stop = 62.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+  model = ReferenceLeadChange()
+end
+
+analysis StarterFollowTransient
+  extends TransientAnalysis(stop = 62.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+  model = StarterFollow()
+end
