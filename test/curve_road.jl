@@ -1,5 +1,5 @@
 using ForwardDiff
-using VehicleSystemsComponents: road_surface, lane_errors, quadratic_basis
+using VehicleSystemsComponents: road_surface, lane_errors, lane_station, quadratic_basis
 
 let dir = joinpath(@__DIR__, "..", "assets", "roads")
     grip = road_surface(joinpath(dir, "curve_mu.crg"); default_value = -1.0)
@@ -30,6 +30,8 @@ let dir = joinpath(@__DIR__, "..", "assets", "roads")
             @test height(x,y) ≈ 0 atol=1e-12
         end
         @testset "Lane errors at s=$s, offset=$d" begin
+            # CRG steps are 2 m chords; the independent fixture uses circular arcs.
+            @test lane_station(grip, x, y) ≈ s atol=0.002
             for e in (-0.13, 0.13), L in (0, 12)
                 ψ = h + e + 2π
                 args = (grip, x-L*cos(ψ), y-L*sin(ψ), ψ)
@@ -54,8 +56,8 @@ let dir = joinpath(@__DIR__, "..", "assets", "roads")
         # This fixture's start frame coincides with the world frame.
         for d in (-0.05, 0.0, 0.05)
             x, y = u - d*sin(h), v + d*cos(h)
-            for k in 1:2, (dx, dy) in ((1, 0), (0, 1))
-                f(t) = lane_errors(grip, x + dx*t, y + dy*t, h)[k]
+            for k in 1:3, (dx, dy) in ((1, 0), (0, 1))
+                f(t) = k == 3 ? lane_station(grip, x + dx*t, y + dy*t) : lane_errors(grip, x + dx*t, y + dy*t, h)[k]
                 δ = 1e-4
                 @test ForwardDiff.derivative(f, 0.0) ≈ (f(δ) - f(-δ))/(2δ) atol=1e-8
             end
