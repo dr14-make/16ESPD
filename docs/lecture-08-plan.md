@@ -118,9 +118,10 @@ same AEB stop and road: passive, skyhook, anti-dive from the braking request, an
 for the front axle, the front axle for the rear). Scored on body pitch, seat acceleration and the
 ISO 2631 frequency-weighted RMS. Built so a student step can be added later (#321).
 
-**S12 — Lane keeping uses a look-ahead law, and is an extra step.** The reference steers from the measured lateral offset
-at a look-ahead distance L, where the camera measures the lane; the deck adds a
-curvature feed-forward. Too short an L weaves, too long cuts corners. Students choose the law and L.
+**S12 — Lane keeping uses a look-ahead law, and is an extra step.** The reference steers from the
+measured lateral offset at a look-ahead distance L, where the camera measures the lane; the deck
+adds a curvature feed-forward. Too short an L weaves, too long cuts corners. Students choose the
+law and L.
 Tests at 80 km/h: within ±0.5 m, a bounded number of steering reversals, steering rate within driver
 limits (#317). The road is a new curved OpenCRG file: straight lead-in, a constant-radius curve at
 about 2 m/s² lateral at 80 km/h, then an S-bend (#316). Stanley is one slide in Lecture 9.

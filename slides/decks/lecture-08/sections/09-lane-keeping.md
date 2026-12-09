@@ -175,8 +175,8 @@ $$
 </div>
 
 <!--
-On a straight lane, the car is off the center by y, and points at an angle psi to the lane. If nothing
-changes, at a distance L ahead it will be off by y plus L times psi, for small angles.
+On a straight lane, the car is off the center by y, and points at an angle psi to the lane. If
+nothing changes, at a distance L ahead it will be off by y plus L times psi, for small angles.
 
 Why not just steer on y? Because y only tells where the car is, not where it is going. A car right
 on the center line but pointing toward the edge looks perfect to a controller that sees only y,
@@ -207,8 +207,9 @@ $$
 > Lecture 9.
 
 <!--
-The block uses the measured offset directly. The straight-lane approximation uses errors at
-the car, not the two preview ports; adding the heading term here would count heading twice. The reference needs no curvature feed-forward.
+The block uses the measured offset directly. The straight-lane approximation uses errors at the
+car, not the two preview ports; adding the heading term here would count heading twice. The
+reference needs no curvature feed-forward.
 
 The simplest law: steer proportional to the error at the look-ahead point, the other way. One gain,
 one look-ahead.
@@ -241,7 +242,8 @@ routeAlias: tuning-look-ahead
 <!--
 L is the knob. Too short, and the controller reacts to the offset alone: it steers back, the car
 crosses the center with some heading, steers back again, and weaves from side to side. Too long,
-and it looks so far ahead that the measured preview offset drives the chassis toward the inside of the bend.
+and it looks so far ahead that the measured preview offset drives the chassis toward the inside
+of the bend.
 
 In between, it settles without weaving and follows the curve. The right L grows with speed, so it
 is natural to think of it as a time: how many seconds ahead the controller looks. Drivers do the
@@ -258,9 +260,10 @@ class: big-figure
 <img src="/figures/09-lane-keeping.svg" alt="Center offset along the left-right-left road: peaks of 0.799 m at 6 m preview, 0.226 m at 12 m, and 1.269 m at 30 m; both 6 and 30 m leave the shaded half-meter band." />
 
 <!--
-At six meters the chassis weaves: four alternating excursions exceed five centimeters after
-the last bend. Peak offset is 0.799 meters, with 23 reversals and a peak rate of 51.4°/s. Twelve meters brings that peak down to 0.226. At thirty meters we cut inside
-the right bend by 1.269 meters, with three reversals and a peak rate of 28.2°/s.
+At six meters the chassis weaves: four alternating excursions exceed five centimeters after the
+last bend. Peak offset is 0.799 meters, with 23 wheel reversals and a peak rate of 51.4°/s. Twelve
+meters brings that peak down to 0.226. At thirty meters we cut inside the right bend by 1.269
+meters, with three reversals and a peak rate of 28.2°/s.
 -->
 
 ---
