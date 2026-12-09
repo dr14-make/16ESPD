@@ -1,4 +1,5 @@
-using VehicleSystemsComponents: road_surface, lane_errors
+using ForwardDiff
+using VehicleSystemsComponents: road_surface, lane_errors, quadratic_basis
 
 let dir = joinpath(@__DIR__, "..", "assets", "roads")
     grip = road_surface(joinpath(dir, "curve_mu.crg"); default_value = -1.0)
@@ -35,6 +36,28 @@ let dir = joinpath(@__DIR__, "..", "assets", "roads")
                 offset, error = L == 0 ? lane_errors(args...) : lane_errors(args..., L)
                 @test offset ≈ d atol=0.001
                 @test error ≈ e atol=1e-5
+            end
+        end
+    end
+    # The 2 m chord grid smooths the heading where the designed curvature jumps.
+    join_heading_atol = 0.0041
+    for s in (400, 520, 760, 880)
+        x, y, h = pose(s)
+        _, error = lane_errors(grip, x, y, h)
+        @test abs(error) <= join_heading_atol
+    end
+
+    @testset "Projection derivatives at fitted u=$u" for u in (475.5, 572.5, 803.5)
+        i, a, b, c, _ = quadratic_basis(grip.u_breaks, u)
+        value(coefs) = a*coefs[i] + b*coefs[i+1] + c*coefs[i+2]
+        v, h = value(grip.center), value(grip.heading)
+        # This fixture's start frame coincides with the world frame.
+        for d in (-0.05, 0.0, 0.05)
+            x, y = u - d*sin(h), v + d*cos(h)
+            for k in 1:2, (dx, dy) in ((1, 0), (0, 1))
+                f(t) = lane_errors(grip, x + dx*t, y + dy*t, h)[k]
+                δ = 1e-4
+                @test ForwardDiff.derivative(f, 0.0) ≈ (f(δ) - f(-δ))/(2δ) atol=1e-8
             end
         end
     end

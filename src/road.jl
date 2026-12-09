@@ -361,19 +361,24 @@ function lane_errors(surface::RoadSurface, x, y, ψ, L=0)
     if isempty(surface.center)
         return cross, atan(sin(θ), cos(θ))
     end
-    u = along
-    for _ in 1:16
+    function frame(u)
         i, a, b, c, _ = quadratic_basis(surface.u_breaks, u)
         value(coefs) = a*coefs[i] + b*coefs[i+1] + c*coefs[i+2]
         h = value(surface.heading)
         sn, cs = sincos(h)
         rx, ry = along-u, cross-value(surface.center)
+        return h, sn, cs, rx, ry
+    end
+    u = along
+    for _ in 1:16
+        h, sn, cs, rx, ry = frame(u)
         # Move the foot along its tangent, expressed in the start frame's x coordinate.
         step = cs*(cs*rx + sn*ry)
+        u += step  # Even a zero-valued step can carry a projection derivative.
         if abs(step) < 1e-10
+            h, sn, cs, rx, ry = frame(u)
             return cs*ry - sn*rx, atan(sin(θ-h), cos(θ-h))
         end
-        u += step
     end
     throw(ArgumentError("lane normal projection did not converge"))
 end
