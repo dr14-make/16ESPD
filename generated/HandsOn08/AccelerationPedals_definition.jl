@@ -34,6 +34,7 @@
 
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
+| `emergency`         |                          | --  |
 | `a_cmd`         |                          | m/s2  |
 | `v_filter`         |                          | m/s  |
 | `a_meas`         |                          | m/s2  |
@@ -128,6 +129,7 @@
   append!(__vars, @variables (brake(t)::Real), [output = true])
 
   ### Variables (declarations)
+  append!(__vars, @variables (emergency(t)::Real))
   append!(__vars, @variables (a_cmd(t)::Real))
   append!(__vars, @variables (v_filter(t)::Real))
   append!(__vars, @variables (a_meas(t)::Real))
@@ -136,6 +138,10 @@
   append!(__vars, @variables (force_cmd(t)::Real))
 
   ### Variables (assignments)
+  __ovr_emergency = pop!(__overrides, "emergency", nothing); __eq_emergency = @something(__ovr_emergency, 0.0)
+  ismissing(__eq_emergency) || push!(__eqs, emergency ~ __eq_emergency)
+  __ovr_emergency__initial = pop!(__overrides, "emergency.initial", nothing); isnothing(__ovr_emergency__initial) || (__initial_conditions[emergency] = __ovr_emergency__initial)
+  __ovr_emergency__guess = pop!(__overrides, "emergency.guess", nothing)
   __ovr_a_cmd = pop!(__overrides, "a_cmd", nothing); isnothing(__ovr_a_cmd) || push!(__eqs, a_cmd ~ __ovr_a_cmd)
   __ovr_a_cmd__initial = pop!(__overrides, "a_cmd.initial", nothing); isnothing(__ovr_a_cmd__initial) || (__initial_conditions[a_cmd] = __ovr_a_cmd__initial)
   __ovr_a_cmd__guess = pop!(__overrides, "a_cmd.guess", nothing)
@@ -164,6 +170,7 @@
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
+  isnothing(__ovr_emergency__guess) || (__guesses[emergency] = __ovr_emergency__guess)
   isnothing(__ovr_a_cmd__guess) || (__guesses[a_cmd] = __ovr_a_cmd__guess)
   isnothing(__ovr_v_filter__guess) || (__guesses[v_filter] = __ovr_v_filter__guess)
   isnothing(__ovr_a_meas__guess) || (__guesses[a_meas] = __ovr_a_meas__guess)
@@ -180,11 +187,11 @@
   __assertions = []
 
   ### Equations
-  push!(__eqs, ModelingToolkit.D_nounits(a_cmd) ~ min(jerk_max, max(-jerk_max, (a_req - a_cmd) / tau_cmd)))
+  push!(__eqs, ModelingToolkit.D_nounits(a_cmd) ~ ifelse(emergency > 0.5, max(-65.0, min(jerk_max, (a_req - a_cmd) / 0.035)), min(jerk_max, max(-jerk_max, (a_req - a_cmd) / tau_cmd))))
   push!(__eqs, a_meas ~ (v - v_filter) / tau_measure)
   push!(__eqs, ModelingToolkit.D_nounits(v_filter) ~ a_meas)
   push!(__eqs, ModelingToolkit.D_nounits(trim) ~ ki * (a_cmd - a_meas) + (delivered_force - force_cmd) / (m * tau_cmd))
-  push!(__eqs, force_cmd ~ m * (a_cmd + kp * (a_cmd - a_meas) + trim + 9.80665 * 0.012) + 0.5 * 1.2 * 0.63 * v * v)
+  push!(__eqs, force_cmd ~ m * (a_cmd + (kp + 0.8 * min(1.0, max(0.0, (-a_cmd - 4.0) / 5.0))) * (a_cmd - a_meas) + trim + 9.80665 * 0.012) + 0.5 * 1.2 * 0.63 * v * v)
   push!(__eqs, delivered_force ~ min(ratio * tau_max / radius, max(-4.0 * T_full / radius, force_cmd)))
   push!(__eqs, throttle ~ min(1.0, max(0.0, force_cmd * radius / (ratio * tau_max))))
   push!(__eqs, brake ~ min(1.0, max(0.0, -force_cmd * radius / (4.0 * T_full))))

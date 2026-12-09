@@ -1,0 +1,50 @@
+component ReferenceAEB
+  extends AEBInterface()
+relations
+  warning = gap < 2.6 * max(0.0, -gap_rate) and gap_rate < 0.0
+  a_req = ifelse(gap_rate >= 0.0, 0.0, ifelse(gap < -0.9 * gap_rate, -9.0, ifelse(gap < -1.6 * gap_rate, -4.0, 0.0)))
+end
+partial component AEBScene
+  extends ACCScene(pedals(emergency = missing))
+  parameter cruise_only::Boolean = false
+end
+
+component ReferenceAEBRun
+  extends AEBScene()
+  acc = ReferenceACC()
+  variable normal_request::Acceleration
+  aeb = ReferenceAEB()
+relations
+  connect(sensor.gap, acc.gap)
+  connect(sensor.gap_rate, acc.gap_rate)
+  acc.v = ego.motion.vx
+  acc.v_set = v_set
+  normal_request = ifelse(cruise_only, max(acc.a_min, min(acc.a_max, acc.a_speed)), acc.a_req)
+
+  connect(sensor.gap, aeb.gap)
+  connect(sensor.gap_rate, aeb.gap_rate)
+  aeb.v = ego.motion.vx
+  pedals.emergency = ifelse(aeb.a_req < 0.0 and aeb.a_req < normal_request, 1.0, 0.0)
+  pedals.a_req = ifelse(aeb.a_req < 0.0, min(aeb.a_req, normal_request), normal_request)
+end
+component StarterAEBRun
+  extends AEBScene()
+  acc = StarterACC()
+  variable normal_request::Acceleration
+  aeb = StarterAEB()
+relations
+  connect(sensor.gap, acc.gap)
+  connect(sensor.gap_rate, acc.gap_rate)
+  acc.v = ego.motion.vx
+  acc.v_set = v_set
+  normal_request = ifelse(cruise_only, max(-3.5, min(2.0, 0.45 * (v_set - ego.motion.vx))), acc.a_req)
+  connect(sensor.gap, aeb.gap)
+  connect(sensor.gap_rate, aeb.gap_rate)
+  aeb.v = ego.motion.vx
+  pedals.emergency = ifelse(aeb.a_req < 0.0 and aeb.a_req < normal_request, 1.0, 0.0)
+  pedals.a_req = ifelse(aeb.a_req < 0.0, min(aeb.a_req, normal_request), normal_request)
+end
+analysis AEBTransient
+  extends TransientAnalysis(stop = 10.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+  model = ReferenceAEBRun()
+end
