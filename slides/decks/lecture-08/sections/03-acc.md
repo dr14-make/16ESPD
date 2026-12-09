@@ -299,7 +299,8 @@ routeAlias: iso-15622
 
 <!--
 ISO 15622 is the standard for ACC. You will sometimes read that ACC keeps two, three or four
-seconds; that is not what the standard says. It says the shortest gap the driver can select must be at least 0.8 seconds,
+seconds; that is not what the standard says. It says the shortest gap the driver can select must be
+at least 0.8 seconds,
 and at least one setting must lie between 1.5 and 2.2 seconds. Cars on the market offer about one
 to two and a half seconds, in three to five steps on a button.
 
@@ -431,14 +432,12 @@ class: big-figure
 
 ## ACC following a lead that slows and speeds up
 
-<div class="todo">TODO(#313): figure — the reference ACC on the planar car behind a scripted lead
-that slows and speeds up: gap and desired gap, both speeds, and the acceleration request against
-time, with the comfort limits marked.</div>
+<img src="/figures/03-acc-follow.svg" alt="The reference ACC on the planar car behind a scripted lead that slows from 20 to 16 m/s and returns to 20, over 62 s. Top: gap and desired gap, the desired gap shrinking from 38 to 30.8 m and growing back. Middle: lead and ego speeds. Bottom: requested and measured acceleration, braking at most 0.63 m/s², well inside the marked comfort limits of +2 and −3.5 m/s².">
 
 <!--
-[Fill in from #313 once the figure exists: describe the run. The lead slows, the gap closes, the
-gap request takes over and brakes, the car settles at the new desired gap. The lead speeds up, the
-car follows, and stops at the set speed when the lead goes faster than it.]
+Start at 20 meters per second. When the lead slows to 16, the gap closes and the car asks for up to
+0.63 meters per second squared of braking. At 16 the target gap is 30.8 meters. As the lead returns
+to 20, the target grows back to 38 meters; the final five seconds stay within two centimeters of it.
 -->
 
 ---
@@ -446,15 +445,14 @@ routeAlias: acc-mode-switch
 class: big-figure
 ---
 
-## Speed mode to gap mode and back
+## Gap mode to speed mode
 
-<div class="todo">TODO(#313): figure — a lead slower than the set speed, then faster: which request
-is the smaller one over time, and the car's speed against the set speed.</div>
+<img src="/figures/03-acc-mode-switch.svg" alt="A lead at 20 m/s accelerates to 26 m/s, above the 24 m/s set speed. Top: the gap request and the speed request against time; the gap request is the smaller until about 19.4 s, then the speed request takes over and the gap request climbs off the top of the panel as the lead pulls away. Bottom: the ego speed rising to the 24 m/s set speed from below while the lead pulls away.">
 
 <!--
-[Fill in from #313: the hand-over between speed and gap mode. Point at the moment the gap request
-drops below the speed request, and at the moment the lead outruns the set speed and the car stops
-following.]
+We start in gap mode. At about 19.4 seconds the speed request becomes the smaller one. The lead goes
+on to 26 meters per second, but our set speed is 24. Watch the gap open by ten meters in the final
+five seconds: that is the intended behavior, not a following error.
 -->
 
 ---
@@ -475,25 +473,28 @@ routeAlias: acc-requirements
 </div>
 <div>
 
-### Passes when, in every follow run
+### Pass criteria
 
-- it settles to $2\text{ m} + 1.8\text{ s} \times v$ within 2 m
-- it never exceeds the set speed
-- acceleration and deceleration stay inside the ISO 15622 comfort band
+- following plateaus only (including pre-switch): settle to $2\text{ m} + 1.8\text{ s} \times v$ within 2 m
+- whole run: never exceed the set speed
+- whole run: request and measured acceleration stay inside the ISO 15622 comfort band
 
 </div>
 </div>
 
 <div class="handson">Step 1 of the practical. Measured on the reference ACC:
-<span class="todo">TODO(#313): settled gap error, peak acceleration, peak deceleration</span>.</div>
+worst settled gap error 0.23 m; measured acceleration −0.63 to +0.88 m/s².</div>
 
 <!--
 This is the first step of the practical. You get an empty block with fixed ports: gap, gap rate,
 own speed and set speed in, the acceleration request out. Behind it sits the lower level you just
 saw, and the planar car.
 
-It passes when, in every follow run, it settles at the desired gap within two meters, never goes
-faster than the set speed, and stays within the comfort limits.
+Score true gap over the final five seconds of the constant, slow and recovered plateaus, and
+the five seconds before the switch lead accelerates. After that lead pulls away, the gap should
+open. Score speed and both comfort signals at every saved sample in all three runs.
 
-[Fill in from #313: the reference ACC's measured numbers, so students know what is achievable.]
+Across the three drives the largest settled gap error was 23 centimeters. The largest request was
+0.89 meters per second squared; the largest measured acceleration was 0.88. Peak measured braking
+was 0.63, well inside the 3.5 limit.
 -->

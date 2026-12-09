@@ -55,7 +55,7 @@ pass/fail tests, the way a supplier does.
 
 **S1 — Ego car: the planar BEV; lead car: a scripted point.** The ego is the planar battery-electric
 car with motor lag, ABS and ESP on the brake path. It needs start position, heading and speed as
-parameters; today `RoadBEVDrive` starts at the origin, at rest (#313). The lead car is a point that
+parameters; `RoadBEVDrive` defaults to the origin at rest. The lead car is a point that
 follows a speed profile along the road, not a second planar car: gap = lead's distance along the
 road − ego's − one car length. Nothing about the lead's dynamics is taught, so a second planar car
 would only cost compile time. The five-car string-stability demo is a separate point-mass notebook
@@ -137,7 +137,7 @@ the lower level are given. The laws on the slides are starting points; only the 
 
 | Step | Students write (starter ports) | Passes when | Checkpoint (reference) |
 |---|---|---|---|
-| 1 | ACC (in: `gap`, `gap_rate`, `v`, `v_set`; out: `a_req`) | settles to 2 m + 1.8 s × v within 2 m; never above the set speed; inside the ISO 15622 comfort band | |
+| 1 | ACC (in: `gap`, `gap_rate`, `v`, `v_set`; out: `a_req`) | settles to 2 m + 1.8 s × v within 2 m; never above the set speed; inside the ISO 15622 comfort band | Worst settled gap error (constant / slow–recover / switch): 0.000004 / 0.222 / 0.228 m. Max speed 20.641 / 20.641 / 23.99999983 m/s (set 24); whole-run requests −0.629 to +0.891 and measured acceleration −0.629 to +0.877 m/s². |
 | 2 | AEB and its hand-over with ACC (in: `gap`, `gap_rate`, `v`; out: deceleration request, `warning`) | no collision in CCRs, CCRm, CCRb; no braking in the follow run; full braking ramps in without stopping the solver | |
 | extra 1 | nothing: swap the ideal sensor for the Lecture 7 radar, camera and tracker | the same tests rerun; which fail | |
 | extra 2 | lane keeping on the curved road (in: lane offset, heading error; out: steering-wheel angle) | ±0.5 m at 80 km/h; bounded steering reversals; steering rate within driver limits | |
@@ -181,12 +181,11 @@ Built as a skeleton first: every figure or measured number that another child pr
   corners share one buffer and read the last corner's force with no error (`HANDOVER.md`).
 - **Torque steps abort Rodas5P above base speed.** The lower level's rate limit and AEB's ramp keep
   steps away from the electric drive.
-- **Start state.** `RoadBEVDrive` has no `v0`; start position, heading and speed are hard-coded at
-  the origin, at rest. #313 adds them as parameters.
+- **Start state.** `RoadBEVDrive` exposes `x0`, `y0`, `heading0` and `v0`, all zero by default.
 - **Structural parameters cannot be set from an analysis** (dyad 3.5.0, #233). Wrap them in a
   component that `extends` the bench.
 - **Compile with dyad-cli 3.5.0** and check `generated/` changed after each `.dyad` edit.
-- **Compile and run time of the two-car scene are unmeasured**; #313 measures and records them here.
+- **Measured here, 62 s constant-lead scene:** library CLI compile 29.97 s; scene setup (symbolic simplification and problem construction) 50.46 s fresh, 9.67 s warm. After package import, first analysis 143.18 s; same-process rerun 23.78 s.
 
 ## Out of scope
 
