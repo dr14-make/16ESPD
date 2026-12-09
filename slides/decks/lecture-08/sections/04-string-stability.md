@@ -28,7 +28,7 @@ routeAlias: phantom-jam
 
 - the leader brakes briefly, then drives on
 - each follower sees only the car directly in front
-- each reacts a little late, and a little harder
+- each reacts a little late, and slows a little longer and deeper
 - far down the column, cars stop for no visible reason: a **phantom jam**
 
 </div>
@@ -51,10 +51,11 @@ $e_i$: car $i$'s gap error.
 Picture five cars on a highway, each with ACC, each following the one in front. The leader taps
 the brake briefly and drives on.
 
-The second car sees the gap shrink and brakes. Its drive has a lag, so it reacts a little late, and
-to recover the lost gap it brakes a little harder than the leader did. The third car sees the
-second car brake harder, and brakes harder still. Far down the line, the brake tap has grown into
-a full stop. That is a phantom jam: a queue with no accident and no bottleneck, only amplification.
+The second car sees the gap shrink and brakes. Its drive has a lag, so it reacts a little late and
+loses some gap. To win it back it keeps braking after the leader has already let go, and its speed
+drops further than the leader's did. The third car sees that longer, deeper slowdown, and slows
+longer and deeper still. Far down the line, the brake tap has grown into a full stop. That is a
+phantom jam: a queue with no accident and no bottleneck, only amplification.
 
 A column of controllers is string stable when a disturbance shrinks as it travels down the column:
 every car's gap error is no larger than the one in front of it. That is a property of the column,
@@ -73,7 +74,7 @@ routeAlias: why-time-gap
 ### Constant distance $d_\text{des} = d_0$
 
 - a car only reacts once the gap has **already** changed
-- with any lag in the drive, it must over-react to catch up
+- with any lag in the drive, it must slow down further than the car in front to win the gap back
 - using only the car in front, no gains fix this
 
 </div>
@@ -95,9 +96,9 @@ IEEE TCST 22(2), 2014.</div>
 Why does the spacing policy decide this?
 
 With a constant distance, a car only reacts once the gap has already changed, and its drive takes
-time to respond. To get the gap back it has to brake harder than the car in front did. It has been
-shown that a controller with a constant distance that only sees the car in front cannot be string
-stable at all, whatever the gains.
+time to respond. To get the gap back it has to slow down further than the car in front did. It
+has been shown that a controller with a constant distance that only sees the car in front cannot
+be string stable at all, whatever the gains.
 
 With a constant time gap, slowing down shrinks the desired gap by itself: at a lower speed the car
 needs less gap. So when the car in front brakes, part of the gap loss is accepted, not corrected.
@@ -114,13 +115,20 @@ class: big-figure
 
 ## Constant distance: the error grows
 
-<div class="todo">TODO(#318): figure — five point-mass cars, each with a first-order drive lag and
-its own ACC on a constant distance; the leader brakes; each follower's gap error against time,
-growing down the column.</div>
+<img src="/figures/04-string-constant-distance.svg" alt="Five cars at 90 km/h, each with a constant distance of 47 m; the leader brakes at 3 m/s² for two seconds, from 90 to 68 km/h, and drives on. Top: the speeds. Each follower dips lower than the one in front, car 2 to 60, car 3 to 51, car 4 to 40, car 5 to 26 km/h, then overshoots; car 5 swings back up to 98 km/h. Bottom: each follower's gap error against time, a wave that grows and comes later down the column, peaks of 8.1, 9.8, 12.0 and 15.7 m for cars 2 to 5."/>
 
 <!--
-[Fill in from #318. Five cars, constant distance. Point at the gap error of car 2, then 3, 4 and 5:
-each peak larger than the one before. Name the factor if the figure shows it.]
+Here is the column with a constant distance: every car wants 47 meters, which is what the time gap
+gives at 90 kilometers per hour, at every speed. All cars have the same drive, with half a second
+of lag, and the same gains. The leader, the gray dashed line, brakes from 90 to 68 and drives on.
+
+Look at the bottom plot. Car 2 loses 8 meters of gap before it has slowed enough. Car 3 loses
+almost 10, car 4 12, and car 5 swings by almost 16 meters. Each wave is bigger than the one in front
+of it: the last car's error is twice the first follower's.
+
+Now the top plot. The leader only lost 22 kilometers per hour. Car 5 drops to 26 kilometers per
+hour, then overshoots back to almost 100. A sixth car in the column would drop to 10, and a seventh
+would have to stop. That is the phantom jam from the start of the section, from one short brake.
 -->
 
 ---
@@ -130,15 +138,21 @@ class: big-figure
 
 ## Constant time gap: the error shrinks
 
-<div class="todo">TODO(#318): figure — the same five cars and the same brake, now with a constant
-time gap and the gap-law gains from section 03; each follower's gap error, shrinking down the
-column. Live in the notebook: the time-gap slider.</div>
+<img src="/figures/04-string-time-gap.svg" alt="The same five cars, gains and brake, now with a desired gap of 2 m plus 1.8 s times the speed. Top: the speeds. Each follower slows a little later and more gently than the one in front, and all settle at the leader's 68 km/h without dipping below it. Bottom: each follower's gap error against time, a dip that gets smaller and later down the column, peaks of 1.8, 1.2, 0.9 and 0.8 m for cars 2 to 5."/>
 
 <!--
-[Fill in from #318. Same cars, same brake, constant time gap. The peaks now shrink down the column.
+Same cars, same gains, same brake; only the desired gap now depends on speed: 2 meters plus 1.8
+seconds times the speed.
 
-Live: open the notebook and pull the time-gap slider down. Below some value the column turns
-unstable again. Ask the room first: what will happen at 0.5 seconds?]
+The errors are an order of magnitude smaller, and they now shrink down the column: car 2 is 1.8
+meters short at worst, car 3 1.2, car 4 0.9, car 5 0.8. The last car's error is less than half the
+first follower's. In the top plot no car slows below the leader's 68 kilometers per hour; each just
+slows a little later and a little more gently than the one in front. The brake tap dies out.
+
+Live: open the notebook and pull the time-gap slider down. With these gains the limit is about 1.5
+seconds. Just below it the gain is barely above one and five cars are too few to see it, but ask
+the room first: what will happen at 0.5 seconds? There the error grows down the column again, from
+5.7 meters at car 2 to 7.6 at car 5.
 -->
 
 ---

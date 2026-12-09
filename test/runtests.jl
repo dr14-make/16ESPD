@@ -38,7 +38,7 @@ const GROUPS = [
         "perception07_scan_matching.jl",
         "perception07_surround_view.jl",
     ],
-    "lecture08" => ["lecture08_brake_or_steer.jl"],
+    "lecture08" => ["lecture08_brake_or_steer.jl", "lecture08_string_stability.jl"],
     "switching" => ["switching_plausibility.jl"],
     "planar_wltc" => ["planar_wltc_plausibility.jl"],
     "realtime" => ["realtime.jl"],
