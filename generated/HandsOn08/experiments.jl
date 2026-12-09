@@ -9,8 +9,10 @@ if isfile(joinpath((@__DIR__) |> Base.dirname |> Base.dirname, "dyad", "HandsOn0
 end
 
 
+include("ACCClampProbe_experiment.jl")
 include("AccelerationPedals_experiment.jl")
 include("IdealGapSensor_experiment.jl")
+include("PedalReversal_experiment.jl")
 include("ReferenceACC_experiment.jl")
 include("ReferenceFollow_experiment.jl")
 include("ReferenceLeadChange_experiment.jl")

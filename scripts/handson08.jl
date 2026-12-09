@@ -19,7 +19,8 @@ function acc_trace(r)
     t = sol.t
     sample(x) = sol[x]
     v = sample(m.ego.motion.vx)
-    return (; t, v, lead = sample(m.lead.v), set = fill(sol.prob.ps[m.v_set], length(t)), gap = sample(m.sensor.gap),
+    return (; t, v, lead = sample(m.lead.v), set = fill(sol.prob.ps[m.v_set], length(t)),
+            gap = sample(m.lead.gap), sensed_gap = sample(m.sensor.gap),
             desired = 2 .+ 1.8 .* v, request = sample(m.acc.a_req), measured = sample(m.ego.motion.ax),
             speed_request = hasproperty(m.acc, :a_speed) ? sample(m.acc.a_speed) : nothing,
             gap_request = hasproperty(m.acc, :a_gap) ? sample(m.acc.a_gap) : nothing)

@@ -38,6 +38,7 @@
 | `v_filter`         |                          | m/s  |
 | `a_meas`         |                          | m/s2  |
 | `trim`         |                          | m/s2  |
+| `delivered_force`         |                          | N  |
 | `force_cmd`         |                          | N  |
 """
 @component function AccelerationPedals(; name = nothing, var"v0"=Float64(12.0), var"m"=Float64(1500.0), var"radius"=0.31, var"ratio"=8.193, var"tau_max"=Float64(320.0), var"T_full"=Float64(2500.0), var"jerk_max"=Float64(2.0), var"tau_cmd"=0.18, var"tau_measure"=0.14, var"kp"=0.22, var"ki"=0.42, __overrides = Dict{String, Any}())
@@ -131,6 +132,7 @@
   append!(__vars, @variables (v_filter(t)::Real))
   append!(__vars, @variables (a_meas(t)::Real))
   append!(__vars, @variables (trim(t)::Real))
+  append!(__vars, @variables (delivered_force(t)::Real))
   append!(__vars, @variables (force_cmd(t)::Real))
 
   ### Variables (assignments)
@@ -146,6 +148,9 @@
   __ovr_trim = pop!(__overrides, "trim", nothing); isnothing(__ovr_trim) || push!(__eqs, trim ~ __ovr_trim)
   __ovr_trim__initial = pop!(__overrides, "trim.initial", nothing); isnothing(__ovr_trim__initial) || (__initial_conditions[trim] = __ovr_trim__initial)
   __ovr_trim__guess = pop!(__overrides, "trim.guess", nothing)
+  __ovr_delivered_force = pop!(__overrides, "delivered_force", nothing); isnothing(__ovr_delivered_force) || push!(__eqs, delivered_force ~ __ovr_delivered_force)
+  __ovr_delivered_force__initial = pop!(__overrides, "delivered_force.initial", nothing); isnothing(__ovr_delivered_force__initial) || (__initial_conditions[delivered_force] = __ovr_delivered_force__initial)
+  __ovr_delivered_force__guess = pop!(__overrides, "delivered_force.guess", nothing)
   __ovr_force_cmd = pop!(__overrides, "force_cmd", nothing); isnothing(__ovr_force_cmd) || push!(__eqs, force_cmd ~ __ovr_force_cmd)
   __ovr_force_cmd__initial = pop!(__overrides, "force_cmd.initial", nothing); isnothing(__ovr_force_cmd__initial) || (__initial_conditions[force_cmd] = __ovr_force_cmd__initial)
   __ovr_force_cmd__guess = pop!(__overrides, "force_cmd.guess", nothing)
@@ -163,6 +168,7 @@
   isnothing(__ovr_v_filter__guess) || (__guesses[v_filter] = __ovr_v_filter__guess)
   isnothing(__ovr_a_meas__guess) || (__guesses[a_meas] = __ovr_a_meas__guess)
   isnothing(__ovr_trim__guess) || (__guesses[trim] = __ovr_trim__guess)
+  isnothing(__ovr_delivered_force__guess) || (__guesses[delivered_force] = __ovr_delivered_force__guess)
   isnothing(__ovr_force_cmd__guess) || (__guesses[force_cmd] = __ovr_force_cmd__guess)
 
   ### Initialization Equations
@@ -177,8 +183,9 @@
   push!(__eqs, ModelingToolkit.D_nounits(a_cmd) ~ min(jerk_max, max(-jerk_max, (a_req - a_cmd) / tau_cmd)))
   push!(__eqs, a_meas ~ (v - v_filter) / tau_measure)
   push!(__eqs, ModelingToolkit.D_nounits(v_filter) ~ a_meas)
-  push!(__eqs, ModelingToolkit.D_nounits(trim) ~ ki * (a_cmd - a_meas))
+  push!(__eqs, ModelingToolkit.D_nounits(trim) ~ ki * (a_cmd - a_meas) + (delivered_force - force_cmd) / (m * tau_cmd))
   push!(__eqs, force_cmd ~ m * (a_cmd + kp * (a_cmd - a_meas) + trim + 9.80665 * 0.012) + 0.5 * 1.2 * 0.63 * v * v)
+  push!(__eqs, delivered_force ~ min(ratio * tau_max / radius, max(-4.0 * T_full / radius, force_cmd)))
   push!(__eqs, throttle ~ min(1.0, max(0.0, force_cmd * radius / (ratio * tau_max))))
   push!(__eqs, brake ~ min(1.0, max(0.0, -force_cmd * radius / (4.0 * T_full))))
 

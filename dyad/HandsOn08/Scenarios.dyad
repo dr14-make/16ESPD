@@ -72,3 +72,25 @@ analysis StarterFollowTransient
   extends TransientAnalysis(stop = 62.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
   model = StarterFollow()
 end
+component PedalReversal
+  ego = VehicleSystemsComponents.Vehicle.Planar.RoadBEVDrive(x0 = 10.0, y0 = -3.0, heading0 = 0.3, v0 = 15.0)
+  pedals = AccelerationPedals(v0 = 15.0)
+relations
+  pedals.a_req = ifelse(time < 14.0, 8.0, -2.0)
+  pedals.v = ego.motion.vx
+  connect(pedals.throttle, ego.throttle)
+  connect(pedals.brake, ego.brake)
+  ego.steer = 0.0
+end
+
+component ACCClampProbe
+  variable gap::Length
+  acc = ReferenceACC()
+relations
+  acc.v = 10.0
+  acc.v_set = 24.0
+  initial gap = 140.0
+  der(gap) = acc.gap_rate
+  acc.gap = gap
+  acc.gap_rate = -20.0
+end

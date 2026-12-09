@@ -473,11 +473,11 @@ routeAlias: acc-requirements
 </div>
 <div>
 
-### Passes when, in every follow run
+### Pass criteria
 
-- it settles to $2\text{ m} + 1.8\text{ s} \times v$ within 2 m
-- it never exceeds the set speed
-- acceleration and deceleration stay inside the ISO 15622 comfort band
+- following plateaus only (including pre-switch): settle to $2\text{ m} + 1.8\text{ s} \times v$ within 2 m
+- whole run: never exceed the set speed
+- whole run: request and measured acceleration stay inside the ISO 15622 comfort band
 
 </div>
 </div>
@@ -490,8 +490,9 @@ This is the first step of the practical. You get an empty block with fixed ports
 own speed and set speed in, the acceleration request out. Behind it sits the lower level you just
 saw, and the planar car.
 
-It passes when, in every follow run, it settles at the desired gap within two meters, never goes
-faster than the set speed, and stays within the comfort limits.
+Score true gap over the final five seconds of the constant, slow and recovered plateaus, and
+the five seconds before the switch lead accelerates. After that lead pulls away, the gap should
+open. Score speed and both comfort signals at every saved sample in all three runs.
 
 Across the three drives the largest settled gap error was 23 centimeters. The largest request was
 0.89 meters per second squared; the largest measured acceleration was 0.88. Peak measured braking

@@ -16,8 +16,10 @@ end
 
 
 @testset "`VehicleSystemsComponents.HandsOn08`" begin
+include("ACCClampProbe_test.jl")
 include("AccelerationPedals_test.jl")
 include("IdealGapSensor_test.jl")
+include("PedalReversal_test.jl")
 include("ReferenceACC_test.jl")
 include("ReferenceFollow_test.jl")
 include("ReferenceLeadChange_test.jl")

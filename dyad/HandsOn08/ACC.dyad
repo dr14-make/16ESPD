@@ -53,6 +53,7 @@ component AccelerationPedals
   variable v_filter::Velocity
   variable a_meas::Acceleration
   variable trim::Acceleration
+  variable delivered_force::Force
   variable force_cmd::Force
 relations
   initial a_cmd = 0.0
@@ -61,8 +62,9 @@ relations
   der(a_cmd) = min(jerk_max, max(-jerk_max, (a_req - a_cmd) / tau_cmd))
   a_meas = (v - v_filter) / tau_measure
   der(v_filter) = a_meas
-  der(trim) = ki * (a_cmd - a_meas)
+  der(trim) = ki * (a_cmd - a_meas) + (delivered_force - force_cmd) / (m * tau_cmd)
   force_cmd = m * (a_cmd + kp * (a_cmd - a_meas) + trim + 9.80665 * 0.012) + 0.5 * 1.2 * 0.63 * v * v
+  delivered_force = min(ratio * tau_max / radius, max(-4.0 * T_full / radius, force_cmd))
   throttle = min(1.0, max(0.0, force_cmd * radius / (ratio * tau_max)))
   brake = min(1.0, max(0.0, -force_cmd * radius / (4.0 * T_full)))
 end

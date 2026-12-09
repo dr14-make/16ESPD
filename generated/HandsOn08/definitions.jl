@@ -205,11 +205,13 @@ component.
 end
 
 
+include("ACCClampProbe_definition.jl")
 include("ACCConstantTransient_definition.jl")
 include("ACCFollowTransient_definition.jl")
 include("ACCModeSwitchTransient_definition.jl")
 include("AccelerationPedals_definition.jl")
 include("IdealGapSensor_definition.jl")
+include("PedalReversal_definition.jl")
 include("ReferenceACC_definition.jl")
 include("ReferenceFollow_definition.jl")
 include("ReferenceLeadChange_definition.jl")
