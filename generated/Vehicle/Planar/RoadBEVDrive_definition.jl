@@ -33,10 +33,10 @@ under ABS control.
 | `v_fade`         | Speed below which the machine's braking ceiling fades to zero, km/h (assumed)                         | --  |   10.0 |
 | `P_aux`         | Power drawn by the 12 V network (assumed)                         | W  |   300.0 |
 | `ratio`         | Single-speed reduction (Nissan)                         | --  |   8.193 |
-| `x0`         |                          | m  |   0.0 |
-| `y0`         |                          | m  |   0.0 |
-| `heading0`         |                          | rad  |   0.0 |
-| `v0`         |                          | m/s  |   0.0 |
+| `x0`         | Initial chassis x position in the world frame                         | m  |   0.0 |
+| `y0`         | Initial chassis y position in the world frame                         | m  |   0.0 |
+| `heading0`         | Initial chassis heading from the world x axis                         | rad  |   0.0 |
+| `v0`         | Initial forward speed along the chassis heading                         | m/s  |   0.0 |
 | `dv_wheel`         | Initial wheel surface speed above the body's, keeps the start off zero slip (assumed)                         | m/s  |   0.01 |
 
 ## Connectors
@@ -142,16 +142,16 @@ under ABS control.
   append!(__params, @parameters (ratio::Real), [description = "Single-speed reduction (Nissan)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, ratio, __local__ratio)
   __local__x0 = x0
-  append!(__params, @parameters (x0::Real))
+  append!(__params, @parameters (x0::Real), [description = "Initial chassis x position in the world frame"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, x0, __local__x0)
   __local__y0 = y0
-  append!(__params, @parameters (y0::Real))
+  append!(__params, @parameters (y0::Real), [description = "Initial chassis y position in the world frame"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, y0, __local__y0)
   __local__heading0 = heading0
-  append!(__params, @parameters (heading0::Real))
+  append!(__params, @parameters (heading0::Real), [description = "Initial chassis heading from the world x axis"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, heading0, __local__heading0)
   __local__v0 = v0
-  append!(__params, @parameters (v0::Real))
+  append!(__params, @parameters (v0::Real), [description = "Initial forward speed along the chassis heading"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, v0, __local__v0)
   __local__dv_wheel = dv_wheel
   append!(__params, @parameters (dv_wheel::Real), [description = "Initial wheel surface speed above the body's, keeps the start off zero slip (assumed)"])

@@ -42,9 +42,13 @@ component RoadBEVDrive
   parameter P_aux::Power = 300.0
   "Single-speed reduction (Nissan)"
   parameter ratio::Real = 8.193
+  "Initial chassis x position in the world frame"
   parameter x0::Length = 0.0
+  "Initial chassis y position in the world frame"
   parameter y0::Length = 0.0
+  "Initial chassis heading from the world x axis"
   parameter heading0::Angle = 0.0
+  "Initial forward speed along the chassis heading"
   parameter v0::Velocity = 0.0
   "Initial wheel surface speed above the body's, keeps the start off zero slip (assumed)"
   parameter dv_wheel::Velocity = 0.01
