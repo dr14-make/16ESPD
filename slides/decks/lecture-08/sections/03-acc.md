@@ -299,7 +299,8 @@ routeAlias: iso-15622
 
 <!--
 ISO 15622 is the standard for ACC. You will sometimes read that ACC keeps two, three or four
-seconds; that is not what the standard says. It says the shortest gap the driver can select must be at least 0.8 seconds,
+seconds; that is not what the standard says. It says the shortest gap the driver can select must be
+at least 0.8 seconds,
 and at least one setting must lie between 1.5 and 2.2 seconds. Cars on the market offer about one
 to two and a half seconds, in three to five steps on a button.
 
@@ -431,10 +432,12 @@ class: big-figure
 
 ## ACC following a lead that slows and speeds up
 
-<img src="/figures/03-acc-follow.svg" alt="Lead slows from 20 to 16 m/s and recovers; ego speed and gap follow, with requested acceleration inside the marked limits.">
+<img src="/figures/03-acc-follow.svg" alt="The reference ACC on the planar car behind a scripted lead that slows from 20 to 16 m/s and returns to 20, over 62 s. Top: gap and desired gap, the desired gap shrinking from 38 to 30.8 m and growing back. Middle: lead and ego speeds. Bottom: requested and measured acceleration, braking at most 0.63 m/s², well inside the marked comfort limits of +2 and −3.5 m/s².">
 
 <!--
-Start at 20 meters per second. When the lead slows to 16, the gap closes and the car asks for up to 0.63 meters per second squared of braking. At 16 the target gap is 30.8 meters. As the lead returns to 20, the target grows back to 38 meters; the final five seconds stay within two centimeters of it.
+Start at 20 meters per second. When the lead slows to 16, the gap closes and the car asks for up to
+0.63 meters per second squared of braking. At 16 the target gap is 30.8 meters. As the lead returns
+to 20, the target grows back to 38 meters; the final five seconds stay within two centimeters of it.
 -->
 
 ---
@@ -442,12 +445,14 @@ routeAlias: acc-mode-switch
 class: big-figure
 ---
 
-## Speed mode to gap mode and back
+## Gap mode to speed mode
 
-<img src="/figures/03-acc-mode-switch.svg" alt="The gap request initially limits acceleration; the speed request takes over as the lead accelerates and the ego approaches 24 m/s.">
+<img src="/figures/03-acc-mode-switch.svg" alt="A lead at 20 m/s accelerates to 26 m/s, above the 24 m/s set speed. Top: the gap request and the speed request against time; the gap request is the smaller until about 19.4 s, then the speed request takes over and the gap request climbs off the top of the panel as the lead pulls away. Bottom: the ego speed rising to the 24 m/s set speed from below while the lead pulls away.">
 
 <!--
-We start in gap mode. At about 19.4 seconds the speed request becomes the smaller one. The lead goes on to 26 meters per second, but our set speed is 24. Watch the gap open by ten meters in the final five seconds: that is the intended behavior, not a following error.
+We start in gap mode. At about 19.4 seconds the speed request becomes the smaller one. The lead goes
+on to 26 meters per second, but our set speed is 24. Watch the gap open by ten meters in the final
+five seconds: that is the intended behavior, not a following error.
 -->
 
 ---
@@ -488,5 +493,7 @@ saw, and the planar car.
 It passes when, in every follow run, it settles at the desired gap within two meters, never goes
 faster than the set speed, and stays within the comfort limits.
 
-Across the three drives the largest settled gap error was 23 centimeters. The largest request was 0.89 meters per second squared; the largest measured acceleration was 0.88. Peak measured braking was 0.63, well inside the 3.5 limit.
+Across the three drives the largest settled gap error was 23 centimeters. The largest request was
+0.89 meters per second squared; the largest measured acceleration was 0.88. Peak measured braking
+was 0.63, well inside the 3.5 limit.
 -->

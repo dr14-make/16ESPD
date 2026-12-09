@@ -63,7 +63,9 @@ function acc_follow_plot(x)
 end
 
 function acc_mode_plot(x)
-    a = plot(x.t, [x.speed_request x.gap_request x.request]; legend = :topright, label = ["speed request" "gap request" "limited minimum"], ylabel = "accel. [m/s²]")
+    a = plot(x.t, [x.speed_request x.gap_request x.request]; legend = :topright, label = ["speed request" "gap request" "limited minimum"], ylabel = "accel. [m/s²]",
+        # Once the lead pulls away the gap request grows without bound; the hand-over is near zero.
+        ylims = (-1, 3))
     s = plot(x.t, [x.lead x.v x.set]; legend = :topright, label = ["lead" "ego" "set"], ylabel = "speed [m/s]", xlabel = "time [s]")
     plot(a, s; layout = (2, 1), link = :x, size = (1000, 550), lw = 2)
 end
