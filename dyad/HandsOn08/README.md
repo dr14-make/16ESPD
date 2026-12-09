@@ -27,3 +27,39 @@ Repeat with `:constant` and `:switch`. Omit `student = true` to run `ReferenceAC
 | Measured acceleration, min / max (m/s²) | −0.204 / +0.696 | −0.629 / +0.696 | −0.204 / +0.877 |
 
 Score the last five seconds of the constant run, the last five seconds of the slow and recovered plateaus, and the five seconds before the switch lead accelerates. Each must stay within 2 m of desired gap. Speed and comfort checks use all saved solver samples. The switch gap opens by 10.00 m over the final five seconds.
+## 2: brake for a rear-end hazard without interrupting normal following
+
+Starter: `StarterAEBRun`, analysis `AEBTransient` with `student = true` in the helper below.
+Edit `StarterAEB` in `StarterAEB.dyad`. Read `gap` (m), `gap_rate` and own speed `v` (m/s).
+Return a negative `a_req` (m/s²) to brake, zero for no request, and a Boolean `warning`.
+First warn when projected contact is less than 2.6 s away. Try −4 m/s² below 1.6 s and
+−9 m/s² below 0.9 s. What should happen when the gap stops shrinking?
+
+Inspect the hand-over in `AEB.dyad`: select the harder active request, not the minimum of
+ACC and an inactive zero. Only the winning AEB gets the faster downward pedal-command ramp.
+The student follow and braking-lead benches use your `StarterACC`; the reference uses `ReferenceACC`.
+In CCRs and CCRm only the speed loop runs, set to ego start speed. Setting the speed alone would
+leave gap regulation active and let ACC avoid the hazard before AEB is tested.
+
+```julia
+include("scripts/handson08.jl")
+x = aeb_trace(aeb_run(:ccrs50; student = true))
+aeb_checkpoint(x)
+```
+
+Repeat for `AEB_CASES` and `:follow`; omit `student = true` for the reference. Score all saved
+samples of **true bumper gap**, not the ideal or estimated range. A minimum ≤ 0 means contact.
+Cruise tests start at TTC 4 s; braking-lead tests start at equal speed and the lead brakes from
+1 s until stopped. Trials last 10 s; follow uses the original 62 s slowdown and recovery.
+TTC staging passed all four CCRb runs with ACC active. Required deceleration in the figure uses
+the scripted braking magnitude to explain the hazard; it is not fed to the controller.
+
+| Reference checkpoint | Minimum true gaps (m), in order |
+|---|---|
+| CCRs, ego 20/30/40/50 km/h | 1.594 / 2.233 / 1.249 / 3.065 |
+| CCRm, ego 50/80 km/h | 2.450 / 1.494 |
+| CCRb, 12 m then 40 m, each at 2/6 m/s² | 4.339 / 2.692; 8.731 / 4.335 |
+| Follow | 30.917; no warning or brake request |
+
+Compare the request, continuous command and measured acceleration. From the first full request
+to 95% of 9 m/s², command/measured delays are 0.099/0.161 s in CCRs50 and 0.102/0.352 s in CCRm80.
