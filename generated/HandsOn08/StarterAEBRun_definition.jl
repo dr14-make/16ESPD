@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   StarterAEBRun(; name, ego_v0, lead_v0, gap0, car_length, v_set, lead_dv, t_change, duration, recovery, cruise_only, __overrides)
+   StarterAEBRun(; name, ego_v0, lead_v0, gap0, car_length, v_set, lead_dv, t_change, duration, recovery, cruise_only, k_speed, a_min, a_max, __overrides)
 
 ## Parameters:
 
@@ -21,6 +21,9 @@
 | `duration`         |                          | s  |   6.0 |
 | `recovery`         |                          | m/s  |   0.0 |
 | `cruise_only`         |                          | --  |   false |
+| `k_speed`         |                          | --  |   0.45 |
+| `a_min`         |                          | m/s2  |   -3.5 |
+| `a_max`         |                          | m/s2  |   2.0 |
 
 ## Variables
 
@@ -28,7 +31,7 @@
 | ------------ | ----------------------------------- | ------ |
 | `normal_request`         |                          | m/s2  |
 """
-@component function StarterAEBRun(; name = nothing, var"ego_v0"=Float64(20.0), var"lead_v0"=Float64(20.0), var"gap0"=Float64(42.0), var"car_length"=4.5, var"v_set"=Float64(24.0), var"lead_dv"=Float64(0.0), var"t_change"=Float64(16.0), var"duration"=Float64(6.0), var"recovery"=Float64(0.0), var"cruise_only"=false, __overrides = Dict{String, Any}())
+@component function StarterAEBRun(; name = nothing, var"ego_v0"=Float64(20.0), var"lead_v0"=Float64(20.0), var"gap0"=Float64(42.0), var"car_length"=4.5, var"v_set"=Float64(24.0), var"lead_dv"=Float64(0.0), var"t_change"=Float64(16.0), var"duration"=Float64(6.0), var"recovery"=Float64(0.0), var"cruise_only"=false, var"k_speed"=0.45, var"a_min"=-3.5, var"a_max"=Float64(2.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -57,6 +60,9 @@
   haskey(__overrides, "duration") && (duration = pop!(__overrides, "duration"))
   haskey(__overrides, "recovery") && (recovery = pop!(__overrides, "recovery"))
   haskey(__overrides, "cruise_only") && (cruise_only = pop!(__overrides, "cruise_only"))
+  haskey(__overrides, "k_speed") && (k_speed = pop!(__overrides, "k_speed"))
+  haskey(__overrides, "a_min") && (a_min = pop!(__overrides, "a_min"))
+  haskey(__overrides, "a_max") && (a_max = pop!(__overrides, "a_max"))
 
   ### Structural Parameters (functions)
 
@@ -101,6 +107,15 @@
   __local__cruise_only = cruise_only
   append!(__params, @parameters (cruise_only::Bool))
   __dyad_seed_parameter!(__initial_conditions, __bindings, cruise_only, __local__cruise_only)
+  __local__k_speed = k_speed
+  append!(__params, @parameters (k_speed::Real))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, k_speed, __local__k_speed)
+  __local__a_min = a_min
+  append!(__params, @parameters (a_min::Real))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, a_min, __local__a_min)
+  __local__a_max = a_max
+  append!(__params, @parameters (a_max::Real))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, a_max, __local__a_max)
 
   ### Final Parameters (assignments)
 
@@ -158,10 +173,10 @@
   push!(__eqs, ego.steer ~ 0.0)
   push!(__eqs, acc.v ~ ego.motion.vx)
   push!(__eqs, acc.v_set ~ v_set)
-  push!(__eqs, normal_request ~ ifelse(cruise_only, max(-3.5, min(2.0, 0.45 * (v_set - ego.motion.vx))), acc.a_req))
+  push!(__eqs, normal_request ~ ifelse(cruise_only, max(a_min, min(a_max, k_speed * (v_set - ego.motion.vx))), acc.a_req))
   push!(__eqs, aeb.v ~ ego.motion.vx)
-  push!(__eqs, pedals.emergency ~ ifelse((aeb.a_req < 0.0) & (aeb.a_req < normal_request), 1.0, 0.0))
-  push!(__eqs, pedals.a_req ~ ifelse(aeb.a_req < 0.0, min(aeb.a_req, normal_request), normal_request))
+  push!(__eqs, pedals.emergency ~ 0.0)
+  push!(__eqs, pedals.a_req ~ normal_request)
   push!(__eqs, connect(lead.gap, sensor.gap_in))
   push!(__eqs, connect(lead.gap_rate, sensor.rate_in))
   push!(__eqs, connect(pedals.throttle, ego.throttle))

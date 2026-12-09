@@ -83,7 +83,7 @@ Why time and not distance? Because what matters is whether the driver, or the ca
 to react. Twenty meters closing at ten meters per second leaves two seconds; the same twenty meters
 at twenty meters per second leaves one. A trigger on TTC means the same time to act at every speed.
 
-Euro NCAP starts its test runs at a TTC of 4 seconds.
+Our stationary and moving target runs start at a TTC of 4 seconds; CCRb starts at equal speeds.
 -->
 
 ---
@@ -218,7 +218,7 @@ routeAlias: euro-ncap-ccr
 
 <div class="caption">Euro NCAP AEB Car-to-Car test protocol v4.3; the 2026 frontal collisions
 protocol keeps the three scenarios. Speeds the practical runs:
-CCRs: 20, 30, 40 and 50 km/h; CCRm: 50 and 80 against 20 km/h; CCRb: both at 50 km/h.</div>
+CCRs: 10, 20, 30, 40 and 50 km/h; CCRm: 50 and 80 against 20 km/h; CCRb: both at 50 km/h.</div>
 
 <!--
 Euro NCAP rates cars, and how it tests AEB shapes how every manufacturer tunes it. The three
@@ -271,14 +271,14 @@ class: big-figure
 
 ## AEB against a standing car
 
-<img src="/figures/05-aeb-ccrs.svg" alt="Stationary target, 50 km/h approach: gap, TTC and its three stage thresholds, acceleration request and ego speed. The car stops after about 4.7 s with 3.065 m left.">
+<img src="/figures/05-aeb-ccrs.svg" alt="Stationary target, 50 km/h approach: gap, TTC and its three stage thresholds, acceleration request and ego speed. The car stops after about 4.7 s with 3.069 m left.">
 
 <!--
 Read the thresholds on the TTC axis, not the elapsed-time axis: 2.6 s for warning,
 1.6 s for partial and 0.9 s for full braking. These first occur at elapsed times of 1.41, 2.41 and
 3.57 s. Follow the request and measured acceleration
 through the stop at about 4.7 s. Even after TTC becomes infinite, the holding request keeps the car
-stopped through 20 s at 3.065 m.
+stopped through 20 s at 3.069 m.
 -->
 
 ---
@@ -288,15 +288,13 @@ class: big-figure
 
 ## AEB when the car in front brakes
 
-<img src="/figures/05-aeb-ccrb.svg" alt="Braking target, 12 m initial gap: gap falls to 2.692 m; TTC is still infinite at 1.2 s while required deceleration is 6 m/s². The request and measured acceleration panel shows partial braking.">
+<img src="/figures/05-aeb-ccrb.svg" alt="Braking target, 12 m initial gap: TTC staging reaches full braking too late. Negative gap indicates contact.">
 
 <!--
-At 1.2 seconds, TTC is still infinite, but the required deceleration is already 6 m/s². TTC
-extrapolates
-that small closing speed, while the required-deceleration curve already includes the scripted
-lead braking. That curve is a diagnostic, not a sensor input. TTC staging alone passes this
-case with partial braking. After the stop, ACC would close toward 2 m, but the hold wins: the final
-gap is 2.692 m at 20 s; the run illustrates TTC's delayed response, not a collision.
+At 1.2 s, TTC is still above the warning threshold, but required deceleration already exceeds
+6 m/s². That diagnostic includes scripted lead braking; the controller does not. Even full
+braking comes too late: the gap crosses zero. The −1.937 m endpoint is geometric overlap,
+not a simulated crash response.
 -->
 
 ---
@@ -312,7 +310,7 @@ routeAlias: aeb-requirements
 
 - **in**: gap $d$, gap rate $\dot d$, own speed $v$
 - **out**: deceleration request, warning flag
-- combined with your ACC: the harder request wins
+- replace the ACC pass-through: select the harder active request and flag an AEB takeover
 
 </div>
 <div>
@@ -330,10 +328,10 @@ routeAlias: aeb-requirements
 
 | Scenario | Test conditions, in order | Minimum gaps (m) |
 |---|---|---|
-| CCRs | Ego 20, 30, 40, 50 km/h | 3.932, 3.870, 1.834, 3.065 |
-| CCRm | Ego 50, 80 km/h | 2.450, 1.494 |
-| CCRb | 12 m; lead braking at 2, 6 m/s² | 2.126, 2.692 |
-| CCRb | 40 m; lead braking at 2, 6 m/s² | 2.736, 2.096 |
+| CCRs | Ego 10, 20, 30, 40, 50 km/h | 3.125, 3.932, 3.870, 1.834, 3.069 |
+| CCRm | Ego 50, 80 km/h | 2.450, 1.493 |
+| CCRb | 12 m; lead braking at 2, 6 m/s² | 0.965, −1.937 (contact) |
+| CCRb | 40 m; lead braking at 2, 6 m/s² | 2.003, 3.062 |
 
 <!--
 The second step of the practical. An empty block: gap, gap rate and own speed in; a deceleration
@@ -343,6 +341,6 @@ It passes when it avoids every collision in the three Euro NCAP scenarios and do
 normal follow run. The staging slide is a starting point, not the answer; the braking-lead test
 will tell you whether TTC alone is enough.
 
-The smallest margin here is 1.494 m against the moving target at 80 km/h. These are
+The smallest margin here is 1.493 m against the moving target at 80 km/h. These are
 simulated clearances for the listed tests, not margins guaranteed at other speeds.
 -->

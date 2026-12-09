@@ -40,6 +40,7 @@ relations
 end
 component StarterAEBRun
   extends AEBScene()
+  extends ACCSpeedParameters()
   acc = StarterACC()
   variable normal_request::Acceleration
   aeb = StarterAEB()
@@ -48,12 +49,12 @@ relations
   connect(sensor.gap_rate, acc.gap_rate)
   acc.v = ego.motion.vx
   acc.v_set = v_set
-  normal_request = ifelse(cruise_only, max(-3.5, min(2.0, 0.45 * (v_set - ego.motion.vx))), acc.a_req)
+  normal_request = ifelse(cruise_only, max(a_min, min(a_max, k_speed * (v_set - ego.motion.vx))), acc.a_req)
   connect(sensor.gap, aeb.gap)
   connect(sensor.gap_rate, aeb.gap_rate)
   aeb.v = ego.motion.vx
-  pedals.emergency = ifelse(aeb.a_req < 0.0 and aeb.a_req < normal_request, 1.0, 0.0)
-  pedals.a_req = ifelse(aeb.a_req < 0.0, min(aeb.a_req, normal_request), normal_request)
+  pedals.emergency = 0.0
+  pedals.a_req = normal_request
 end
 analysis AEBTransient
   extends TransientAnalysis(stop = 20.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())

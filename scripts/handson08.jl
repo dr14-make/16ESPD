@@ -70,25 +70,25 @@ function acc_mode_plot(x)
     s = plot(x.t, [x.lead x.v x.set]; legend = :topright, label = ["lead" "ego" "set"], ylabel = "speed [m/s]", xlabel = "time [s]")
     plot(a, s; layout = (2, 1), link = :x, size = (1000, 550), lw = 2)
 end
-const AEB_CASES = (:ccrs20, :ccrs30, :ccrs40, :ccrs50, :ccrm50, :ccrm80,
+const AEB_CASES = (:ccrs10, :ccrs20, :ccrs30, :ccrs40, :ccrs50, :ccrm50, :ccrm80,
                    :ccrb12_2, :ccrb12_6, :ccrb40_2, :ccrb40_6)
 
 function aeb_run(case::Symbol; student = false, hold_enabled = true)
     bench = student ? H08.StarterAEBRun : H08.ReferenceAEBRun
+    options = student ? (;) : (; __overrides = Dict("aeb.hold_enabled" => hold_enabled))
     if case === :follow
-        return H08.AEBTransient(stop = 62., model = bench(name = :car, lead_dv = -4., recovery = 4.))
+        return H08.AEBTransient(stop = 62., model = bench(; options..., name = :car, lead_dv = -4., recovery = 4.))
     end
     case in AEB_CASES || throw(ArgumentError("unknown AEB case: $case"))
     id = String(case)
     if startswith(id, "ccrb")
         gap, braking = parse.(Int, split(id[5:end], '_'))
         v = 50 / 3.6
-        model = bench(name = :car, ego_v0 = v, lead_v0 = v, v_set = v, gap0 = gap,
-                      t_change = 1., lead_dv = -v, duration = v / braking)
+        model = bench(; options..., name = :car, ego_v0 = v, lead_v0 = v, v_set = v, gap0 = gap,
+                      cruise_only = true, t_change = 1., lead_dv = -v, duration = v / braking)
     else
         v = parse(Int, id[5:end]) / 3.6
         w = startswith(id, "ccrs") ? 0. : 20 / 3.6
-        options = student ? (;) : (; __overrides = Dict("aeb.hold_enabled" => hold_enabled))
         model = bench(; options..., name = :car, ego_v0 = v, lead_v0 = w, v_set = v,
                       gap0 = 4 * (v - w), cruise_only = true)
     end
@@ -114,7 +114,8 @@ function aeb_checkpoint(x)
     function delay(signal)
         isnothing(trigger) && return nothing
         i = findnext(<=( -8.55), signal, trigger) # 95% of the full-braking magnitude
-        isnothing(i) ? nothing : x.t[i] - x.t[trigger]
+        released = findnext(!=(-9.), x.request, trigger)
+        isnothing(i) || (!isnothing(released) && i >= released) ? nothing : x.t[i] - x.t[trigger]
     end
     (; min_gap = minimum(x.gap), final_gap = last(x.gap), final_speed = last(x.v),
        engagements = count(diff(Int.(x.request .< 0)) .> 0), peak_deceleration = -minimum(x.measured),

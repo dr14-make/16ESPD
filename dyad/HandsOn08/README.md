@@ -35,10 +35,10 @@ Return a negative `a_req` (m/s²) to brake, zero for no request, and a Boolean `
 First warn when projected contact is less than 2.6 s away. Try −4 m/s² below 1.6 s and
 −9 m/s² below 0.9 s. What should happen when the gap stops shrinking?
 
-Inspect the hand-over in `AEB.dyad`: select the harder active request, not the minimum of
-ACC and an inactive zero. Only the winning AEB gets the faster downward pedal-command ramp.
-The student follow and braking-lead benches use your `StarterACC`; the reference uses `ReferenceACC`.
-In CCRs and CCRm only the speed loop runs, set to ego start speed. Setting the speed alone would
+Replace the ACC pass-through in `StarterAEBRun` (`AEB.dyad`): select the harder active request, not the minimum of
+ACC and an inactive zero. Raise `pedals.emergency` only when AEB wins so it gets the faster downward pedal-command ramp.
+The follow bench uses your `StarterACC` or the reference `ReferenceACC`.
+In all three CCR scenarios only the speed loop runs, set to ego start speed. Setting the speed alone would
 leave gap regulation active and let ACC avoid the hazard before AEB is tested.
 
 ```julia
@@ -49,7 +49,7 @@ aeb_checkpoint(x)
 
 Repeat for `AEB_CASES` and `:follow`; omit `student = true` for the reference. Score all saved
 samples of **true bumper gap**, not the ideal or estimated range. A minimum ≤ 0 means contact.
-Cruise tests start at TTC 4 s; braking-lead tests start at equal speed and the lead brakes from
+Stationary and moving target tests start at TTC 4 s; braking-lead tests start at equal speed and the lead brakes from
 1 s until stopped. Trials last 20 s; follow uses the original 62 s slowdown and recovery.
 After TTC braking, a memory state (0.1 s rise, 2 s decay) freezes below 0.5 m/s ego speed.
 If memory exceeds 0.01, the reference requests at least 2 m/s² of braking there. The pedal
@@ -57,14 +57,14 @@ command remains rate-limited. Hold releases at 0.5 m/s or when disabled (driver 
 a departing target alone does not release it. Matching the moving target at 20 km/h is not
 a stop. CCRm50 engages four times; CCRm80 engages twice, including hold after stopping.
 
-TTC staging passed all four CCRb runs with ACC active. Required deceleration in the figure uses
+TTC staging avoids contact in three CCRb runs. At 12 m and 6 m/s² it brakes too late. Required deceleration in the figure uses
 the scripted braking magnitude to explain the hazard; it is not fed to the controller.
 
 | Reference checkpoint | Minimum true gaps (m), in order |
 |---|---|
-| CCRs, ego 20/30/40/50 km/h | 3.932 / 3.870 / 1.834 / 3.065 |
-| CCRm, ego 50/80 km/h | 2.450 / 1.494 |
-| CCRb, 12 m then 40 m, each at 2/6 m/s² | 2.126 / 2.692; 2.736 / 2.096 |
+| CCRs, ego 10/20/30/40/50 km/h | 3.125 / 3.932 / 3.870 / 1.834 / 3.069 |
+| CCRm, ego 50/80 km/h | 2.450 / 1.493 |
+| CCRb, 12 m then 40 m, each at 2/6 m/s² | 0.965 / −1.937 (contact); 2.003 / 3.062 |
 | Follow | 30.917; no warning or brake request |
 
 Compare the request, continuous command and measured acceleration. From the first full request

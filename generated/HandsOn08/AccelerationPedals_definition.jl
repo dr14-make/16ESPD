@@ -191,7 +191,7 @@
   push!(__eqs, a_meas ~ (v - v_filter) / tau_measure)
   push!(__eqs, ModelingToolkit.D_nounits(v_filter) ~ a_meas)
   push!(__eqs, ModelingToolkit.D_nounits(trim) ~ ki * (a_cmd - a_meas) + (delivered_force - force_cmd) / (m * tau_cmd))
-  push!(__eqs, force_cmd ~ m * (a_cmd + (kp + 0.8 * min(1.0, max(0.0, (-a_cmd - 4.0) / 5.0))) * (a_cmd - a_meas) + trim + 9.80665 * 0.012) + 0.5 * 1.2 * 0.63 * v * v)
+  push!(__eqs, force_cmd ~ m * (a_cmd + (kp + ifelse(emergency > 0.5, 0.8 * min(1.0, max(0.0, (-a_cmd - 4.0) / 5.0)), 0.0)) * (a_cmd - a_meas) + trim + 9.80665 * 0.012) + 0.5 * 1.2 * 0.63 * v * v)
   push!(__eqs, delivered_force ~ min(ratio * tau_max / radius, max(-4.0 * T_full / radius, force_cmd)))
   push!(__eqs, throttle ~ min(1.0, max(0.0, force_cmd * radius / (ratio * tau_max))))
   push!(__eqs, brake ~ min(1.0, max(0.0, -force_cmd * radius / (4.0 * T_full))))

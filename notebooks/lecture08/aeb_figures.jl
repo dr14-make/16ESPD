@@ -14,7 +14,10 @@ function draw(x, case)
     g = plot(x.t, x.gap; opts..., ylabel="Gap (m)", label="")
     i = argmin(x.gap)
     scatter!(g, [x.t[i]], [x.gap[i]]; color=:red, label="Minimum: $(round(x.gap[i]; digits=3)) m")
-    tc = plot(x.t, min.(x.ttc, 5); opts..., ylabel="TTC (s)", label="TTC (capped at 5 s)", legend=:topleft)
+    # TTC and required deceleration describe avoidance only before first contact.
+    contact = findfirst(<=(0.), x.gap)
+    approach = 1:(isnothing(contact) ? length(x.t) : contact - 1)
+    tc = plot(x.t[approach], min.(x.ttc[approach], 5); opts..., ylabel="TTC (s)", label="TTC (capped at 5 s)", legend=:topleft)
     for (level, stage) in ((2.6, "Warning"), (1.6, "Partial"), (0.9, "Full"))
         hline!(tc, [level]; linestyle=:dash, label="$stage: $level s")
     end
@@ -25,7 +28,7 @@ function draw(x, case)
     q = if case == :ccrs50
         plot(x.t, x.v; opts..., ylabel="Ego speed (m/s)", label="")
     else
-        plot(x.t, x.required; opts..., ylabel="Deceleration (m/s²)", label="Required (scripted lead)")
+        plot(x.t[approach], x.required[approach]; opts..., ylabel="Deceleration (m/s²)", label="Required (scripted lead)")
     end
     plot(g, tc, a, q; layout=(2,2), size=(1040,480), link=:x)
 end
