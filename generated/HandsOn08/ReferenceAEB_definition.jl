@@ -5,7 +5,13 @@
 
 
 @doc Markdown.doc"""
-   ReferenceAEB(; name, __overrides)
+   ReferenceAEB(; name, hold_enabled, __overrides)
+
+## Parameters:
+
+| Name         | Description                         | Units  |   Default value |
+| ------------ | ----------------------------------- | ------ | --------------- |
+| `hold_enabled`         |                          | --  |   true |
 
 ## Connectors
 
@@ -14,8 +20,16 @@
  * `v` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `a_req` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
  * `warning` - This connector represents a boolean signal as an output from a component ([`BooleanOutput`](@ref))
+
+## Variables
+
+| Name         | Description                         | Units  | 
+| ------------ | ----------------------------------- | ------ |
+| `staged`         |                          | m/s2  |
+| `memory`         |                          | --  |
+| `near_stop`         |                          | --  |
 """
-@component function ReferenceAEB(; name = nothing, __overrides = Dict{String, Any}())
+@component function ReferenceAEB(; name = nothing, var"hold_enabled"=true, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -33,6 +47,9 @@
   __eqs = Equation[]
   __bindings = Dict{Symbolics.SymbolicT, Symbolics.SymbolicT}()
 
+  ### Keyword argument overrides
+  haskey(__overrides, "hold_enabled") && (hold_enabled = pop!(__overrides, "hold_enabled"))
+
   ### Structural Parameters (functions)
 
   ### Structural Parameters (Final)
@@ -46,6 +63,9 @@
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
+  __local__hold_enabled = hold_enabled
+  append!(__params, @parameters (hold_enabled::Bool))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, hold_enabled, __local__hold_enabled)
 
   ### Final Parameters (assignments)
 
@@ -57,8 +77,20 @@
   append!(__vars, @variables (warning(t)::Bool), [output = true])
 
   ### Variables (declarations)
+  append!(__vars, @variables (staged(t)::Real))
+  append!(__vars, @variables (memory(t)::Real))
+  append!(__vars, @variables (near_stop(t)::Bool))
 
   ### Variables (assignments)
+  __ovr_staged = pop!(__overrides, "staged", nothing); isnothing(__ovr_staged) || push!(__eqs, staged ~ __ovr_staged)
+  __ovr_staged__initial = pop!(__overrides, "staged.initial", nothing); isnothing(__ovr_staged__initial) || (__initial_conditions[staged] = __ovr_staged__initial)
+  __ovr_staged__guess = pop!(__overrides, "staged.guess", nothing)
+  __ovr_memory = pop!(__overrides, "memory", nothing); isnothing(__ovr_memory) || push!(__eqs, memory ~ __ovr_memory)
+  __ovr_memory__initial = pop!(__overrides, "memory.initial", nothing); isnothing(__ovr_memory__initial) || (__initial_conditions[memory] = __ovr_memory__initial)
+  __ovr_memory__guess = pop!(__overrides, "memory.guess", nothing)
+  __ovr_near_stop = pop!(__overrides, "near_stop", nothing); isnothing(__ovr_near_stop) || push!(__eqs, near_stop ~ __ovr_near_stop)
+  __ovr_near_stop__initial = pop!(__overrides, "near_stop.initial", nothing); isnothing(__ovr_near_stop__initial) || (__initial_conditions[near_stop] = __ovr_near_stop__initial)
+  __ovr_near_stop__guess = pop!(__overrides, "near_stop.guess", nothing)
 
   ### Constants
   __constants = Any[]
@@ -69,15 +101,22 @@
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
+  isnothing(__ovr_staged__guess) || (__guesses[staged] = __ovr_staged__guess)
+  isnothing(__ovr_memory__guess) || (__guesses[memory] = __ovr_memory__guess)
+  isnothing(__ovr_near_stop__guess) || (__guesses[near_stop] = __ovr_near_stop__guess)
 
   ### Initialization Equations
+  push!(__initialization_eqs, memory ~ 0.0)
 
   ### Assertions
   __assertions = []
 
   ### Equations
+  push!(__eqs, near_stop ~ abs(v) < 0.5)
+  push!(__eqs, ModelingToolkit.D_nounits(memory) ~ ifelse(staged < 0.0, (1.0 - memory) / 0.1, ifelse(near_stop, 0.0, -memory / 2.0)))
+  push!(__eqs, a_req ~ ifelse(((hold_enabled) & (near_stop)) & (memory > 0.01), min(staged, -2.0), staged))
   push!(__eqs, warning ~ (gap < 2.6 * max(0.0, -gap_rate)) & (gap_rate < 0.0))
-  push!(__eqs, a_req ~ ifelse(gap_rate >= 0.0, 0.0, ifelse(gap < -0.9 * gap_rate, -9.0, ifelse(gap < -1.6 * gap_rate, -4.0, 0.0))))
+  push!(__eqs, staged ~ ifelse(gap_rate >= 0.0, 0.0, ifelse(gap < -0.9 * gap_rate, -9.0, ifelse(gap < -1.6 * gap_rate, -4.0, 0.0))))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

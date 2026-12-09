@@ -1,8 +1,19 @@
+# Arm on TTC braking. Freeze recent braking memory below 0.5 m/s ego speed.
+# Hold while memory exceeds 0.01 and ego remains below that speed; disabling
+# hold represents driver takeover. A departing target alone does not release it.
 component ReferenceAEB
   extends AEBInterface()
+  parameter hold_enabled::Boolean = true
+  variable staged::Acceleration
+  variable memory::Real
+  variable near_stop::Boolean
 relations
+  initial memory = 0.0
+  near_stop = abs(v) < 0.5
+  der(memory) = ifelse(staged < 0.0, (1.0 - memory) / 0.1, ifelse(near_stop, 0.0, -memory / 2.0))
+  a_req = ifelse(hold_enabled and near_stop and memory > 0.01, min(staged, -2.0), staged)
   warning = gap < 2.6 * max(0.0, -gap_rate) and gap_rate < 0.0
-  a_req = ifelse(gap_rate >= 0.0, 0.0, ifelse(gap < -0.9 * gap_rate, -9.0, ifelse(gap < -1.6 * gap_rate, -4.0, 0.0)))
+  staged = ifelse(gap_rate >= 0.0, 0.0, ifelse(gap < -0.9 * gap_rate, -9.0, ifelse(gap < -1.6 * gap_rate, -4.0, 0.0)))
 end
 partial component AEBScene
   extends ACCScene(pedals(emergency = missing))
@@ -45,6 +56,6 @@ relations
   pedals.a_req = ifelse(aeb.a_req < 0.0, min(aeb.a_req, normal_request), normal_request)
 end
 analysis AEBTransient
-  extends TransientAnalysis(stop = 10.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+  extends TransientAnalysis(stop = 20.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
   model = ReferenceAEBRun()
 end

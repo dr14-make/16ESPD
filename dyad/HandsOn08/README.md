@@ -50,16 +50,22 @@ aeb_checkpoint(x)
 Repeat for `AEB_CASES` and `:follow`; omit `student = true` for the reference. Score all saved
 samples of **true bumper gap**, not the ideal or estimated range. A minimum ≤ 0 means contact.
 Cruise tests start at TTC 4 s; braking-lead tests start at equal speed and the lead brakes from
-1 s until stopped. Trials last 10 s; follow uses the original 62 s slowdown and recovery.
+1 s until stopped. Trials last 20 s; follow uses the original 62 s slowdown and recovery.
+After TTC braking, a memory state (0.1 s rise, 2 s decay) freezes below 0.5 m/s ego speed.
+If memory exceeds 0.01, the reference requests at least 2 m/s² of braking there. The pedal
+command remains rate-limited. Hold releases at 0.5 m/s or when disabled (driver takeover);
+a departing target alone does not release it. Matching the moving target at 20 km/h is not
+a stop. CCRm50 engages four times; CCRm80 engages twice, including hold after stopping.
+
 TTC staging passed all four CCRb runs with ACC active. Required deceleration in the figure uses
 the scripted braking magnitude to explain the hazard; it is not fed to the controller.
 
 | Reference checkpoint | Minimum true gaps (m), in order |
 |---|---|
-| CCRs, ego 20/30/40/50 km/h | 1.594 / 2.233 / 1.249 / 3.065 |
+| CCRs, ego 20/30/40/50 km/h | 3.932 / 3.870 / 1.834 / 3.065 |
 | CCRm, ego 50/80 km/h | 2.450 / 1.494 |
-| CCRb, 12 m then 40 m, each at 2/6 m/s² | 4.339 / 2.692; 8.731 / 4.335 |
+| CCRb, 12 m then 40 m, each at 2/6 m/s² | 2.126 / 2.692; 2.736 / 2.096 |
 | Follow | 30.917; no warning or brake request |
 
 Compare the request, continuous command and measured acceleration. From the first full request
-to 95% of 9 m/s², command/measured delays are 0.099/0.161 s in CCRs50 and 0.102/0.352 s in CCRm80.
+to 95% of 9 m/s², command/measured delays are 0.099/0.163 s in CCRs50 and 0.102/0.352 s in CCRm80.

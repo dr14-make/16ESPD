@@ -73,7 +73,7 @@ end
 const AEB_CASES = (:ccrs20, :ccrs30, :ccrs40, :ccrs50, :ccrm50, :ccrm80,
                    :ccrb12_2, :ccrb12_6, :ccrb40_2, :ccrb40_6)
 
-function aeb_run(case::Symbol; student = false)
+function aeb_run(case::Symbol; student = false, hold_enabled = true)
     bench = student ? H08.StarterAEBRun : H08.ReferenceAEBRun
     if case === :follow
         return H08.AEBTransient(stop = 62., model = bench(name = :car, lead_dv = -4., recovery = 4.))
@@ -88,7 +88,8 @@ function aeb_run(case::Symbol; student = false)
     else
         v = parse(Int, id[5:end]) / 3.6
         w = startswith(id, "ccrs") ? 0. : 20 / 3.6
-        model = bench(name = :car, ego_v0 = v, lead_v0 = w, v_set = v,
+        options = student ? (;) : (; __overrides = Dict("aeb.hold_enabled" => hold_enabled))
+        model = bench(; options..., name = :car, ego_v0 = v, lead_v0 = w, v_set = v,
                       gap0 = 4 * (v - w), cruise_only = true)
     end
     H08.AEBTransient(; model)
@@ -115,7 +116,8 @@ function aeb_checkpoint(x)
         i = findnext(<=( -8.55), signal, trigger) # 95% of the full-braking magnitude
         isnothing(i) ? nothing : x.t[i] - x.t[trigger]
     end
-    (; min_gap = minimum(x.gap), peak_deceleration = -minimum(x.measured),
+    (; min_gap = minimum(x.gap), final_gap = last(x.gap), final_speed = last(x.v),
+       engagements = count(diff(Int.(x.request .< 0)) .> 0), peak_deceleration = -minimum(x.measured),
        command_delay = delay(x.cmd), achieved_delay = delay(x.measured),
        brake_samples = count(<(0.), x.request), warning_samples = count(!iszero, x.warning))
 end
