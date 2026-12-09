@@ -6,6 +6,7 @@ using Test
 # One process holding every group's compiled models and solutions outgrows a 30 GB machine, so
 # a full run gives each group its own child process and its memory back when that child exits.
 const GROUPS = [
+    "curve" => ["curve_road.jl"],
     "tuning" => ["tuning_tables.jl"],
     "esp" => ["esp_plausibility.jl"],
     "brake" => ["brake_plausibility.jl"],
