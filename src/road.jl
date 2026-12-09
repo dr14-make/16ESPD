@@ -373,7 +373,8 @@ function lane_projection(surface::RoadSurface, x, y, ψ, L)
         return h, sn, cs, rx, ry
     end
     u = along
-    for _ in 1:16
+    # Far from the lane (zero-steering starter), the tangent iteration contracts more slowly.
+    for _ in 1:48
         h, sn, cs, rx, ry = frame(u)
         # Move the foot along its tangent, expressed in the start frame's x coordinate.
         step = cs*(cs*rx + sn*ry)

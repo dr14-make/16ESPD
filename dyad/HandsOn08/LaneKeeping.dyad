@@ -1,0 +1,91 @@
+component IdealLaneSensor
+  structural parameter road_file::String = "dyad://VehicleSystemsComponents/roads/curve_mu.crg"
+  structural parameter surface::VehicleSystemsComponents.RoadGrip = VehicleSystemsComponents.road_grip(road_file)
+  parameter L::Length = 12.0
+  x = RealInput()
+  y = RealInput()
+  psi = RealInput()
+  lane_offset = RealOutput()
+  heading_error = RealOutput()
+  station = RealOutput()
+relations
+  lane_offset = VehicleSystemsComponents.lane_offset(surface, x, y, psi, L)
+  heading_error = VehicleSystemsComponents.lane_heading(surface, x, y, psi, L)
+  station = VehicleSystemsComponents.lane_station(surface, x, y)
+end
+partial component LaneController
+  lane_offset = RealInput()
+  heading_error = RealInput()
+  "Steering-wheel angle in radians, positive left, before the vehicle actuator."
+  steer = RealOutput()
+end
+
+component StarterLaneKeeper
+  extends LaneController()
+relations
+  steer = 0.0
+end
+
+component ReferenceLaneKeeper
+  extends LaneController()
+  parameter K::Real = 0.65
+relations
+  steer = -K * lane_offset
+end
+
+component CurveBEV
+  extends VehicleSystemsComponents.Vehicle.Planar.RoadBEVDrive(road_file = "dyad://VehicleSystemsComponents/roads/curve_mu.crg", height_file = "dyad://VehicleSystemsComponents/roads/curve_z.crg")
+end
+
+partial component LaneScene
+  parameter speed::Velocity = 80.0 / 3.6
+  parameter L::Length = 12.0
+  ego = CurveBEV(v0 = speed)
+  lead = ScriptedLead(x0 = 46.5, v0 = speed, dv = 0.0, recovery = 0.0, car_length = 4.5)
+  sensor = IdealGapSensor()
+  lane = IdealLaneSensor(L = L)
+  acc = ReferenceACC()
+  pedals = AccelerationPedals(v0 = speed)
+relations
+  lane.x = ego.motion.x
+  lane.y = ego.motion.y
+  lane.psi = ego.car.body.phi
+  lead.x_ego = lane.station
+  lead.v_ego = ego.motion.vx
+  connect(lead.gap, sensor.gap_in)
+  connect(lead.gap_rate, sensor.rate_in)
+  connect(sensor.gap, acc.gap)
+  connect(sensor.gap_rate, acc.gap_rate)
+  acc.v_set = speed
+  acc.v = ego.motion.vx
+  pedals.v = ego.motion.vx
+  connect(acc.a_req, pedals.a_req)
+  connect(pedals.throttle, ego.throttle)
+  connect(pedals.brake, ego.brake)
+end
+component ReferenceLaneScene
+  extends LaneScene()
+  keeper = ReferenceLaneKeeper()
+relations
+  connect(lane.lane_offset, keeper.lane_offset)
+  connect(lane.heading_error, keeper.heading_error)
+  connect(keeper.steer, ego.steer)
+end
+
+analysis ReferenceLaneTransient
+  extends TransientAnalysis(stop = 64.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+  model = ReferenceLaneScene()
+end
+component StarterLaneScene
+  extends LaneScene()
+  keeper = StarterLaneKeeper()
+relations
+  connect(lane.lane_offset, keeper.lane_offset)
+  connect(lane.heading_error, keeper.heading_error)
+  connect(keeper.steer, ego.steer)
+end
+
+analysis StarterLaneTransient
+  extends TransientAnalysis(stop = 64.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+  model = StarterLaneScene()
+end
