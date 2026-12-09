@@ -27,3 +27,24 @@ Repeat with `:constant` and `:switch`. Omit `student = true` to run `ReferenceAC
 | Measured acceleration, min / max (m/s²) | −0.204 / +0.696 | −0.629 / +0.696 | −0.204 / +0.877 |
 
 Score the last five seconds of the constant run, the last five seconds of the slow and recovered plateaus, and the five seconds before the switch lead accelerates. Each must stay within 2 m of desired gap. Speed and comfort checks use all saved solver samples. The switch gap opens by 10.00 m over the final five seconds.
+## Extra step 2: lane keeping
+
+Start with `StarterLaneKeeper` in `LaneKeeping.dyad`: it commands zero steering-wheel angle
+(radians, before the car's actuator). Replace that equation and run `StarterLaneTransient()`.
+The lead integrates a constant 80 km/h along the route, initially 42 m bumper to bumper.
+ACC compares its station with the ego's projected station, not its world x position.
+
+The law δ = −K(y + Lψ) is the small-angle form of steering on the offset at the look-ahead,
+which the sensor already measures. The reference uses K = 0.65 rad/m without curvature
+feed-forward. Score chassis-center offset at zero preview, independently of the sensor setting.
+
+| Preview | Peak center offset | Wheel reversals | Peak wheel rate |
+|---|---:|---:|---:|
+| 9.5 m | 0.451 m | 14 | 48.4°/s |
+| 12 m | 0.226 m | 11 | 43.8°/s |
+| 30 m | 1.269 m | 3 | 28.2°/s |
+
+Over the 1,400 m road, allow ±0.5 m, at most 12 reversals, and at most 90°/s (an assumed
+exercise limit). Count a reversal after 0.5° of travel back from a running steering-wheel
+extreme; the first motion establishes direction. Rate uses successive saved actuator samples.
+Run `julia +dyad-3.5.0 --project=. test/runtests.jl handson08_lane` to compare all three.

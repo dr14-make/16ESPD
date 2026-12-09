@@ -207,6 +207,8 @@ $$
 > Lecture 9.
 
 <!--
+The small-angle expression uses the offset at the look-ahead, which the sensor already measures; do not add the heading term again. The reference needs no curvature feed-forward.
+
 The simplest law: steer proportional to the error at the look-ahead point, the other way. One gain,
 one look-ahead.
 
@@ -253,13 +255,10 @@ class: big-figure
 
 ## Three look-aheads on the curved road
 
-<div class="todo">TODO(#317): figure — the reference lane keeper on the curved road (#316) at 80
-km/h with a short, a good and a long look-ahead: lateral offset against distance, with the ±0.5 m
-band.</div>
+<img src="/figures/09-lane-keeping.svg" alt="Center offset along the left-right-left road: peaks of 0.451 m at 9.5 m preview, 0.226 m at 12 m, and 1.269 m at 30 m; only the last leaves the shaded half-meter band." />
 
 <!--
-[Fill in from #317: the short look-ahead weaves, the long one cuts the corner and leaves the band in
-the curve, the middle one stays inside. Read off the peak offsets.]
+With nine and a half meters of preview we stay inside the band at 0.451 meters, but reverse the wheel fourteen times. Twelve meters brings that peak down to 0.226. At thirty meters we cut inside the right bend by 1.269 meters.
 -->
 
 ---
@@ -290,7 +289,7 @@ routeAlias: lane-keeping-requirements
 </div>
 
 <div class="handson">Extra step 2. Limits and the reference's numbers:
-<span class="todo">TODO(#317): reversal count, steering-rate limit, reference peak offset</span>.</div>
+0.226 / 0.5 m peak offset; 11 / 12 reversals; 43.8 / 90°/s peak wheel rate.</div>
 
 <!--
 The second extra step of the practical, for those who finish ACC and AEB. You get an empty block:
@@ -300,6 +299,5 @@ look-ahead.
 It passes when it keeps within half a meter of the center at 80 km/h, does not weave, and does not
 turn the wheel faster than a driver would.
 
-[Fill in from #317: the exact reversal count and steering-rate limits, and the reference's peak
-offset.]
+Count a reversal when the wheel moves half a degree back from its last extreme. We allow twelve over the road and assume a ninety-degree-per-second rate limit. The reference uses eleven reversals and peaks at forty-four degrees per second, staying within twenty-three centimeters of center.
 -->
