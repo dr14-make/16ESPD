@@ -26,5 +26,6 @@ include("ReferenceLeadChange_test.jl")
 include("ReferenceSlowRecover_test.jl")
 include("ScriptedLead_test.jl")
 include("StarterACC_test.jl")
+include("StarterAEB_test.jl")
 include("StarterFollow_test.jl")
 end
