@@ -1,6 +1,7 @@
 using Test
 include("../scripts/lecture08_half_car.jl")
 using .Lecture08HalfCar
+include("../scripts/handson08.jl")
 
 @testset "Vertical acceleration Wk weighting" begin
     fs = 2000
@@ -40,7 +41,7 @@ end
     deadline = searchsortedlast(on.t, on.t[full] + 0.020)
     @show slack_at_deadline=on.slack[deadline]
     @test on.slack[deadline] < 0.005
-    ref = Lecture08HalfCar.aeb_run(:ccrs50)
+    ref = aeb_run(:ccrs50)
     m = Lecture08HalfCar.symbolic_container(ref)
     @test on.request[searchsortedlast.(Ref(on.t), 0:0.02:20)] ==
           ref.sol(0:0.02:20; idxs=m.aeb.a_req).u
@@ -54,6 +55,36 @@ end
     @test minimum(bump.tire_f) > 0
     @test minimum(bump.tire_r) > 0
     @test delay ≈ 2.7/(50/3.6) rtol=0.1
-    @test 0 < b.comfort < c.comfort < Inf
+    @test b.comfort ≈ 0.480 atol=0.005 # Allow 1% for integration and sampling.
+    @test c.comfort ≈ 2b.comfort rtol=0.005
     @test all(r -> string(r.retcode)=="Success", (bump,b,c))
+end
+@testset "Active suspension on CCRs 50 and class B plus bump" begin
+    modes = (:Passive, :Skyhook, :AntiDive, :Preview)
+    stops = Dict(k => active_run(k,:Stop) for k in modes)
+    roads = Dict(k => active_run(k,:Road) for k in modes)
+    rear_window = 1 .+ (2.7 .+ (0.0,0.5)) ./ (50/3.6)
+    rear_peak(r) = maximum(abs, r.rear[rear_window[1] .<= r.t .<= rear_window[2]])
+    for k in modes
+        s,r = stops[k], roads[k]
+        f = max(maximum(abs,s.front_force), maximum(abs,r.front_force))
+        b = max(maximum(abs,s.rear_force), maximum(abs,r.rear_force))
+        @info "Suspension metrics" k pitch=maximum(abs,s.pitch) comfort=r.comfort f b rear=rear_peak(r)
+        @test max(f,b) <= 4000
+    end
+    @test maximum(abs,stops[:AntiDive].pitch) < maximum(abs,stops[:Passive].pitch)
+    @testset "Anti-dive releases at standstill" begin
+        stop = stops[:AntiDive]
+        held = stop.t .>= 5.0 # CCRs 50 is stationary by 5 s.
+        front = maximum(abs, stop.front_force[held])
+        rear = maximum(abs, stop.rear_force[held])
+        @info "Standstill" front rear pitch=last(stop.pitch)
+        @test front < 50
+        @test rear < 50
+        @test abs(last(stop.pitch)) < 0.1
+    end
+    for k in (:Skyhook,:Preview)
+        @test roads[k].comfort < roads[:Passive].comfort
+    end
+    @test rear_peak(roads[:Preview]) < 0.8rear_peak(roads[:Passive])
 end
