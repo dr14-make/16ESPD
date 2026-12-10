@@ -43,12 +43,15 @@ end
         end
     end
     if case === :ccrs50
+        # TTC revisits these bands during braking; only the approach tests stage entry.
+        first_full = findfirst(==(-9.), x.request)
         for (threshold, upper, lower) in ((2.6, (false, 0.), (true, 0.)),
                                           (1.6, (true, 0.), (true, -4.)),
                                           (0.9, (true, -4.), (true, -9.)))
             for (lo, hi, state) in ((threshold, threshold + 0.1, upper),
                                     (threshold - 0.1, threshold, lower))
                 mask = (lo + 1e-8 .< x.ttc .< hi - 1e-8) .& (x.v .> 0.5)
+                mask[first_full+1:end] .= false
                 @test any(mask)
                 @test all(==(state[1]), x.warning[mask])
                 @test all(==(state[2]), x.request[mask])
@@ -66,6 +69,13 @@ end
         ramp = 0.5 .<= x.t .<= 1.5
         @test lead[ramp] ≈ 50 / 3.6 .- braking .* max.(0., x.t[ramp] .- 1.) atol=1e-4
         if case === :ccrb12_6
+            first_full = findfirst(==(-9.), x.request)
+            stop = findfirst(v -> abs(v) < 0.02, x.v)
+            @test !isnothing(first_full) && !isnothing(stop) && first_full < stop
+            if !isnothing(first_full) && !isnothing(stop)
+                @test all(==(-9.), x.request[first_full:stop-1])
+                @info "CCRb full request to standstill" onset=x.t[first_full] stop_time=x.t[stop]
+            end
             active = r.sol[m.aeb.required_active] .!= 0
             @test any(active .& (x.ttc .> 0.9) .& (x.request .== -9.))
             i = findfirst(>=(1.2), x.t)

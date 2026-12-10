@@ -1,10 +1,3 @@
-# While closing, request -4 below 1.6 s TTC and -9 below 0.9 s. Also request -9 when
-# estimated lead braking exceeds 1 m/s² and required deceleration exceeds 5.5 m/s².
-# Release each request when its condition clears; take the harder active request.
-# Differentiate measured lead speed with a 0.15 s lag to avoid pedal feedthrough.
-# Arm on either braking request. Freeze recent braking memory below 0.5 m/s ego speed.
-# Hold while memory exceeds 0.01 and ego remains below that speed; disabling
-# hold represents driver takeover. A departing target alone does not release it.
 component ReferenceAEB
   extends AEBInterface()
   parameter hold_enabled::Boolean = true
@@ -13,6 +6,10 @@ component ReferenceAEB
   variable lead_accel::Acceleration
   variable required::Acceleration
   variable required_active::Boolean
+  variable full_trigger::Boolean
+  variable clear_latch::Boolean
+  variable full_memory::Real
+  variable full_active::Boolean
   variable staged::Acceleration
   variable memory::Real
   variable near_stop::Boolean
@@ -26,8 +23,14 @@ relations
   near_stop = abs(v) < 0.5
   der(memory) = ifelse(staged < 0.0, (1.0 - memory) / 0.1, ifelse(near_stop, 0.0, -memory / 2.0))
   a_req = ifelse(hold_enabled and near_stop and memory > 0.01, min(staged, -2.0), staged)
-  warning = required_active or gap < 2.6 * max(0.0, -gap_rate) and gap_rate < 0.0
-  staged = ifelse(required_active, -9.0, ifelse(gap_rate >= 0.0, 0.0, ifelse(gap < -0.9 * gap_rate, -9.0, ifelse(gap < -1.6 * gap_rate, -4.0, 0.0))))
+  # An opening gap alone is not clearance while the lead is still braking.
+  full_trigger = required_active or gap_rate < 0.0 and gap < -0.9 * gap_rate
+  clear_latch = abs(v) < 0.02 or gap_rate > 0.0 and lead_accel > -1.0
+  initial full_memory = 0.0
+  der(full_memory) = ifelse(clear_latch, -full_memory / 0.02, ifelse(full_trigger, (1.0 - full_memory) / 0.02, 0.0))
+  full_active = full_trigger or full_memory > 0.01 and clear_latch == false
+  warning = full_active or gap < 2.6 * max(0.0, -gap_rate) and gap_rate < 0.0
+  staged = ifelse(full_active, -9.0, ifelse(gap_rate < 0.0 and gap < -1.6 * gap_rate, -4.0, 0.0))
 end
 partial component AEBScene
   extends ACCScene(pedals(emergency = missing))

@@ -30,6 +30,10 @@
 | `lead_accel`         |                          | m/s2  |
 | `required`         |                          | m/s2  |
 | `required_active`         |                          | --  |
+| `full_trigger`         |                          | --  |
+| `clear_latch`         |                          | --  |
+| `full_memory`         |                          | --  |
+| `full_active`         |                          | --  |
 | `staged`         |                          | m/s2  |
 | `memory`         |                          | --  |
 | `near_stop`         |                          | --  |
@@ -90,6 +94,10 @@
   append!(__vars, @variables (lead_accel(t)::Real))
   append!(__vars, @variables (required(t)::Real))
   append!(__vars, @variables (required_active(t)::Bool))
+  append!(__vars, @variables (full_trigger(t)::Bool))
+  append!(__vars, @variables (clear_latch(t)::Bool))
+  append!(__vars, @variables (full_memory(t)::Real))
+  append!(__vars, @variables (full_active(t)::Bool))
   append!(__vars, @variables (staged(t)::Real))
   append!(__vars, @variables (memory(t)::Real))
   append!(__vars, @variables (near_stop(t)::Bool))
@@ -107,6 +115,18 @@
   __ovr_required_active = pop!(__overrides, "required_active", nothing); isnothing(__ovr_required_active) || push!(__eqs, required_active ~ __ovr_required_active)
   __ovr_required_active__initial = pop!(__overrides, "required_active.initial", nothing); isnothing(__ovr_required_active__initial) || (__initial_conditions[required_active] = __ovr_required_active__initial)
   __ovr_required_active__guess = pop!(__overrides, "required_active.guess", nothing)
+  __ovr_full_trigger = pop!(__overrides, "full_trigger", nothing); isnothing(__ovr_full_trigger) || push!(__eqs, full_trigger ~ __ovr_full_trigger)
+  __ovr_full_trigger__initial = pop!(__overrides, "full_trigger.initial", nothing); isnothing(__ovr_full_trigger__initial) || (__initial_conditions[full_trigger] = __ovr_full_trigger__initial)
+  __ovr_full_trigger__guess = pop!(__overrides, "full_trigger.guess", nothing)
+  __ovr_clear_latch = pop!(__overrides, "clear_latch", nothing); isnothing(__ovr_clear_latch) || push!(__eqs, clear_latch ~ __ovr_clear_latch)
+  __ovr_clear_latch__initial = pop!(__overrides, "clear_latch.initial", nothing); isnothing(__ovr_clear_latch__initial) || (__initial_conditions[clear_latch] = __ovr_clear_latch__initial)
+  __ovr_clear_latch__guess = pop!(__overrides, "clear_latch.guess", nothing)
+  __ovr_full_memory = pop!(__overrides, "full_memory", nothing); isnothing(__ovr_full_memory) || push!(__eqs, full_memory ~ __ovr_full_memory)
+  __ovr_full_memory__initial = pop!(__overrides, "full_memory.initial", nothing); isnothing(__ovr_full_memory__initial) || (__initial_conditions[full_memory] = __ovr_full_memory__initial)
+  __ovr_full_memory__guess = pop!(__overrides, "full_memory.guess", nothing)
+  __ovr_full_active = pop!(__overrides, "full_active", nothing); isnothing(__ovr_full_active) || push!(__eqs, full_active ~ __ovr_full_active)
+  __ovr_full_active__initial = pop!(__overrides, "full_active.initial", nothing); isnothing(__ovr_full_active__initial) || (__initial_conditions[full_active] = __ovr_full_active__initial)
+  __ovr_full_active__guess = pop!(__overrides, "full_active.guess", nothing)
   __ovr_staged = pop!(__overrides, "staged", nothing); isnothing(__ovr_staged) || push!(__eqs, staged ~ __ovr_staged)
   __ovr_staged__initial = pop!(__overrides, "staged.initial", nothing); isnothing(__ovr_staged__initial) || (__initial_conditions[staged] = __ovr_staged__initial)
   __ovr_staged__guess = pop!(__overrides, "staged.guess", nothing)
@@ -130,6 +150,10 @@
   isnothing(__ovr_lead_accel__guess) || (__guesses[lead_accel] = __ovr_lead_accel__guess)
   isnothing(__ovr_required__guess) || (__guesses[required] = __ovr_required__guess)
   isnothing(__ovr_required_active__guess) || (__guesses[required_active] = __ovr_required_active__guess)
+  isnothing(__ovr_full_trigger__guess) || (__guesses[full_trigger] = __ovr_full_trigger__guess)
+  isnothing(__ovr_clear_latch__guess) || (__guesses[clear_latch] = __ovr_clear_latch__guess)
+  isnothing(__ovr_full_memory__guess) || (__guesses[full_memory] = __ovr_full_memory__guess)
+  isnothing(__ovr_full_active__guess) || (__guesses[full_active] = __ovr_full_active__guess)
   isnothing(__ovr_staged__guess) || (__guesses[staged] = __ovr_staged__guess)
   isnothing(__ovr_memory__guess) || (__guesses[memory] = __ovr_memory__guess)
   isnothing(__ovr_near_stop__guess) || (__guesses[near_stop] = __ovr_near_stop__guess)
@@ -137,6 +161,7 @@
   ### Initialization Equations
   push!(__initialization_eqs, filtered_speed ~ v + gap_rate)
   push!(__initialization_eqs, memory ~ 0.0)
+  push!(__initialization_eqs, full_memory ~ 0.0)
 
   ### Assertions
   __assertions = []
@@ -149,8 +174,12 @@
   push!(__eqs, near_stop ~ abs(v) < 0.5)
   push!(__eqs, ModelingToolkit.D_nounits(memory) ~ ifelse(staged < 0.0, (1.0 - memory) / 0.1, ifelse(near_stop, 0.0, -memory / 2.0)))
   push!(__eqs, a_req ~ ifelse(((hold_enabled) & (near_stop)) & (memory > 0.01), min(staged, -2.0), staged))
-  push!(__eqs, warning ~ (required_active) | ((gap < 2.6 * max(0.0, -gap_rate)) & (gap_rate < 0.0)))
-  push!(__eqs, staged ~ ifelse(required_active, -9.0, ifelse(gap_rate >= 0.0, 0.0, ifelse(gap < -0.9 * gap_rate, -9.0, ifelse(gap < -1.6 * gap_rate, -4.0, 0.0)))))
+  push!(__eqs, full_trigger ~ (required_active) | ((gap_rate < 0.0) & (gap < -0.9 * gap_rate)))
+  push!(__eqs, clear_latch ~ (abs(v) < 0.02) | ((gap_rate > 0.0) & (lead_accel > -1.0)))
+  push!(__eqs, ModelingToolkit.D_nounits(full_memory) ~ ifelse(clear_latch, -full_memory / 0.02, ifelse(full_trigger, (1.0 - full_memory) / 0.02, 0.0)))
+  push!(__eqs, full_active ~ (full_trigger) | ((full_memory > 0.01) & (clear_latch == false)))
+  push!(__eqs, warning ~ (full_active) | ((gap < 2.6 * max(0.0, -gap_rate)) & (gap_rate < 0.0)))
+  push!(__eqs, staged ~ ifelse(full_active, -9.0, ifelse((gap_rate < 0.0) & (gap < -1.6 * gap_rate), -4.0, 0.0)))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

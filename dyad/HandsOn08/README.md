@@ -62,16 +62,17 @@ acceleration by differentiating measured lead speed (`v + gap_rate`) with a 0.15
 filter initialized at that speed. While closing, required braking is closing speed squared divided
 by twice the gap (floored at 0.1 m), minus estimated lead acceleration, clipped below at zero.
 Warn and request −9 m/s² when this exceeds 5.5 m/s² and estimated lead braking exceeds 1 m/s².
-The latter gate preserves TTC staging for constant-speed targets. Release the extra request when
-any condition clears; the harder active request and the standstill hold still apply. Compare with
+Either full stage latches its request. An opening gap only clears it if estimated lead braking
+is below 1 m/s²; otherwise full braking continues to standstill (|v| < 0.02 m/s), where the
+existing hold applies. TTC-only mode latches its own full stage in the same way. Compare with
 `aeb_run(:ccrb12_6; use_required = false)`: TTC alone reaches −1.937 m.
 
 | Reference checkpoint | Minimum true gaps (m), in order |
 |---|---|
-| CCRs, ego 10/20/30/40/50 km/h | 3.125 / 3.932 / 3.870 / 1.834 / 3.069 |
-| CCRm, ego 50/80 km/h | 2.450 / 1.493 |
-| CCRb, 12 m then 40 m, each at 2/6 m/s² | 0.965 / 9.695; 4.156 / 37.560 |
+| CCRs, ego 10/20/30/40/50 km/h | 3.125 / 3.932 / 3.870 / 1.834 / 3.072 |
+| CCRm, ego 50/80 km/h | 2.450 / 1.491 |
+| CCRb, 12 m then 40 m, each at 2/6 m/s² | 0.965 / 9.695; 4.937 / 37.560 |
 | Follow | 30.917; no warning or brake request |
 
 Compare the request, continuous command and measured acceleration. From the first full request
-to 95% of 9 m/s², command/measured delays are 0.099/0.163 s in CCRs50 and 0.102/0.352 s in CCRm80.
+to 95% of 9 m/s², command/measured delays are 0.099/0.161 s in CCRs50 and 0.102/0.352 s in CCRm80.
