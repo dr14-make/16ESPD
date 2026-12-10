@@ -62,13 +62,12 @@ class: big-figure
 
 ## The driver during an AEB stop
 
-<div class="todo">TODO(#320): figure — the half car in the AEB stop from section 05: body pitch
-(nose dive), and the driver's forward travel with and without the pretensioner firing at full
-braking.</div>
+<img src="/figures/07-half-car-aeb.svg"
+  alt="CCRs 50: pitch reaches 2.77 degrees nose down. Seat acceleration oscillates and settles.
+  Peak forward travel is 72.7 mm with the slack belt and 9.5 mm with the pretensioner." />
 
 <!--
-[Fill in from #320. The half car: body heave and pitch, the seat, and the driver held by a belt
-with slack. Show the nose dive at full braking, then the driver's forward travel without the
-pretensioner, then with it: how much travel the slack costs, and how much the pretensioner takes
-back before any impact.]
+At 9.94 m/s² peak deceleration, the nose dips 2.77 degrees. The seat moves as the body pitches.
+Full AEB takes up 95% of the 60 mm of belt slack in 15 ms. The same driver travels 72.7 mm with
+take-up disabled and 9.5 mm with it enabled. These are model excursions, not injury predictions.
 -->

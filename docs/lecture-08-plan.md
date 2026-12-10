@@ -193,7 +193,7 @@ Built as a skeleton first: every figure or measured number that another child pr
 | 04 | String stability: phantom jam, why constant distance cannot be stable, CACC in one slide | 8 | #318 |
 | 05 | AEB: TTC, staging, required deceleration, missed and false brakes, Euro NCAP CCR tests, hand-over with ACC, practical step 2 | 15 | #314 |
 | 06 | Brake or steer: two distances, the crossover, why cars brake and only assist steering | 7 | #319 |
-| 07 | Pre-crash: pyrotechnic and reversible pretensioners; the driver in an AEB stop | 3 | #320 |
+| 07 | Pre-crash: pyrotechnic and reversible pretensioners; the driver in an AEB stop | 3 | #320: measured half-car figure |
 | 08 | Active suspension: the passive trade-off, ISO 8608 and ISO 2631, the half car, skyhook, anti-dive, preview, cost | 8 | #321 |
 | 09 | Lane departure and lane keeping: four functions, sensors, driver feedback, UN R79 and ELKS, the look-ahead law and its tuning, extra step 2 | 15 | #317 |
 | 10 | ISA; take-home; the practical and its scoring | 6 | #169 |

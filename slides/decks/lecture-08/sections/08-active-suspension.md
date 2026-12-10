@@ -142,6 +142,8 @@ passive, skyhook and preview, and each run's ISO 2631 value.</div>
 [Fill in from #321: compare the seat acceleration and the ISO 2631 values. Point at the rear axle's
 bump one wheelbase after the front in the passive run, and at preview flattening it.
 
+On rough road alone at 50 km/h, passive Wk RMS is 0.413 m/s² (class B) or 0.825 m/s² (class C).
+
 Live: run the notebook and change the road class or the speed.]
 -->
 

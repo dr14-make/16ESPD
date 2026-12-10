@@ -120,3 +120,48 @@ At 30 m, it cuts inside the right bend. Only the 12 m preview meets all five lim
 After editing, recompile with `npx -y @juliacomputing/dyad-cli@3.5.0 compile .`. Then run
 `julia +dyad-3.5.0 --project=. scripts/handson08_lane.jl` to score your scene against all five
 limits. The `handson08_lane` regression group also checks the starter and preview comparison.
+
+## Passive half car and belt
+
+The half car reads the CCRs 50 km/h reference stop. Positive pitch raises the nose; braking gives
+negative pitch. The half car does not send suspension forces or belt tension to the planar car.
+
+| Quantity | Value | Basis |
+|---|---:|---|
+| Reference mass | 1500 kg | `Vehicle/Planar/PlanarBEVDrive.dyad`, `m` |
+| CG to front / rear axle | 1.2 / 1.5 m | `Vehicle/Planar/PlanarCar.dyad`, `a` and `b` |
+| Wheelbase | 2.7 m | Sum of the two CG distances |
+| Effective CG height | 0.55 m | `Lecture3/PlanarOpenLoop.dyad`, `steady_4_lt` |
+
+Only the half car uses this CG height. The planar model retains its `h_cg = 0` default.
+At 50 km/h the road takes 0.1944 s to travel one wheelbase.
+
+Seat comfort is the RMS of vertical acceleration after ISO 2631-1 Wk weighting. The four
+sections use the ISO 8041-1 Wk frequency-weighting parameters: 0.4 Hz high-pass and 100 Hz
+low-pass (Butterworth), 12.5/12.5 Hz acceleration-to-velocity transition (Q = 0.63), and
+2.37/3.35 Hz upward step (both Q = 0.91). The regression drives the digital filter with sines
+and compares settled RMS gains to the nominal ISO values, independently of the suspension.
+| Half-car parameter | Value | Modeling basis |
+|---|---:|---|
+| Pitch inertia | 2400 kg·m² | Body radius of gyration 1.26 m |
+| Axle masses (front/rear) | 75/70 kg | Lumped unsprung pairs |
+| Suspension rates | 72/58.5 kN/m | Front-biased support; loaded body near 1.5 Hz |
+| Suspension damping | 4500/4000 N·s/m | Body damping ratio near 0.30 |
+| Tire rates | 400 kN/m per axle | Axle hop near 12 Hz |
+| Seat | 75 kg, 0.35 m ahead of CG | Occupied seat at the driver's station |
+| Seat rate and damping | 60 kN/m, 900 N·s/m | 4.5 Hz isolated seat mode |
+| Longitudinal torso | 40 kg | Upper-body share of driver mass |
+| Postural support | 1800 N/m, 150 N·s/m | Compliant return to upright |
+| Seated friction | 245 N; 0.5 mm/s smoothing | Supports partial braking before full AEB |
+| Belt | 18 kN/m, 300 N·s/m | Compliant, damped, tension only |
+| Slack and take-up | 60 mm; 5 ms time constant | 95% taken up in 15 ms at full AEB |
+
+The full-stage trigger is `aeb.a_req <= -9`. The 1500 kg is the body parameter, not the sum
+of the body, axle and occupied seat masses. Axle actuators default to zero; override their
+bindings when adding a controller. Equal and opposite actuator forces act on body and axle.
+
+The rough road sums 32 log-spaced spatial bands from 0.02 to 4 cycles/m, with fixed phases
+(seed 320). Each cosine has amplitude √(2 Gd Δn), with ISO 8608 slope 2 and class B/C reference
+PSD 64/256 × 10⁻⁶ m³ at 0.1 cycles/m. Both axles see the same surface at different positions.
+Over 12 s from rest at 50 km/h, Wk RMS is 0.413/0.825 m/s² (B/C). On a separate 50 mm high,
+0.5 m long cosine bump the unsprung displacement peaks are 0.194 s apart.
