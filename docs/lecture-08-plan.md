@@ -27,6 +27,11 @@ The source has no AEB, no string stability, no control law for any function, and
 audit's section 4. Students never see the source decks: the deck states the corrected facts and does
 not refer to the old slides.
 
+How the real functions behave (ISO 15622, UN R152 and R79, FMVSS 127, Euro NCAP 2023–25 and 2026,
+owner's manuals), with a confidence tag on every number, is in
+[`lecture-08-real-systems-research.md`](lecture-08-real-systems-research.md). The deck and the
+practicals take their limits from it.
+
 | Source slide | Deck slide (`slides/decks/lecture-08/`) |
 |---|---|
 | 5/9 assistance list | `functions`: warn, assist, intervene; `gsr`: what the law requires |
