@@ -86,7 +86,7 @@ function active_run(mode::Symbol, scenario::Symbol; kwargs...)
     t = scenario === :Stop ? r.sol.t : 0:0.001:12
     sample(x) = scenario === :Stop ? r.sol[x] : collect(r.sol(t; idxs=x).u)
     seat = sample(m.body.seat_accel)
-    return (; t, pitch=rad2deg.(sample(m.body.pitch)), seat, rear=sample(m.rear_accel),
+    return (; t, pitch=rad2deg.(sample(m.body.pitch)), seat, heave=sample(m.body.z), rear=sample(m.rear_accel),
             front_force=sample(m.front_act.applied), rear_force=sample(m.rear_act.applied),
             comfort=scenario === :Road ? wk_rms(seat,1000) : missing)
 end

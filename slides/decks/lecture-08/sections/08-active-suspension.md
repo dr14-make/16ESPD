@@ -121,10 +121,10 @@ class: big-figure
 
 ## Pitch during the AEB stop: passive against anti-dive
 
-<img src="/figures/08-anti-dive.svg" alt="CCRs 50: anti-dive reduces peak pitch from 2.774° to 1.069° with opposing axle forces peaking at 2.385 kN." />
+<img src="/figures/08-anti-dive.svg" alt="CCRs 50: anti-dive reduces peak pitch from 2.774° to 1.069° with opposing axle forces peaking at 2.385 kN, then releasing as the car stops and returns to level." />
 
 <!--
-Peak absolute pitch falls from 2.774° to 1.069°. The actuator couple peaks at 2.385 kN per axle; passive applies no force.
+Peak absolute pitch falls from 2.774° to 1.069°. The actuator couple peaks at 2.385 kN per axle; both forces fall below 0.001 N after 5 s, and final pitch rounds to 0.000°.
 -->
 
 ---
@@ -134,10 +134,11 @@ class: big-figure
 
 ## Comfort on a rough road: passive, skyhook, preview
 
-<img src="/figures/08-comfort.svg" alt="Class B plus bump: seat Wk RMS is 0.479 m/s² passive, 0.462 skyhook and 0.239 preview. Rear body acceleration peaks at 4.88 versus 3.30 m/s² with preview during the encounter." />
+<img src="/figures/08-comfort.svg" alt="Body heave over 3.5 seconds shows how skyhook damps bounce. On class B plus bump, seat Wk RMS is 0.479 m/s² passive, 0.462 skyhook and 0.239 preview. Rear body acceleration peaks at 4.88 versus 3.30 m/s² with preview during the encounter." />
 
 <!--
 Seat Wk RMS over 12 s falls from 0.479 m/s² to 0.462 with skyhook and 0.239 with preview.
+Skyhook damps the slow body bounce near 1.4 Hz, but Wk emphasizes 4–8 Hz, so seat Wk RMS changes little.
 The dashed lines mark the rear encounter, 194 ms after the front. Preview cuts the rear body peak
 from 4.88 to 3.30 m/s² there. Peak forces across both runs (front/rear) are 1.380/1.523 kN for
 skyhook and 2.400/2.322 kN for preview.

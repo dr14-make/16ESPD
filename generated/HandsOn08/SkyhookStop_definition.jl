@@ -114,7 +114,7 @@
   push!(__eqs, body.force_r ~ rear_act.applied)
   push!(__eqs, rear_accel ~ ModelingToolkit.D_nounits(body.vz) - body.b * ModelingToolkit.D_nounits(body.omega))
   push!(__eqs, body.ax ~ scene.ego.motion.ax)
-  push!(__eqs, request ~ scene.aeb.a_req)
+  push!(__eqs, request ~ scene.aeb.a_req * max(0.0, min(1.0, scene.ego.motion.vx / 1.0)))
   push!(__eqs, body.road_f ~ 0.0)
   push!(__eqs, body.road_r ~ 0.0)
   push!(__eqs, ahead_f ~ 0.0)

@@ -64,7 +64,8 @@ partial component ControlledStop
                           gap0=200.0/3.6, cruise_only=true)
 relations
   body.ax = scene.ego.motion.ax
-  request = scene.aeb.a_req
+  # Standstill brake hold does not load the body in pitch.
+  request = scene.aeb.a_req * max(0.0, min(1.0, scene.ego.motion.vx / 1.0))
   body.road_f = 0.0
   body.road_r = 0.0
   ahead_f = 0.0

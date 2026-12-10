@@ -19,15 +19,18 @@ function main(; speed=50/3.6, amplitude=1.0)
         i = unique(searchsortedfirst.(Ref(r.t), 1.5:0.005:7.0))
         plot!(pitch,r.t[i],r.pitch[i]; label)
         if r === active
-            plot!(forces,r.t[i],r.front_force[i]./1000; label="Front")
-            plot!(forces,r.t[i],r.rear_force[i]./1000; label="Rear")
+            plot!(forces,r.t[i],r.front_force[i]./1000; label="Front", color=:purple)
+            plot!(forces,r.t[i],r.rear_force[i]./1000; label="Rear", color=:green, linestyle=:dash)
         end
     end
+    heave = plot(ylabel="Body heave (mm)", xlabel="Time (s)", legend=false)
     seat = plot(ylabel="Seat acceleration (m/s²)", legend=:topright)
     rear = plot(ylabel="Rear body acceleration (m/s²)", xlabel="Time (s)", legend=false)
     for (mode,r) in zip(modes,roads)
         i = searchsortedfirst(r.t,0.88):searchsortedlast(r.t,1.35+2.7/speed)
         label = "$mode: $(round(r.comfort;digits=3)) m/s² Wk RMS"
+        j = searchsortedfirst(r.t,0.5):5:searchsortedlast(r.t,4.0)
+        plot!(heave,r.t[j],1000 .* r.heave[j]; label=false)
         plot!(seat,r.t[i],r.seat[i]; label)
         plot!(rear,r.t[i],r.rear[i]; label=false)
     end
@@ -36,7 +39,7 @@ function main(; speed=50/3.6, amplitude=1.0)
     end
     mkpath(OUT)
     for (file,p) in (("08-anti-dive",plot(pitch,forces;layout=(2,1),size=(960,520))),
-                     ("08-comfort",plot(seat,rear;layout=(2,1),size=(960,520))))
+                     ("08-comfort",plot(heave,seat,rear;layout=(3,1),size=(960,720))))
         path = save_svg(p,joinpath(OUT,file*".svg"))
         println(path, ": ", filesize(path), " bytes")
     end

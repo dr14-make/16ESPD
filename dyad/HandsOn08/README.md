@@ -171,6 +171,7 @@ Each axle uses the same `AxleControl` interface (body velocity at the axle, brak
 arrival-aligned road height → commanded force). The actuator tracks `4000 tanh(command/4000)` N
 with a 6 ms lag. Passive commands zero; skyhook opposes body velocity with 8.5 kN·s/m per axle.
 Anti-dive commands a front/rear couple of ∓(1500 × 0.55 / 2.7) times the signed AEB request.
+The request fades linearly over the last 1 m/s so standstill brake hold commands no pitch moment.
 Preview predicts wheel displacement and speed from the tire spring and unsprung mass. It commands
 −0.60(kz + cv) using the respective axle rates, leaving 40% of the suspension impedance in the
 predictor. At 50 km/h the camera sees 1 m (72 ms) ahead; the rear follows the front by 2.7 m
@@ -183,6 +184,7 @@ predictor. At 50 km/h the camera sees 1 m (72 ms) ahead; the rear follows the fr
 | Anti-dive | **1.069** | 0.479 | 2.385 / 2.385 |
 | Preview | 2.774 | **0.239** | 2.400 / 2.322 |
 
+From 5 s onward both anti-dive forces are below 0.001 N, and final pitch is within 0.001° of level.
 Forces are absolute maxima across both scenarios. During rear-wheel passage over the bump,
 preview lowers peak body acceleration above the rear axle from 4.88 to 3.30 m/s².
 Run `notebooks/lecture08/active_suspension_figures.jl` for the event traces.

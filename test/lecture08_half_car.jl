@@ -73,6 +73,16 @@ end
         @test max(f,b) <= 4000
     end
     @test maximum(abs,stops[:AntiDive].pitch) < maximum(abs,stops[:Passive].pitch)
+    @testset "Anti-dive releases at standstill" begin
+        stop = stops[:AntiDive]
+        held = stop.t .>= 5.0 # CCRs 50 is stationary by 5 s.
+        front = maximum(abs, stop.front_force[held])
+        rear = maximum(abs, stop.rear_force[held])
+        @info "Standstill" front rear pitch=last(stop.pitch)
+        @test front < 50
+        @test rear < 50
+        @test abs(last(stop.pitch)) < 0.1
+    end
     for k in (:Skyhook,:Preview)
         @test roads[k].comfort < roads[:Passive].comfort
     end
