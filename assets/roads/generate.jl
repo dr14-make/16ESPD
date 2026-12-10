@@ -100,7 +100,16 @@ write_height("ramp_hold", (x,y) -> 0.0, -250.0:40.0:1030.0, across;
     note = "2% grade on u=-250..250 m, eased over 40 m onto a plateau to u=1030 m; level across v = -1000..1000 m.")
 
 # Each phi sample directs the preceding chord, so sample the arc tangent at its midpoint.
-curve_heading(s) = (clamp(s-400, 0, 120) - clamp(s-520, 0, 240) + clamp(s-760, 0, 120)) / 247
+# Integrate the linear curvature ramps exactly. Signed bend areas are +120, -240, +120 m / R.
+function curve_heading(s)
+    area = 0.0
+    for (a, b, ka, kb) in ((350,400,0,1), (400,470,1,1), (470,570,1,-1),
+            (570,760,-1,-1), (760,860,-1,1), (860,930,1,1), (930,980,1,0))
+        d = clamp(s-a, 0, b-a)
+        area += ka*d + (kb-ka)*d^2/(2*(b-a))
+    end
+    return area/247
+end
 for grip in (false, true)
     write_height("curve", (u,v) -> Float64(grip), 0:2:1400, -6:6:6; heading = curve_heading, grip)
 end
