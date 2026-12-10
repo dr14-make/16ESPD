@@ -11,7 +11,11 @@ end
 
 include("ACCClampProbe_experiment.jl")
 include("AccelerationPedals_experiment.jl")
+include("BeltedTorso_experiment.jl")
 include("CurveBEV_experiment.jl")
+include("HalfCarRoad_experiment.jl")
+include("HalfCarStop_experiment.jl")
+include("HalfCar_experiment.jl")
 include("IdealGapSensor_experiment.jl")
 include("IdealLaneSensor_experiment.jl")
 include("PedalReversal_experiment.jl")
