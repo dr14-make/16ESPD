@@ -17,7 +17,7 @@ function draw(on, off)
     travel = plot(off.t, 1000 .* off.travel; linewidth=2, linestyle=:dash, legend=:topright,
                   label="Without pretensioner", ylabel="Forward travel (mm)", xlabel="Time (s)")
     plot!(travel, on.t, 1000 .* on.travel; linewidth=2, label="With pretensioner")
-    plot(pitch, seat, travel; layout=(3, 1), size=(960, 600), link=:x)
+    plot(pitch, seat, travel; layout=(3, 1), size=(960, 600), link=:x, xlims=(1.5, 7))
 end
 
 function main()
