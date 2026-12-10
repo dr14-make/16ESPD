@@ -5,19 +5,19 @@
 
 
 @doc Markdown.doc"""
-   ReferenceACC(; name, d0, h, k_speed, k_gap, k_rate, a_min, a_max, __overrides)
+   ReferenceACC(; name, k_speed, a_min, a_max, d0, h, k_gap, k_rate, __overrides)
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
-| `d0`         |                          | m  |   2.0 |
-| `h`         |                          | s  |   1.8 |
 | `k_speed`         |                          | --  |   0.45 |
-| `k_gap`         |                          | --  |   0.22 |
-| `k_rate`         |                          | --  |   0.75 |
 | `a_min`         |                          | m/s2  |   -3.5 |
 | `a_max`         |                          | m/s2  |   2.0 |
+| `d0`         |                          | m  |   2.0 |
+| `h`         |                          | s  |   1.8 |
+| `k_gap`         |                          | --  |   0.22 |
+| `k_rate`         |                          | --  |   0.75 |
 
 ## Connectors
 
@@ -35,7 +35,7 @@
 | `a_speed`         |                          | m/s2  |
 | `a_gap`         |                          | m/s2  |
 """
-@component function ReferenceACC(; name = nothing, var"d0"=Float64(2.0), var"h"=1.8, var"k_speed"=0.45, var"k_gap"=0.22, var"k_rate"=0.75, var"a_min"=-3.5, var"a_max"=Float64(2.0), __overrides = Dict{String, Any}())
+@component function ReferenceACC(; name = nothing, var"k_speed"=0.45, var"a_min"=-3.5, var"a_max"=Float64(2.0), var"d0"=Float64(2.0), var"h"=1.8, var"k_gap"=0.22, var"k_rate"=0.75, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -54,13 +54,13 @@
   __bindings = Dict{Symbolics.SymbolicT, Symbolics.SymbolicT}()
 
   ### Keyword argument overrides
-  haskey(__overrides, "d0") && (d0 = pop!(__overrides, "d0"))
-  haskey(__overrides, "h") && (h = pop!(__overrides, "h"))
   haskey(__overrides, "k_speed") && (k_speed = pop!(__overrides, "k_speed"))
-  haskey(__overrides, "k_gap") && (k_gap = pop!(__overrides, "k_gap"))
-  haskey(__overrides, "k_rate") && (k_rate = pop!(__overrides, "k_rate"))
   haskey(__overrides, "a_min") && (a_min = pop!(__overrides, "a_min"))
   haskey(__overrides, "a_max") && (a_max = pop!(__overrides, "a_max"))
+  haskey(__overrides, "d0") && (d0 = pop!(__overrides, "d0"))
+  haskey(__overrides, "h") && (h = pop!(__overrides, "h"))
+  haskey(__overrides, "k_gap") && (k_gap = pop!(__overrides, "k_gap"))
+  haskey(__overrides, "k_rate") && (k_rate = pop!(__overrides, "k_rate"))
 
   ### Structural Parameters (functions)
 
@@ -75,27 +75,27 @@
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
-  __local__d0 = d0
-  append!(__params, @parameters (d0::Real))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, d0, __local__d0)
-  __local__h = h
-  append!(__params, @parameters (h::Real))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, h, __local__h)
   __local__k_speed = k_speed
   append!(__params, @parameters (k_speed::Real))
   __dyad_seed_parameter!(__initial_conditions, __bindings, k_speed, __local__k_speed)
-  __local__k_gap = k_gap
-  append!(__params, @parameters (k_gap::Real))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, k_gap, __local__k_gap)
-  __local__k_rate = k_rate
-  append!(__params, @parameters (k_rate::Real))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, k_rate, __local__k_rate)
   __local__a_min = a_min
   append!(__params, @parameters (a_min::Real))
   __dyad_seed_parameter!(__initial_conditions, __bindings, a_min, __local__a_min)
   __local__a_max = a_max
   append!(__params, @parameters (a_max::Real))
   __dyad_seed_parameter!(__initial_conditions, __bindings, a_max, __local__a_max)
+  __local__d0 = d0
+  append!(__params, @parameters (d0::Real))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, d0, __local__d0)
+  __local__h = h
+  append!(__params, @parameters (h::Real))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, h, __local__h)
+  __local__k_gap = k_gap
+  append!(__params, @parameters (k_gap::Real))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, k_gap, __local__k_gap)
+  __local__k_rate = k_rate
+  append!(__params, @parameters (k_rate::Real))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, k_rate, __local__k_rate)
 
   ### Final Parameters (assignments)
 

@@ -1,0 +1,79 @@
+component ReferenceAEB
+  extends AEBInterface()
+  parameter hold_enabled::Boolean = true
+  parameter use_required::Boolean = true
+  variable filtered_speed::Velocity
+  variable lead_accel::Acceleration
+  variable required::Acceleration
+  variable required_active::Boolean
+  variable full_trigger::Boolean
+  variable clear_latch::Boolean
+  variable full_memory::Real
+  variable full_active::Boolean
+  variable staged::Acceleration
+  variable memory::Real
+  variable near_stop::Boolean
+relations
+  initial filtered_speed = v + gap_rate
+  lead_accel = (v + gap_rate - filtered_speed) / 0.15
+  der(filtered_speed) = lead_accel
+  required = max(0.0, -lead_accel + max(0.0, -gap_rate)^2 / (2.0 * max(0.1, gap)))
+  required_active = use_required and gap_rate < 0.0 and lead_accel < -1.0 and required > 5.5
+  initial memory = 0.0
+  near_stop = abs(v) < 0.5
+  der(memory) = ifelse(staged < 0.0, (1.0 - memory) / 0.1, ifelse(near_stop, 0.0, -memory / 2.0))
+  a_req = ifelse(hold_enabled and near_stop and memory > 0.01, min(staged, -2.0), staged)
+  # An opening gap alone is not clearance while the lead is still braking.
+  full_trigger = required_active or gap_rate < 0.0 and gap < -0.9 * gap_rate
+  clear_latch = abs(v) < 0.02 or gap_rate > 0.0 and lead_accel > -1.0
+  initial full_memory = 0.0
+  der(full_memory) = ifelse(clear_latch, -full_memory / 0.02, ifelse(full_trigger, (1.0 - full_memory) / 0.02, 0.0))
+  full_active = full_trigger or full_memory > 0.01 and clear_latch == false
+  warning = full_active or gap < 2.6 * max(0.0, -gap_rate) and gap_rate < 0.0
+  staged = ifelse(full_active, -9.0, ifelse(gap_rate < 0.0 and gap < -1.6 * gap_rate, -4.0, 0.0))
+end
+partial component AEBScene
+  extends ACCScene(pedals(emergency = missing))
+  parameter cruise_only::Boolean = false
+end
+
+component ReferenceAEBRun
+  extends AEBScene()
+  acc = ReferenceACC()
+  variable normal_request::Acceleration
+  aeb = ReferenceAEB()
+relations
+  connect(sensor.gap, acc.gap)
+  connect(sensor.gap_rate, acc.gap_rate)
+  acc.v = ego.motion.vx
+  acc.v_set = v_set
+  normal_request = ifelse(cruise_only, max(acc.a_min, min(acc.a_max, acc.a_speed)), acc.a_req)
+
+  connect(sensor.gap, aeb.gap)
+  connect(sensor.gap_rate, aeb.gap_rate)
+  aeb.v = ego.motion.vx
+  pedals.emergency = ifelse(aeb.a_req < 0.0 and aeb.a_req < normal_request, 1.0, 0.0)
+  pedals.a_req = ifelse(aeb.a_req < 0.0, min(aeb.a_req, normal_request), normal_request)
+end
+component StarterAEBRun
+  extends AEBScene()
+  extends ACCSpeedParameters()
+  acc = StarterACC()
+  variable normal_request::Acceleration
+  aeb = StarterAEB()
+relations
+  connect(sensor.gap, acc.gap)
+  connect(sensor.gap_rate, acc.gap_rate)
+  acc.v = ego.motion.vx
+  acc.v_set = v_set
+  normal_request = ifelse(cruise_only, max(a_min, min(a_max, k_speed * (v_set - ego.motion.vx))), acc.a_req)
+  connect(sensor.gap, aeb.gap)
+  connect(sensor.gap_rate, aeb.gap_rate)
+  aeb.v = ego.motion.vx
+  pedals.emergency = 0.0
+  pedals.a_req = normal_request
+end
+analysis AEBTransient
+  extends TransientAnalysis(stop = 20.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+  model = ReferenceAEBRun()
+end

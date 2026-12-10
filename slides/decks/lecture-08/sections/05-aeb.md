@@ -23,9 +23,10 @@ routeAlias: aeb-what
 <div class="grid grid-cols-2 gap-8 items-start">
 <div>
 
-- watches the same gap and gap rate as ACC, **always**, whether ACC is on or not
+- watches the same gap and gap rate as ACC, independently of ACC
 - first **warns** the driver: sound, a light, a brake jerk
 - if the driver does not react, **brakes** by itself: partly, then fully
+- UN R152: the driver can interrupt warning and braking by a positive action
 - if the driver brakes too softly, adds the missing pressure (brake assist)
 
 </div>
@@ -37,6 +38,8 @@ routeAlias: aeb-what
 - most are caused by a late reaction, not by a lack of grip
 - GSR 2019/2144: every new car since July 2024 (vehicles and standing obstacles); pedestrians and
   cyclists since July 2026
+- FMVSS 127 (2024): no contact with a stopped lead up to 80 km/h from 2029; a November 2026
+  proposal would delay compliance to September 2031
 
 </div>
 </div>
@@ -46,7 +49,8 @@ AEB reads the same signals as ACC, but it is always on: ACC is a comfort functio
 switches on; AEB watches in the background whatever the driver does. When a collision is coming, it
 first warns: a sound, a light, sometimes a short brake jerk you feel. If the driver still does
 nothing, it brakes by itself, first partly, then fully. If the driver brakes but too softly, it
-adds the pressure that is missing.
+adds the pressure that is missing. Under R152, a positive action such as
+kick-down or using the turn indicator can interrupt the warning and emergency braking.
 
 Why the law requires it: rear-end crashes are among the most frequent, and most happen because the
 driver reacted late, not because the car could not stop. A machine that never looks away fixes
@@ -83,27 +87,29 @@ Why time and not distance? Because what matters is whether the driver, or the ca
 to react. Twenty meters closing at ten meters per second leaves two seconds; the same twenty meters
 at twenty meters per second leaves one. A trigger on TTC means the same time to act at every speed.
 
-Euro NCAP starts its test runs at a TTC of 4 seconds.
+Our stationary and moving target runs start at a TTC of 4 seconds; CCRb starts at equal speeds.
 -->
 
 ---
 routeAlias: staging
 ---
 
-## Staging on time to collision
+## Typical stages, not prescribed TTC thresholds
 
 | Stage | When | What the car does |
 |---|---|---|
 | warning | TTC below about **2.6 s** | sound and light; the driver can still brake or steer |
-| partial braking | TTC below about **1.6 s** | about **4 m/s²**: slows the closing, buys time, wakes the driver |
-| full braking | TTC below about **0.9 s** | as hard as the tires allow, about 9 m/s² on dry asphalt |
+| partial braking | TTC below about **1.6 s** | about **4 m/s²** to reduce closing speed |
+| full braking | TTC below about **0.9 s** | up to tire grip (about 9 m/s² on dry asphalt) |
 
-> Each stage leaves the driver a chance first. Brake too early and the car brakes for things the
-> driver had under control.
+> UN R152: warn at least 0.8 s before emergency braking when the threat is foreseeable that early.
+> Emergency braking means a demand of at least 5 m/s².
 
 <!--
-Real systems act in stages, each at a shorter time to collision. These numbers are typical of
-Euro NCAP-rated cars; every manufacturer tunes its own.
+These stages illustrate one calibration. UN R152 instead requires
+a collision warning at least 0.8 s before emergency braking when the collision can be anticipated
+that early, and an emergency braking demand of at least 5 m/s² in the car-to-car case. The 0.8 s
+is measured to the start of braking, not to impact; it is not a TTC threshold.
 
 Below about 2.6 seconds: a warning. The driver still has time to brake or steer, and most of the
 time does.
@@ -136,6 +142,8 @@ $$
 
 - the same TTC needs **more** deceleration at a higher closing speed
 - a braking lead needs its own deceleration on top: TTC alone does not see it
+- **brake threat number (BTN)** = required / available deceleration (both magnitudes); at 1,
+  avoidance needs all available braking
 
 <!--
 Is TTC enough? Ask how hard the car must brake to avoid the collision. To match the lead's speed
@@ -210,15 +218,15 @@ routeAlias: euro-ncap-ccr
 
 | Test | Target car | Ego car | What it probes |
 |---|---|---|---|
-| **CCRs**, stationary | standing | 10–50 km/h for AEB | the end of a queue; the stationary-object problem |
+| **CCRs**, stationary | standing | 10–50 km/h for AEB | detecting a stopped queue |
 | **CCRm**, moving | 20 km/h | 30–80 km/h | catching up with a slow car |
-| **CCRb**, braking | 50 km/h, then brakes at 2 or 6 m/s² | 50 km/h, 12 or 40 m behind | the car in front brakes: TTC's blind spot |
+| **CCRb**, braking | 50 km/h; brakes at 2 or 6 m/s² | 50 km/h, gap 12 or 40 m | TTC's blind spot |
 
 </div>
 
-<div class="caption">Euro NCAP AEB Car-to-Car test protocol v4.3; the 2026 frontal collisions
-protocol keeps the three scenarios. Speeds the practical runs:
-<span class="todo">TODO(#314)</span>.</div>
+<div class="caption">Practical: 2023–25 protocol (v4.3), with CCRb as shown. In 2026, CCRb uses
+30–130 km/h, 1.0 s headway and −4 m/s² lead braking. CCRm also uses 30–130 km/h; CCRs AEB scoring
+stays at 10–50 km/h.</div>
 
 <!--
 Euro NCAP rates cars, and how it tests AEB shapes how every manufacturer tunes it. The three
@@ -248,7 +256,7 @@ $$
 
 - AEB is in control only while its request is **harder** than ACC's
 - in a normal follow, AEB requests nothing: $a_\text{AEB} = +\infty$, or simply "no request"
-- ACC may brake to about −3.5 m/s²; beyond that is AEB's job
+- our ACC may brake to about −3.5 m/s²; Euro NCAP 2026 credits ACC braking up to 5 m/s²
 - full braking still **ramps in**: no step in brake force
 
 <!--
@@ -258,6 +266,9 @@ is harder, it wins.
 
 In a normal follow, AEB must request nothing. That is the false-brake test in the practical: a
 normal ACC run in which AEB never gets control.
+
+Euro NCAP's 2026 assessment can credit ACC for avoiding a conflict before AEB has to intervene.
+That rating incentive is not a requirement to have ACC switched on for AEB to work.
 
 ACC is limited to its comfort band. Beyond that, AEB. And full braking still ramps in over a few
 tenths of a second, as a real brake does: in our model, a step in brake force at speed would stop
@@ -271,13 +282,16 @@ class: big-figure
 
 ## AEB against a standing car
 
-<div class="todo">TODO(#314): figure — the reference AEB in CCRs: gap, TTC with the three stage
-thresholds, the deceleration request and the car's speed against time, from the warning to the
-stop; minimum gap marked.</div>
+<img src="/figures/05-aeb-ccrs.svg"
+  alt="Stationary target, 50 km/h approach: gap, TTC and its three stage thresholds,
+  acceleration request and ego speed. The car stops after about 4.7 s with 3.072 m left.">
 
 <!--
-[Fill in from #314. Walk through the stages in time: warning at 2.6 s, partial at 1.6 s, full at
-0.9 s, the stop, and the gap left.]
+Read the thresholds on the TTC axis, not the elapsed-time axis: 2.6 s for warning,
+1.6 s for partial and 0.9 s for full braking. These first occur at elapsed times of 1.41, 2.41 and
+3.57 s. Follow the request and measured acceleration
+through the stop at about 4.7 s. Even after TTC becomes infinite, the holding request keeps the car
+stopped through 20 s at 3.072 m.
 -->
 
 ---
@@ -287,12 +301,17 @@ class: big-figure
 
 ## AEB when the car in front brakes
 
-<div class="todo">TODO(#314): figure — the reference AEB in CCRb at 6 m/s², 12 m: TTC and required
-deceleration against time, and the minimum gap.</div>
+<img src="/figures/05-aeb-ccrb.svg"
+  alt="Gap, speed, request and acceleration: TTC only makes contact; the full reference stops
+  with 10.232 m clearance.">
 
 <!--
-[Fill in from #314. Point at the moment TTC still looks long while the required deceleration is
-already high: why CCRb is the hard test.]
+The two runs differ only in the second trigger. TTC alone waits for the gap to shrink; its
+−1.937 m endpoint indicates contact, not a crash response. The full reference estimates lead
+acceleration from radar gap rate plus ego speed. While closing on a lead braking harder than
+1 m/s², it requests full braking when required deceleration exceeds 5.5 m/s². Minimum gap is
+9.695 m. Full braking stays on from 1.330 s to standstill at 3.107 s; the hold then takes over.
+The final gap is 10.232 m because the lead keeps moving after the closest approach.
 -->
 
 ---
@@ -308,22 +327,28 @@ routeAlias: aeb-requirements
 
 - **in**: gap $d$, gap rate $\dot d$, own speed $v$
 - **out**: deceleration request, warning flag
-- combined with your ACC: the harder request wins
+- replace the ACC pass-through: select the harder active request and flag an AEB takeover
 
 </div>
 <div>
 
 ### Passes when
 
-- no collision in CCRs, CCRm and CCRb
+- positive clearance through 20 s; hold after a stop **for this practical**
 - no braking in a normal ACC follow run
 - full braking ramps in without stopping the solver
 
 </div>
 </div>
 
-<div class="handson">Step 2 of the practical. Minimum gaps of the reference AEB:
-<span class="todo">TODO(#314): minimum gap per scenario</span>.</div>
+**Minimum gap in the reference runs (m)**
+
+| Scenario | Test conditions, in order | Minimum gaps (m) |
+|---|---|---|
+| CCRs | Ego 10, 20, 30, 40, 50 km/h | 3.125, 3.932, 3.870, 1.834, 3.072 |
+| CCRm | Ego 50, 80 km/h | 2.450, 1.491 |
+| CCRb | 12 m; lead braking at 2, 6 m/s² | 0.965, 9.695 |
+| CCRb | 40 m; lead braking at 2, 6 m/s² | 4.937, 37.560 |
 
 <!--
 The second step of the practical. An empty block: gap, gap rate and own speed in; a deceleration
@@ -333,5 +358,10 @@ It passes when it avoids every collision in the three Euro NCAP scenarios and do
 normal follow run. The staging slide is a starting point, not the answer; the braking-lead test
 will tell you whether TTC alone is enough.
 
-[Fill in from #314: the reference AEB's minimum gaps.]
+No regulation requires braking to standstill or a hold; the tests end when the car stops closing.
+Toyota and Kia examples release after about 2 s. Volvo City Safety reportedly holds until the
+driver acts (secondary source). Our model holds until driver takeover, not for a fixed time.
+
+The smallest margin here is 0.965 m in CCRb at 12 m and 2 m/s². These are
+simulated clearances for the listed tests, not margins guaranteed at other speeds.
 -->
