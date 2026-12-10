@@ -41,6 +41,7 @@ const GROUPS = [
         "perception07_surround_view.jl",
     ],
     "handson08" => ["handson08.jl"],
+    "handson08_aeb" => ["handson08_aeb.jl"],
     "lecture08" => ["lecture08_brake_or_steer.jl", "lecture08_string_stability.jl"],
     "switching" => ["switching_plausibility.jl"],
     "planar_wltc" => ["planar_wltc_plausibility.jl"],

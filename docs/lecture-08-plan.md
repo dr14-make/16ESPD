@@ -27,6 +27,11 @@ The source has no AEB, no string stability, no control law for any function, and
 audit's section 4. Students never see the source decks: the deck states the corrected facts and does
 not refer to the old slides.
 
+How the real functions behave (ISO 15622, UN R152 and R79, FMVSS 127, Euro NCAP 2023–25 and 2026,
+owner's manuals), with a confidence tag on every number, is in
+[`lecture-08-real-systems-research.md`](lecture-08-real-systems-research.md). The deck and the
+practicals take their limits from it.
+
 | Source slide | Deck slide (`slides/decks/lecture-08/`) |
 |---|---|
 | 5/9 assistance list | `functions`: warn, assist, intervene; `gsr`: what the law requires |
@@ -148,7 +153,7 @@ the lower level are given. The laws on the slides are starting points; only the 
 | Step | Students write (starter ports) | Passes when | Checkpoint (reference) |
 |---|---|---|---|
 | 1 | ACC (in: `gap`, `gap_rate`, `v`, `v_set`; out: `a_req`) | settles to 2 m + 1.8 s × v within 2 m; never above the set speed; inside the ISO 15622 comfort band | Worst settled gap error (constant / slow–recover / switch): 0.000004 / 0.222 / 0.228 m. Max speed 20.641 / 20.641 / 23.99999983 m/s (set 24); whole-run requests −0.629 to +0.891 and measured acceleration −0.629 to +0.877 m/s². |
-| 2 | AEB and its hand-over with ACC (in: `gap`, `gap_rate`, `v`; out: deceleration request, `warning`) | no collision in CCRs, CCRm, CCRb; no braking in the follow run; full braking ramps in without stopping the solver | |
+| 2 | AEB and its hand-over with ACC (in: `gap`, `gap_rate`, `v`; out: deceleration request, `warning`) | no collision in CCRs, CCRm, CCRb; no braking in the follow run; full braking ramps in without stopping the solver | Minimum true gaps over 20 s (m); hold after an emergency stop: CCRs at 10/20/30/40/50 km/h: 3.125/3.932/3.870/1.834/3.072; CCRm at 50/80: 2.450/1.491; CCRb at 2/6 m/s²: 0.965/9.695 (12 m), 4.937/37.560 (40 m); TTC alone makes contact at 12 m and 6 m/s² (−1.937 m). |
 | extra 1 | nothing: swap the ideal sensor for the Lecture 7 radar, camera and tracker | the same tests rerun; which fail | |
 | extra 2 | lane keeping on the clothoid road | five limits in S12 | checkpoints below |
 

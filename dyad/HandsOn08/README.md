@@ -27,6 +27,56 @@ Repeat with `:constant` and `:switch`. Omit `student = true` to run `ReferenceAC
 | Measured acceleration, min / max (m/s²) | −0.204 / +0.696 | −0.629 / +0.696 | −0.204 / +0.877 |
 
 Score the last five seconds of the constant run, the last five seconds of the slow and recovered plateaus, and the five seconds before the switch lead accelerates. Each must stay within 2 m of desired gap. Speed and comfort checks use all saved solver samples. The switch gap opens by 10.00 m over the final five seconds.
+## 2: brake for a rear-end hazard without interrupting normal following
+
+Starter: `StarterAEBRun`, analysis `AEBTransient` with `student = true` in the helper below.
+Edit `StarterAEB` in `StarterAEB.dyad`. Read `gap` (m), `gap_rate` and own speed `v` (m/s).
+Return a negative `a_req` (m/s²) to brake, zero for no request, and a Boolean `warning`.
+First warn when projected contact is less than 2.6 s away. Try −4 m/s² below 1.6 s and
+−9 m/s² below 0.9 s. What should happen when the gap stops shrinking?
+
+Replace the ACC pass-through in `StarterAEBRun` (`AEB.dyad`): select the harder active request, not the minimum of
+ACC and an inactive zero. Raise `pedals.emergency` only when AEB wins so it gets the faster downward pedal-command ramp.
+The follow bench uses your `StarterACC` or the reference `ReferenceACC`.
+In all three CCR scenarios only the speed loop runs, set to ego start speed. Setting the speed alone would
+leave gap regulation active and let ACC avoid the hazard before AEB is tested.
+
+```julia
+include("scripts/handson08.jl")
+x = aeb_trace(aeb_run(:ccrs50; student = true))
+aeb_checkpoint(x)
+```
+
+Repeat for `AEB_CASES` and `:follow`; omit `student = true` for the reference. Score all saved
+samples of **true bumper gap**, not the ideal or estimated range. A minimum ≤ 0 means contact.
+Stationary and moving target tests start at TTC 4 s; braking-lead tests start at equal speed and the lead brakes from
+1 s until stopped. Trials last 20 s; follow uses the original 62 s slowdown and recovery.
+After either braking trigger, a memory state (0.1 s rise, 2 s decay) freezes below 0.5 m/s ego speed.
+If memory exceeds 0.01, the reference requests at least 2 m/s² of braking there. The pedal
+command remains rate-limited. Hold releases at 0.5 m/s or when disabled (driver takeover);
+a departing target alone does not release it. Matching the moving target at 20 km/h is not
+a stop. CCRm50 engages four times; CCRm80 engages twice, including hold after stopping.
+
+To pass CCRb 12/6, extend the TTC stages with a required-deceleration trigger. Estimate lead
+acceleration by differentiating measured lead speed (`v + gap_rate`) with a 0.15 s first-order
+filter initialized at that speed. While closing, required braking is closing speed squared divided
+by twice the gap (floored at 0.1 m), minus estimated lead acceleration, clipped below at zero.
+Warn and request −9 m/s² when this exceeds 5.5 m/s² and estimated lead braking exceeds 1 m/s².
+Either full stage latches its request. An opening gap only clears it if estimated lead braking
+is below 1 m/s²; otherwise full braking continues to standstill (|v| < 0.02 m/s), where the
+existing hold applies. TTC-only mode latches its own full stage in the same way. Compare with
+`aeb_run(:ccrb12_6; use_required = false)`: TTC alone reaches −1.937 m.
+
+| Reference checkpoint | Minimum true gaps (m), in order |
+|---|---|
+| CCRs, ego 10/20/30/40/50 km/h | 3.125 / 3.932 / 3.870 / 1.834 / 3.072 |
+| CCRm, ego 50/80 km/h | 2.450 / 1.491 |
+| CCRb, 12 m then 40 m, each at 2/6 m/s² | 0.965 / 9.695; 4.937 / 37.560 |
+| Follow | 30.917; no warning or brake request |
+
+Compare the request, continuous command and measured acceleration. From the first full request
+to 95% of 9 m/s², command/measured delays are 0.099/0.161 s in CCRs50 and 0.102/0.352 s in CCRm80.
+
 ## Extra step 2: lane keeping
 
 Start with `StarterLaneKeeper` in `LaneKeeping.dyad`: it commands zero steering-wheel angle

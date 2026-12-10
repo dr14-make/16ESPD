@@ -280,35 +280,38 @@ routeAlias: iso-15622
 
 - the shortest selectable gap $\tau_\text{min} \ge$ **0.8 s**
 - at least one setting between **1.5 and 2.2 s**
-- production cars: about 1 to 2.5 s, in three to five steps
+- production cars: about 0.9 to 2.5 s, in three to five steps
 
 </div>
 <div>
 
 ### Also in the standard
 
-- **comfort**: acceleration and deceleration are limited (about +2 and −3.5 m/s² at speed); ACC is
-  not an emergency brake
-- the driver must be warned when ACC cannot brake hard enough
+- **comfort**: acceleration and deceleration are limited: about +2 and −3.5 m/s² at speed,
+  +4 and −5 m/s² in stop-and-go; ACC is not an emergency brake
+- when ACC cannot brake hard enough, cars warn the driver to brake
 - ACC may ignore **stationary** objects, if the owner's manual says so
 
 </div>
 </div>
 
-<div class="caption">ISO 15622:2018 §6.2.</div>
+<div class="caption">ISO 15622: 0.8 s from the 2010 edition, 1.5–2.2 s from the 1999 draft, the
+2018 values from published summaries; the acceleration limits as cited by de Winkel et al., 2023.
+</div>
 
 <!--
 ISO 15622 is the standard for ACC. You will sometimes read that ACC keeps two, three or four
 seconds; that is not what the standard says. It says the shortest gap the driver can select must be
-at least 0.8 seconds,
-and at least one setting must lie between 1.5 and 2.2 seconds. Cars on the market offer about one
-to two and a half seconds, in three to five steps on a button.
+at least 0.8 seconds, and at least one setting must lie between 1.5 and 2.2 seconds. Cars on the
+market offer about one to two and a half seconds, in three to five steps on a button; one Toyota
+offers about 0.9, 1.1, 1.6 and 2.2 seconds.
 
 The standard also limits how hard ACC may accelerate and brake, so it stays comfortable: at speed,
-about 2 m/s² up and 3.5 down. The exact limits and the jerk limits are in the paid part of the
-standard; the practical uses these round numbers. The consequence matters: ACC cannot avoid every
-crash. When the car in front brakes harder than ACC may, ACC warns the driver, and AEB, section 05,
-takes over.
+about 2 m/s² up and 3.5 down, with a jerk limit of about 2.5 m/s³; in slow stop-and-go traffic the
+limits widen to about 4 up and 5 down. The exact text is in the paid part of the standard; the
+practical uses the at-speed round numbers. The consequence matters: ACC cannot avoid every crash.
+When the car in front brakes harder than ACC may, cars warn the driver to brake, Toyota calls it
+an approach warning, and AEB, section 05, takes over.
 
 And one surprise for drivers: ACC is allowed to ignore stationary objects, if the manual says so.
 That is why a classic ACC drives at full speed toward the end of a standing queue. A standing car
@@ -324,15 +327,17 @@ routeAlias: stop-and-go
 | Type | Works | At a standstill |
 |---|---|---|
 | limited speed range ACC (LSRA) | above a minimum speed, about 30 km/h | switches off, hands back to the driver |
-| full speed range ACC (FSRA) | down to a stop behind a tracked car | holds the car; resumes when the driver confirms, or by itself after a short stop |
+| full speed range ACC (FSRA) | down to a stop behind a tracked car | holds the car within 3 s of stopping; resumes when the driver confirms, or, if the maker allows it, by itself |
 
 <div class="caption">ISO 15622:2018 covers both; it absorbed ISO 22179 (FSRA).</div>
 
 <!--
 Early ACC worked only above a minimum speed, about 30 km/h, and handed back to the driver in slow
 traffic. That is limited speed range ACC. Today most cars have full speed range ACC: it follows the
-car in front down to a stop, holds the car there, and drives off again, by itself after a short
-stop or when the driver taps a button or the pedal after a longer one.
+car in front down to a stop, and must hold the car within three seconds of stopping. Moving off
+again needs the driver to tap a button or the pedal. Since the 2018 edition the standard no longer
+forbids starting by itself, so some cars do after a short stop; Euro NCAP gives full credit only
+when the car also checks the road ahead and that the driver is looking.
 
 That is why the formula has the standstill distance d0: at zero speed the time-gap term vanishes,
 and d0 is how close you stop behind the car in front.
