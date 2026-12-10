@@ -17,7 +17,7 @@ function lane_trace(result)
     surface = VehicleSystemsComponents.road_grip(joinpath(@__DIR__, "..", "assets", "roads", "curve_mu.crg"))
     e = first.(VehicleSystemsComponents.lane_errors.(Ref(surface), sol[m.lane.x][i], sol[m.lane.y][i], sol[m.lane.psi][i]))
     return (; s = s[i], t = sol.t[i], e, w = rad2deg.(sol[m.ego.motion.delta_sw][i]),
-            v = sol[m.ego.motion.vx][i], gap = sol[m.lead.gap][i])
+            ay = sol[m.ego.motion.ay][i], v = sol[m.ego.motion.vx][i], gap = sol[m.lead.gap][i])
 end
 
 # One signed peak per excursion across the centerline. A dead band suppresses
@@ -52,13 +52,24 @@ function lane_score(z)
     end
     dt = diff(z.t)
     rate = diff(z.w)[dt .> 0] ./ dt[dt .> 0]
-    # After the final bend, further crossings are corrections, not road inputs.
+    # Mean signed jerk over a full window is its acceleration change divided by elapsed time.
+# With linear interpolation, extrema occur when either window endpoint is a saved time.
+function acceleration(t)
+    k = searchsortedlast(z.t, t)
+    (k == length(z.t) || z.t[k] == t) && return z.ay[k]
+    return z.ay[k] + (z.ay[k+1] - z.ay[k]) * (t - z.t[k]) / (z.t[k+1] - z.t[k])
+end
+window = 0.5
+starts = Iterators.flatten((z.t, (t - window for t in z.t)))
+jerk = maximum(abs(acceleration(t + window) - acceleration(t)) / window
+               for t in starts if first(z.t) <= t <= last(z.t) - window)
+# After the final bend, further crossings are corrections, not road inputs.
     exit_peaks = lane_peaks(z.e[z.s .>= 880])
-    return (; offset = maximum(abs, z.e), reversals, rate = maximum(abs, rate), exit_peaks)
+    return (; offset = maximum(abs, z.e), reversals, rate = maximum(abs, rate), ay = maximum(abs, z.ay), jerk, exit_peaks)
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     score = lane_score(lane_trace(Lane08.StarterLaneTransient()))
-    @show score.offset score.reversals score.rate
-    score.offset <= 0.5 && score.reversals <= 12 && score.rate <= 90 || error("Student lane keeper exceeds a scoring limit")
+    @show score.offset score.reversals score.rate score.ay score.jerk
+    score.offset <= 0.5 && score.reversals <= 12 && score.rate <= 90 && score.ay <= 3 && score.jerk <= 5 || error("Student lane keeper exceeds a scoring limit")
 end

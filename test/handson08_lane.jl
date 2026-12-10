@@ -43,6 +43,8 @@ end
     score = lane_score(trace)
     @info "Lane checkpoint" case L score
     if case == :reference
+        @test score.ay <= 3
+        @test score.jerk <= 5
         @test score.offset <= 0.5
         @test score.reversals <= 12
         @test length(score.exit_peaks) <= 3
