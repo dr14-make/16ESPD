@@ -84,9 +84,11 @@
   __assertions = []
 
   ### Equations
+  push!(__eqs, body.force_f ~ 0.0)
+  push!(__eqs, body.force_r ~ 0.0)
   push!(__eqs, body.ax ~ scene.ego.motion.ax)
   push!(__eqs, torso.ax ~ scene.ego.motion.ax)
-  push!(__eqs, torso.full_stage ~ ifelse(scene.aeb.a_req <= -9.0, 1.0, 0.0))
+  push!(__eqs, torso.full_stage ~ ifelse(scene.aeb.full_active, 1.0, 0.0))
   push!(__eqs, body.road_f ~ 0.0)
   push!(__eqs, body.road_r ~ 0.0)
 

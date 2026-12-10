@@ -143,7 +143,7 @@ low-pass (Butterworth), 12.5/12.5 Hz acceleration-to-velocity transition (Q = 0.
 and compares settled RMS gains to the nominal ISO values, independently of the suspension.
 | Half-car parameter | Value | Modeling basis |
 |---|---:|---|
-| Pitch inertia | 2400 kg·m² | Body radius of gyration 1.26 m |
+| Pitch inertia | 2400 kg·m² | Sprung-body radius of gyration 1.37 m |
 | Axle masses (front/rear) | 75/70 kg | Lumped unsprung pairs |
 | Suspension rates | 72/58.5 kN/m | Front-biased support; loaded body near 1.5 Hz |
 | Suspension damping | 4500/4000 N·s/m | Body damping ratio near 0.30 |
@@ -156,12 +156,12 @@ and compares settled RMS gains to the nominal ISO values, independently of the s
 | Belt | 18 kN/m, 300 N·s/m | Compliant, damped, tension only |
 | Slack and take-up | 60 mm; 5 ms time constant | 95% taken up in 15 ms at full AEB |
 
-The full-stage trigger is `aeb.a_req <= -9`. The 1500 kg is the body parameter, not the sum
-of the body, axle and occupied seat masses. Axle actuators default to zero; override their
-bindings when adding a controller. Equal and opposite actuator forces act on body and axle.
+The pretensioner follows `aeb.full_active`. The braking moment uses the full 1500 kg;
+subtracting the two axles and occupied seat leaves 1280 kg for the sprung body.
+The passive scenarios bind both axle forces to zero; replace those bindings with controller outputs. Equal and opposite actuator forces act on body and axle.
 
 The rough road sums 32 log-spaced spatial bands from 0.02 to 4 cycles/m, with fixed phases
 (seed 320). Each cosine has amplitude √(2 Gd Δn), with ISO 8608 slope 2 and class B/C reference
 PSD 64/256 × 10⁻⁶ m³ at 0.1 cycles/m. Both axles see the same surface at different positions.
-Over 12 s from rest at 50 km/h, Wk RMS is 0.413/0.825 m/s² (B/C). On a separate 50 mm high,
-0.5 m long cosine bump the unsprung displacement peaks are 0.194 s apart.
+Over 12 s from rest at 50 km/h, Wk RMS is 0.480/0.959 m/s² (B/C). On a separate 0.5 m long cosine bump the unsprung displacement peaks are 0.194 s apart.
+The bump height is limited to 20 mm to keep both tires loaded at 50 km/h.

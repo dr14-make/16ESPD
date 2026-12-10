@@ -5,13 +5,14 @@
 
 
 @doc Markdown.doc"""
-   HalfCar(; name, m, Iyy, a, b, h, mf, mr, kf, kr, cf, cr, ktf, ktr, xs, ms, ks, cs, __overrides)
+   HalfCar(; name, m_total, m, Iyy, a, b, h, mf, mr, kf, kr, cf, cr, ktf, ktr, xs, ms, ks, cs, __overrides)
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
-| `m`         |                          | kg  |   1500.0 |
+| `m_total`         |                          | kg  |   1500.0 |
+| `m`         |                          | kg  |   m_total - mf - mr - ms |
 | `Iyy`         |                          | --  |   2400.0 |
 | `a`         |                          | m  |   1.2 |
 | `b`         |                          | m  |   1.5 |
@@ -56,7 +57,7 @@
 | `Fs`         |                          | N  |
 | `seat_accel`         |                          | m/s2  |
 """
-@component function HalfCar(; name = nothing, var"m"=Float64(1500.0), var"Iyy"=Float64(2400.0), var"a"=1.2, var"b"=1.5, var"h"=0.55, var"mf"=Float64(75.0), var"mr"=Float64(70.0), var"kf"=Float64(72000.0), var"kr"=Float64(58500.0), var"cf"=Float64(4500.0), var"cr"=Float64(4000.0), var"ktf"=Float64(400000.0), var"ktr"=Float64(400000.0), var"xs"=0.35, var"ms"=Float64(75.0), var"ks"=Float64(60000.0), var"cs"=Float64(900.0), __overrides = Dict{String, Any}())
+@component function HalfCar(; name = nothing, var"m_total"=Float64(1500.0), var"Iyy"=Float64(2400.0), var"a"=1.2, var"b"=1.5, var"h"=0.55, var"mf"=Float64(75.0), var"mr"=Float64(70.0), var"kf"=Float64(72000.0), var"kr"=Float64(58500.0), var"cf"=Float64(4500.0), var"cr"=Float64(4000.0), var"ktf"=Float64(400000.0), var"ktr"=Float64(400000.0), var"xs"=0.35, var"ms"=Float64(75.0), var"ks"=Float64(60000.0), var"cs"=Float64(900.0), var"m"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -75,7 +76,7 @@
   __bindings = Dict{Symbolics.SymbolicT, Symbolics.SymbolicT}()
 
   ### Keyword argument overrides
-  haskey(__overrides, "m") && (m = pop!(__overrides, "m"))
+  haskey(__overrides, "m_total") && (m_total = pop!(__overrides, "m_total"))
   haskey(__overrides, "Iyy") && (Iyy = pop!(__overrides, "Iyy"))
   haskey(__overrides, "a") && (a = pop!(__overrides, "a"))
   haskey(__overrides, "b") && (b = pop!(__overrides, "b"))
@@ -92,6 +93,10 @@
   haskey(__overrides, "ms") && (ms = pop!(__overrides, "ms"))
   haskey(__overrides, "ks") && (ks = pop!(__overrides, "ks"))
   haskey(__overrides, "cs") && (cs = pop!(__overrides, "cs"))
+  haskey(__overrides, "m") && (m = pop!(__overrides, "m"))
+
+  ### Deferred keyword defaults (defaults referencing other keyword arguments)
+  isnothing(m) && (m = m_total - mf - mr - ms)
 
   ### Structural Parameters (functions)
 
@@ -106,6 +111,9 @@
   ### Deferred assignment (default values that depend on final parameters)
 
   ### Symbolic Parameters
+  __local__m_total = m_total
+  append!(__params, @parameters (m_total::Real), [bounds = (0, Inf)])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, m_total, __local__m_total)
   __local__m = m
   append!(__params, @parameters (m::Real), [bounds = (0, Inf)])
   __dyad_seed_parameter!(__initial_conditions, __bindings, m, __local__m)
@@ -267,8 +275,6 @@
   __assertions = []
 
   ### Equations
-  push!(__eqs, force_f ~ 0.0)
-  push!(__eqs, force_r ~ 0.0)
   push!(__eqs, ModelingToolkit.D_nounits(z) ~ vz)
   push!(__eqs, ModelingToolkit.D_nounits(pitch) ~ omega)
   push!(__eqs, ModelingToolkit.D_nounits(zf) ~ vf)
@@ -278,7 +284,7 @@
   push!(__eqs, Fr ~ kr * (zr - z + b * pitch) + cr * (vr - vz + b * omega) + force_r)
   push!(__eqs, Fs ~ ks * (z + xs * pitch - zs) + cs * (vz + xs * omega - vs))
   push!(__eqs, ModelingToolkit.D_nounits(vz) ~ (Ff + Fr - Fs) / m)
-  push!(__eqs, ModelingToolkit.D_nounits(omega) ~ (a * Ff - b * Fr - xs * Fs + m * ax * h) / Iyy)
+  push!(__eqs, ModelingToolkit.D_nounits(omega) ~ (a * Ff - b * Fr - xs * Fs + m_total * ax * h) / Iyy)
   push!(__eqs, ModelingToolkit.D_nounits(vf) ~ (ktf * (road_f - zf) - Ff) / mf)
   push!(__eqs, ModelingToolkit.D_nounits(vr) ~ (ktr * (road_r - zr) - Fr) / mr)
   push!(__eqs, seat_accel ~ Fs / ms)

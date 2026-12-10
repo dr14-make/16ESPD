@@ -63,11 +63,11 @@ class: big-figure
 ## The driver during an AEB stop
 
 <img src="/figures/07-half-car-aeb.svg"
-  alt="CCRs 50: pitch reaches 2.77 degrees nose down. Seat acceleration oscillates and settles.
+  alt="CCRs 50: pitch reaches 2.77 degrees nose down. Peak braking is 9.94 m/s². Seat acceleration oscillates and settles.
   Peak forward travel is 72.7 mm with the slack belt and 9.5 mm with the pretensioner." />
 
 <!--
 At 9.94 m/s² peak deceleration, the nose dips 2.77 degrees. The seat moves as the body pitches.
-Full AEB takes up 95% of the 60 mm of belt slack in 15 ms. The same driver travels 72.7 mm with
+Full AEB takes up 95% of the 60 mm of belt slack in 15 ms. By 20 ms, less than 5 mm of slack remains. The same driver travels 72.7 mm with
 take-up disabled and 9.5 mm with it enabled. These are model excursions, not injury predictions.
 -->

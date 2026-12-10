@@ -10,7 +10,7 @@ function half_car_aeb(; pretensioner=true)
     sample(x) = r.sol[x]
     return (; t, pitch=sample(m.body.pitch), seat_accel=sample(m.body.seat_accel),
             travel=sample(m.torso.x), tension=sample(m.torso.tension), slack=sample(m.torso.slack),
-            ax=sample(m.scene.ego.motion.ax), request=sample(m.scene.aeb.a_req),
+            full=sample(m.scene.aeb.full_active), ax=sample(m.scene.ego.motion.ax), request=sample(m.scene.aeb.a_req),
             retcode=r.sol.retcode)
 end
 
@@ -21,7 +21,12 @@ function half_car_road(case::Symbol)
     m = symbolic_container(r).body
     t = 0:0.001:12
     sample(x) = collect(r.sol(t; idxs=x).u)
-    return (; t, front=sample(m.zf), rear=sample(m.zr), comfort=wk_rms(sample(m.seat_accel),1000),
+    p = r.sol.prob.ps
+    wheelbase = p[m.a] + p[m.b]
+    static_f = 9.81 * (p[m.mf] + (p[m.m]*p[m.b] + p[m.ms]*(p[m.b]+p[m.xs]))/wheelbase)
+    static_r = 9.81 * p[m.m_total] - static_f
+    return (; t, tire_f=static_f .+ sample(m.ktf*(m.road_f-m.zf)),
+            tire_r=static_r .+ sample(m.ktr*(m.road_r-m.zr)), front=sample(m.zf), rear=sample(m.zr), comfort=wk_rms(sample(m.seat_accel),1000),
             retcode=r.sol.retcode)
 end
 

@@ -33,6 +33,13 @@ end
         @test all(isfinite, run.travel) && all(isfinite, run.pitch)
         @test all(iszero, run.tension[run.travel .< run.slack])
     end
+    full = findfirst(==(true), on.full)
+    partial = (on.request[1:full-1] .< 0)
+    @test any(partial)
+    @test all(s -> isapprox(s, 0.060; atol=1e-6), on.slack[1:full-1][partial])
+    deadline = searchsortedlast(on.t, on.t[full] + 0.020)
+    @show slack_at_deadline=on.slack[deadline]
+    @test on.slack[deadline] < 0.005
     ref = Lecture08HalfCar.aeb_run(:ccrs50)
     m = Lecture08HalfCar.symbolic_container(ref)
     @test on.request[searchsortedlast.(Ref(on.t), 0:0.02:20)] ==
@@ -43,6 +50,9 @@ end
     delay = bump.t[argmax(bump.rear)] - bump.t[argmax(bump.front)]
     b, c = half_car_road(:B), half_car_road(:C)
     @show delay B=b.comfort C=c.comfort
+    @show minimum(bump.tire_f) minimum(bump.tire_r)
+    @test minimum(bump.tire_f) > 0
+    @test minimum(bump.tire_r) > 0
     @test delay ≈ 2.7/(50/3.6) rtol=0.1
     @test 0 < b.comfort < c.comfort < Inf
     @test all(r -> string(r.retcode)=="Success", (bump,b,c))
