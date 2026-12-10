@@ -63,8 +63,8 @@ window = 0.5
 starts = Iterators.flatten((z.t, (t - window for t in z.t)))
 jerk = maximum(abs(acceleration(t + window) - acceleration(t)) / window
                for t in starts if first(z.t) <= t <= last(z.t) - window)
-# After the final bend, further crossings are corrections, not road inputs.
-    exit_peaks = lane_peaks(z.e[z.s .>= 880])
+    # Curvature reaches zero at the end of the 930–980 m exit ramp.
+    exit_peaks = lane_peaks(z.e[z.s .>= 980])
     return (; offset = maximum(abs, z.e), reversals, rate = maximum(abs, rate), ay = maximum(abs, z.ay), jerk, exit_peaks)
 end
 

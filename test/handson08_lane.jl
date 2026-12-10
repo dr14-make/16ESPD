@@ -24,14 +24,24 @@ import ModelingToolkit as MTK
     end
     # Put the preview point on the first circular arc. Using the heading at
     # the CG instead of at the preview point would now change the answer.
-    R, h, L = 247.0, 85/247, 12.0
+    R, ramp, L = 247.0, 50.0, 12.0
+    # Linear curvature k(u) = u/(ramp*R) gives this quadratic heading.
+    # Integrate the unit tangent independently of the sampled road fixture.
+    theta(u) = u^2/(2*ramp*R)
+    du = ramp/1000
+    mid = ((1:1000) .- 0.5) .* du
+    x0 = 350 + du*sum(u -> cos(theta(u)), mid)
+    y0 = du*sum(u -> sin(theta(u)), mid)
+    h0 = theta(ramp)
+    h = h0 + 40/R  # preview at station 440, CG also on the 400–470 m arc
     yaw = h - 0.1
-    x = 400 + R*sin(h) - L*cos(yaw)
-    y = R*(1-cos(h)) - L*sin(yaw)
+    xc, yc = x0 - R*sin(h0), y0 + R*cos(h0)
+    x = xc + R*sin(h) - L*cos(yaw)
+    y = yc - R*cos(h) - L*sin(yaw)
     offset, heading, station = evaluate(x, y, yaw, L)
     @test offset ≈ 0 atol=0.001
     @test heading ≈ -0.1 atol=1e-5
-    @test station ≈ 400 + R*atan(x-400, R-y) atol=0.002
+    @test station ≈ 400 + R*(atan(x-xc, yc-y) - h0) atol=0.002
 end
 
 @testset "Offset peaks ignore jitter and flat tops" begin
@@ -49,13 +59,16 @@ end
         @test score.reversals <= 12
         @test length(score.exit_peaks) <= 3
     elseif case == :short
-        @test score.offset > 0.5
+        @test score.offset <= 0.5
         @test score.reversals > 12
-        @test length(score.exit_peaks) >= 4
+        # The ramps reduce the exit oscillation below the 5 cm scoring dead band.
+        # Centimeter-scale crossings distinguish weaving from a one-sided settling tail.
+        @test length(lane_peaks(trace.e[trace.s .>= 980]; deadband = 0.01)) >= 4
     else
         @test score.reversals <= 12
-        # In the right bend, negative offset points toward the center of curvature.
-        @test maximum(trace.e[600 .< trace.s .< 680]) < -0.5
+        # Use the interior of the 570–760 m right plateau, leaving one long
+        # preview (30 m) at each end. Negative offset is toward the center.
+        @test maximum(trace.e[600 .< trace.s .< 730]) < -0.5
     end
     @test score.rate <= 90
     @test maximum(abs, trace.v .- 80/3.6) < 0.12

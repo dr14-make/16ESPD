@@ -9,10 +9,14 @@ function draw(traces)
     p = plot(xlabel = "Distance along road (m)", ylabel = "Chassis-center offset (m)",
              xlims = (0, 1400), ylims = (-1.6, 1.6), size = (920, 400), legend = :topright)
     plot!(p, Shape([0, 1400, 1400, 0], [-0.5, -0.5, 0.5, 0.5]); color = :green, alpha = 0.1, label = "±0.5 m band")
-    for s in (400, 520, 760, 880)
+    for (a, b) in ((350, 400), (470, 570), (760, 860), (930, 980))
+        plot!(p, Shape([a, b, b, a], [-1.6, -1.6, 1.6, 1.6]); color = :gray,
+              linealpha = 0, fillalpha = 0.08, label = a == 350 ? "Transition" : false)
+    end
+    for s in (350, 400, 470, 570, 760, 860, 930, 980)
         plot!(p, [s,s], [-1.6,1.6]; color = :gray, linestyle = :dot, label = false)
     end
-    for (s, label) in ((460, "Left"), (640, "Right"), (820, "Left"))
+    for (s, label) in ((435, "Left"), (665, "Right"), (895, "Left"))
         annotate!(p, s, 1.45, text(label, 10))
     end
     for (case, L) in pairs(lane_previews)

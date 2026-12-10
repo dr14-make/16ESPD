@@ -31,7 +31,7 @@ routeAlias: ldw-lka
 
 </div>
 
-> ELKS is mandatory on every new EU car since July 2024 (GSR 2019/2144).
+> EU rules require emergency intervention, not continuous lane centering.
 
 <!--
 Lane functions are often lumped together as warning and keeping. Today there are four, from least
@@ -43,6 +43,8 @@ driver. Lane centering steers all the time and keeps the car in the middle; with
 most people call a highway assistant. Emergency lane keeping intervenes only when the car is about
 to leave the road or drift into oncoming traffic.
 
+Euro NCAP LKA corrects near the line. Even continuous B1 assistance only has to prevent a lane
+marking crossing up to the declared lateral acceleration; it need not track the center.
 Emergency lane keeping is the one the law makes mandatory.
 -->
 
@@ -103,7 +105,8 @@ routeAlias: lane-feedback
 
 ### Intervention
 
-- **steering torque** through the electric power steering, a few N·m the driver can overrule
+- **steering torque** through the electric power steering, a few N·m
+- Euro NCAP Lane Support (2026): override torque ≤3 N·m
 - **one-sided braking** through ESP, which yaws the car back, in cars without electric steering
 
 </div>
@@ -126,22 +129,23 @@ routeAlias: lane-rules
 
 ## What the rules say
 
-- **UN R79** governs steering systems, including automatic corrective and lane-keeping steering:
-  how much the car may steer, and that the driver can always overrule it
-- **GSR 2019/2144 and Regulation 2021/646**: ELKS on every new car; the driver can switch it off
-  only for the current drive, and it is on again at the next start
-- lane keeping that steers continuously is an **assist**: hands on the wheel, the driver stays
-  responsible (Lecture 9: when that stops being true)
+- **UN R79 Rev.4 (2018), B1:** lateral acceleration ≤3 m/s²; jerk ≤5 m/s³ (0.5 s average)
+- Optical hands-on warning within 15 s; steering override force ≤50 N
+- **EU 2019/2144 and 2021/646**: emergency lane keeping for applicable new cars and vans
+- **ISO 11270**: performance and tests for lane keeping assistance, not an EU mandate
 
 <!--
-Two sets of rules. UN Regulation 79 governs every steering system, including steering the car does
-by itself: how strongly it may steer, and that the driver can always overrule it with the wheel.
+UN R79 addresses steering equipment. For continuously assisting steering (ACSF B1), its
+passenger-car lateral acceleration limit is 3 m/s² and its lateral jerk limit is 5 m/s³
+averaged over 0.5 s. We use these as classroom benchmarks, not a type-approval test.
 
-The General Safety Regulation, detailed in 2021/646, makes emergency lane keeping mandatory. The
-driver can switch it off, but only for the current drive; at the next start it is back on.
+At 12 m preview the model peaks at 2.115 m/s² and 1.058 m/s³, below those two limits.
+R79's corrective steering function acts only for a limited duration, unlike B1. Euro NCAP Lane
+Support (2026) allows at most 0.1 m of front wheel past the road edge at 50–100 km/h.
 
-And an important line: lane centering on today's cars is an assist. Hands on the wheel, the driver
-is responsible. When the car may take that responsibility is Lecture 9.
+The EU ELKS rules distinguish a departure warning from a corrective intervention; they do not
+require the continuous centering used here. The general EU phase-in dates were July 2022 for
+new types and July 2024 for new vehicles, subject to exceptions.
 -->
 
 ---
@@ -257,13 +261,20 @@ class: big-figure
 
 ## Three look-aheads on the curved road
 
-<img src="/figures/09-lane-keeping.svg" alt="Center offset along the left-right-left road: peaks of 0.799 m at 6 m preview, 0.226 m at 12 m, and 1.269 m at 30 m; both 6 and 30 m leave the shaded half-meter band." />
+<img src="/figures/09-lane-keeping.svg"
+     alt="Peak offsets: 6 m preview, 0.403 m; 12 m, 0.164 m; 30 m, 1.269 m.
+          Only the long preview leaves the half-meter band." />
 
 <!--
-At six meters the chassis weaves: four alternating excursions exceed five centimeters after the
-last bend. Peak offset is 0.799 meters, with 23 wheel reversals and a peak rate of 51.4°/s. Twelve
-meters brings that peak down to 0.226. At thirty meters we cut inside the right bend by 1.269
-meters, with three reversals and a peak rate of 28.2°/s.
+Station is distance along the lane center. From the entry straight, curvature ramps up at
+350–400 m, holds left at 400–470 m, ramps through zero at 470–570 m, and holds right at
+570–760 m. It ramps back through zero at 760–860 m, holds left at 860–930 m, and ramps to
+zero at 930–980 m. The final straight continues to 1,400 m. With 247 m plateau radius at
+80 km/h, the ideal centerline demands about 2 m/s² laterally (v²/R); score the actual car, not
+this geometric estimate.
+Real roads ease into bends with clothoids; the gray spans show those transitions. At 6 m the car
+weaves within the band but fails with 19 reversals (12.5°/s peak). At 30 m it cuts inside the
+right bend with three reversals (6.0°/s peak).
 -->
 
 ---
@@ -286,25 +297,20 @@ routeAlias: lane-keeping-requirements
 
 ### Passes when, at 80 km/h
 
-- within **±0.5 m** of the lane center
-- no weaving: a bounded number of steering reversals
-- steering rate within what a driver does
+- chassis-center offset ≤ **0.5 m** in magnitude
+- ≤12 wheel reversals; peak wheel rate ≤90°/s
+- peak lateral acceleration ≤3 m/s²
+- lateral jerk averaged over 0.5 s: magnitude ≤5 m/s³
 
 </div>
 </div>
 
-<div class="handson">Extra step 2. Limits and the reference's numbers:
-0.226 / 0.5 m peak offset; 11 / 12 reversals; 43.8 / 90°/s peak wheel rate.</div>
+<div class="handson">12 m reference: 0.164 m offset, 4 reversals, 7.5°/s peak wheel rate.</div>
 
 <!--
-The second extra step of the practical, for those who finish ACC and AEB. You get an empty block:
-lane offset and heading error in, steering-wheel angle out, and you choose the law and the
-look-ahead.
-
-It passes when it keeps within half a meter of the center at 80 km/h, does not weave, and does not
-turn the wheel faster than a driver would.
-
-Count a reversal when the wheel moves half a degree back from its last extreme. We allow twelve over
-the road and assume a ninety-degree-per-second rate limit. The reference uses eleven reversals and
-peaks at forty-four degrees per second, staying within twenty-three centimeters of center.
+Grade the chassis, not the point the controller looks at. The first three bounds are exercise
+choices. Count a reversal after 0.5° of travel back from a running steering-wheel extreme.
+Euro NCAP Lane Support (2026) limits wheel speed to 20–40°/s for lane-line corrections, depending
+on lateral speed. The practical's 90°/s is looser: it grades continuous winding-road following.
+For jerk compare lateral acceleration half a second apart, then divide by the elapsed time.
 -->

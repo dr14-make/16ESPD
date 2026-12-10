@@ -122,12 +122,21 @@ ISO 2631 frequency-weighted RMS. Built so a student step can be added later (#32
 measured lateral offset at a look-ahead distance L, where the camera measures the lane; the deck
 adds a curvature feed-forward. Too short an L weaves, too long cuts corners. Students choose the
 law and L.
-Tests at 80 km/h: within ±0.5 m, a bounded number of steering reversals, steering rate within driver
-limits (#317). The road is a new curved OpenCRG file: straight lead-in, a constant-radius curve at
-about 2 m/s² lateral at 80 km/h, then an S-bend (#316). Stanley is one slide in Lecture 9.
+At 80 km/h, grade chassis-center offset (±0.5 m), wheel reversals (≤12 at 0.5° excursion),
+and peak wheel rate (≤90°/s) as classroom thresholds. Also check peak lateral acceleration
+(≤3 m/s²) and absolute lateral jerk averaged over 0.5 s (≤5 m/s³), using UN R79 ACSF B1 as
+a benchmark, not claiming approval. ELKS is emergency correction, not continuous centering.
 
-**S13 — Scored by outcome in a Pluto notebook.** One click runs every scenario on the student's
-model and shows a pass/fail table with the measured value next to each limit, plus plots of the
+Clothoids ease the car into bends. Station is distance along the lane center. From the entry straight, curvature ramps up at
+350–400 m, holds left at 400–470 m, ramps through zero at 470–570 m, and holds right at
+570–760 m. It ramps back through zero at 760–860 m, holds left at 860–930 m, and ramps to
+zero at 930–980 m. The final straight continues to 1,400 m. With 247 m plateau radius at
+80 km/h, the ideal centerline demands about 2 m/s² laterally (v²/R); score the actual car, not
+this geometric estimate.
+
+**S13 — Scored by outcome in a Pluto notebook.** For lane keeping, score the full clothoid road,
+including the final straight after 980 m. One click runs every scenario on the student's model
+and shows a pass/fail table with the measured value next to each limit, plus plots of the
 failing runs. Metrics are plain Julia functions on a solution, unit-tested and reused by the
 plausibility tests (#169).
 
@@ -141,7 +150,15 @@ the lower level are given. The laws on the slides are starting points; only the 
 | 1 | ACC (in: `gap`, `gap_rate`, `v`, `v_set`; out: `a_req`) | settles to 2 m + 1.8 s × v within 2 m; never above the set speed; inside the ISO 15622 comfort band | Worst settled gap error (constant / slow–recover / switch): 0.000004 / 0.222 / 0.228 m. Max speed 20.641 / 20.641 / 23.99999983 m/s (set 24); whole-run requests −0.629 to +0.891 and measured acceleration −0.629 to +0.877 m/s². |
 | 2 | AEB and its hand-over with ACC (in: `gap`, `gap_rate`, `v`; out: deceleration request, `warning`) | no collision in CCRs, CCRm, CCRb; no braking in the follow run; full braking ramps in without stopping the solver | |
 | extra 1 | nothing: swap the ideal sensor for the Lecture 7 radar, camera and tracker | the same tests rerun; which fail | |
-| extra 2 | lane keeping on the curved road (in: lane offset, heading error; out: steering-wheel angle) | 80 km/h: ±0.5 m, ≤12 wheel reversals (0.5° excursion), ≤90°/s (assumed) | 12 m preview: 0.226 m, 11, 43.8°/s; 6 m: 0.799 m, 23, 51.4°/s (alternating swings); 30 m: 1.269 m, 3, 28.2°/s (inside the right bend) |
+| extra 2 | lane keeping on the clothoid road | five limits in S12 | checkpoints below |
+
+Lane checkpoints at 80 km/h (jerk averaged over 0.5 s):
+
+| Preview | Offset (m) | Reversals | Rate (°/s) | Accel. (m/s²) | Jerk (m/s³) |
+|---|---:|---:|---:|---:|---:|
+| 6 m | 0.403 | 19 | 12.5 | 2.374 | 1.692 |
+| 12 m | 0.164 | 4 | 7.5 | 2.115 | 1.058 |
+| 30 m | 1.269 | 3 | 6.0 | 1.993 | 0.863 |
 
 The checkpoint column stays empty until each reference is measured (#313, #314, #315, #317).
 `dyad/HandsOn08/README.md` becomes the source of truth for each step's edit and checkpoint, as
@@ -186,7 +203,9 @@ Built as a skeleton first: every figure or measured number that another child pr
 - **Structural parameters cannot be set from an analysis** (dyad 3.5.0, #233). Wrap them in a
   component that `extends` the bench.
 - **Compile with dyad-cli 3.5.0** and check `generated/` changed after each `.dyad` edit.
-- **Measured here, 62 s constant-lead scene:** library CLI compile 29.97 s; scene setup (symbolic simplification and problem construction) 50.46 s fresh, 9.67 s warm. After package import, first analysis 143.18 s; same-process rerun 23.78 s.
+- **Measured here, 62 s constant-lead scene:** library CLI compile 29.97 s; scene setup (symbolic
+  simplification and problem construction) 50.46 s fresh, 9.67 s warm. After package import, first
+  analysis 143.18 s; same-process rerun 23.78 s.
 
 ## Out of scope
 
