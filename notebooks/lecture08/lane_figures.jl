@@ -19,9 +19,10 @@ function draw(traces)
     for (s, label) in ((435, "Left"), (665, "Right"), (895, "Left"))
         annotate!(p, s, 1.45, text(label, 10))
     end
+    colors = (short = "#0072B2", reference = "#009E73", long = "#D55E00")
     for (case, L) in pairs(lane_previews)
         z = traces[case]
-        plot!(p, z.s, z.e; label = "$case: $L m", linewidth = 2)
+        plot!(p, z.s, z.e; label = "$case: $L m", linewidth = 2, color = colors[case])
     end
     save_svg(p, normpath(@__DIR__, "..", "..", "slides", "decks", "lecture-08", "public", "figures", "09-lane-keeping.svg"))
 end

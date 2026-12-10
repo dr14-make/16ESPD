@@ -59,11 +59,12 @@ jerk).
 
 | Preview | Offset (m) | Reversals | Rate (°/s) | Accel. (m/s²) | Jerk (m/s³) |
 |---|---:|---:|---:|---:|---:|
-| 6 m | 0.403 | 19 | 12.5 | 2.374 | 1.692 |
+| 4 m | 0.545 | 32 | 23.9 | 2.924 | 3.043 |
 | 12 m | 0.164 | 4 | 7.5 | 2.115 | 1.058 |
 | 30 m | 1.269 | 3 | 6.0 | 1.993 | 0.863 |
 
-At 6 m, the chassis stays inside the band but weaves: 19 reversals exceed the limit of 12.
+At 4 m, the chassis crosses both edges of the band. Even on the exit straight, it swings more than
+0.18 m to alternating sides of center nine times. The wheel reverses 32 times over the full road.
 At 30 m, it cuts inside the right bend. Only the 12 m preview meets all five limits.
 
 After editing, recompile with `npx -y @juliacomputing/dyad-cli@3.5.0 compile .`. Then run

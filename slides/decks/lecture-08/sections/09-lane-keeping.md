@@ -262,8 +262,8 @@ class: big-figure
 ## Three look-aheads on the curved road
 
 <img src="/figures/09-lane-keeping.svg"
-     alt="Peak offsets: 6 m preview, 0.403 m; 12 m, 0.164 m; 30 m, 1.269 m.
-          Only the long preview leaves the half-meter band." />
+     alt="The 4 m preview weaves beyond both band edges (0.545 m peak). The 12 m reference stays
+          inside (0.164 m); the 30 m preview cuts the right corner (1.269 m peak)." />
 
 <!--
 Station is distance along the lane center. From the entry straight, curvature ramps up at
@@ -272,9 +272,9 @@ Station is distance along the lane center. From the entry straight, curvature ra
 zero at 930–980 m. The final straight continues to 1,400 m. With 247 m plateau radius at
 80 km/h, the ideal centerline demands about 2 m/s² laterally (v²/R); score the actual car, not
 this geometric estimate.
-Real roads ease into bends with clothoids; the gray spans show those transitions. At 6 m the car
-weaves within the band but fails with 19 reversals (12.5°/s peak). At 30 m it cuts inside the
-right bend with three reversals (6.0°/s peak).
+Real roads ease into bends with clothoids; the gray spans show those transitions. At 4 m the car
+weaves beyond both edges of the band and keeps weaving on the exit straight. The wheel reverses
+32 times (23.9°/s peak). At 30 m it cuts inside the right bend with three reversals (6.0°/s peak).
 -->
 
 ---

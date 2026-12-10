@@ -59,11 +59,10 @@ end
         @test score.reversals <= 12
         @test length(score.exit_peaks) <= 3
     elseif case == :short
-        @test score.offset <= 0.5
+        @test score.offset > 0.5
         @test score.reversals > 12
-        # The ramps reduce the exit oscillation below the 5 cm scoring dead band.
-        # Centimeter-scale crossings distinguish weaving from a one-sided settling tail.
-        @test length(lane_peaks(trace.e[trace.s .>= 980]; deadband = 0.01)) >= 4
+        # On the exit straight, alternating offsets distinguish weaving from corner cutting.
+        @test length(lane_peaks(trace.e[trace.s .>= 980]; deadband = 0.18)) >= 4
     else
         @test score.reversals <= 12
         # Use the interior of the 570–760 m right plateau, leaving one long

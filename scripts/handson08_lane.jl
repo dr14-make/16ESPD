@@ -2,7 +2,7 @@ using VehicleSystemsComponents
 using DyadInterface: symbolic_container
 
 const Lane08 = VehicleSystemsComponents.HandsOn08
-const lane_previews = (short = 6.0, reference = 12.0, long = 30.0)
+const lane_previews = (short = 4.0, reference = 12.0, long = 30.0)
 
 function lane_run(L)
     Lane08.ReferenceLaneTransient(model = Lane08.ReferenceLaneScene(name = :scene, L = L))
