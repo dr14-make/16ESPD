@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   HalfCarRoad(; name, bump, amplitude, speed, __overrides)
+   HalfCarRoad(; name, bump, amplitude, rough, speed, __overrides)
 
 ## Parameters:
 
@@ -13,6 +13,7 @@
 | ------------ | ----------------------------------- | ------ | --------------- |
 | `bump`         |                          | --  |   true |
 | `amplitude`         |                          | --  |   1.0 |
+| `rough`         |                          | --  |   bump == false |
 | `speed`         |                          | m/s  |   50.0 / 3.6 |
 
 ## Variables
@@ -22,7 +23,7 @@
 | `xf`         |                          | m  |
 | `xr`         |                          | m  |
 """
-@component function HalfCarRoad(; name = nothing, var"bump"=true, var"amplitude"=Float64(1.0), var"speed"=50.0 / 3.6, __overrides = Dict{String, Any}())
+@component function HalfCarRoad(; name = nothing, var"bump"=true, var"amplitude"=Float64(1.0), var"speed"=50.0 / 3.6, var"rough"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -44,6 +45,10 @@
   haskey(__overrides, "bump") && (bump = pop!(__overrides, "bump"))
   haskey(__overrides, "amplitude") && (amplitude = pop!(__overrides, "amplitude"))
   haskey(__overrides, "speed") && (speed = pop!(__overrides, "speed"))
+  haskey(__overrides, "rough") && (rough = pop!(__overrides, "rough"))
+
+  ### Deferred keyword defaults (defaults referencing other keyword arguments)
+  isnothing(rough) && (rough = bump == false)
 
   ### Structural Parameters (functions)
 
@@ -64,6 +69,9 @@
   __local__amplitude = amplitude
   append!(__params, @parameters (amplitude::Real))
   __dyad_seed_parameter!(__initial_conditions, __bindings, amplitude, __local__amplitude)
+  __local__rough = rough
+  append!(__params, @parameters (rough::Bool))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, rough, __local__rough)
   __local__speed = speed
   append!(__params, @parameters (speed::Real))
   __dyad_seed_parameter!(__initial_conditions, __bindings, speed, __local__speed)
@@ -91,6 +99,12 @@
   # Subcomponent body of type VehicleSystemsComponents.HandsOn08.HalfCar
   body_overrides = __pop_subcomponent_overrides!(__overrides, "body")
   push!(__systems, @named body = VehicleSystemsComponents.HandsOn08.HalfCar(; __overrides = body_overrides))
+  # Subcomponent front of type VehicleSystemsComponents.HandsOn08.SpatialRoad
+  front_overrides = __pop_subcomponent_overrides!(__overrides, "front")
+  push!(__systems, @named front = VehicleSystemsComponents.HandsOn08.SpatialRoad(; bump=bump, rough=rough, amplitude=amplitude, __overrides = front_overrides))
+  # Subcomponent rear of type VehicleSystemsComponents.HandsOn08.SpatialRoad
+  rear_overrides = __pop_subcomponent_overrides!(__overrides, "rear")
+  push!(__systems, @named rear = VehicleSystemsComponents.HandsOn08.SpatialRoad(; bump=bump, rough=rough, amplitude=amplitude, __overrides = rear_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -110,8 +124,10 @@
   push!(__eqs, body.ax ~ 0.0)
   push!(__eqs, xf ~ speed * (t - 1.0))
   push!(__eqs, xr ~ xf - body.a - body.b)
-  push!(__eqs, body.road_f ~ ifelse(bump, ifelse((xf >= 0.0) & (xf <= 0.5), 0.01 * (1.0 - cos(12.566370614359172 * xf)), 0.0), amplitude * (0.0031250370252671094 * cos(0.13650968286044057 * xf + 2.5877655072503036) + 0.0028767463684791273 * cos(0.161090765422629 * xf + 3.1770317991281476) + 0.0026481829180409477 * cos(0.19009812462152212 * xf + 0.4161933115518641) + 0.0024377793065960907 * cos(0.22432879308638143 * xf + 1.6787440818536252) + 0.0022440926973671467 * cos(0.2647233238506927 * xf + 4.061429633532663) + 0.0020657948899436406 * cos(0.3123916338442291 * xf + 2.880000867771595) + 0.0019016632121855136 * cos(0.3686435009818329 * xf + 1.4196502559743747) + 0.001750572135783716 * cos(0.4350245528147108 * xf + 0.19066451247589797) + 0.001611485557981866 * cos(0.5133587356012154 * xf + 0.6004199350958614) + 0.001483449696531085 * cos(0.6057984307159934 * xf + 3.5549524962428793) + 0.0013655865491553657 * cos(0.7148835954416187 * xf + 0.3690737829162604) + 0.0012570878726759626 * cos(0.8436115531489835 * xf + 1.8256895476175836) + 0.0011572096405067793 * cos(0.9955193504850256 * xf + 4.520641759658634) + 0.0010652669405132487 * cos(1.17478094448892 * xf + 1.8579226738236672) + 0.0009806292782468474 * cos(1.3863218900384777 * xf + 5.197532411423351) + 0.0009027162533473682 * cos(1.6359546788835266 * xf + 3.0844711648064873) + 0.0008309935794639615 * cos(1.930538448964851 * xf + 1.2962899851183582) + 0.0007649694204016976 * cos(2.2781674523374478 * xf + 2.6528793979106253) + 0.000704191017368849 * cos(2.6883934602144737 * xf + 0.39255569431504145) + 0.0006482415841963694 * cos(3.172488216135484 * xf + 1.711682039361549) + 0.0005967374492385954 * cos(3.7437531486613453 * xf + 1.6922309357881549) + 0.0005493254243558596 * cos(4.417884853543987 * xf + 4.885036655307214) + 0.0005056803829368721 * cos(5.213406387692075 * xf + 1.389544188258172) + 0.00046550303035223817 * cos(6.1521762255585495 * xf + 5.214117093278258) + 0.0004285178515500532 * cos(7.259988862499426 * xf + 1.7161366103464695) + 0.0003944712217192777 * cos(8.567283567828957 * xf + 2.6505274907367973) + 0.0003631296670648124 * cos(10.10998076191578 * xf + 1.6274284151282716) + 0.0003342782637675936 * cos(11.930468998379235 * xf + 3.7442949833128845) + 0.0003077191641506196 * cos(14.078769670607779 * xf + 4.131316151552256) + 0.00028327023994413776 * cos(16.613911445137045 * xf + 3.401200209768401) + 0.00026076383334621664 * cos(19.60555218707118 * xf + 0.6864148455243102) + 0.00024004560731414302 * cos(23.135892943048052 * xf + 4.396504703853677))))
-  push!(__eqs, body.road_r ~ ifelse(bump, ifelse((xr >= 0.0) & (xr <= 0.5), 0.01 * (1.0 - cos(12.566370614359172 * xr)), 0.0), amplitude * (0.0031250370252671094 * cos(0.13650968286044057 * xr + 2.5877655072503036) + 0.0028767463684791273 * cos(0.161090765422629 * xr + 3.1770317991281476) + 0.0026481829180409477 * cos(0.19009812462152212 * xr + 0.4161933115518641) + 0.0024377793065960907 * cos(0.22432879308638143 * xr + 1.6787440818536252) + 0.0022440926973671467 * cos(0.2647233238506927 * xr + 4.061429633532663) + 0.0020657948899436406 * cos(0.3123916338442291 * xr + 2.880000867771595) + 0.0019016632121855136 * cos(0.3686435009818329 * xr + 1.4196502559743747) + 0.001750572135783716 * cos(0.4350245528147108 * xr + 0.19066451247589797) + 0.001611485557981866 * cos(0.5133587356012154 * xr + 0.6004199350958614) + 0.001483449696531085 * cos(0.6057984307159934 * xr + 3.5549524962428793) + 0.0013655865491553657 * cos(0.7148835954416187 * xr + 0.3690737829162604) + 0.0012570878726759626 * cos(0.8436115531489835 * xr + 1.8256895476175836) + 0.0011572096405067793 * cos(0.9955193504850256 * xr + 4.520641759658634) + 0.0010652669405132487 * cos(1.17478094448892 * xr + 1.8579226738236672) + 0.0009806292782468474 * cos(1.3863218900384777 * xr + 5.197532411423351) + 0.0009027162533473682 * cos(1.6359546788835266 * xr + 3.0844711648064873) + 0.0008309935794639615 * cos(1.930538448964851 * xr + 1.2962899851183582) + 0.0007649694204016976 * cos(2.2781674523374478 * xr + 2.6528793979106253) + 0.000704191017368849 * cos(2.6883934602144737 * xr + 0.39255569431504145) + 0.0006482415841963694 * cos(3.172488216135484 * xr + 1.711682039361549) + 0.0005967374492385954 * cos(3.7437531486613453 * xr + 1.6922309357881549) + 0.0005493254243558596 * cos(4.417884853543987 * xr + 4.885036655307214) + 0.0005056803829368721 * cos(5.213406387692075 * xr + 1.389544188258172) + 0.00046550303035223817 * cos(6.1521762255585495 * xr + 5.214117093278258) + 0.0004285178515500532 * cos(7.259988862499426 * xr + 1.7161366103464695) + 0.0003944712217192777 * cos(8.567283567828957 * xr + 2.6505274907367973) + 0.0003631296670648124 * cos(10.10998076191578 * xr + 1.6274284151282716) + 0.0003342782637675936 * cos(11.930468998379235 * xr + 3.7442949833128845) + 0.0003077191641506196 * cos(14.078769670607779 * xr + 4.131316151552256) + 0.00028327023994413776 * cos(16.613911445137045 * xr + 3.401200209768401) + 0.00026076383334621664 * cos(19.60555218707118 * xr + 0.6864148455243102) + 0.00024004560731414302 * cos(23.135892943048052 * xr + 4.396504703853677))))
+  push!(__eqs, front.x ~ xf)
+  push!(__eqs, rear.x ~ xr)
+  push!(__eqs, body.road_f ~ front.height)
+  push!(__eqs, body.road_r ~ rear.height)
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

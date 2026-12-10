@@ -1,6 +1,7 @@
 module Lecture08HalfCar
 
-include("handson08.jl")
+import VehicleSystemsComponents: HandsOn08 as H08
+using DyadInterface: symbolic_container
 export wk_filter, wk_rms, half_car_aeb, half_car_road
 
 function half_car_aeb(; pretensioner=true)
@@ -73,5 +74,21 @@ function wk_rms(acceleration::AbstractVector{<:Real}, fs::Real)
     return sqrt(sum(abs2, x)/length(x))
 end
 
+export active_run
+function active_run(mode::Symbol, scenario::Symbol; kwargs...)
+    mode in (:Passive, :Skyhook, :AntiDive, :Preview) || throw(ArgumentError("unknown controller"))
+    scenario in (:Stop, :Road) || throw(ArgumentError("unknown scenario"))
+    plant = getproperty(H08, Symbol(mode, scenario))(; name=:car, kwargs...)
+    analysis = scenario === :Stop ? H08.HalfCarStopTransient : H08.HalfCarRoadTransient
+    r = analysis(model=plant)
+    string(r.sol.retcode) == "Success" || error("Incomplete $mode $scenario: $(r.sol.retcode)")
+    m = symbolic_container(r)
+    t = scenario === :Stop ? r.sol.t : 0:0.001:12
+    sample(x) = scenario === :Stop ? r.sol[x] : collect(r.sol(t; idxs=x).u)
+    seat = sample(m.body.seat_accel)
+    return (; t, pitch=rad2deg.(sample(m.body.pitch)), seat, rear=sample(m.rear_accel),
+            front_force=sample(m.front_act.applied), rear_force=sample(m.rear_act.applied),
+            comfort=scenario === :Road ? wk_rms(seat,1000) : missing)
+end
 end # module
  

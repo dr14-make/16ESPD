@@ -121,11 +121,10 @@ class: big-figure
 
 ## Pitch during the AEB stop: passive against anti-dive
 
-<div class="todo">TODO(#321): figure — body pitch during the same AEB stop, passive against
-anti-dive from the braking request, within the actuator force limit.</div>
+<img src="/figures/08-anti-dive.svg" alt="CCRs 50: anti-dive reduces peak pitch from 2.774° to 1.069° with opposing axle forces peaking at 2.385 kN." />
 
 <!--
-[Fill in from #321: the passive nose dive against the anti-dive run, and how much force it needed.]
+Peak absolute pitch falls from 2.774° to 1.069°. The actuator couple peaks at 2.385 kN per axle; passive applies no force.
 -->
 
 ---
@@ -135,16 +134,17 @@ class: big-figure
 
 ## Comfort on a rough road: passive, skyhook, preview
 
-<div class="todo">TODO(#321): figure — seat acceleration on the ISO 8608 road with a single bump,
-passive, skyhook and preview, and each run's ISO 2631 value.</div>
+<img src="/figures/08-comfort.svg" alt="Class B plus bump: seat Wk RMS is 0.479 m/s² passive, 0.462 skyhook and 0.239 preview. Rear body acceleration peaks at 4.88 versus 3.30 m/s² with preview during the encounter." />
 
 <!--
-[Fill in from #321: compare the seat acceleration and the ISO 2631 values. Point at the rear axle's
-bump one wheelbase after the front in the passive run, and at preview flattening it.
+Seat Wk RMS over 12 s falls from 0.479 m/s² to 0.462 with skyhook and 0.239 with preview.
+The dashed lines mark the rear encounter, 194 ms after the front. Preview cuts the rear body peak
+from 4.88 to 3.30 m/s² there. Peak forces across both runs (front/rear) are 1.380/1.523 kN for
+skyhook and 2.400/2.322 kN for preview.
 
 On rough road alone at 50 km/h, passive Wk RMS is 0.480 m/s² (class B) or 0.959 m/s² (class C).
 
-Live: run the notebook and change the road class or the speed.]
+Live: run the notebook and change the road class or the speed.
 -->
 
 ---

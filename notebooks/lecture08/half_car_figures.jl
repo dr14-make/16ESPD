@@ -42,6 +42,7 @@ end
 function main()
     on = half_car_aeb(; pretensioner=true)
     off = half_car_aeb(; pretensioner=false)
+    all(r -> string(r.retcode) == "Success", (on, off)) || error("Incomplete half-car stop")
     mkpath(OUT)
     println("wrote ", save_svg(draw(on, off), joinpath(OUT, "07-half-car-aeb.svg")))
 end
