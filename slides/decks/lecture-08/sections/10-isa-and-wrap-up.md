@@ -120,7 +120,10 @@ ACC, against the three Euro NCAP tests and a follow run in which it must stay qu
 
 Two extra steps for those who finish. The first needs no new code: one switch swaps the ideal
 sensor for the Lecture 7 radar, camera and tracker, and you rerun the tests to see which ones your
-controllers still pass with real sensing. The second is lane keeping on a curved road.
+controllers still pass with real sensing. With the reference controllers, ACC stays within 0.25 m
+and nothing collides, but every CCRs and CCRm run brakes fully at the start, at 4 s TTC: the
+tracker starts at zero closing speed, and its first Doppler update looks like the lead braking
+hard. The second extra step is lane keeping on a curved road.
 
 The starters give you empty blocks with fixed ports, the car, the lead and the sensors. The laws on
 the slides are starting points; you may use any law you like. Only the tests count.

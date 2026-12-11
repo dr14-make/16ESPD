@@ -154,7 +154,7 @@ the lower level are given. The laws on the slides are starting points; only the 
 |---|---|---|---|
 | 1 | ACC (in: `gap`, `gap_rate`, `v`, `v_set`; out: `a_req`) | settles to 2 m + 1.8 s × v within 2 m; never above the set speed; inside the ISO 15622 comfort band | Worst settled gap error (constant / slow–recover / switch): 0.000004 / 0.222 / 0.228 m. Max speed 20.641 / 20.641 / 23.99999983 m/s (set 24); whole-run requests −0.629 to +0.891 and measured acceleration −0.629 to +0.877 m/s². |
 | 2 | AEB and its hand-over with ACC (in: `gap`, `gap_rate`, `v`; out: deceleration request, `warning`) | no collision in CCRs, CCRm, CCRb; no braking in the follow run; full braking ramps in without stopping the solver | Minimum true gaps over 20 s (m); hold after an emergency stop: CCRs at 10/20/30/40/50 km/h: 3.125/3.932/3.870/1.834/3.072; CCRm at 50/80: 2.450/1.491; CCRb at 2/6 m/s²: 0.965/9.695 (12 m), 4.937/37.560 (40 m); TTC alone makes contact at 12 m and 6 m/s² (−1.937 m). |
-| extra 1 | nothing: swap the ideal sensor for the Lecture 7 radar, camera and tracker | the same tests rerun; which fail | |
+| extra 1 | nothing: swap the ideal sensor for the Lecture 7 radar, camera and tracker | the same tests rerun; which fail | ACC settled errors ≤0.246 m; all AEB clearances positive, no follow warnings/brakes. CCRs/m brake fully at 4 s TTC: the first Doppler update looks like lead deceleration (CCRs50: −93.36 m/s²), failing staged entry. See the [case table](../dyad/HandsOn08/README.md#extra-step-1-swap-in-the-lecture-7-tracker). |
 | extra 2 | lane keeping on the clothoid road | five limits in S12 | checkpoints below |
 
 Lane checkpoints at 80 km/h (jerk averaged over 0.5 s):
