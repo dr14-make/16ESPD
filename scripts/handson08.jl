@@ -78,16 +78,15 @@ end
 const AEB_CASES = (:ccrs10, :ccrs20, :ccrs30, :ccrs40, :ccrs50, :ccrm50, :ccrm80,
                    :ccrb12_2, :ccrb12_6, :ccrb40_2, :ccrb40_6)
 
-function aeb_run(case::Symbol; student = false, hold_enabled = true, use_required = true, confirm_track = true, tracked = false)
+function aeb_run(case::Symbol; student = false, hold_enabled = true, use_required = true, confirm_track = true, tracked = false, start = 0.0)
     bench = student ? H08.StarterAEBRun : H08.ReferenceAEBRun
-    options = student ? (;) : (; __overrides = Dict("aeb.hold_enabled" => hold_enabled,
-                                                    "aeb.confirm_track" => confirm_track,
+    options = student ? (;) : (; confirm_track, tracked, __overrides = Dict("aeb.hold_enabled" => hold_enabled,
                                                     "aeb.use_required" => use_required))
     if case === :follow
         model = bench(; options..., name = :car, lead_dv = -4., recovery = 4.)
-        return H08.AEBTransient(stop = 62., model = tracked ? with_tracker(model) : model)
+        return H08.AEBTransient(; start, confirm_track, tracked, stop = 62., model = tracked ? with_tracker(model) : model)
     end
-    case in AEB_CASES || throw(ArgumentError("unknown AEB case: $case"))
+    case in AEB_CASES || case === :close50 || throw(ArgumentError("unknown AEB case: $case"))
     id = String(case)
     if startswith(id, "ccrb")
         gap, braking = parse.(Int, split(id[5:end], '_'))
@@ -95,12 +94,12 @@ function aeb_run(case::Symbol; student = false, hold_enabled = true, use_require
         model = bench(; options..., name = :car, ego_v0 = v, lead_v0 = v, v_set = v, gap0 = gap,
                       cruise_only = true, t_change = 1., lead_dv = -v, duration = v / braking)
     else
-        v = parse(Int, id[5:end]) / 3.6
-        w = startswith(id, "ccrs") ? 0. : 20 / 3.6
+        v = (case === :close50 ? 50 : parse(Int, id[5:end])) / 3.6
+        w = case === :close50 || startswith(id, "ccrs") ? 0. : 20 / 3.6
         model = bench(; options..., name = :car, ego_v0 = v, lead_v0 = w, v_set = v,
-                      gap0 = 4 * (v - w), cruise_only = true)
+                      gap0 = case === :close50 ? 17.0 : 4 * (v - w), cruise_only = true)
     end
-    H08.AEBTransient(model = tracked ? with_tracker(model) : model)
+    H08.AEBTransient(; start, confirm_track, tracked, model = tracked ? with_tracker(model) : model)
 end
 
 function aeb_trace(r)

@@ -61,8 +61,8 @@ To pass CCRb 12/6, extend the TTC stages with a required-deceleration trigger. E
 acceleration by differentiating measured lead speed (`v + gap_rate`) with a 0.15 s first-order
 filter initialized at that speed. While closing, required braking is closing speed squared divided
 by twice the gap (floored at 0.1 m), minus estimated lead acceleration, clipped below at zero.
-Warn and request −9 m/s² when this exceeds 5.5 m/s² and estimated lead braking exceeds 1 m/s².
-Either full stage latches its request. An opening gap only clears it if estimated lead braking
+Warn and request −9 m/s² when this exceeds 5.5 m/s² and estimated lead braking exceeds 1 m/s² (3 m/s² with tracked sensing, above its noise band).
+Either full stage latches its request. An opening gap only clears it if the estimate is ready and inferred lead braking
 is below 1 m/s²; otherwise full braking continues to standstill (|v| < 0.02 m/s), where the
 existing hold applies. TTC-only mode latches its own full stage in the same way. Compare with
 `aeb_run(:ccrb12_6; use_required = false)`: TTC alone reaches −1.937 m.
@@ -82,13 +82,16 @@ to 95% of 9 m/s², command/measured delays are 0.099/0.161 s in CCRs50 and 0.102
 In `Scenarios.dyad`, change `sensor = IdealGapSensor()` to `sensor = TrackedGapSensor()` in
 `ACCScene`. ACC and AEB inherit this line; the lane bench has its own sensor declaration.
 Lecture 7 step 4 uses `RadarCameraRangeRateTracker` because radar Doppler measures gap rate directly.
+For this manual substitution, also set `tracked=true` on the AEB analysis to select the
+tracked acceleration threshold. The Julia helper does both with `aeb_run(case; tracked=true)`.
 Do not change the controller gains, tracker prior, or sensor noise seeds.
 
 Compile and rerun the reference scenarios. To compare without editing the ideal benches, run
 `julia +dyad-3.5.0 --project=. test/runtests.jl handson08_tracked` from the repository root.
 The group substitutes the same sensor before simulation and prints estimate-minus-truth errors.
 
-The tracked AEB column is the unconfirmed baseline (`confirm_track=false`). Compare it with
+Swapping the sensor alone keeps confirmation enabled. Only disabling it produces startup full braking
+in the four-second TTC runs. The tracked AEB column is the unconfirmed baseline (`confirm_track=false`). Compare it with
 `aeb_run(case; tracked=true, confirm_track=true)`. To add confirmation to your AEB, keep the
 lead-speed filter running during acquisition but ignore its acceleration estimate until the track
 has settled. Keep TTC warning and braking available during that interval.
@@ -119,9 +122,9 @@ With 0.8 s confirmation, the measured tracked entries are:
 | CCRs 20 | 1.40 | 2.42 | — | 4.109 |
 | CCRs 30 | 1.41 | 2.42 | — | 3.977 |
 | CCRs 40 | 1.41 | 2.42 | 4.090 | 2.910 |
-| CCRs 50 | 1.41 | 2.41 | 2.546 | 8.139 |
+| CCRs 50 | 1.41 | 2.41 | 3.580 | 2.980 |
 | CCRm 50 | 1.40 | 2.42 | — | 2.709 |
-| CCRm 80 | 1.41 | 2.41 | 2.573 | 8.141 |
+| CCRm 80 | 1.41 | 2.41 | 3.420 | 1.445 |
 
 The CCRb and follow clearances match the unconfirmed column to the precision shown.
 

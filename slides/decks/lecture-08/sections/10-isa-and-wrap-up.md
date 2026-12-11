@@ -121,7 +121,8 @@ ACC, against the three Euro NCAP tests and a follow run in which it must stay qu
 Two extra steps for those who finish. The first needs no new code: one switch swaps the ideal
 sensor for the Lecture 7 radar, camera and tracker, and you rerun the tests to see which ones your
 controllers still pass with real sensing. With the reference controllers, ACC stays within 0.25 m
-and nothing collides, but every CCRs and CCRm run brakes fully at the start, at 4 s TTC: the
+and nothing collides, and the default (`confirm_track=true`) ignores inferred lead acceleration for the first 0.8 s,
+not TTC. With `confirm_track=false`, every CCRs and CCRm run brakes fully at 4 s TTC: the
 tracker starts at zero closing speed, and its first Doppler update looks like the lead braking
 hard. The second extra step is lane keeping on a curved road.
 

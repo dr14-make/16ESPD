@@ -26,7 +26,10 @@ end
     @info "AEB checkpoint" case c
     @test string(r.sol.retcode) == "Success"
     @test last(x.t) ≈ (case === :follow ? 62 : 20)
-    @test c.min_gap > 0
+    expected_gap = (; ccrs10=3.125, ccrs20=3.932, ccrs30=3.870, ccrs40=1.834,
+        ccrs50=3.072, ccrm50=2.450, ccrm80=1.491, ccrb12_2=0.965,
+        ccrb12_6=9.695, ccrb40_2=4.937, ccrb40_6=37.560, follow=30.917)
+    @test c.min_gap ≈ expected_gap[case] atol=0.02
     @test first(x.ttc) >= 4 - 1e-10
     @test x.selected ≈ ifelse.(x.request .< 0, min.(x.normal, x.request), x.normal)
     @test all(a -> a in (-9., -4., -2., 0.), x.request)

@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   ReferenceAEB(; name, hold_enabled, use_required, confirm_track, confirmation_time, __overrides)
+   ReferenceAEB(; name, hold_enabled, use_required, tracked, confirm_track, confirmation_time, __overrides)
 
 ## Parameters:
 
@@ -13,6 +13,7 @@
 | ------------ | ----------------------------------- | ------ | --------------- |
 | `hold_enabled`         |                          | --  |   true |
 | `use_required`         |                          | --  |   true |
+| `tracked`         |                          | --  |   false |
 | `confirm_track`         |                          | --  |   true |
 | `confirmation_time`         |                          | s  |   0.8 |
 
@@ -28,6 +29,8 @@
 
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
+| `track_age`         |                          | s  |
+| `estimate_ready`         |                          | --  |
 | `raw_lead_accel`         |                          | m/s2  |
 | `filtered_speed`         |                          | m/s  |
 | `lead_accel`         |                          | m/s2  |
@@ -41,7 +44,7 @@
 | `memory`         |                          | --  |
 | `near_stop`         |                          | --  |
 """
-@component function ReferenceAEB(; name = nothing, var"hold_enabled"=true, var"use_required"=true, var"confirm_track"=true, var"confirmation_time"=0.8, __overrides = Dict{String, Any}())
+@component function ReferenceAEB(; name = nothing, var"hold_enabled"=true, var"use_required"=true, var"tracked"=false, var"confirm_track"=true, var"confirmation_time"=0.8, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -62,6 +65,7 @@
   ### Keyword argument overrides
   haskey(__overrides, "hold_enabled") && (hold_enabled = pop!(__overrides, "hold_enabled"))
   haskey(__overrides, "use_required") && (use_required = pop!(__overrides, "use_required"))
+  haskey(__overrides, "tracked") && (tracked = pop!(__overrides, "tracked"))
   haskey(__overrides, "confirm_track") && (confirm_track = pop!(__overrides, "confirm_track"))
   haskey(__overrides, "confirmation_time") && (confirmation_time = pop!(__overrides, "confirmation_time"))
 
@@ -84,6 +88,9 @@
   __local__use_required = use_required
   append!(__params, @parameters (use_required::Bool))
   __dyad_seed_parameter!(__initial_conditions, __bindings, use_required, __local__use_required)
+  __local__tracked = tracked
+  append!(__params, @parameters (tracked::Bool))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, tracked, __local__tracked)
   __local__confirm_track = confirm_track
   append!(__params, @parameters (confirm_track::Bool))
   __dyad_seed_parameter!(__initial_conditions, __bindings, confirm_track, __local__confirm_track)
@@ -101,6 +108,8 @@
   append!(__vars, @variables (warning(t)::Bool), [output = true])
 
   ### Variables (declarations)
+  append!(__vars, @variables (track_age(t)::Real))
+  append!(__vars, @variables (estimate_ready(t)::Bool))
   append!(__vars, @variables (raw_lead_accel(t)::Real))
   append!(__vars, @variables (filtered_speed(t)::Real))
   append!(__vars, @variables (lead_accel(t)::Real))
@@ -115,6 +124,12 @@
   append!(__vars, @variables (near_stop(t)::Bool))
 
   ### Variables (assignments)
+  __ovr_track_age = pop!(__overrides, "track_age", nothing); isnothing(__ovr_track_age) || push!(__eqs, track_age ~ __ovr_track_age)
+  __ovr_track_age__initial = pop!(__overrides, "track_age.initial", nothing); isnothing(__ovr_track_age__initial) || (__initial_conditions[track_age] = __ovr_track_age__initial)
+  __ovr_track_age__guess = pop!(__overrides, "track_age.guess", nothing)
+  __ovr_estimate_ready = pop!(__overrides, "estimate_ready", nothing); isnothing(__ovr_estimate_ready) || push!(__eqs, estimate_ready ~ __ovr_estimate_ready)
+  __ovr_estimate_ready__initial = pop!(__overrides, "estimate_ready.initial", nothing); isnothing(__ovr_estimate_ready__initial) || (__initial_conditions[estimate_ready] = __ovr_estimate_ready__initial)
+  __ovr_estimate_ready__guess = pop!(__overrides, "estimate_ready.guess", nothing)
   __ovr_raw_lead_accel = pop!(__overrides, "raw_lead_accel", nothing); isnothing(__ovr_raw_lead_accel) || push!(__eqs, raw_lead_accel ~ __ovr_raw_lead_accel)
   __ovr_raw_lead_accel__initial = pop!(__overrides, "raw_lead_accel.initial", nothing); isnothing(__ovr_raw_lead_accel__initial) || (__initial_conditions[raw_lead_accel] = __ovr_raw_lead_accel__initial)
   __ovr_raw_lead_accel__guess = pop!(__overrides, "raw_lead_accel.guess", nothing)
@@ -161,6 +176,8 @@
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
 
   ### Guesses
+  isnothing(__ovr_track_age__guess) || (__guesses[track_age] = __ovr_track_age__guess)
+  isnothing(__ovr_estimate_ready__guess) || (__guesses[estimate_ready] = __ovr_estimate_ready__guess)
   isnothing(__ovr_raw_lead_accel__guess) || (__guesses[raw_lead_accel] = __ovr_raw_lead_accel__guess)
   isnothing(__ovr_filtered_speed__guess) || (__guesses[filtered_speed] = __ovr_filtered_speed__guess)
   isnothing(__ovr_lead_accel__guess) || (__guesses[lead_accel] = __ovr_lead_accel__guess)
@@ -175,6 +192,7 @@
   isnothing(__ovr_near_stop__guess) || (__guesses[near_stop] = __ovr_near_stop__guess)
 
   ### Initialization Equations
+  push!(__initialization_eqs, track_age ~ 0.0)
   push!(__initialization_eqs, filtered_speed ~ v + gap_rate)
   push!(__initialization_eqs, memory ~ 0.0)
   push!(__initialization_eqs, full_memory ~ 0.0)
@@ -183,16 +201,18 @@
   __assertions = []
 
   ### Equations
+  push!(__eqs, ModelingToolkit.D_nounits(track_age) ~ 1.0)
+  push!(__eqs, estimate_ready ~ (confirm_track == false) | (track_age >= confirmation_time))
   push!(__eqs, raw_lead_accel ~ (v + gap_rate - filtered_speed) / 0.15)
   push!(__eqs, ModelingToolkit.D_nounits(filtered_speed) ~ raw_lead_accel)
-  push!(__eqs, lead_accel ~ ifelse((confirm_track) & (t < confirmation_time), 0.0, max(-10.0, raw_lead_accel)))
+  push!(__eqs, lead_accel ~ ifelse(estimate_ready == false, 0.0, max(-10.0, raw_lead_accel)))
   push!(__eqs, required ~ max(0.0, -lead_accel + max(0.0, -gap_rate) ^ 2 / (2.0 * max(0.1, gap))))
-  push!(__eqs, required_active ~ (((use_required) & (gap_rate < 0.0)) & (lead_accel < -1.0)) & (required > 5.5))
+  push!(__eqs, required_active ~ ((((use_required) & (gap_rate < 0.0)) & (lead_accel < -1.0)) & (((tracked == false) | (lead_accel < -3.0)))) & (required > 5.5))
   push!(__eqs, near_stop ~ abs(v) < 0.5)
   push!(__eqs, ModelingToolkit.D_nounits(memory) ~ ifelse(staged < 0.0, (1.0 - memory) / 0.1, ifelse(near_stop, 0.0, -memory / 2.0)))
   push!(__eqs, a_req ~ ifelse(((hold_enabled) & (near_stop)) & (memory > 0.01), min(staged, -2.0), staged))
   push!(__eqs, full_trigger ~ (required_active) | ((gap_rate < 0.0) & (gap < -0.9 * gap_rate)))
-  push!(__eqs, clear_latch ~ (abs(v) < 0.02) | ((gap_rate > 0.0) & (lead_accel > -1.0)))
+  push!(__eqs, clear_latch ~ (abs(v) < 0.02) | (((estimate_ready) & (gap_rate > 0.0)) & (lead_accel > -1.0)))
   push!(__eqs, ModelingToolkit.D_nounits(full_memory) ~ ifelse(clear_latch, -full_memory / 0.02, ifelse(full_trigger, (1.0 - full_memory) / 0.02, 0.0)))
   push!(__eqs, full_active ~ (full_trigger) | ((full_memory > 0.01) & (clear_latch == false)))
   push!(__eqs, warning ~ (full_active) | ((gap < 2.6 * max(0.0, -gap_rate)) & (gap_rate < 0.0)))

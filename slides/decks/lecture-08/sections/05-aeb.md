@@ -212,17 +212,16 @@ routeAlias: track-confirmation
 class: big-figure
 ---
 
-## Trust a track only once it is confirmed
+## Use TTC immediately; confirm inferred lead acceleration
 
 <img src="/figures/05-track-confirmation.svg"
-  alt="CCRs at 50 km/h: the first inferred lead acceleration is about −93 m/s². Without confirmation the AEB requests −9 m/s² with 4 s of true TTC left. With confirmation it warns at 1.41 s, requests −4 at 2.41 s and −9 at 2.55 s.">
+  alt="CCRs at 50 km/h: the first inferred lead acceleration is about −93 m/s². Without confirmation the AEB requests −9 m/s² with 4 s of true TTC left. With 0.8 s confirmation, TTC warning and partial braking precede full braking.">
 
 <!--
 The tracker starts at zero closing speed. The first Doppler update tells it that we are closing
 fast. That change in the estimate looks like the lead braking hard, even though it is parked.
 Real AEB checks that a track is confirmed and that its motion is physically possible before
-acting on inferred braking. In extra step 1, compare the two requests: the TTC stages remain
-available while the speed estimate settles.
+acting on inferred braking. In extra step 1, compare the two requests: only inferred acceleration waits 0.8 s. TTC warning and braking work from initialization.
 -->
 
 

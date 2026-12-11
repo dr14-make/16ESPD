@@ -13,8 +13,8 @@ function main()
         i = 1:searchsortedlast(t, 5.0)
         t[i], r.sol[signal][i]
     end
-    m = symbolic_container(off)
-    t, raw = window(off, m.aeb.raw_lead_accel)
+    m = symbolic_container(on)
+    t, raw = window(on, m.aeb.raw_lead_accel)
     peak = round(Int, minimum(raw))
     # Keep both extrema in each 5 ms bin so a subpixel spike is not averaged away.
     keep = [1, length(t)]
@@ -26,7 +26,7 @@ function main()
     end
     sort!(unique!(keep))
     a = plot(t[keep], raw[keep]; ylabel="Lead accel. (m/s²)", ylims=(-12, 4), legend=false,
-             title="Inferred lead acceleration (startup peak $(peak) m/s², off scale)")
+             title="Confirmed run: inferred lead acceleration (startup peak $(peak) m/s², off scale)")
     b = plot(; xlabel="Time (s)", ylabel="AEB request (m/s²)", legend=:bottomright)
     confirmed = symbolic_container(on).aeb.confirmation_time
     tc = on.sol.prob.ps[confirmed]
