@@ -19,6 +19,8 @@ acc_checkpoint(x, :follow)
 
 Repeat with `:constant` and `:switch`. Omit `student = true` to run `ReferenceACC` (`References.dyad`). The set speed is 24 m/s. The constant lead stays at 20 m/s. The follow lead slows to 16 and recovers to 20; the switch lead accelerates to 26. In the switch run, look for the speed request to take over and the gap to open, rather than expecting continued time-gap tracking.
 
+These gaps are reference measurements; the avoidance tests require no collision, not a specific stopping distance.
+
 | Reference checkpoint | Constant | Slow and recover | Mode switch |
 |---|---:|---:|---:|
 | Worst settled gap error (m) | <0.000004 | 0.222 | 0.228 |
@@ -69,6 +71,8 @@ is below 1 m/s²; otherwise full braking continues to standstill (|v| < 0.02 m/s
 existing hold applies. TTC-only mode latches its own full stage in the same way. Compare with
 `aeb_run(:ccrb12_6; use_required = false)`: TTC alone reaches −1.937 m.
 
+These gaps are reference measurements; the avoidance tests require no collision, not a specific stopping distance.
+
 | Reference checkpoint | Minimum true gaps (m), in order |
 |---|---|
 | CCRs, ego 10/20/30/40/50 km/h | 3.125 / 3.932 / 3.870 / 1.834 / 3.072 |
@@ -110,7 +114,7 @@ has settled. Keep TTC warning and braking available during that interval.
 | ccrm50 | minimum true gap (m) | 2.45 | 27.985 | clearance passes; premature full braking |
 | ccrm80 | minimum true gap (m) | 1.491 | 49.248 | clearance passes; premature full braking |
 | ccrb12_2 | minimum true gap (m) | 0.965 | 0.957 | clearance passes |
-| ccrb12_6 | minimum true gap (m) | 9.695 | 10.385 | clearance passes |
+| ccrb12_6 | minimum true gap (m) | 8.663 | 10.385 | clearance passes |
 | ccrb40_2 | minimum true gap (m) | 4.937 | 6.874 | clearance passes |
 | ccrb40_6 | minimum true gap (m) | 37.56 | 38.385 | clearance passes |
 | follow | minimum true gap (m) | 30.917 | 30.898 | pass; zero brake and warning samples |

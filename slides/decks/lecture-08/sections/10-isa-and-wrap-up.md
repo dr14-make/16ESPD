@@ -122,9 +122,7 @@ Two extra steps for those who finish. The first needs no new code: one switch sw
 sensor for the Lecture 7 radar, camera and tracker, and you rerun the tests to see which ones your
 controllers still pass with real sensing. With the reference controllers, ACC stays within 0.25 m
 and nothing collides, and the default (`confirm_track=true`) ignores inferred lead acceleration for the first 0.8 s,
-not TTC. With `confirm_track=false`, every CCRs and CCRm run brakes fully at 4 s TTC: the
-tracker starts at zero closing speed, and its first Doppler update looks like the lead braking
-hard. The second extra step is lane keeping on a curved road.
+not TTC. Both sensors use the same 0.1 s persistence check. Compare the first full-brake request with confirmation on and off, not just the final clearance. The second extra step is lane keeping on a curved road.
 
 The starters give you empty blocks with fixed ports, the car, the lead and the sensors. The laws on
 the slides are starting points; you may use any law you like. Only the tests count.

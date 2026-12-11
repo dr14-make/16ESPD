@@ -221,7 +221,7 @@ class: big-figure
 The tracker starts at zero closing speed. The first Doppler update tells it that we are closing
 fast. That change in the estimate looks like the lead braking hard, even though it is parked.
 Real AEB checks that a track is confirmed and that its motion is physically possible before
-acting on inferred braking. In extra step 1, compare the two requests: only inferred acceleration waits 0.8 s. TTC warning and braking work from initialization.
+acting on inferred braking. In extra step 1, compare the two requests: only inferred acceleration waits for the 0.8 s acquisition period. Both runs require 0.1 s of braking evidence. TTC warning and braking work from initialization.
 -->
 
 
@@ -320,15 +320,14 @@ class: big-figure
 
 <img src="/figures/05-aeb-ccrb.svg"
   alt="Gap, speed, request and acceleration: TTC only makes contact; the full reference stops
-  with 10.232 m clearance.">
+  without contact.">
 
 <!--
 The two runs differ only in the second trigger. TTC alone waits for the gap to shrink; its
 −1.937 m endpoint indicates contact, not a crash response. The full reference estimates lead
 acceleration from radar gap rate plus ego speed. While closing on a lead braking harder than
-1 m/s², it requests full braking when required deceleration exceeds 5.5 m/s². Minimum gap is
-9.695 m. Full braking stays on from 1.330 s to standstill at 3.107 s; the hold then takes over.
-The final gap is 10.232 m because the lead keeps moving after the closest approach.
+1 m/s², it requests full braking after required deceleration exceeds 5.5 m/s² for 0.1 s.
+Minimum gap is 8.663 m. Full braking stays on to standstill; the hold then takes over.
 -->
 
 ---
@@ -364,7 +363,7 @@ routeAlias: aeb-requirements
 |---|---|---|
 | CCRs | Ego 10, 20, 30, 40, 50 km/h | 3.125, 3.932, 3.870, 1.834, 3.072 |
 | CCRm | Ego 50, 80 km/h | 2.450, 1.491 |
-| CCRb | 12 m; lead braking at 2, 6 m/s² | 0.965, 9.695 |
+| CCRb | 12 m; lead braking at 2, 6 m/s² | 0.965, 8.663 |
 | CCRb | 40 m; lead braking at 2, 6 m/s² | 4.937, 37.560 |
 
 <!--
