@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   ReferenceAEB(; name, hold_enabled, use_required, tracked, confirm_track, confirmation_time, __overrides)
+   ReferenceAEB(; name, hold_enabled, use_required, confirm_track, confirmation_time, __overrides)
 
 ## Parameters:
 
@@ -13,7 +13,6 @@
 | ------------ | ----------------------------------- | ------ | --------------- |
 | `hold_enabled`         |                          | --  |   true |
 | `use_required`         |                          | --  |   true |
-| `tracked`         |                          | --  |   false |
 | `confirm_track`         |                          | --  |   true |
 | `confirmation_time`         |                          | s  |   0.8 |
 
@@ -35,6 +34,8 @@
 | `filtered_speed`         |                          | m/s  |
 | `lead_accel`         |                          | m/s2  |
 | `required`         |                          | m/s2  |
+| `braking_evidence`         |                          | --  |
+| `braking_memory`         |                          | --  |
 | `required_active`         |                          | --  |
 | `full_trigger`         |                          | --  |
 | `clear_latch`         |                          | --  |
@@ -44,7 +45,7 @@
 | `memory`         |                          | --  |
 | `near_stop`         |                          | --  |
 """
-@component function ReferenceAEB(; name = nothing, var"hold_enabled"=true, var"use_required"=true, var"tracked"=false, var"confirm_track"=true, var"confirmation_time"=0.8, __overrides = Dict{String, Any}())
+@component function ReferenceAEB(; name = nothing, var"hold_enabled"=true, var"use_required"=true, var"confirm_track"=true, var"confirmation_time"=0.8, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -65,7 +66,6 @@
   ### Keyword argument overrides
   haskey(__overrides, "hold_enabled") && (hold_enabled = pop!(__overrides, "hold_enabled"))
   haskey(__overrides, "use_required") && (use_required = pop!(__overrides, "use_required"))
-  haskey(__overrides, "tracked") && (tracked = pop!(__overrides, "tracked"))
   haskey(__overrides, "confirm_track") && (confirm_track = pop!(__overrides, "confirm_track"))
   haskey(__overrides, "confirmation_time") && (confirmation_time = pop!(__overrides, "confirmation_time"))
 
@@ -88,9 +88,6 @@
   __local__use_required = use_required
   append!(__params, @parameters (use_required::Bool))
   __dyad_seed_parameter!(__initial_conditions, __bindings, use_required, __local__use_required)
-  __local__tracked = tracked
-  append!(__params, @parameters (tracked::Bool))
-  __dyad_seed_parameter!(__initial_conditions, __bindings, tracked, __local__tracked)
   __local__confirm_track = confirm_track
   append!(__params, @parameters (confirm_track::Bool))
   __dyad_seed_parameter!(__initial_conditions, __bindings, confirm_track, __local__confirm_track)
@@ -114,6 +111,8 @@
   append!(__vars, @variables (filtered_speed(t)::Real))
   append!(__vars, @variables (lead_accel(t)::Real))
   append!(__vars, @variables (required(t)::Real))
+  append!(__vars, @variables (braking_evidence(t)::Bool))
+  append!(__vars, @variables (braking_memory(t)::Real))
   append!(__vars, @variables (required_active(t)::Bool))
   append!(__vars, @variables (full_trigger(t)::Bool))
   append!(__vars, @variables (clear_latch(t)::Bool))
@@ -142,6 +141,12 @@
   __ovr_required = pop!(__overrides, "required", nothing); isnothing(__ovr_required) || push!(__eqs, required ~ __ovr_required)
   __ovr_required__initial = pop!(__overrides, "required.initial", nothing); isnothing(__ovr_required__initial) || (__initial_conditions[required] = __ovr_required__initial)
   __ovr_required__guess = pop!(__overrides, "required.guess", nothing)
+  __ovr_braking_evidence = pop!(__overrides, "braking_evidence", nothing); isnothing(__ovr_braking_evidence) || push!(__eqs, braking_evidence ~ __ovr_braking_evidence)
+  __ovr_braking_evidence__initial = pop!(__overrides, "braking_evidence.initial", nothing); isnothing(__ovr_braking_evidence__initial) || (__initial_conditions[braking_evidence] = __ovr_braking_evidence__initial)
+  __ovr_braking_evidence__guess = pop!(__overrides, "braking_evidence.guess", nothing)
+  __ovr_braking_memory = pop!(__overrides, "braking_memory", nothing); isnothing(__ovr_braking_memory) || push!(__eqs, braking_memory ~ __ovr_braking_memory)
+  __ovr_braking_memory__initial = pop!(__overrides, "braking_memory.initial", nothing); isnothing(__ovr_braking_memory__initial) || (__initial_conditions[braking_memory] = __ovr_braking_memory__initial)
+  __ovr_braking_memory__guess = pop!(__overrides, "braking_memory.guess", nothing)
   __ovr_required_active = pop!(__overrides, "required_active", nothing); isnothing(__ovr_required_active) || push!(__eqs, required_active ~ __ovr_required_active)
   __ovr_required_active__initial = pop!(__overrides, "required_active.initial", nothing); isnothing(__ovr_required_active__initial) || (__initial_conditions[required_active] = __ovr_required_active__initial)
   __ovr_required_active__guess = pop!(__overrides, "required_active.guess", nothing)
@@ -182,6 +187,8 @@
   isnothing(__ovr_filtered_speed__guess) || (__guesses[filtered_speed] = __ovr_filtered_speed__guess)
   isnothing(__ovr_lead_accel__guess) || (__guesses[lead_accel] = __ovr_lead_accel__guess)
   isnothing(__ovr_required__guess) || (__guesses[required] = __ovr_required__guess)
+  isnothing(__ovr_braking_evidence__guess) || (__guesses[braking_evidence] = __ovr_braking_evidence__guess)
+  isnothing(__ovr_braking_memory__guess) || (__guesses[braking_memory] = __ovr_braking_memory__guess)
   isnothing(__ovr_required_active__guess) || (__guesses[required_active] = __ovr_required_active__guess)
   isnothing(__ovr_full_trigger__guess) || (__guesses[full_trigger] = __ovr_full_trigger__guess)
   isnothing(__ovr_clear_latch__guess) || (__guesses[clear_latch] = __ovr_clear_latch__guess)
@@ -194,6 +201,7 @@
   ### Initialization Equations
   push!(__initialization_eqs, track_age ~ 0.0)
   push!(__initialization_eqs, filtered_speed ~ v + gap_rate)
+  push!(__initialization_eqs, braking_memory ~ 0.0)
   push!(__initialization_eqs, memory ~ 0.0)
   push!(__initialization_eqs, full_memory ~ 0.0)
 
@@ -207,7 +215,9 @@
   push!(__eqs, ModelingToolkit.D_nounits(filtered_speed) ~ raw_lead_accel)
   push!(__eqs, lead_accel ~ ifelse(estimate_ready == false, 0.0, max(-10.0, raw_lead_accel)))
   push!(__eqs, required ~ max(0.0, -lead_accel + max(0.0, -gap_rate) ^ 2 / (2.0 * max(0.1, gap))))
-  push!(__eqs, required_active ~ ((((use_required) & (gap_rate < 0.0)) & (lead_accel < -1.0)) & (((tracked == false) | (lead_accel < -3.0)))) & (required > 5.5))
+  push!(__eqs, braking_evidence ~ ((gap_rate < 0.0) & (lead_accel < -1.0)) & (required > 5.5))
+  push!(__eqs, ModelingToolkit.D_nounits(braking_memory) ~ ifelse(braking_evidence, (1.0 - braking_memory) / 0.1, -braking_memory / 0.01))
+  push!(__eqs, required_active ~ ((use_required) & (braking_evidence)) & (braking_memory >= 0.63212056))
   push!(__eqs, near_stop ~ abs(v) < 0.5)
   push!(__eqs, ModelingToolkit.D_nounits(memory) ~ ifelse(staged < 0.0, (1.0 - memory) / 0.1, ifelse(near_stop, 0.0, -memory / 2.0)))
   push!(__eqs, a_req ~ ifelse(((hold_enabled) & (near_stop)) & (memory > 0.01), min(staged, -2.0), staged))

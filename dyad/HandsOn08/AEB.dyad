@@ -2,7 +2,6 @@ component ReferenceAEB
   extends AEBInterface()
   parameter hold_enabled::Boolean = true
   parameter use_required::Boolean = true
-  parameter tracked::Boolean = false
   # Each scene observes one lead continuously from initialization.
   parameter confirm_track::Boolean = true
   parameter confirmation_time::Time = 0.8
@@ -12,6 +11,8 @@ component ReferenceAEB
   variable filtered_speed::Velocity
   variable lead_accel::Acceleration
   variable required::Acceleration
+  variable braking_evidence::Boolean
+  variable braking_memory::Real
   variable required_active::Boolean
   variable full_trigger::Boolean
   variable clear_latch::Boolean
@@ -29,7 +30,11 @@ relations
   der(filtered_speed) = raw_lead_accel
   lead_accel = ifelse(estimate_ready == false, 0.0, max(-10.0, raw_lead_accel))
   required = max(0.0, -lead_accel + max(0.0, -gap_rate)^2 / (2.0 * max(0.1, gap)))
-  required_active = use_required and gap_rate < 0.0 and lead_accel < -1.0 and (tracked == false or lead_accel < -3.0) and required > 5.5
+  # One noisy sample is not evidence of sustained lead braking.
+  braking_evidence = gap_rate < 0.0 and lead_accel < -1.0 and required > 5.5
+  initial braking_memory = 0.0
+  der(braking_memory) = ifelse(braking_evidence, (1.0 - braking_memory) / 0.1, -braking_memory / 0.01)
+  required_active = use_required and braking_evidence and braking_memory >= 0.63212056
   initial memory = 0.0
   near_stop = abs(v) < 0.5
   der(memory) = ifelse(staged < 0.0, (1.0 - memory) / 0.1, ifelse(near_stop, 0.0, -memory / 2.0))
@@ -45,7 +50,6 @@ relations
 end
 partial component AEBScene
   extends ACCScene(pedals(emergency = missing))
-  parameter tracked::Boolean = false
   parameter confirm_track::Boolean = true
   parameter cruise_only::Boolean = false
 end
@@ -54,7 +58,7 @@ component ReferenceAEBRun
   extends AEBScene()
   acc = ReferenceACC()
   variable normal_request::Acceleration
-  aeb = ReferenceAEB(confirm_track = confirm_track, tracked = tracked)
+  aeb = ReferenceAEB(confirm_track = confirm_track)
 relations
   connect(sensor.gap, acc.gap)
   connect(sensor.gap_rate, acc.gap_rate)
@@ -89,6 +93,5 @@ end
 analysis AEBTransient
   extends TransientAnalysis(stop = 20.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
   parameter confirm_track::Boolean = true
-  parameter tracked::Boolean = false
-  model = ReferenceAEBRun(confirm_track = confirm_track, tracked = tracked)
+  model = ReferenceAEBRun(confirm_track = confirm_track)
 end
