@@ -2,6 +2,10 @@ component ReferenceAEB
   extends AEBInterface()
   parameter hold_enabled::Boolean = true
   parameter use_required::Boolean = true
+  # Each scene observes one lead continuously from initialization.
+  parameter confirm_track::Boolean = true
+  parameter confirmation_time::Time = 0.8
+  variable raw_lead_accel::Acceleration
   variable filtered_speed::Velocity
   variable lead_accel::Acceleration
   variable required::Acceleration
@@ -15,8 +19,9 @@ component ReferenceAEB
   variable near_stop::Boolean
 relations
   initial filtered_speed = v + gap_rate
-  lead_accel = (v + gap_rate - filtered_speed) / 0.15
-  der(filtered_speed) = lead_accel
+  raw_lead_accel = (v + gap_rate - filtered_speed) / 0.15
+  der(filtered_speed) = raw_lead_accel
+  lead_accel = ifelse(confirm_track and time < confirmation_time, 0.0, max(-10.0, raw_lead_accel))
   required = max(0.0, -lead_accel + max(0.0, -gap_rate)^2 / (2.0 * max(0.1, gap)))
   required_active = use_required and gap_rate < 0.0 and lead_accel < -1.0 and required > 5.5
   initial memory = 0.0

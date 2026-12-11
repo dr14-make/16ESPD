@@ -207,6 +207,24 @@ and a real AEB needs a confident track, often confirmed by two sensors, before i
 The practical tests both failures: it must avoid every collision, and it must not brake in a
 normal follow run.
 -->
+---
+routeAlias: track-confirmation
+class: big-figure
+---
+
+## Trust a track only once it is confirmed
+
+<img src="/figures/05-track-confirmation.svg"
+  alt="CCRs at 50 km/h: the first inferred lead acceleration is about −93 m/s². Without confirmation the AEB requests −9 m/s² with 4 s of true TTC left. With confirmation it warns at 1.41 s, requests −4 at 2.41 s and −9 at 2.55 s.">
+
+<!--
+The tracker starts at zero closing speed. The first Doppler update tells it that we are closing
+fast. That change in the estimate looks like the lead braking hard, even though it is parked.
+Real AEB checks that a track is confirmed and that its motion is physically possible before
+acting on inferred braking. In extra step 1, compare the two requests: the TTC stages remain
+available while the speed estimate settles.
+-->
+
 
 ---
 routeAlias: euro-ncap-ccr

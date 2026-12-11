@@ -88,6 +88,11 @@ Compile and rerun the reference scenarios. To compare without editing the ideal 
 `julia +dyad-3.5.0 --project=. test/runtests.jl handson08_tracked` from the repository root.
 The group substitutes the same sensor before simulation and prints estimate-minus-truth errors.
 
+The tracked AEB column is the unconfirmed baseline (`confirm_track=false`). Compare it with
+`aeb_run(case; tracked=true, confirm_track=true)`. To add confirmation to your AEB, keep the
+lead-speed filter running during acquisition but ignore its acceleration estimate until the track
+has settled. Keep TTC warning and braking available during that interval.
+
 | Case | Checkpoint | Ideal | Tracked | Result |
 |---|---|---:|---:|---|
 | ACC constant | settled gap error (m) | <0.001 | 0.056 | pass |
@@ -106,12 +111,26 @@ The group substitutes the same sensor before simulation and prints estimate-minu
 | ccrb40_6 | minimum true gap (m) | 37.56 | 38.385 | clearance passes |
 | follow | minimum true gap (m) | 30.917 | 30.898 | pass; zero brake and warning samples |
 
+With 0.8 s confirmation, the measured tracked entries are:
+
+| Case | Warning (s) | −4 (s) | −9 (s) | Minimum true gap (m) |
+|---|---:|---:|---:|---:|
+| CCRs 10 | 1.40 | 2.50 | — | 3.107 |
+| CCRs 20 | 1.40 | 2.42 | — | 4.109 |
+| CCRs 30 | 1.41 | 2.42 | — | 3.977 |
+| CCRs 40 | 1.41 | 2.42 | 4.090 | 2.910 |
+| CCRs 50 | 1.41 | 2.41 | 2.546 | 8.139 |
+| CCRm 50 | 1.40 | 2.42 | — | 2.709 |
+| CCRm 80 | 1.41 | 2.41 | 2.573 | 8.141 |
+
+The CCRb and follow clearances match the unconfirmed column to the precision shown.
+
 Clearance alone misses the failure: every stationary or moving constant-speed target starts at
 4 s true TTC, yet full braking starts at 0 s. Inspect `sensor.gap_rate`, `lead.gap_rate`,
-`aeb.lead_accel`, and `aeb.required` at the first radar update. The filter starts with zero
+`aeb.raw_lead_accel`, and `aeb.required` at the first radar update. The filter starts with zero
 relative speed; the first Doppler update changes the inferred lead speed abruptly. In CCRs50,
-the AEB interprets this as −93.36 m/s² lead acceleration instead of zero. Required deceleration
-jumps to 95.10 m/s² (trigger: 5.5), bypassing warning and partial braking. This fails the ideal
+the AEB interprets this as −93.36 m/s² lead acceleration instead of zero. Without a plausibility limit, required deceleration
+jumps to 95.10 m/s². Even with the −10 m/s² clamp it exceeds the 5.5 m/s² trigger, bypassing warning and partial braking. This fails the ideal
 CCRs50 TTC stage-entry check. In normal following the initial relative speed is zero: rate
 error reaches 0.264 m/s in magnitude, but neither a warning nor a brake request occurs.
 

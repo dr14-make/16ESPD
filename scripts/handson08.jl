@@ -78,9 +78,10 @@ end
 const AEB_CASES = (:ccrs10, :ccrs20, :ccrs30, :ccrs40, :ccrs50, :ccrm50, :ccrm80,
                    :ccrb12_2, :ccrb12_6, :ccrb40_2, :ccrb40_6)
 
-function aeb_run(case::Symbol; student = false, hold_enabled = true, use_required = true, tracked = false)
+function aeb_run(case::Symbol; student = false, hold_enabled = true, use_required = true, confirm_track = true, tracked = false)
     bench = student ? H08.StarterAEBRun : H08.ReferenceAEBRun
     options = student ? (;) : (; __overrides = Dict("aeb.hold_enabled" => hold_enabled,
+                                                    "aeb.confirm_track" => confirm_track,
                                                     "aeb.use_required" => use_required))
     if case === :follow
         model = bench(; options..., name = :car, lead_dv = -4., recovery = 4.)
