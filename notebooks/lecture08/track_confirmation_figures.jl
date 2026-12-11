@@ -26,8 +26,13 @@ function main()
     end
     sort!(unique!(keep))
     a = plot(t[keep], raw[keep]; ylabel="Lead accel. (m/s²)", ylims=(-12, 4), legend=false,
-             title="Raw speed estimate: startup peak $(peak) m/s² (off scale)")
+             title="Inferred lead acceleration (startup peak $(peak) m/s², off scale)")
     b = plot(; xlabel="Time (s)", ylabel="AEB request (m/s²)", legend=:bottomright)
+    confirmed = symbolic_container(on).aeb.confirmation_time
+    tc = on.sol.prob.ps[confirmed]
+    for (panel, label) in ((a, false), (b, "Track confirmed ($(tc) s)"))
+        vline!(panel, [tc]; color=:gray, linestyle=:dash, label)
+    end
     for (r, label) in ((off, "Unconfirmed"), (on, "Confirmed"))
         t, y = window(r, symbolic_container(r).aeb.a_req)
         changes = unique!([1; findall(!iszero, diff(y)) .+ 1; length(t)])
