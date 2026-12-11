@@ -77,6 +77,44 @@ existing hold applies. TTC-only mode latches its own full stage in the same way.
 Compare the request, continuous command and measured acceleration. From the first full request
 to 95% of 9 m/s², command/measured delays are 0.099/0.161 s in CCRs50 and 0.102/0.352 s in CCRm80.
 
+## Extra step 1: swap in the Lecture 7 tracker
+
+In `Scenarios.dyad`, change `sensor = IdealGapSensor()` to `sensor = TrackedGapSensor()` in
+`ACCScene`. ACC and AEB inherit this line; the lane bench has its own sensor declaration.
+Lecture 7 step 4 uses `RadarCameraRangeRateTracker` because radar Doppler measures gap rate directly.
+Do not change the controller gains, tracker prior, or sensor noise seeds.
+
+Compile and rerun the reference scenarios. To compare without editing the ideal benches, run
+`julia +dyad-3.5.0 --project=. test/runtests.jl handson08_tracked` from the repository root.
+The group substitutes the same sensor before simulation and prints estimate-minus-truth errors.
+
+| Case | Checkpoint | Ideal | Tracked | Result |
+|---|---|---:|---:|---|
+| ACC constant | settled gap error (m) | <0.001 | 0.056 | pass |
+| ACC slow–recover | settled gap errors (m) | 0.222 / 0.019 | 0.236 / 0.068 | pass |
+| ACC mode switch | settled gap error (m) | 0.228 | 0.245 | pass |
+| ccrs10 | minimum true gap (m) | 3.125 | 10.349 | clearance passes; premature full braking |
+| ccrs20 | minimum true gap (m) | 3.932 | 19.907 | clearance passes; premature full braking |
+| ccrs30 | minimum true gap (m) | 3.87 | 28.602 | clearance passes; premature full braking |
+| ccrs40 | minimum true gap (m) | 1.834 | 36.396 | clearance passes; premature full braking |
+| ccrs50 | minimum true gap (m) | 3.072 | 42.25 | clearance passes; premature full braking |
+| ccrm50 | minimum true gap (m) | 2.45 | 27.985 | clearance passes; premature full braking |
+| ccrm80 | minimum true gap (m) | 1.491 | 49.248 | clearance passes; premature full braking |
+| ccrb12_2 | minimum true gap (m) | 0.965 | 0.957 | clearance passes |
+| ccrb12_6 | minimum true gap (m) | 9.695 | 10.385 | clearance passes |
+| ccrb40_2 | minimum true gap (m) | 4.937 | 6.874 | clearance passes |
+| ccrb40_6 | minimum true gap (m) | 37.56 | 38.385 | clearance passes |
+| follow | minimum true gap (m) | 30.917 | 30.898 | pass; zero brake and warning samples |
+
+Clearance alone misses the failure: every stationary or moving constant-speed target starts at
+4 s true TTC, yet full braking starts at 0 s. Inspect `sensor.gap_rate`, `lead.gap_rate`,
+`aeb.lead_accel`, and `aeb.required` at the first radar update. The filter starts with zero
+relative speed; the first Doppler update changes the inferred lead speed abruptly. In CCRs50,
+the AEB interprets this as −93.36 m/s² lead acceleration instead of zero. Required deceleration
+jumps to 95.10 m/s² (trigger: 5.5), bypassing warning and partial braking. This fails the ideal
+CCRs50 TTC stage-entry check. In normal following the initial relative speed is zero: rate
+error reaches 0.264 m/s in magnitude, but neither a warning nor a brake request occurs.
+
 ## Extra step 2: lane keeping
 
 Start with `StarterLaneKeeper` in `LaneKeeping.dyad`: it commands zero steering-wheel angle

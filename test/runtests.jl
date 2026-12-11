@@ -40,6 +40,7 @@ const GROUPS = [
         "perception07_scan_matching.jl",
         "perception07_surround_view.jl",
     ],
+    "handson08_tracked" => ["handson08_tracked.jl"],
     "handson08" => ["handson08.jl"],
     "handson08_aeb" => ["handson08_aeb.jl"],
     "lecture08" => ["lecture08_brake_or_steer.jl", "lecture08_string_stability.jl"],

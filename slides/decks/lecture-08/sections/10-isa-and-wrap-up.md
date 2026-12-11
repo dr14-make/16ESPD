@@ -102,7 +102,7 @@ routeAlias: practical
 |---|---|---|
 | 1 | ACC | settles to 2 m + 1.8 s × v within 2 m; never above the set speed; ISO 15622 comfort limits |
 | 2 | AEB, and its hand-over with ACC | no collision in CCRs, CCRm, CCRb; no braking in a normal follow run |
-| extra 1 | nothing new: swap the ideal sensor for the Lecture 7 tracker | rerun the same tests; which fail now? |
+| extra 1 | nothing new: swap the ideal sensor for the Lecture 7 tracker | ACC error <0.25 m; no collision, but CCRs50 skips staged braking at 4 s TTC |
 | extra 2 | lane keeping on the curved road | ±0.5 m at 80 km/h; no weaving; steering rate within driver limits |
 
 </div>

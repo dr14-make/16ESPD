@@ -33,6 +33,30 @@ relations
   p11 = 0.0
 end
 
+component TrackedGapSensor
+  gap_in = RealInput()
+  rate_in = RealInput()
+  gap = RealOutput()
+  gap_rate = RealOutput()
+  p11 = RealOutput()
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor()
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor()
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraRangeRateTracker()
+relations
+  connect(gap_in, radar.target_range, camera.target_range)
+  connect(rate_in, radar.target_range_rate)
+  connect(radar.range, tracker.range)
+  connect(radar.range_rate, tracker.range_rate)
+  connect(radar.sample_time, tracker.sample_time)
+  connect(radar.valid, tracker.valid, tracker.rate_valid)
+  connect(camera.pixel_row, tracker.pixel_row)
+  connect(camera.sample_time, tracker.camera_sample_time)
+  connect(camera.valid, tracker.camera_valid)
+  gap = tracker.gap
+  gap_rate = tracker.gap_rate
+  p11 = tracker.p11
+end
+
 component AccelerationPedals
   a_req = RealInput()
   v = RealInput()

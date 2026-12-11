@@ -2,15 +2,20 @@
 using VehicleSystemsComponents
 using DyadInterface: symbolic_container
 using Plots
+using ModelingToolkit: substitute_component
 
 const H08 = VehicleSystemsComponents.HandsOn08
 const ACC_RUNS = (constant = :ACCConstantTransient, follow = :ACCFollowTransient,
                   switch = :ACCModeSwitchTransient)
-function acc_run(case::Symbol; student = false)
+with_tracker(m) = substitute_component(m, m.sensor => H08.TrackedGapSensor(name = :sensor))
+
+function acc_run(case::Symbol; student = false, tracked = false)
     analysis = getproperty(H08, ACC_RUNS[case])
-    student || return analysis()
+    student || tracked || return analysis()
     dv, recovery = (; constant = (0., 0.), follow = (-4., 4.), switch = (6., 0.))[case]
-    analysis(model = H08.StarterFollow(name = :student, lead_dv = dv, recovery = recovery))
+    bench = student ? H08.StarterFollow : H08.ReferenceFollow
+    model = bench(name = :car, lead_dv = dv, recovery = recovery)
+    analysis(model = tracked ? with_tracker(model) : model)
 end
 
 "Read the generated model here only; use saved states, including both sides of solver events."
@@ -73,12 +78,13 @@ end
 const AEB_CASES = (:ccrs10, :ccrs20, :ccrs30, :ccrs40, :ccrs50, :ccrm50, :ccrm80,
                    :ccrb12_2, :ccrb12_6, :ccrb40_2, :ccrb40_6)
 
-function aeb_run(case::Symbol; student = false, hold_enabled = true, use_required = true)
+function aeb_run(case::Symbol; student = false, hold_enabled = true, use_required = true, tracked = false)
     bench = student ? H08.StarterAEBRun : H08.ReferenceAEBRun
     options = student ? (;) : (; __overrides = Dict("aeb.hold_enabled" => hold_enabled,
                                                     "aeb.use_required" => use_required))
     if case === :follow
-        return H08.AEBTransient(stop = 62., model = bench(; options..., name = :car, lead_dv = -4., recovery = 4.))
+        model = bench(; options..., name = :car, lead_dv = -4., recovery = 4.)
+        return H08.AEBTransient(stop = 62., model = tracked ? with_tracker(model) : model)
     end
     case in AEB_CASES || throw(ArgumentError("unknown AEB case: $case"))
     id = String(case)
@@ -93,7 +99,7 @@ function aeb_run(case::Symbol; student = false, hold_enabled = true, use_require
         model = bench(; options..., name = :car, ego_v0 = v, lead_v0 = w, v_set = v,
                       gap0 = 4 * (v - w), cruise_only = true)
     end
-    H08.AEBTransient(; model)
+    H08.AEBTransient(model = tracked ? with_tracker(model) : model)
 end
 
 function aeb_trace(r)

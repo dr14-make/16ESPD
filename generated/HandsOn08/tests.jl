@@ -55,4 +55,5 @@ include("StarterAEB_test.jl")
 include("StarterFollow_test.jl")
 include("StarterLaneKeeper_test.jl")
 include("StarterLaneScene_test.jl")
+include("TrackedGapSensor_test.jl")
 end
