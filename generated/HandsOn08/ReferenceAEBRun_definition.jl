@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   ReferenceAEBRun(; name, ego_v0, lead_v0, gap0, car_length, v_set, lead_dv, t_change, duration, recovery, cruise_only, __overrides)
+   ReferenceAEBRun(; name, ego_v0, lead_v0, gap0, car_length, v_set, lead_dv, t_change, duration, recovery, confirm_track, cruise_only, __overrides)
 
 ## Parameters:
 
@@ -20,6 +20,7 @@
 | `t_change`         |                          | s  |   16.0 |
 | `duration`         |                          | s  |   6.0 |
 | `recovery`         |                          | m/s  |   0.0 |
+| `confirm_track`         |                          | --  |   true |
 | `cruise_only`         |                          | --  |   false |
 
 ## Variables
@@ -28,7 +29,7 @@
 | ------------ | ----------------------------------- | ------ |
 | `normal_request`         |                          | m/s2  |
 """
-@component function ReferenceAEBRun(; name = nothing, var"ego_v0"=Float64(20.0), var"lead_v0"=Float64(20.0), var"gap0"=Float64(42.0), var"car_length"=4.5, var"v_set"=Float64(24.0), var"lead_dv"=Float64(0.0), var"t_change"=Float64(16.0), var"duration"=Float64(6.0), var"recovery"=Float64(0.0), var"cruise_only"=false, __overrides = Dict{String, Any}())
+@component function ReferenceAEBRun(; name = nothing, var"ego_v0"=Float64(20.0), var"lead_v0"=Float64(20.0), var"gap0"=Float64(42.0), var"car_length"=4.5, var"v_set"=Float64(24.0), var"lead_dv"=Float64(0.0), var"t_change"=Float64(16.0), var"duration"=Float64(6.0), var"recovery"=Float64(0.0), var"confirm_track"=true, var"cruise_only"=false, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -56,6 +57,7 @@
   haskey(__overrides, "t_change") && (t_change = pop!(__overrides, "t_change"))
   haskey(__overrides, "duration") && (duration = pop!(__overrides, "duration"))
   haskey(__overrides, "recovery") && (recovery = pop!(__overrides, "recovery"))
+  haskey(__overrides, "confirm_track") && (confirm_track = pop!(__overrides, "confirm_track"))
   haskey(__overrides, "cruise_only") && (cruise_only = pop!(__overrides, "cruise_only"))
 
   ### Structural Parameters (functions)
@@ -98,6 +100,9 @@
   __local__recovery = recovery
   append!(__params, @parameters (recovery::Real))
   __dyad_seed_parameter!(__initial_conditions, __bindings, recovery, __local__recovery)
+  __local__confirm_track = confirm_track
+  append!(__params, @parameters (confirm_track::Bool))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, confirm_track, __local__confirm_track)
   __local__cruise_only = cruise_only
   append!(__params, @parameters (cruise_only::Bool))
   __dyad_seed_parameter!(__initial_conditions, __bindings, cruise_only, __local__cruise_only)
@@ -138,7 +143,7 @@
   push!(__systems, @named acc = VehicleSystemsComponents.HandsOn08.ReferenceACC(; __overrides = acc_overrides))
   # Subcomponent aeb of type VehicleSystemsComponents.HandsOn08.ReferenceAEB
   aeb_overrides = __pop_subcomponent_overrides!(__overrides, "aeb")
-  push!(__systems, @named aeb = VehicleSystemsComponents.HandsOn08.ReferenceAEB(; __overrides = aeb_overrides))
+  push!(__systems, @named aeb = VehicleSystemsComponents.HandsOn08.ReferenceAEB(; confirm_track=confirm_track, __overrides = aeb_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

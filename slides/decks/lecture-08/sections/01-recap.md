@@ -79,6 +79,9 @@ middle: decide.
 To keep the decision clean, we pretend the sensors are perfect: the controllers read the true gap
 and the true lane offset. That is how a supplier designs and tests a controller first, too. In the
 practical, once your controllers pass, one switch swaps the ideal sensor for the Lecture 7 radar,
-camera and tracker. ACC stays within 0.25 m of its settled gap target, but CCRs50 brakes fully at
-4 s TTC: the first Doppler update looks like sudden lead braking.
+camera and tracker. ACC stays within 0.25 m of its settled gap target, and the default
+(`confirm_track=true`) keeps TTC staging active while lead acceleration settles.
+The AEB does not know which sensor is attached. It requires sustained evidence of lead braking
+for 0.1 s; TTC needs no such wait. Without confirmation the initial Doppler transient lasts
+long enough to trigger full braking after 0.100 s.
 -->

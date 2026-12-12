@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   StarterAEBRun(; name, ego_v0, lead_v0, gap0, car_length, v_set, lead_dv, t_change, duration, recovery, cruise_only, k_speed, a_min, a_max, __overrides)
+   StarterAEBRun(; name, ego_v0, lead_v0, gap0, car_length, v_set, lead_dv, t_change, duration, recovery, confirm_track, cruise_only, k_speed, a_min, a_max, __overrides)
 
 ## Parameters:
 
@@ -20,6 +20,7 @@
 | `t_change`         |                          | s  |   16.0 |
 | `duration`         |                          | s  |   6.0 |
 | `recovery`         |                          | m/s  |   0.0 |
+| `confirm_track`         |                          | --  |   true |
 | `cruise_only`         |                          | --  |   false |
 | `k_speed`         |                          | --  |   0.45 |
 | `a_min`         |                          | m/s2  |   -3.5 |
@@ -31,7 +32,7 @@
 | ------------ | ----------------------------------- | ------ |
 | `normal_request`         |                          | m/s2  |
 """
-@component function StarterAEBRun(; name = nothing, var"ego_v0"=Float64(20.0), var"lead_v0"=Float64(20.0), var"gap0"=Float64(42.0), var"car_length"=4.5, var"v_set"=Float64(24.0), var"lead_dv"=Float64(0.0), var"t_change"=Float64(16.0), var"duration"=Float64(6.0), var"recovery"=Float64(0.0), var"cruise_only"=false, var"k_speed"=0.45, var"a_min"=-3.5, var"a_max"=Float64(2.0), __overrides = Dict{String, Any}())
+@component function StarterAEBRun(; name = nothing, var"ego_v0"=Float64(20.0), var"lead_v0"=Float64(20.0), var"gap0"=Float64(42.0), var"car_length"=4.5, var"v_set"=Float64(24.0), var"lead_dv"=Float64(0.0), var"t_change"=Float64(16.0), var"duration"=Float64(6.0), var"recovery"=Float64(0.0), var"confirm_track"=true, var"cruise_only"=false, var"k_speed"=0.45, var"a_min"=-3.5, var"a_max"=Float64(2.0), __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -59,6 +60,7 @@
   haskey(__overrides, "t_change") && (t_change = pop!(__overrides, "t_change"))
   haskey(__overrides, "duration") && (duration = pop!(__overrides, "duration"))
   haskey(__overrides, "recovery") && (recovery = pop!(__overrides, "recovery"))
+  haskey(__overrides, "confirm_track") && (confirm_track = pop!(__overrides, "confirm_track"))
   haskey(__overrides, "cruise_only") && (cruise_only = pop!(__overrides, "cruise_only"))
   haskey(__overrides, "k_speed") && (k_speed = pop!(__overrides, "k_speed"))
   haskey(__overrides, "a_min") && (a_min = pop!(__overrides, "a_min"))
@@ -104,6 +106,9 @@
   __local__recovery = recovery
   append!(__params, @parameters (recovery::Real))
   __dyad_seed_parameter!(__initial_conditions, __bindings, recovery, __local__recovery)
+  __local__confirm_track = confirm_track
+  append!(__params, @parameters (confirm_track::Bool))
+  __dyad_seed_parameter!(__initial_conditions, __bindings, confirm_track, __local__confirm_track)
   __local__cruise_only = cruise_only
   append!(__params, @parameters (cruise_only::Bool))
   __dyad_seed_parameter!(__initial_conditions, __bindings, cruise_only, __local__cruise_only)

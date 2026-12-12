@@ -2,9 +2,17 @@ component ReferenceAEB
   extends AEBInterface()
   parameter hold_enabled::Boolean = true
   parameter use_required::Boolean = true
+  # Each scene observes one lead continuously from initialization.
+  parameter confirm_track::Boolean = true
+  parameter confirmation_time::Time = 0.8
+  variable track_age::Time
+  variable estimate_ready::Boolean
+  variable raw_lead_accel::Acceleration
   variable filtered_speed::Velocity
   variable lead_accel::Acceleration
   variable required::Acceleration
+  variable braking_evidence::Boolean
+  variable braking_memory::Real
   variable required_active::Boolean
   variable full_trigger::Boolean
   variable clear_latch::Boolean
@@ -14,18 +22,26 @@ component ReferenceAEB
   variable memory::Real
   variable near_stop::Boolean
 relations
+  initial track_age = 0.0
+  der(track_age) = 1.0
+  estimate_ready = confirm_track == false or track_age >= confirmation_time
   initial filtered_speed = v + gap_rate
-  lead_accel = (v + gap_rate - filtered_speed) / 0.15
-  der(filtered_speed) = lead_accel
+  raw_lead_accel = (v + gap_rate - filtered_speed) / 0.15
+  der(filtered_speed) = raw_lead_accel
+  lead_accel = ifelse(estimate_ready == false, 0.0, max(-10.0, raw_lead_accel))
   required = max(0.0, -lead_accel + max(0.0, -gap_rate)^2 / (2.0 * max(0.1, gap)))
-  required_active = use_required and gap_rate < 0.0 and lead_accel < -1.0 and required > 5.5
+  # One noisy sample is not evidence of sustained lead braking.
+  braking_evidence = gap_rate < 0.0 and lead_accel < -1.0 and required > 5.5
+  initial braking_memory = 0.0
+  der(braking_memory) = ifelse(braking_evidence, (1.0 - braking_memory) / 0.1, -braking_memory / 0.01)
+  required_active = use_required and braking_evidence and braking_memory >= 0.63212056
   initial memory = 0.0
   near_stop = abs(v) < 0.5
   der(memory) = ifelse(staged < 0.0, (1.0 - memory) / 0.1, ifelse(near_stop, 0.0, -memory / 2.0))
   a_req = ifelse(hold_enabled and near_stop and memory > 0.01, min(staged, -2.0), staged)
   # An opening gap alone is not clearance while the lead is still braking.
   full_trigger = required_active or gap_rate < 0.0 and gap < -0.9 * gap_rate
-  clear_latch = abs(v) < 0.02 or gap_rate > 0.0 and lead_accel > -1.0
+  clear_latch = abs(v) < 0.02 or estimate_ready and gap_rate > 0.0 and lead_accel > -1.0
   initial full_memory = 0.0
   der(full_memory) = ifelse(clear_latch, -full_memory / 0.02, ifelse(full_trigger, (1.0 - full_memory) / 0.02, 0.0))
   full_active = full_trigger or full_memory > 0.01 and clear_latch == false
@@ -34,6 +50,7 @@ relations
 end
 partial component AEBScene
   extends ACCScene(pedals(emergency = missing))
+  parameter confirm_track::Boolean = true
   parameter cruise_only::Boolean = false
 end
 
@@ -41,7 +58,7 @@ component ReferenceAEBRun
   extends AEBScene()
   acc = ReferenceACC()
   variable normal_request::Acceleration
-  aeb = ReferenceAEB()
+  aeb = ReferenceAEB(confirm_track = confirm_track)
 relations
   connect(sensor.gap, acc.gap)
   connect(sensor.gap_rate, acc.gap_rate)
@@ -75,5 +92,6 @@ relations
 end
 analysis AEBTransient
   extends TransientAnalysis(stop = 20.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
-  model = ReferenceAEBRun()
+  parameter confirm_track::Boolean = true
+  model = ReferenceAEBRun(confirm_track = confirm_track)
 end
