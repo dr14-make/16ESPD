@@ -77,7 +77,7 @@ These gaps are reference measurements; the avoidance tests require no collision,
 |---|---|
 | CCRs, ego 10/20/30/40/50 km/h | 3.125 / 3.932 / 3.870 / 1.834 / 3.072 |
 | CCRm, ego 50/80 km/h | 2.450 / 1.491 |
-| CCRb, 12 m then 40 m, each at 2/6 m/s² | 0.965 / 8.663; 4.937 / 37.560 |
+| CCRb, 12 m then 40 m, each at 2/6 m/s² | 0.965 / 8.663; 4.252 / 36.511 |
 | Follow | 30.917; no warning or brake request |
 
 Compare the request, continuous command and measured acceleration. From the first full request
@@ -95,52 +95,58 @@ Compile and rerun the reference scenarios. To compare without editing the ideal 
 `julia +dyad-3.5.0 --project=. test/runtests.jl handson08_tracked` from the repository root.
 The group substitutes the same sensor before simulation and prints estimate-minus-truth errors.
 
-Swapping the sensor alone keeps confirmation enabled. Only disabling it produces startup full braking
-in the four-second TTC runs. The tracked AEB column is the unconfirmed baseline (`confirm_track=false`). Compare it with
-`aeb_run(case; tracked=true, confirm_track=true)`. To add confirmation to your AEB, keep the
-lead-speed filter running during acquisition but ignore its acceleration estimate until the track
-has settled. Keep TTC warning and braking available during that interval.
+Swapping the sensor alone keeps confirmation enabled. The tracked AEB column below shows what
+happens if you then disable it (`confirm_track=false`). Compare with `aeb_run(case; tracked=true)`:
+the lead-speed filter runs during acquisition, but the AEB ignores its acceleration estimate until
+the track has settled. TTC warning and braking remain available throughout.
 
 | Case | Checkpoint | Ideal | Tracked | Result |
 |---|---|---:|---:|---|
 | ACC constant | settled gap error (m) | <0.001 | 0.056 | pass |
 | ACC slow–recover | settled gap errors (m) | 0.222 / 0.019 | 0.236 / 0.068 | pass |
 | ACC mode switch | settled gap error (m) | 0.228 | 0.245 | pass |
-| ccrs10 | minimum true gap (m) | 3.125 | 10.349 | clearance passes; premature full braking |
-| ccrs20 | minimum true gap (m) | 3.932 | 19.907 | clearance passes; premature full braking |
-| ccrs30 | minimum true gap (m) | 3.87 | 28.602 | clearance passes; premature full braking |
-| ccrs40 | minimum true gap (m) | 1.834 | 36.396 | clearance passes; premature full braking |
-| ccrs50 | minimum true gap (m) | 3.072 | 42.25 | clearance passes; premature full braking |
-| ccrm50 | minimum true gap (m) | 2.45 | 27.985 | clearance passes; premature full braking |
-| ccrm80 | minimum true gap (m) | 1.491 | 49.248 | clearance passes; premature full braking |
+| ccrs10 | minimum true gap (m) | 3.125 | 10.074 | clearance passes; premature full braking |
+| ccrs20 | minimum true gap (m) | 3.932 | 19.355 | clearance passes; premature full braking |
+| ccrs30 | minimum true gap (m) | 3.870 | 27.771 | clearance passes; premature full braking |
+| ccrs40 | minimum true gap (m) | 1.834 | 35.290 | clearance passes; premature full braking |
+| ccrs50 | minimum true gap (m) | 3.072 | 40.861 | clearance passes; premature full braking |
+| ccrm50 | minimum true gap (m) | 2.450 | 27.153 | clearance passes; premature full braking |
+| ccrm80 | minimum true gap (m) | 1.491 | 47.586 | clearance passes; premature full braking |
 | ccrb12_2 | minimum true gap (m) | 0.965 | 0.957 | clearance passes |
-| ccrb12_6 | minimum true gap (m) | 8.663 | 10.385 | clearance passes |
-| ccrb40_2 | minimum true gap (m) | 4.937 | 6.874 | clearance passes |
-| ccrb40_6 | minimum true gap (m) | 37.56 | 38.385 | clearance passes |
+| ccrb12_6 | minimum true gap (m) | 8.663 | 5.499 | clearance passes |
+| ccrb40_2 | minimum true gap (m) | 4.252 | 4.030 | clearance passes |
+| ccrb40_6 | minimum true gap (m) | 36.511 | 29.848 | clearance passes |
 | follow | minimum true gap (m) | 30.917 | 30.898 | pass; zero brake and warning samples |
 
-With 0.8 s confirmation, the measured tracked entries are:
+With 0.8 s confirmation, stage times are measured from initialization. A dash means the request
+never reached that stage; there is no first-full TTC in that case.
 
-| Case | Warning (s) | −4 (s) | −9 (s) | Minimum true gap (m) |
-|---|---:|---:|---:|---:|
-| CCRs 10 | 1.40 | 2.50 | — | 3.107 |
-| CCRs 20 | 1.40 | 2.42 | — | 4.109 |
-| CCRs 30 | 1.41 | 2.42 | — | 3.977 |
-| CCRs 40 | 1.41 | 2.42 | 4.090 | 2.910 |
-| CCRs 50 | 1.41 | 2.41 | 3.580 | 2.980 |
-| CCRm 50 | 1.40 | 2.42 | — | 2.709 |
-| CCRm 80 | 1.41 | 2.41 | 3.420 | 1.445 |
+| Case | Warning (s) | −4 (s) | −9 (s) | True TTC at first −9 (s) | Minimum true gap (m) |
+|---|---:|---:|---:|---:|---:|
+| CCRs 10 | 1.400 | 2.500 | — | — | 3.107 |
+| CCRs 20 | 1.400 | 2.420 | — | — | 4.109 |
+| CCRs 30 | 1.410 | 2.420 | — | — | 3.977 |
+| CCRs 40 | 1.410 | 2.420 | 4.090 | 0.945 | 2.910 |
+| CCRs 50 | 1.410 | 2.410 | 3.580 | 0.892 | 2.980 |
+| CCRm 50 | 1.400 | 2.420 | — | — | 2.709 |
+| CCRm 80 | 1.410 | 2.410 | 3.420 | 0.895 | 1.445 |
+| CCRb 12/2 | 2.840 | 3.250 | — | — | 0.957 |
+| CCRb 12/6 | 1.674 | — | 1.674 | 2.657 | 5.499 |
+| CCRb 40/2 | 5.250 | 5.950 | 6.264 | 1.314 | 4.030 |
+| CCRb 40/6 | 1.943 | — | 1.943 | 6.641 | 29.848 |
+| follow | — | — | — | — | 30.898 |
 
-The CCRb and follow clearances match the unconfirmed column to the precision shown.
+For CCRb and follow, turning confirmation off leaves all entries unchanged to the precision shown.
 
-Clearance alone misses the failure: every stationary or moving constant-speed target starts at
-4 s true TTC, yet full braking starts at 0 s. Inspect `sensor.gap_rate`, `lead.gap_rate`,
-`aeb.raw_lead_accel`, and `aeb.required` at the first radar update. The filter starts with zero
-relative speed; the first Doppler update changes the inferred lead speed abruptly. In CCRs50,
-the AEB interprets this as −93.36 m/s² lead acceleration instead of zero. Without a plausibility limit, required deceleration
-jumps to 95.10 m/s². Even with the −10 m/s² clamp it exceeds the 5.5 m/s² trigger, bypassing warning and partial braking. This fails the ideal
-CCRs50 TTC stage-entry check. In normal following the initial relative speed is zero: rate
-error reaches 0.264 m/s in magnitude, but neither a warning nor a brake request occurs.
+Clearance alone misses the failure. Each CCRs and CCRm run starts at 4 s true TTC. Without
+confirmation, warning and full braking arrive together after 0.100 s (3.90–3.92 s true TTC),
+without partial braking. Inspect `sensor.gap_rate`, `lead.gap_rate`, `aeb.raw_lead_accel`, and
+`aeb.required` at the first radar update. The filter starts at zero relative speed. In CCRs50,
+the first Doppler update looks like −93.36 m/s² of lead acceleration, although the lead is parked.
+Without the plausibility limit, required deceleration would reach 95.10 m/s². Even with the
+−10 m/s² clamp, it exceeds the 5.5 m/s² threshold long enough to trigger full braking. In normal
+following, the initial relative speed is zero: rate error reaches 0.264 m/s in magnitude, but
+neither a warning nor a brake request occurs.
 
 ## Extra step 2: lane keeping
 

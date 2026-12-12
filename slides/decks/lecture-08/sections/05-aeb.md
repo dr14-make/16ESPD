@@ -215,13 +215,19 @@ class: big-figure
 ## Use TTC immediately; confirm inferred lead acceleration
 
 <img src="/figures/05-track-confirmation.svg"
-  alt="CCRs at 50 km/h: the first inferred lead acceleration is about −93 m/s². Without confirmation the AEB requests −9 m/s² with 4 s of true TTC left. With 0.8 s confirmation, TTC warning and partial braking precede full braking.">
+  alt="CCRs at 50 km/h: the first inferred lead acceleration is about −93 m/s². Without
+  confirmation the AEB requests −9 m/s² at 0.100 s with 3.903 s of true TTC left. With 0.8
+  s confirmation, warning at 1.410 s and partial braking at 2.410 s precede full braking at
+  3.580 s.">
 
 <!--
 The tracker starts at zero closing speed. The first Doppler update tells it that we are closing
 fast. That change in the estimate looks like the lead braking hard, even though it is parked.
 Real AEB checks that a track is confirmed and that its motion is physically possible before
-acting on inferred braking. In extra step 1, compare the two requests: only inferred acceleration waits for the 0.8 s acquisition period. Both runs require 0.1 s of braking evidence. TTC warning and braking work from initialization.
+acting on inferred braking. In extra step 1, compare the two requests: only inferred acceleration
+waits for the 0.8 s acquisition period. Both runs require 0.1 s of braking evidence. Without
+confirmation the parked target triggers full braking at 3.903 s true TTC; with confirmation
+it triggers at 0.892 s. TTC warning and braking work from initialization.
 -->
 
 
@@ -319,8 +325,8 @@ class: big-figure
 ## AEB when the car in front brakes
 
 <img src="/figures/05-aeb-ccrb.svg"
-  alt="Gap, speed, request and acceleration: TTC only makes contact; the full reference stops
-  without contact.">
+  alt="Gap, speed, request and acceleration: TTC alone crosses the contact boundary (−1.937 m);
+  the full reference stops with 8.663 m of clearance.">
 
 <!--
 The two runs differ only in the second trigger. TTC alone waits for the gap to shrink; its
