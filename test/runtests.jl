@@ -6,6 +6,8 @@ using Test
 # One process holding every group's compiled models and solutions outgrows a 30 GB machine, so
 # a full run gives each group its own child process and its memory back when that child exits.
 const GROUPS = [
+    "handson08_lane" => ["handson08_lane.jl"],
+    "curve" => ["curve_road.jl"],
     "tuning" => ["tuning_tables.jl"],
     "esp" => ["esp_plausibility.jl"],
     "brake" => ["brake_plausibility.jl"],
@@ -38,6 +40,11 @@ const GROUPS = [
         "perception07_scan_matching.jl",
         "perception07_surround_view.jl",
     ],
+    "handson08_tracked" => ["handson08_tracked.jl"],
+    "handson08" => ["handson08.jl"],
+    "handson08_aeb" => ["handson08_aeb.jl"],
+    "lecture08" => ["lecture08_brake_or_steer.jl", "lecture08_string_stability.jl"],
+    "lecture08_half_car" => ["lecture08_half_car.jl"],
     "switching" => ["switching_plausibility.jl"],
     "planar_wltc" => ["planar_wltc_plausibility.jl"],
     "realtime" => ["realtime.jl"],

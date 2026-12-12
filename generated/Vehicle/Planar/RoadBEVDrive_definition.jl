@@ -5,7 +5,7 @@
 
 
 @doc Markdown.doc"""
-   RoadBEVDrive(; name, road_file, default_grip, default_height, blend_width, height_file, slope, esp_on, abs_on, mu, T_actuator, m, radius, T_full, tau_max, P_charge, v_fade, P_aux, ratio, dv_wheel, __overrides)
+   RoadBEVDrive(; name, road_file, default_grip, default_height, blend_width, height_file, slope, esp_on, abs_on, mu, T_actuator, m, radius, T_full, tau_max, P_charge, v_fade, P_aux, ratio, x0, y0, heading0, v0, dv_wheel, __overrides)
 
 Planar battery-electric car with causal driver inputs and first-order actuator response.
 Regen withdraws while the ECU acts on either front brake, returning the demand to friction
@@ -33,6 +33,10 @@ under ABS control.
 | `v_fade`         | Speed below which the machine's braking ceiling fades to zero, km/h (assumed)                         | --  |   10.0 |
 | `P_aux`         | Power drawn by the 12 V network (assumed)                         | W  |   300.0 |
 | `ratio`         | Single-speed reduction (Nissan)                         | --  |   8.193 |
+| `x0`         | Initial chassis x position in the world frame                         | m  |   0.0 |
+| `y0`         | Initial chassis y position in the world frame                         | m  |   0.0 |
+| `heading0`         | Initial chassis heading from the world x axis                         | rad  |   0.0 |
+| `v0`         | Initial forward speed along the chassis heading                         | m/s  |   0.0 |
 | `dv_wheel`         | Initial wheel surface speed above the body's, keeps the start off zero slip (assumed)                         | m/s  |   0.01 |
 
 ## Connectors
@@ -41,7 +45,7 @@ under ABS control.
  * `brake` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `steer` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
 """
-@component function RoadBEVDrive(; name = nothing, var"road_file"="dyad://VehicleSystemsComponents/roads/uniform_mu.crg", var"default_grip"=Float64(1.0), var"default_height"=Float64(0.0), var"blend_width"=Float64(2.0), var"height_file"="dyad://VehicleSystemsComponents/roads/flat_z.crg", var"esp_on"=Float64(1.0), var"abs_on"=Float64(1.0), var"mu"=Float64(1.0), var"T_actuator"=0.05, var"m"=Float64(1500.0), var"radius"=0.31, var"T_full"=Float64(2500.0), var"tau_max"=Float64(320.0), var"P_charge"=Float64(80500.0), var"v_fade"=Float64(10.0), var"P_aux"=Float64(300.0), var"ratio"=8.193, var"dv_wheel"=0.01, var"slope"=nothing, __overrides = Dict{String, Any}())
+@component function RoadBEVDrive(; name = nothing, var"road_file"="dyad://VehicleSystemsComponents/roads/uniform_mu.crg", var"default_grip"=Float64(1.0), var"default_height"=Float64(0.0), var"blend_width"=Float64(2.0), var"height_file"="dyad://VehicleSystemsComponents/roads/flat_z.crg", var"esp_on"=Float64(1.0), var"abs_on"=Float64(1.0), var"mu"=Float64(1.0), var"T_actuator"=0.05, var"m"=Float64(1500.0), var"radius"=0.31, var"T_full"=Float64(2500.0), var"tau_max"=Float64(320.0), var"P_charge"=Float64(80500.0), var"v_fade"=Float64(10.0), var"P_aux"=Float64(300.0), var"ratio"=8.193, var"x0"=Float64(0.0), var"y0"=Float64(0.0), var"heading0"=Float64(0.0), var"v0"=Float64(0.0), var"dv_wheel"=0.01, var"slope"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -77,6 +81,10 @@ under ABS control.
   haskey(__overrides, "v_fade") && (v_fade = pop!(__overrides, "v_fade"))
   haskey(__overrides, "P_aux") && (P_aux = pop!(__overrides, "P_aux"))
   haskey(__overrides, "ratio") && (ratio = pop!(__overrides, "ratio"))
+  haskey(__overrides, "x0") && (x0 = pop!(__overrides, "x0"))
+  haskey(__overrides, "y0") && (y0 = pop!(__overrides, "y0"))
+  haskey(__overrides, "heading0") && (heading0 = pop!(__overrides, "heading0"))
+  haskey(__overrides, "v0") && (v0 = pop!(__overrides, "v0"))
   haskey(__overrides, "dv_wheel") && (dv_wheel = pop!(__overrides, "dv_wheel"))
   haskey(__overrides, "slope") && (slope = pop!(__overrides, "slope"))
 
@@ -133,6 +141,18 @@ under ABS control.
   __local__ratio = ratio
   append!(__params, @parameters (ratio::Real), [description = "Single-speed reduction (Nissan)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, ratio, __local__ratio)
+  __local__x0 = x0
+  append!(__params, @parameters (x0::Real), [description = "Initial chassis x position in the world frame"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, x0, __local__x0)
+  __local__y0 = y0
+  append!(__params, @parameters (y0::Real), [description = "Initial chassis y position in the world frame"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, y0, __local__y0)
+  __local__heading0 = heading0
+  append!(__params, @parameters (heading0::Real), [description = "Initial chassis heading from the world x axis"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, heading0, __local__heading0)
+  __local__v0 = v0
+  append!(__params, @parameters (v0::Real), [description = "Initial forward speed along the chassis heading"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, v0, __local__v0)
   __local__dv_wheel = dv_wheel
   append!(__params, @parameters (dv_wheel::Real), [description = "Initial wheel surface speed above the body's, keeps the start off zero slip (assumed)"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, dv_wheel, __local__dv_wheel)
@@ -204,14 +224,14 @@ under ABS control.
   ### Guesses
 
   ### Initialization Equations
-  push!(__initialization_eqs, car.body.r ~ [0, 0])
-  push!(__initialization_eqs, car.body.v ~ [0, 0])
-  push!(__initialization_eqs, car.body.phi ~ 0.0)
+  push!(__initialization_eqs, car.body.r ~ [x0, y0])
+  push!(__initialization_eqs, car.body.v ~ [v0 * cos(heading0), v0 * sin(heading0)])
+  push!(__initialization_eqs, car.body.phi ~ heading0)
   push!(__initialization_eqs, car.body.w ~ 0.0)
-  push!(__initialization_eqs, car.fl.inertia.w ~ dv_wheel / radius)
-  push!(__initialization_eqs, car.fr.inertia.w ~ dv_wheel / radius)
-  push!(__initialization_eqs, car.rl.inertia.w ~ dv_wheel / radius)
-  push!(__initialization_eqs, car.rr.inertia.w ~ dv_wheel / radius)
+  push!(__initialization_eqs, car.fl.inertia.w ~ (v0 + dv_wheel) / radius)
+  push!(__initialization_eqs, car.fr.inertia.w ~ (v0 + dv_wheel) / radius)
+  push!(__initialization_eqs, car.rl.inertia.w ~ (v0 + dv_wheel) / radius)
+  push!(__initialization_eqs, car.rr.inertia.w ~ (v0 + dv_wheel) / radius)
   push!(__initialization_eqs, car.fl.inertia.phi ~ 0.0)
   push!(__initialization_eqs, car.fr.inertia.phi ~ 0.0)
   push!(__initialization_eqs, car.rl.inertia.phi ~ 0.0)
