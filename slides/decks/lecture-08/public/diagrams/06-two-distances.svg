@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="900" height="220">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .lane { fill: #eef1f4; }
+    .edge { stroke: #16202c; stroke-width: 2; }
+    .mid { stroke: #16202c; stroke-width: 2; stroke-dasharray: 18 12; }
+    .car { fill: #1f5fa8; }
+    .obst { fill: #a75d00; }
+    .brake { stroke: #1f5fa8; stroke-width: 3; fill: none; }
+    .steer { stroke: #2e8b57; stroke-width: 3; fill: none; stroke-dasharray: 8 5; }
+    .dim { stroke: #4a5a6b; stroke-width: 1.5; fill: none; }
+    .b { font-size: 16px; font-weight: 600; }
+    .lbl { font-size: 14px; fill: #4a5a6b; }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4a5a6b"/>
+    </marker>
+  </defs>
+  <!-- two lanes, 3.5 m each, drawn 50 px wide -->
+  <rect class="lane" x="20" y="40" width="860" height="100"/>
+  <path class="edge" d="M20 40 H880 M20 140 H880"/>
+  <path class="mid" d="M20 90 H880"/>
+  <text x="870" y="66" text-anchor="end" class="lbl">next lane, must be free</text>
+  <text x="870" y="132" text-anchor="end" class="lbl">own lane</text>
+
+  <rect class="car" x="40" y="104" width="44" height="22" rx="5"/>
+  <text x="62" y="160" text-anchor="middle" class="b">car</text>
+  <rect class="obst" x="640" y="102" width="44" height="26" rx="3"/>
+  <text x="662" y="160" text-anchor="middle" class="b">obstacle</text>
+
+  <!-- braking: straight, stops just short of the obstacle -->
+  <path class="brake" d="M84 115 H630"/>
+  <!-- swerving: a curve into the next lane that clears the obstacle -->
+  <path class="steer" d="M84 115 C 300 115, 330 65, 560 65 H700"/>
+
+  <!-- lateral offset w -->
+  <path class="dim" d="M600 115 V65" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="590" y="96" text-anchor="end" class="b" font-style="italic">w</text>
+
+  <!-- distances along the road -->
+  <path class="dim" d="M62 185 H630" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="346" y="205" text-anchor="middle" class="lbl"><tspan font-style="italic">s</tspan><tspan baseline-shift="sub" font-size="11">brake</tspan>: stop before the obstacle</text>
+  <path class="dim" d="M62 20 H560" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="311" y="15" text-anchor="middle" class="lbl"><tspan font-style="italic">s</tspan><tspan baseline-shift="sub" font-size="11">steer</tspan>: one lane width sideways</text>
+</svg>

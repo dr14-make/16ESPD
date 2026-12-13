@@ -10,8 +10,9 @@ layout: section
 When to warn and when to brake: time to collision, staging, and the Euro NCAP rear-end tests.
 
 <!--
-Section 05, fifteen minutes. ACC is comfort and may only brake gently. When that is not enough, a
-second function takes over, and it may brake as hard as the tires allow.
+Section 05, fifteen minutes. Adaptive cruise control (ACC) is comfort and may only brake gently.
+When that is not enough, a second function takes over, autonomous emergency braking (AEB), and it
+may brake as hard as the tires allow.
 -->
 
 ---
@@ -38,23 +39,49 @@ routeAlias: aeb-what
 - most are caused by a late reaction, not by a lack of grip
 - GSR 2019/2144: every new car since July 2024 (vehicles and standing obstacles); pedestrians and
   cyclists since July 2026
-- FMVSS 127 (2024): no contact with a stopped lead up to 80 km/h from 2029; a November 2026
-  proposal would delay compliance to September 2031
+- **US, FMVSS 127** (2024): warning, AEB and pedestrian AEB, required from Sep 2029; *no contact*
+  with a stopped lead in tests up to 80 km/h
+- **proposal, Nov 2026** (not yet law): delay to Sep 2031, because "no contact" risks false braking
 
 </div>
 </div>
+
+<div class="caption">Status December 2026. FMVSS 127: 89 FR 39686 (final rule, 2024); proposal 91 FR
+76683, comments until 26 Jan 2027.</div>
 
 <!--
 AEB reads the same signals as ACC, but it is always on: ACC is a comfort function the driver
 switches on; AEB watches in the background whatever the driver does. When a collision is coming, it
 first warns: a sound, a light, sometimes a short brake jerk you feel. If the driver still does
 nothing, it brakes by itself, first partly, then fully. If the driver brakes but too softly, it
-adds the pressure that is missing. Under R152, a positive action such as
+adds the pressure that is missing. Under UN Regulation No. 152 (UN R152), the type-approval rule
+for AEB, a positive action such as
 kick-down or using the turn indicator can interrupt the warning and emergency braking.
 
 Why the law requires it: rear-end crashes are among the most frequent, and most happen because the
 driver reacted late, not because the car could not stop. A machine that never looks away fixes
 exactly that.
+
+The United States. FMVSS No. 127, a Federal Motor Vehicle Safety Standard from the National Highway
+Traffic Safety Administration (NHTSA), final rule of May 2024, requires forward collision warning,
+AEB and pedestrian AEB on every new light vehicle built from 1 September 2029; small-volume makers
+a year later. AEB must work from 10 to 145 km/h. In the tests against a stopped lead car without
+the driver braking, from 10 to 80 km/h, the car must not touch it at all; that 80 km/h is the
+no-contact test speed, not the operating range. Congress mandated the rule in the 2021
+Infrastructure Investment and Jobs Act; industry petitioned against it, mainly over "no contact" at
+high speed.
+
+On 27 November 2026 NHTSA proposed to move the dates by two years, to September 2031, and 2032 for
+small-volume makers. Its reason: makers need lead time to meet "no contact" without false
+activations, hard braking for nothing. Comments close on 26 January 2027; status as of December
+2026, the proposal may still change or become final.
+
+A teaching point: the US rule demands no contact, while the EU's UN R152 accepts a reduced impact
+speed in some cases. Demanding more means braking earlier, and braking earlier means more false
+brakes: exactly the trade-off of the next slides.
+
+Sources: Federal Register 89 FR 39686 (9 May 2024, final rule) and 91 FR 76683 (27 Nov 2026,
+proposal).
 -->
 
 ---
@@ -78,8 +105,8 @@ $$
 | 20 m | 20 m/s | 1.0 s |
 
 <!--
-The key quantity is the time to collision: the gap divided by the closing speed. It answers: if
-nothing changes, neither car brakes nor accelerates, how many seconds until we hit?
+The key quantity is the time to collision (TTC): the gap divided by the closing speed. It answers:
+if nothing changes, neither car brakes nor accelerates, how many seconds until we hit?
 
 When the gap is opening or steady, it is infinite: no collision coming.
 
@@ -87,7 +114,8 @@ Why time and not distance? Because what matters is whether the driver, or the ca
 to react. Twenty meters closing at ten meters per second leaves two seconds; the same twenty meters
 at twenty meters per second leaves one. A trigger on TTC means the same time to act at every speed.
 
-Our stationary and moving target runs start at a TTC of 4 seconds; CCRb starts at equal speeds.
+Our stationary and moving target runs start at a TTC of 4 seconds; the braking-lead test, CCRb
+(car-to-car rear, braking), starts at equal speeds, where TTC is infinite.
 -->
 
 ---
@@ -156,10 +184,10 @@ which the tires can give. At 80 km/h the same 0.9 seconds needs about 12, which 
 why the partial stage matters: it takes speed off before the last second.
 
 Second, if the car in front is itself braking, we must brake as hard as it does just to keep the
-gap, and the closing term comes on top. TTC assumes the lead keeps its speed, so it misjudges a
-lead that is already braking: the TTC still looks comfortable while the required deceleration is
-already high. That is exactly the situation of the hardest Euro NCAP test, the braking lead. A good
-AEB looks at the required deceleration too, not at TTC alone.
+gap, and the closing term comes on top. TTC assumes the lead keeps its speed, so it misjudges a lead
+that is already braking: the TTC still looks comfortable while the required deceleration is already
+high. That is exactly the situation of the hardest Euro NCAP test (the European New Car Assessment
+Programme), the braking lead. A good AEB looks at the required deceleration too, not at TTC alone.
 -->
 
 ---
@@ -209,25 +237,76 @@ normal follow run.
 -->
 ---
 routeAlias: track-confirmation
-class: big-figure
 ---
 
-## Use TTC immediately; confirm inferred lead acceleration
+## Don't brake on the tracker's first guess
+
+<p class="!-mt-2 opacity-70">TTC can be used at once; inferred lead braking must be confirmed</p>
+
+<div class="grid grid-cols-[2.1fr_1fr] gap-5 items-start">
+<div>
 
 <img src="/figures/05-track-confirmation.svg"
-  alt="CCRs at 50 km/h: the first inferred lead acceleration is about −93 m/s². Without
-  confirmation the AEB requests −9 m/s² at 0.100 s with 3.903 s of true TTC left. With 0.8
-  s confirmation, warning at 1.410 s and partial braking at 2.410 s precede full braking at
-  3.580 s.">
+  alt="CCRs, a parked target, ego 50 km/h, the track starting at TTC 4 s. Top: the tracker's
+  estimate of the parked car's acceleration; the truth is 0, the first Doppler update drives the
+  estimate to about −93 m/s², off scale, then it settles. Bottom: the AEB request. Unconfirmed,
+  full braking of −9 m/s² starts at 0.100 s with 3.903 s of true TTC left. Confirmed, the track
+  is confirmed at 0.8 s, then warning at 1.410 s, partial braking at 2.410 s and full braking at
+  3.580 s; both runs end in the −2 m/s² standstill hold.">
+
+</div>
+<div class="text-sm">
+
+- the car ahead is **parked** (CCRs); we drive at 50 km/h
+- the tracker first assumes it moves at our speed; one Doppler update later it learns it stands:
+  that jump reads as the lead braking at −93 m/s²
+- **orange** believes it and brakes fully at 0.1 s, 3.9 s before impact: a false brake
+- **green** ignores inferred braking until the track is 0.8 s old, then stages on TTC
+
+<div class="question">The radar measures Doppler directly. How could the tracker avoid this
+transient in the first place?</div>
+
+</div>
+</div>
 
 <!--
-The tracker starts at zero closing speed. The first Doppler update tells it that we are closing
-fast. That change in the estimate looks like the lead braking hard, even though it is parked.
-Real AEB checks that a track is confirmed and that its motion is physically possible before
-acting on inferred braking. In extra step 1, compare the two requests: only inferred acceleration
-waits for the 0.8 s acquisition period. Both runs require 0.1 s of braking evidence. Without
-confirmation the parked target triggers full braking at 3.903 s true TTC; with confirmation
-it triggers at 0.892 s. TTC warning and braking work from initialization.
+This is the practical's first extra step: the same autonomous emergency braking (AEB), with the
+ideal sensor swapped for the Lecture 7 radar, camera and tracker. The test is Euro NCAP CCRs,
+car-to-car rear stationary: we drive at 50 km/h toward a parked car, and the track starts 56 m
+away, at a time to collision (TTC) of 4 seconds.
+
+What the figure shows. Top: the tracker's estimate of the parked car's acceleration; the truth is
+zero, the dashed line. Bottom: the deceleration the AEB requests, for two runs that differ in one
+switch, confirm_track. Off is orange, on, the default, is green.
+
+Walk the timeline.
+At t = 0 the radar picks up the car. The tracker, a Kalman filter, starts with a relative speed of
+zero: it assumes the car ahead moves at our speed, 50 km/h.
+The first radar Doppler update, a direct measurement of closing speed, says we close at 14 m/s:
+the car stands. The estimate of the lead's speed drops from 50 to 0 km/h in one update, and the
+lead's acceleration, the derivative of that estimate, plunges to about −93 m/s², far off the plot.
+Orange takes that at face value. The required deceleration looks huge, and after 0.1 s of
+sustained braking evidence it commands full braking, −9 m/s², at 0.100 s, with 3.9 s still to go.
+That is a false emergency stop: it stops 40-odd meters short of the parked car.
+Green ignores the inferred acceleration until the track is 0.8 s old, the track-confirmation
+period; after that it uses the estimate, which has settled into noise of a meter or two per
+second squared. Meanwhile it stages on TTC, the gap divided by the closing speed, which needs no
+derivative and is trustworthy from the first update: warning at 1.41 s, which requests no
+deceleration and so shows only as a tick, partial braking at about −4 m/s² from 2.41 s, full
+braking from 3.58 s, at 0.89 s of true TTC.
+
+So confirm_track means two things: wait 0.8 s before using inferred lead acceleration at all, and
+then, like the unconfirmed run, require 0.1 s of continuous braking evidence. The two 0.1 values
+are a coincidence: one is the evidence window, the other the time orange happens to fire.
+
+Both requests end at −2 m/s². That is the standstill hold: once the car is below 0.5 m/s after
+braking, the model keeps at least 2 m/s² of brake request so the stopped car does not roll. Orange
+reaches it at about 1.9 s, because it stopped early; green at about 4.7 s.
+
+The question: ask it, wait. Answer: start the track's relative speed from the first Doppler
+measurement instead of from zero; the Lecture 7 tracker starts it at zero. Even then, do not act
+on a derivative of the estimate, the acceleration, until the track has settled. Real AEB also
+checks that the motion is physically possible before acting on inferred braking.
 -->
 
 
@@ -319,21 +398,57 @@ stopped through 20 s at 3.072 m.
 
 ---
 routeAlias: aeb-ccrb
-class: big-figure
 ---
 
 ## AEB when the car in front brakes
 
+<div class="grid grid-cols-[2.4fr_1fr] gap-5 items-start">
+<div>
+
 <img src="/figures/05-aeb-ccrb.svg"
-  alt="Gap, speed, request and acceleration: TTC alone crosses the contact boundary (−1.937 m);
-  the full reference stops with 8.663 m of clearance.">
+  alt="CCRb: both cars at 50 km/h, 12 m apart; the lead brakes at 6 m/s² from t = 1 s. Four
+  panels, gap, speed, AEB request and measured acceleration, with the lead in grey. TTC only
+  triggers late and makes contact; TTC plus required deceleration brakes early and stops with
+  8.663 m of clearance.">
+
+</div>
+<div class="text-sm">
+
+- **CCRb**: both at 50 km/h, 12 m apart; the lead brakes at 6 m/s² from t = 1 s
+- the speeds are equal, so TTC starts infinite and stays large
+- **TTC only** waits for the stages and hits the lead
+- **TTC + required deceleration** sees the lead braking, needs over 5.5 m/s², and brakes at once
+
+</div>
+</div>
 
 <!--
-The two runs differ only in the second trigger. TTC alone waits for the gap to shrink; its
-−1.937 m endpoint indicates contact, not a crash response. The full reference estimates lead
-acceleration from radar gap rate plus ego speed. While closing on a lead braking harder than
-1 m/s², it requests full braking after required deceleration exceeds 5.5 m/s² for 0.1 s.
-Minimum gap is 8.663 m. Full braking stays on to standstill; the hold then takes over.
+The test is Euro NCAP CCRb, car-to-car rear braking. Both cars drive at 50 km/h, 12 m apart. At
+t = 1 s the lead brakes at 6 m/s² to a stop. This is the blind spot of the time to collision (TTC):
+at equal speeds the closing speed is zero, so TTC is infinite, and it stays large while the gap
+only slowly starts to shrink.
+
+What the figure shows: four panels on one time axis, the true gap, the speeds, the deceleration
+the autonomous emergency braking (AEB) requests, and the measured deceleration. The lead car is
+grey. Two AEB variants differ only in one trigger.
+
+The red dashed car uses TTC only. It waits for TTC to fall through the stages, so it brakes late,
+and the gap reaches zero: contact. After contact the trace stops; the model has no crash, so any
+gap below zero would be meaningless.
+
+The blue car also estimates the lead's acceleration from the radar gap rate plus our own speed,
+and from it the required deceleration, the lead's deceleration plus closing speed squared over
+twice the gap. Once that exceeds 5.5 m/s² for 0.1 s while the lead brakes harder than 1 m/s², it
+brakes fully, early, and stops with 8.663 m left.
+
+Read the end of the request panel: both runs settle at −2 m/s². That is the standstill hold, the
+same as on the track-confirmation slide: after a stop the model keeps 2 m/s² of brake request so
+the car does not roll. The measured deceleration briefly goes past the −9 m/s² request: the brake
+pressure builds with a lag and the tire force at the grip limit is not perfectly smooth, so the
+measured trace ripples around the request before it settles.
+
+So TTC alone misses a braking lead; the required deceleration, which includes the lead's braking,
+catches it. That is why the confirmed lead-acceleration estimate from two slides back matters.
 -->
 
 ---
