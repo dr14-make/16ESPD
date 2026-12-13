@@ -292,7 +292,7 @@ Green ignores the inferred acceleration until the track is 0.8 s old, the track-
 period; after that it uses the estimate, which has settled into noise of a meter or two per
 second squared. Meanwhile it stages on TTC, the gap divided by the closing speed, which needs no
 derivative and is trustworthy from the first update: warning at 1.41 s, which requests no
-deceleration and so shows only as a tick, partial braking at about −4 m/s² from 2.41 s, full
+deceleration and so shows only as a diamond, partial braking at about −4 m/s² from 2.41 s, full
 braking from 3.58 s, at 0.89 s of true TTC.
 
 So confirm_track means two things: wait 0.8 s before using inferred lead acceleration at all, and
