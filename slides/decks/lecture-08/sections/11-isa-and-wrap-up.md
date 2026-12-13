@@ -3,14 +3,14 @@ routeAlias: wrap-up
 layout: section
 ---
 
-###### Section 10
+###### Section 11
 
 # Speed limits and wrap-up
 
 Intelligent speed assistance in one slide; what you take home; how the practical is scored.
 
 <!--
-Section 10, six minutes: one more mandatory function, the summary, and the practical.
+Section 11, six minutes: one more mandatory function, the summary, and the practical.
 -->
 
 ---
@@ -62,6 +62,8 @@ routeAlias: take-home
 - above a crossover speed, swerving needs less distance than braking, **if the lane is free**
 - the reversible pretensioner and an active suspension act on the same AEB signal
 - lane keeping steers on the error at a **look-ahead**; $L$ trades weaving against corner cutting
+- when it all fails: belt and airbags act within about **40 ms**; the event data recorder keeps
+  what the assistance systems did
 - ISA, AEB and ELKS are **mandatory**; ACC is not
 
 </div>
@@ -85,6 +87,10 @@ pretensioner and could level the body through an active suspension.
 
 Lane keeping looks ahead, and the look-ahead distance is the trade between weaving and cutting
 corners.
+
+If the crash still happens, the belt and the airbags do their work in about forty milliseconds,
+eCall calls for help, and the event data recorder keeps what the assistance systems did in the
+five seconds before.
 
 And three of these functions, intelligent speed assistance (ISA), emergency braking and emergency
 lane keeping (ELKS), are now law.
