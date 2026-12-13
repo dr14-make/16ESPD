@@ -9,14 +9,17 @@ struct Row
     limit::String
     pass::Bool
 end
-row(test, metric, x, op, bound) = Row(test, metric, x, "$(op) $bound", op(x, bound))
+const SYMBOLS = Dict(">" => ">", ">=" => "≥", "<=" => "≤", "==" => "=")
+# `shown` is the requirement a student reads; `bound` adds the tests' numerical tolerance.
+row(test, metric, x, op, bound, shown = bound) =
+    Row(test, metric, x, "$(SYMBOLS[string(op)]) $shown", op(x, bound))
 function acc_rows(x, case)
     c = acc_checkpoint(x, case)
     id = "ACC $case"
     rows = [row(id,"True gap (m)",c.min_gap,>,0), row(id,"Settled gap error (m)",c.gap_error,<=,2),
-            row(id,"Speed minus set (m/s)",c.max_overspeed,<=,1e-5)]
+            row(id,"Speed minus set (m/s)",c.max_overspeed,<=,1e-5,0)]
     for (name, (lo, hi)) in (("Requested",c.requested), ("Measured",c.measured))
-        push!(rows, row(id,"$name minimum (m/s²)",lo,>=,-3.50001), row(id,"$name maximum (m/s²)",hi,<=,2.00001))
+        push!(rows, row(id,"$name minimum (m/s²)",lo,>=,-3.50001,-3.5), row(id,"$name maximum (m/s²)",hi,<=,2.00001,2))
     end
     rows
 end

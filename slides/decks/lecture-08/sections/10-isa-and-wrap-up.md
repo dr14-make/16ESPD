@@ -161,5 +161,7 @@ and a tick or a cross. For every failing run it plots what happened, so you can 
 What counts is the outcome: whether the car keeps the gap, avoids the crash, stays in the lane. Not
 whether your signals look like ours.
 
-The reference runs took six minutes and fifty-three seconds on a Core Ultra 9 laptop. Look at the constant-lead run: the fixed-distance controller settled eighteen meters away from the desired gap. The allowance was two meters.
+All reference runs take about seven minutes on a Core Ultra 9 laptop. Look at the poor controller's
+gap error: it holds 20 meters at every speed, so it settles eighteen meters away from the desired
+gap, where two are allowed. Its late AEB hits the target in almost every Euro NCAP run.
 -->

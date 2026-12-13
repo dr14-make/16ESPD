@@ -41,7 +41,10 @@ end
         for r in result.rows
             println((;poor,r.test,r.metric,r.measured,r.limit,r.pass))
             @test r.metric != "Run"
-            collision = startswith(r.test,"AEB ccr") && r.test != "AEB ccrs20"
+            # At 10 and 20 km/h a 0.5 s TTC still leaves room to stop, so the late AEB ends within
+            # millimeters of contact either way; those two rows say nothing about the scorer.
+            poor && r.test in ("AEB ccrs10", "AEB ccrs20") && continue
+            collision = startswith(r.test,"AEB ccr")
             @test r.pass == !(poor && (r.metric == "Settled gap error (m)" || collision))
         end
         poor && @test any(r -> r.test == "AEB ccrs50" && !r.pass,result.rows)
