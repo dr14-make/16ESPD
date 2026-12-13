@@ -411,7 +411,11 @@ $$
 | $k_1\,(d - d_\text{des})$ | gap too short or too long | toward the desired gap |
 | $k_2\,\dot d$ | gap closing ($\dot d < 0$) or opening | matches the lead's speed: damping |
 
+The time gap $h$ becomes a distance at every step, from the current speed: $d_\text{des} = d_0 + h\,v$.
+
 At rest in the follow: $d = d_\text{des}$ and $\dot d = 0$, so $a_\text{gap} = 0$.
+
+<div class="question">Why not control the time gap itself, with the error <i>d</i>/<i>v</i> − <i>h</i>?</div>
 
 > This is a starting point, not the answer. You choose the law and tune it against the tests.
 
@@ -420,7 +424,22 @@ Here is a gap law to start from. Two terms. The first pushes the gap toward the 
 close, it brakes; too far, it accelerates. The second uses the gap rate, the lead's speed minus
 ours. When we are closing in, the gap rate is negative and the term brakes, before the gap error
 has even built up. It matches our speed to the lead's, and it damps the first term, which on its
-own would make the car oscillate around the desired gap like a spring.
+own would make the car oscillate around the desired gap like a spring: the next slide shows that
+spring.
+
+The driver chooses a time; the controller works in meters. At every step it multiplies the time
+gap by our current speed and adds the standstill distance d0. That is the target the first term
+pushes toward, so the target moves with speed: 27 meters at 50 km/h, 67 at 130, as on the
+spacing-policy slide. The driver's button sets h, never meters.
+
+The question on the slide, for the room: why not control the time gap directly, with the error d
+over v minus h? Answer: it divides by our speed, so it blows up at a standstill and is badly
+scaled at walking pace. Working in meters with d0 keeps the law defined all the way down to a stop,
+which is what stop-and-go needs.
+
+A detail for the curious: the desired gap changes when we accelerate, but the damping term uses
+only the gap rate, not the gap rate minus h times our acceleration. That is fine for a starting
+law; a student who wants to can add it.
 
 In a steady follow both terms are zero: the gap is right and the speeds match.
 
@@ -428,6 +447,61 @@ How big should k1 and k2 be? That depends on the car, the lag of its drive and t
 small, and the car falls behind when the lead speeds up and closes in too far when it slows. Too
 large, and it jerks and breaks the comfort limits. That trade-off is your first practical step. You
 are free to use a different law; only the tests count.
+-->
+
+---
+routeAlias: gap-law-spring
+---
+
+## The gap law is a spring and a damper
+
+<div class="grid grid-cols-[1.75fr_1fr] gap-5 items-start">
+<div>
+
+<GapSpring />
+
+</div>
+<div>
+
+Lead at constant speed: $\ddot d = -a$, so
+
+$$
+\ddot d = -k_1\,(d - d_\text{des}) - k_2\,\dot d
+$$
+
+- $k_1$: a **spring** of rest length $d_\text{des}$
+- $k_2$: a **damper**, the shock absorber
+- natural frequency $\omega_n = \sqrt{k_1}$, damping ratio $\zeta = k_2 / (2\sqrt{k_1})$
+
+<div class="question">Press time gap and set k₂ = 0. Nothing damps the spring any more. Why does
+the car still settle?</div>
+
+</div>
+</div>
+
+<!--
+The gap law is not only like a spring: with the lead at a constant speed it is exactly a mass on a
+spring and a damper. The gap's acceleration is the lead's acceleration minus ours, so with a
+steady lead it is minus ours, and ours is the gap law. Our car hangs behind the lead on a spring
+of stiffness k1, whose rest length is the desired gap, and a damper k2 in parallel: the shock
+absorber the students know from suspensions. The natural frequency is the square root
+of k1, the damping ratio zeta is k2 over two root k1.
+
+The demo on the left: the lead drives the same profile as the figure "ACC following a lead that
+slows and speeds up" two slides on: 20 meters per second, down to 16 and back. There is no drive
+lag here, only the law, with the comfort limits of plus 2 and minus 3.5 meters per second squared.
+Press play on each preset. "No damper", with a constant 38-meter gap: the follower swings around
+the rest length and never settles; the gap swings by up to 10 meters. "Under-damped": a weak
+damper, the swing dies out slowly. "Well damped" is the deck's time-gap law with k1 0.2 and k2 0.5:
+no visible overshoot, the gap error stays below 0.3 meters.
+
+The question on the slide: with the time gap on and k2 at zero there is no damper, yet the car
+settles. Answer: the time gap is a damper too. The rest length d0 plus h v moves with our own
+speed, and our speed is the lead's speed minus the gap rate. Write the gap error e as d minus d0
+minus h times the lead's speed; then e double-dot equals minus k1 e minus (k2 plus h k1) e dot.
+The time gap adds h k1 to the damping, so zeta becomes (k2 plus h k1) over two root k1. The
+readout under the demo uses that formula: 0.40 with k2 at zero and h at 1.8 seconds. A longer time
+gap damps the follow better, which is the bridge to section 04, string stability.
 -->
 
 ---
