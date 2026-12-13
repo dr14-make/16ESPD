@@ -2,6 +2,10 @@
 
 Open `VehicleSystemsComponents.HandsOn08`. The planar battery-electric car starts at 20 m/s on a straight road. A scripted lead starts at the same speed, with 42 m between bumpers. The ideal sensor reports that gap and its rate (lead speed minus ego speed), with zero range variance. A negative rate means the cars are closing.
 
+## Scoring
+
+Open `notebooks/lecture08/08-scoring.pluto.jl` in Pluto with the Dyad Julia kernel. After compiling your controller, choose Student or Reference and press **Run all**. The table compares true gaps, settled following error, overspeed, acceleration, and normal-follow AEB interventions with their limits. Enable the tracker to change longitudinal sensing or lane keeping to score steering and lateral comfort. Failed scenarios with traces have diagnostic plots; the notebook reports elapsed scenario and scoring time.
+
 ## 1: follow the lead without exceeding the set speed
 
 Starter: `StarterFollow`, analysis `StarterFollowTransient`. Edit **only `StarterACC`** in `StarterACC.dyad`. Its zero acceleration request is not zero throttle: the given lower level compensates for drag and rolling resistance. It maps positive force to throttle and negative force to the car's regenerative and friction brake blend.
