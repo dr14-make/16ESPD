@@ -505,6 +505,60 @@ gap damps the follow better, which is the bridge to section 04, string stability
 -->
 
 ---
+routeAlias: gap-law-family
+---
+
+## Other gap laws, and what real cars use
+
+<div class="tight">
+
+| Law | Idea | Where it is used |
+|---|---|---|
+| constant time gap, linear (ours) | spring and damper on the gap error and gap rate | textbook baseline (Rajamani, ch. 6) |
+| + lead acceleration | adds $k_3\,a_\text{lead}$, from the tracker or by radio | reacts before the gap error builds; cooperative ACC (CACC) |
+| gain-scheduled, mode-based | gains and limits from tables over speed and gap; modes cruise, approach, follow, cut-in, stop | typical of production software, which is proprietary |
+| Intelligent Driver Model (IDM) | one smooth formula for free road and following; the ACC variant adds a calmer reaction to cut-ins | traffic simulation; proposed as the basis of a real ACC (Kesting et al., 2010) |
+| model predictive control (MPC) | predicts a few seconds ahead, optimizes comfort and gap under hard limits | widely researched |
+| sliding mode | forces the state onto a line, e.g. the time-gap line, and holds it there | research |
+| fuzzy, LQR, learning-based | rules, optimal linear gains, data-driven | mostly research |
+
+</div>
+
+<div class="question">Our law reacts only to the gap and the gap rate. What could it react to
+earlier?</div>
+
+<!--
+The previous slides said you are free to use a different law. Here is what exists.
+
+Our law is the honest baseline: a constant time gap, linear feedback on the gap error and the gap
+rate. That is the version in the textbooks, for example Rajamani's Vehicle Dynamics and Control,
+chapter 6. Adding the lead's acceleration as a feed-forward term lets the car react before the gap
+error has even built up; when that acceleration comes over a radio link, it is cooperative
+adaptive cruise control, CACC, which comes back at the end of section 04. Production software
+wraps almost the same idea in many layers: gain tables over speed and gap, separate logic for
+approaching, following, cut-ins and stopping, comfort and jerk limits. That code is proprietary,
+so we cannot show a real one.
+
+The Intelligent Driver Model, IDM, is the standard car-following model of traffic simulation: one
+smooth formula with intuitive parameters, a desired speed, a time gap, a comfortable acceleration
+and deceleration. Kesting, Treiber and Helbing, 2010, added a constant-acceleration heuristic so it
+reacts calmly when someone cuts in, and proposed it as the basis of an ACC in real cars. Model
+predictive control, MPC, predicts the next few seconds and optimizes comfort and gap error under
+hard limits on acceleration, jerk and minimum gap; it is widely researched. Sliding-mode control
+forces the state onto a chosen line, such as the time-gap line, and is robust to model errors.
+Fuzzy logic, the linear-quadratic regulator LQR, and learning-based controllers are mostly
+research.
+
+One finding ties to section 04: Gunter and colleagues measured seven commercial ACC systems, 2018
+models, and found all of them string unstable (IEEE Transactions on Intelligent Transportation
+Systems, 2021, "Are commercially implemented adaptive cruise control systems string stable?").
+
+The question on the slide, answer: the lead's acceleration, by feed-forward from the tracker or by
+radio as in CACC; or the car two ahead, if the car can learn about it.
+The practical still says it plainly: only the tests count.
+-->
+
+---
 routeAlias: acc-follow
 class: big-figure
 ---
