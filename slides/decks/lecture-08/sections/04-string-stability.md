@@ -115,9 +115,15 @@ class: big-figure
 
 ## Constant distance: the error grows
 
-<img src="/figures/04-string-constant-distance.svg" alt="Five cars at 90 km/h, each with a constant distance of 47 m; the leader brakes at 3 m/s² for two seconds, from 90 to 68 km/h, and drives on. Top: the speeds. Each follower dips lower than the one in front, car 2 to 60, car 3 to 51, car 4 to 40, car 5 to 26 km/h, then overshoots; car 5 swings back up to 98 km/h. Bottom: each follower's gap error against time, a wave that grows and comes later down the column, peaks of 8.1, 9.8, 12.0 and 15.7 m for cars 2 to 5."/>
+<StringColumn policy="distance">
+<img src="/figures/04-string-constant-distance.svg" alt="Five cars at 90 km/h, each with a constant distance of 47 m; the leader brakes at 3 m/s² for two seconds, from 90 to 68 km/h, and drives on. Top: the speeds. Each follower dips lower than the one in front, car 2 to 60, car 3 to 51, car 4 to 40, car 5 to 26 km/h, then overshoots; car 5 swings back up to 99 km/h. Bottom: each follower's gap error against time, a wave that grows and comes later down the column, peaks of 8.1, 9.8, 12.0 and 15.7 m for cars 2 to 5."/>
+</StringColumn>
 
 <!--
+This slide is live: the same simulation as the notebook's figure, computed in the browser. The
+strip at the top shows the cars on the road, seen from the leader; play moves a time cursor
+through the plots, and dragging on the plots scrubs it. In the PDF the static figure stands here.
+
 Here is the column with a constant distance: every car wants 47 meters, which is what the time gap
 gives at 90 kilometers per hour, at every speed. All cars have the same drive, with half a second
 of lag, and the same gains. The leader, the gray dashed line, brakes from 90 to 68 and drives on.
@@ -129,6 +135,9 @@ of it: the last car's error is twice the first follower's.
 Now the top plot. The leader only lost 22 kilometers per hour. Car 5 drops to 26 kilometers per
 hour, then overshoots back to almost 100. A sixth car in the column would drop to 10, and a seventh
 would have to stop. That is the phantom jam from the start of the section, from one short brake.
+
+To try live: raise the number of cars to seven and watch the last one stop. Then press time gap:
+the same cars, the same brake, and the wave shrinks instead. That is the next slide.
 -->
 
 ---
@@ -138,7 +147,9 @@ class: big-figure
 
 ## Constant time gap: the error shrinks
 
+<StringColumn policy="timeGap">
 <img src="/figures/04-string-time-gap.svg" alt="The same five cars, gains and brake, now with a desired gap of 2 m plus 1.8 s times the speed. Top: the speeds. Each follower slows a little later and more gently than the one in front, and all settle at the leader's 68 km/h without dipping below it. Bottom: each follower's gap error against time, a dip that gets smaller and later down the column, peaks of 1.8, 1.2, 0.9 and 0.8 m for cars 2 to 5."/>
+</StringColumn>
 
 <!--
 Same cars, same gains, same brake; only the desired gap now depends on speed: 2 meters plus 1.8
@@ -149,10 +160,16 @@ meters short at worst, car 3 1.2, car 4 0.9, car 5 0.8. The last car's error is 
 first follower's. In the top plot no car slows below the leader's 68 kilometers per hour; each just
 slows a little later and a little more gently than the one in front. The brake tap dies out.
 
-Live: open the notebook and pull the time-gap slider down. With these gains the limit is about 1.5
+Live, on the slide: pull the time-gap slider h down. With these gains the limit is about 1.5
 seconds. Just below it the gain is barely above one and five cars are too few to see it, but ask
 the room first: what will happen at 0.5 seconds? There the error grows down the column again, from
-5.7 meters at car 2 to 7.6 at car 5.
+5.7 meters at car 2 to 7.6 at car 5. Back at 1.8 seconds, raise the drive lag tau from 0.5 to 1.25
+seconds: the error grows again from car 3 on, and h has to reach about 2.6 seconds before it
+shrinks. That is the "h large enough against the drive's lag" from the slide before. The readout
+max |Γ| is the largest gain from one car's gap error to the next one's; at most 1 is string stable.
+
+This column and the ring road at the start of the section are the same model, the same gap law
+and the same gains; the column has an open end, the ring closes it into a loop.
 -->
 
 ---
