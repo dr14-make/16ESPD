@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <title>Restraint timeline in milliseconds for frontal, side and pedestrian impacts</title>
+  <rect width="1000" height="330" fill="#fff"/>
+  <!-- grid every 20 ms: x = 160 + 6.667 t -->
+  <g stroke="#e5e7eb">
+    <line x1="293.3" y1="20" x2="293.3" y2="280"/>
+    <line x1="426.7" y1="20" x2="426.7" y2="280"/>
+    <line x1="560" y1="20" x2="560" y2="280"/>
+    <line x1="693.3" y1="20" x2="693.3" y2="280"/>
+    <line x1="826.7" y1="20" x2="826.7" y2="280"/>
+    <line x1="960" y1="20" x2="960" y2="280"/>
+  </g>
+  <!-- row labels -->
+  <g font-weight="bold" fill="#111">
+    <text x="10" y="62">Frontal</text>
+    <text x="10" y="182">Side</text>
+    <text x="10" y="252">Pedestrian</text>
+  </g>
+  <!-- frontal: decision 0-10 -->
+  <rect x="160" y="30" width="66.7" height="22" fill="#6b7280"/>
+  <text x="232" y="47" fill="#111">fire decision ≈ 10 ms; belt pretensioners fire</text>
+  <!-- frontal: bag inflates 10-40 -->
+  <rect x="226.7" y="62" width="200" height="22" fill="#2563eb"/>
+  <text x="433" y="79" fill="#111">airbag full ≈ 30 ms after the decision</text>
+  <!-- frontal: unbelted occupant moved 127 mm at about 39 ms -->
+  <line x1="420" y1="92" x2="420" y2="120" stroke="#b91c1c" stroke-width="3"/>
+  <text x="428" y="114" fill="#b91c1c">occupant 127 mm forward ≈ 39 ms (the 5 in − 30 ms rule)</text>
+  <!-- frontal: car at rest 60-80 -->
+  <rect x="560" y="126" width="133.3" height="18" fill="#9ca3af"/>
+  <text x="700" y="141" fill="#111">car at rest, 60–80 ms; all over ≈ 120 ms</text>
+  <!-- side -->
+  <rect x="160" y="160" width="33.3" height="22" fill="#6b7280"/>
+  <rect x="226.7" y="160" width="66.7" height="22" fill="#2563eb"/>
+  <text x="300" y="177" fill="#111">decision &lt; 5 ms; side and curtain bags full in 10–20 ms</text>
+  <!-- pedestrian -->
+  <rect x="226.7" y="230" width="33.3" height="22" fill="#d97706"/>
+  <text x="268" y="247" fill="#111">active bonnet or windshield airbag triggered 10–15 ms after impact</text>
+  <!-- axis -->
+  <line x1="160" y1="280" x2="965" y2="280" stroke="#111" stroke-width="1.5"/>
+  <g text-anchor="middle" fill="#111">
+    <text x="160" y="300">0</text>
+    <text x="293.3" y="300">20</text>
+    <text x="426.7" y="300">40</text>
+    <text x="560" y="300">60</text>
+    <text x="693.3" y="300">80</text>
+    <text x="826.7" y="300">100</text>
+    <text x="960" y="300">120</text>
+    <text x="560" y="324">time after first contact (ms)</text>
+  </g>
+</svg>
