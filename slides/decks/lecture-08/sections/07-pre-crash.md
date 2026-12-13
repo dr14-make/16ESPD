@@ -133,9 +133,11 @@ car-to-car rear stationary, at 50 km/h toward a parked car, now with the half ca
 The pretensioner here is the reversible electric one, triggered when AEB goes to full braking, not
 the pyrotechnic one.
 
-What the figure shows, top to bottom: the body pitch, negative is nose down; the vertical
-acceleration at the driver's seat, from heave plus pitch of the body; and how far the driver's
-torso travels forward against the belt, with and without the pretensioner.
+What the figure shows, top to bottom, on one time axis: the car's longitudinal acceleration, which
+is the braking itself; the body pitch, negative is nose down; the vertical acceleration at the
+driver's seat, from heave plus pitch of the body; and how far the driver's torso travels forward
+against the belt, with and without the pretensioner. Dotted lines mark the AEB stages: warning,
+partial braking, full braking, and the moment the car stops.
 
 The pitch has two dips: the first, small one is AEB's partial braking at about 4 m/s², the
 second, deeper one, 2.77 degrees nose down, is full braking at a peak of 9.94 m/s². When the car

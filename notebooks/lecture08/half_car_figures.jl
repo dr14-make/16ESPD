@@ -11,7 +11,7 @@ using .Lecture08HalfCar
 const OUT = normpath(@__DIR__, "..", "..", "slides", "decks", "lecture-08", "public", "figures")
 
 function draw(on, off)
-    limits = (1.5, 7)
+    limits = (1.2, 6.0)
     window(t) = max(firstindex(t), searchsortedfirst(t, limits[1])-1):min(lastindex(t), searchsortedlast(t, limits[2])+1)
     i, j = window(on.t), window(off.t)
     # Keep endpoints and vertical extrema in each subpixel time bin.
@@ -30,13 +30,31 @@ function draw(on, off)
     end
     p, s = visible(on.t, on.pitch, i), visible(on.t, on.seat_accel, i)
     u, v = visible(on.t, on.travel, i), visible(off.t, off.travel, j)
-    opts = (; linewidth=2, legend=false)
-    pitch = plot(on.t[p], rad2deg.(on.pitch[p]); opts..., ylabel="Pitch (deg)", title="Body pitch (negative = nose dive)")
-    seat = plot(on.t[s], on.seat_accel[s]; opts..., ylabel="Seat accel. (m/s²)")
-    travel = plot(off.t[v], 1000 .* off.travel[v]; linewidth=2, linestyle=:dash, legend=:topright,
-                  label="Without pretensioner", ylabel="Forward travel (mm)", xlabel="Time (s)")
-    plot!(travel, on.t[u], 1000 .* on.travel[u]; linewidth=2, label="With pretensioner")
-    plot(pitch, seat, travel; layout=(3, 1), size=(960, 600), link=:x, xlims=limits)
+    x = visible(on.t, on.ax, i)
+    at(cond) = on.t[findfirst(cond, eachindex(on.t))]
+    warn = at(n -> on.warning[n] > 0.5)
+    partial = at(n -> on.request[n] <= -3.99)
+    full = at(n -> on.full[n] > 0.5)
+    stop = at(n -> on.t[n] > full && on.request[n] == -2.0)
+    stages = ((warn, "warning"), (partial, "partial"), (full, "full"), (stop, "car stops"))
+    font = (; tickfontsize=12, guidefontsize=13, titlefontsize=13)
+    opts = (; font..., linewidth=2, legend=false, xlabel="Time (s)")
+    accel = plot(on.t[x], on.ax[x]; opts..., color="#333333", ylabel="Long. accel. (m/s²)", ylims=(-11, 2.5), yticks=-9:3:0,
+                 title="CCRs, parked target, 50 km/h; reversible electric pretensioner fired by AEB full braking")
+    pitch = plot(on.t[p], rad2deg.(on.pitch[p]); opts..., ylabel="Pitch (deg)", yticks=-3:1:1)
+    seat = plot(on.t[s], on.seat_accel[s]; opts..., ylabel="Seat, vertical (m/s²)")
+    travel = plot(off.t[v], 1000 .* off.travel[v]; opts..., linestyle=:dash, ylabel="Forward travel (mm)")
+    plot!(travel, on.t[u], 1000 .* on.travel[u]; linewidth=2)
+    annotate!(pitch, limits[2] - 0.05, -2.4, text("negative = nose down", 11, :right, "#333333"))
+    annotate!(travel, full - 0.08, 1000 * maximum(off.travel) - 8, text("slack belt", 11, :right, "#333333"))
+    annotate!(travel, limits[2] - 0.05, 18, text("with pretensioner", 11, :right, "#333333"))
+    for panel in (accel, pitch, seat, travel), (ts, _) in stages
+        vline!(panel, [ts]; color=:gray, linestyle=:dot)
+    end
+    for (ts, label) in stages
+        annotate!(accel, ts + 0.03, 1.2, text(label, 10, :left, "#555555"))
+    end
+    plot(accel, pitch, seat, travel; layout=(4, 1), size=(1100, 700), link=:x, xlims=limits)
 end
 
 function main()

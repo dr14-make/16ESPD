@@ -11,7 +11,7 @@ function half_car_aeb(; pretensioner=true)
     sample(x) = r.sol[x]
     return (; t, pitch=sample(m.body.pitch), seat_accel=sample(m.body.seat_accel),
             travel=sample(m.torso.x), tension=sample(m.torso.tension), slack=sample(m.torso.slack),
-            full=sample(m.scene.aeb.full_active), ax=sample(m.scene.ego.motion.ax), request=sample(m.scene.aeb.a_req),
+            full=sample(m.scene.aeb.full_active), warning=sample(m.scene.aeb.warning), ax=sample(m.scene.ego.motion.ax), request=sample(m.scene.aeb.a_req),
             retcode=r.sol.retcode)
 end
 

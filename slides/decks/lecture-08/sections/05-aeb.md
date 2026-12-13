@@ -443,9 +443,12 @@ brakes fully, early, and stops with 8.663 m left.
 
 Read the end of the request panel: both runs settle at −2 m/s². That is the standstill hold, the
 same as on the track-confirmation slide: after a stop the model keeps 2 m/s² of brake request so
-the car does not roll. The measured deceleration briefly goes past the −9 m/s² request: the brake
-pressure builds with a lag and the tire force at the grip limit is not perfectly smooth, so the
-measured trace ripples around the request before it settles.
+the car does not roll.
+
+The measured deceleration runs past the −9 m/s² request, to about −9.8: in an emergency the given
+lower level raises its feedback gain and its integral keeps pushing the brakes, and near the grip
+limit the wheel and tire dynamics make the trace ripple. Measured beyond requested is the lower
+level overshooting, not AEB asking for more.
 
 So TTC alone misses a braking lead; the required deceleration, which includes the lead's braking,
 catches it. That is why the confirmed lead-acceleration estimate from two slides back matters.
