@@ -212,7 +212,7 @@ routeAlias: comfort-figure
 class: big-figure
 ---
 
-## Comfort on a rough road: passive, skyhook, preview
+## Comfort on a rough road: passive, ideal skyhook, preview
 
 <img src="/figures/08-comfort.svg" alt="Body heave over 3.5 seconds shows how skyhook damps bounce. On class B plus bump, seat Wk RMS is 0.479 m/s² passive, 0.462 skyhook and 0.239 preview. Rear body acceleration peaks at 4.88 versus 3.30 m/s² with preview during the encounter." />
 

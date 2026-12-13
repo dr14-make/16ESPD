@@ -271,11 +271,14 @@ class: big-figure
           inside, most in the right bend (1.269 m peak)." />
 
 <!--
-What the figure shows: how far the center of the car is from the lane center, plus to the left,
-against the distance along the road. Zero is the lane center, which is the target: a perfect
-follow would be a flat line at zero, even through the bends. The bends are hidden because the plot
-is in road coordinates; the gray bands and the Left and Right labels mark them. "12 m" is the
-practical's default look-ahead, not a reference path.
+What the figure shows, in three parts. Top: the road from above, with the three car paths drawn on
+it and their sideways deviation exaggerated ten times; at the middle of the left and the right bend,
+each car is drawn with a line to the lane-center point it aims at, 4, 12 or 30 m ahead. Middle: the
+road's curvature along the distance, plus for a left bend, minus for a right one; the ramps are the
+clothoid transitions. Bottom: one row per look-ahead, how far the center of the car is from the lane
+center, plus to the left. Zero is the lane center, which is the target: a perfect follow would be a
+flat line at zero, even through the bends. "12 m" is the practical's default look-ahead, not a
+reference path.
 
 What the controller measures: the camera's lateral offset and heading error, combined into the
 offset of the look-ahead point from the lane center. The steering law drives that look-ahead offset
