@@ -128,10 +128,10 @@ class: big-figure
   and 9.5 mm with the pretensioner." />
 
 <!--
-The scenario is the autonomous emergency braking (AEB) stop from section 05: Euro NCAP CCRs,
-car-to-car rear stationary, at 50 km/h toward a parked car, now with the half car underneath.
-The pretensioner here is the reversible electric one, triggered when AEB goes to full braking, not
-the pyrotechnic one.
+The scenario is the autonomous emergency braking (AEB) stop from section 05: Euro NCAP (the European
+New Car Assessment Programme) CCRs, car-to-car rear stationary, at 50 km/h toward a parked car, now
+with the half car underneath. The pretensioner here is the reversible electric one, triggered when
+AEB goes to full braking, not the pyrotechnic one.
 
 What the figure shows, top to bottom, on one time axis: the car's longitudinal acceleration, which
 is the braking itself; the body pitch, negative is nose down; the vertical acceleration at the

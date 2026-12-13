@@ -242,12 +242,12 @@ class: big-figure
 <img src="/figures/08-anti-dive.svg" alt="CCRs 50: anti-dive reduces peak pitch from 2.774° to 1.069° with opposing axle forces peaking at 2.385 kN, then releasing as the car stops and returns to level." />
 
 <!--
-The scenario is the autonomous emergency braking (AEB) stop again: Euro NCAP CCRs, car-to-car rear
-stationary, at 50 km/h toward a parked car. What the figure shows: body pitch for the passive car
-and for anti-dive, and the two actuator forces. The "opposing axle forces" are one couple: the
-front actuator pushes the body up, the rear one pulls it down, by the same amount, proportional to
-the braking request. Together they make a pure pitch moment against the dive, with no net vertical
-force.
+The scenario is the autonomous emergency braking (AEB) stop again: Euro NCAP (the European New Car
+Assessment Programme) CCRs, car-to-car rear stationary, at 50 km/h toward a parked car. What the
+figure shows: body pitch for the passive car and for anti-dive, and the two actuator forces. The
+"opposing axle forces" are one couple: the front actuator pushes the body up, the rear one pulls it
+down, by the same amount, proportional to the braking request. Together they make a pure pitch
+moment against the dive, with no net vertical force.
 
 Peak absolute pitch falls from 2.774° to 1.069°. The actuator couple peaks at 2.385 kN per axle;
 both forces fall below 0.001 N after 5 s, and final pitch rounds to 0.000°.

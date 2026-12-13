@@ -374,7 +374,8 @@ That rating incentive is not a requirement to have ACC switched on for AEB to wo
 
 ACC is limited to its comfort band. Beyond that, AEB. And full braking still ramps in over a few
 tenths of a second, as a real brake does: in our model, a step in brake force at speed would stop
-the solver, and in a real car it would lock the wheels before ABS catches them.
+the solver, and in a real car it would lock the wheels before the anti-lock braking system (ABS)
+catches them.
 -->
 
 ---

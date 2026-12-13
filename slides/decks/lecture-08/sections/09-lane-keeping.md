@@ -39,9 +39,9 @@ to most.
 
 Lane departure warning only warns: a wheel crosses the line and the indicator is off. Lane keeping
 assist nudges the car back when it gets close to the line, and otherwise leaves the steering to the
-driver. Lane centering steers all the time and keeps the car in the middle; with ACC, that is what
-most people call a highway assistant. Emergency lane keeping intervenes only when the car is about
-to leave the road or drift into oncoming traffic.
+driver. Lane centering steers all the time and keeps the car in the middle; with adaptive cruise
+control (ACC), that is what most people call a highway assistant. Emergency lane keeping intervenes
+only when the car is about to leave the road or drift into oncoming traffic.
 
 In Euro NCAP, the European New Car Assessment Programme, lane keeping assist (LKA) corrects near
 the line. Even continuous B1 assistance only has to prevent a lane
