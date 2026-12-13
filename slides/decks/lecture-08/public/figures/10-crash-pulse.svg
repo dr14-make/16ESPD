@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" font-family="Helvetica, Arial, sans-serif" font-size="16">
+  <title>UN R16 sled deceleration corridor for a 50 km/h frontal pulse, with one pulse inside it</title>
+  <rect width="1000" height="420" fill="#fff"/>
+  <!-- grid -->
+  <g stroke="#e5e7eb">
+    <line x1="80" y1="268.6" x2="940" y2="268.6"/>
+    <line x1="80" y1="177.1" x2="940" y2="177.1"/>
+    <line x1="80" y1="85.7" x2="940" y2="85.7"/>
+  </g>
+  <!-- allowed corridor -->
+  <polygon points="80,177.1 252,67.4 653.3,67.4 844.5,360 653.3,360 605.6,177.1 510,122.3 318.9,122.3 223.3,177.1 175.6,360 80,360"
+    fill="#93c5fd" fill-opacity="0.35" stroke="#3b82f6" stroke-dasharray="6 4" stroke-width="1.5"/>
+  <!-- a pulse inside the corridor, until the car is at rest -->
+  <polyline points="80,360 271.1,94.9 557.8,94.9 682,267.2 682,360" fill="none" stroke="#b91c1c" stroke-width="3.5"/>
+  <!-- axes -->
+  <g stroke="#111" stroke-width="1.5">
+    <line x1="80" y1="360" x2="945" y2="360"/>
+    <line x1="80" y1="360" x2="80" y2="35"/>
+  </g>
+  <g text-anchor="middle" fill="#111">
+    <text x="80" y="384">0</text>
+    <text x="175.6" y="384">10</text>
+    <text x="271.1" y="384">20</text>
+    <text x="366.7" y="384">30</text>
+    <text x="462.2" y="384">40</text>
+    <text x="557.8" y="384">50</text>
+    <text x="653.3" y="384">60</text>
+    <text x="748.9" y="384">70</text>
+    <text x="844.5" y="384">80</text>
+    <text x="940" y="384">90</text>
+    <text x="510" y="412">time after first contact (ms)</text>
+  </g>
+  <g text-anchor="end" fill="#111">
+    <text x="70" y="365">0</text>
+    <text x="70" y="273.6">10</text>
+    <text x="70" y="182.1">20</text>
+    <text x="70" y="90.7">30</text>
+  </g>
+  <text x="22" y="200" fill="#111" transform="rotate(-90 22 200)" text-anchor="middle">car deceleration (g)</text>
+  <!-- labels -->
+  <text x="400" y="56" fill="#1d4ed8">allowed corridor, UN R16 Annex 8 (20–32 g plateau)</text>
+  <text x="300" y="86" fill="#b91c1c">one pulse inside it</text>
+  <line x1="682" y1="300" x2="760" y2="300" stroke="#b91c1c"/>
+  <text x="768" y="305" fill="#b91c1c">car at rest, 63 ms</text>
+</svg>

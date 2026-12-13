@@ -48,7 +48,8 @@ same kind a supplier gets, and you design the controller that passes them.
 | <Link to="pre-crash">07</Link> | Pre-crash | the reversible belt pretensioner | 3 |
 | <Link to="active-suspension">08</Link> | Active suspension | skyhook, anti-dive, preview | 8 |
 | <Link to="lane-keeping">09</Link> | Lane departure and lane keeping | warning, then steering: the look-ahead law | 15 |
-| <Link to="wrap-up">10</Link> | Speed limits and wrap-up | intelligent speed assistance; how the practical is scored | 6 |
+| <Link to="crash">10</Link> | When it all fails | belts, airbags, eCall and the event data recorder | 8 |
+| <Link to="wrap-up">11</Link> | Speed limits and wrap-up | intelligent speed assistance; how the practical is scored | 6 |
 
 <!--
 Here is the plan for the ninety minutes.
@@ -65,6 +66,7 @@ Sections 06 to 08 follow the emergency stop further. Is braking even the right a
 the car swerve? What happens to the people inside, and what the belt does before the crash? And how
 an active suspension keeps the body flat while it brakes.
 
-Section 09 turns to the lane: warning first, then steering. Section 10 closes with speed limits
-and with how your practical is scored.
+Section 09 turns to the lane: warning first, then steering. Section 10 asks what happens when all
+of it fails: the belt and the airbags in the tenth of a second of the crash, and the call for help
+after it. Section 11 closes with speed limits and with how your practical is scored.
 -->
