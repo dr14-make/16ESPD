@@ -43,9 +43,10 @@ driver. Lane centering steers all the time and keeps the car in the middle; with
 most people call a highway assistant. Emergency lane keeping intervenes only when the car is about
 to leave the road or drift into oncoming traffic.
 
-Euro NCAP LKA corrects near the line. Even continuous B1 assistance only has to prevent a lane
+In Euro NCAP, the European New Car Assessment Programme, lane keeping assist (LKA) corrects near
+the line. Even continuous B1 assistance only has to prevent a lane
 marking crossing up to the declared lateral acceleration; it need not track the center.
-Emergency lane keeping is the one the law makes mandatory.
+Emergency lane keeping (ELKS) is the one the law makes mandatory.
 -->
 
 ---
@@ -107,7 +108,7 @@ routeAlias: lane-feedback
 
 - **steering torque** through the electric power steering, a few N·m
 - Euro NCAP Lane Support (2026): override torque ≤3 N·m
-- **one-sided braking** through ESP, which yaws the car back, in cars without electric steering
+- **one-sided braking** through the ESC, which yaws the car back, in cars without electric steering
 
 </div>
 </div>
@@ -119,8 +120,8 @@ steering wheel or the seat, imitating the rumble strip.
 
 To intervene, the car either adds torque through the electric power steering, a few newton meters
 the driver can easily overrule, or, in cars without electric steering, brakes the wheels on one
-side through ESP, which yaws the car back toward the lane. You know that mechanism from ESP in
-Lecture 3.
+side through the electronic stability control (ESC), which yaws the car back toward the lane. You
+know that mechanism from Lecture 3, where the same unit was called ESP.
 -->
 
 ---
@@ -135,7 +136,8 @@ routeAlias: lane-rules
 - **ISO 11270**: performance and tests for lane keeping assistance, not an EU mandate
 
 <!--
-UN R79 addresses steering equipment. For continuously assisting steering (ACSF B1), its
+UN Regulation No. 79 (UN R79) addresses steering equipment. For continuously assisting steering,
+the automatically commanded steering function of category B1 (ACSF B1), its
 passenger-car lateral acceleration limit is 3 m/s² and its lateral jerk limit is 5 m/s³
 averaged over 0.5 s. We use these as classroom benchmarks, not a type-approval test.
 
@@ -143,9 +145,9 @@ At 12 m preview the model peaks at 2.115 m/s² and 1.058 m/s³, below those two 
 R79's corrective steering function acts only for a limited duration, unlike B1. Euro NCAP Lane
 Support (2026) allows at most 0.1 m of front wheel past the road edge at 50–100 km/h.
 
-The EU ELKS rules distinguish a departure warning from a corrective intervention; they do not
-require the continuous centering used here. The general EU phase-in dates were July 2022 for
-new types and July 2024 for new vehicles, subject to exceptions.
+The EU emergency lane keeping system (ELKS) rules distinguish a departure warning from a corrective
+intervention; they do not require the continuous centering used here. The general EU phase-in dates
+were July 2022 for new types and July 2024 for new vehicles, subject to exceptions.
 -->
 
 ---
@@ -262,10 +264,32 @@ class: big-figure
 ## Three look-aheads on the curved road
 
 <img src="/figures/09-lane-keeping.svg"
-     alt="The 4 m preview weaves beyond both band edges (0.545 m peak). The 12 m reference stays
-          inside (0.164 m); the 30 m preview cuts the right corner (1.269 m peak)." />
+     alt="Chassis-center offset from the lane center, positive to the left, against distance along
+          the curved road; zero is the lane center, the target. The 4 m look-ahead drifts to the
+          outside and weaves beyond both band edges (0.545 m peak). The 12 m look-ahead, the
+          practical's default, stays inside (0.164 m). The 30 m look-ahead cuts every corner to the
+          inside, most in the right bend (1.269 m peak)." />
 
 <!--
+What the figure shows: how far the center of the car is from the lane center, plus to the left,
+against the distance along the road. Zero is the lane center, which is the target: a perfect
+follow would be a flat line at zero, even through the bends. The bends are hidden because the plot
+is in road coordinates; the gray bands and the Left and Right labels mark them. "12 m" is the
+practical's default look-ahead, not a reference path.
+
+What the controller measures: the camera's lateral offset and heading error, combined into the
+offset of the look-ahead point from the lane center. The steering law drives that look-ahead offset
+to zero, not the car's own offset.
+
+Three behaviors, before the numbers:
+- 30 m, long, cuts the corner. In a bend the lane center 30 m ahead lies well to the inside, and
+  zeroing the offset of that point steers the car inside, like a driver who straightens the bend.
+  So it sits left in the left bends, up to about +1.2 m, and right in the right bend, −1.27 m: it
+  mirrors the road's curvature.
+- 4 m, short, reacts late and drifts to the outside of each bend; it is also badly damped, so it
+  weaves, and it keeps weaving on the straight after the bends.
+- 12 m balances the two and stays inside the band.
+
 Station is distance along the lane center. From the entry straight, curvature ramps up at
 350–400 m, holds left at 400–470 m, ramps through zero at 470–570 m, and holds right at
 570–760 m. It ramps back through zero at 760–860 m, holds left at 860–930 m, and ramps to
@@ -274,7 +298,8 @@ zero at 930–980 m. The final straight continues to 1,400 m. With 247 m plateau
 this geometric estimate.
 Real roads ease into bends with clothoids; the gray spans show those transitions. At 4 m the car
 weaves beyond both edges of the band and keeps weaving on the exit straight. The wheel reverses
-32 times (23.9°/s peak). At 30 m it cuts inside the right bend with three reversals (6.0°/s peak).
+32 times (23.9°/s peak). At 30 m it cuts inside every bend, most in the right one (1.269 m), with
+three reversals (6.0°/s peak).
 -->
 
 ---
