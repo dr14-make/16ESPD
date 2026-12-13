@@ -3,7 +3,7 @@
 // error, from the same model as notebooks/lecture08/string_stability.jl. The whole run is
 // precomputed when a control changes; play only moves a time cursor through it. The default slot
 // is what a PDF export shows instead.
-import { useSlideContext } from "@slidev/client"
+import { useNav, useSlideContext } from "@slidev/client"
 import { computed, onMounted, onUnmounted, ref, watch } from "vue"
 import { simulateColumn, stringGain } from "../lib/car-following"
 import { COLUMN, type Policy } from "../lib/scenes"
@@ -29,12 +29,16 @@ const playing = ref(false)
 const canvas = ref<HTMLCanvasElement | null>(null)
 
 let context: ReturnType<typeof useSlideContext> | null = null
+let printMode: { value: boolean } = { value: false }
 try {
   context = useSlideContext()
+  // An exported slide gets a fixed navigation whose isPrintMode is always false; the global one
+  // reads the export's ?print query.
+  printMode = useNav().isPrintMode
 } catch {
   context = null
 }
-const printing = computed(() => !!context?.$nav.value.isPrintMode)
+const printing = computed(() => printMode.value)
 const animatable = computed(() => {
   if (!context) return true
   const where = context.$renderContext?.value
@@ -200,7 +204,7 @@ function draw() {
   })
   ctx.font = "14px sans-serif"
 
-  // direct labels at the right end of the speed plot, as the figures' legend
+  // time cursor
   ctx.textAlign = "left"
   if (!done) {
     ctx.strokeStyle = INK

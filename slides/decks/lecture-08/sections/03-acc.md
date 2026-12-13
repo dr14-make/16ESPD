@@ -471,7 +471,8 @@ $$
 
 - $k_1$: a **spring** of rest length $d_\text{des}$
 - $k_2$: a **damper**, the shock absorber
-- natural frequency $\omega_n = \sqrt{k_1}$, damping ratio $\zeta = k_2 / (2\sqrt{k_1})$
+- natural frequency $\omega_n = \sqrt{k_1}$
+- damping ratio $\zeta = k_2 / (2\sqrt{k_1})$
 
 <div class="question">Press time gap and set k₂ = 0. Nothing damps the spring any more. Why does
 the car still settle?</div>

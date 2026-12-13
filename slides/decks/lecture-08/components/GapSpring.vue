@@ -3,7 +3,7 @@
 // length d_des by k1 (the spring) and toward the lead's speed by k2 (the damper). The lead drives
 // the acc-follow figure's profile; the run is precomputed when a control changes and play moves
 // a time cursor through it.
-import { useSlideContext } from "@slidev/client"
+import { useNav, useSlideContext } from "@slidev/client"
 import { computed, onMounted, onUnmounted, ref, watch } from "vue"
 import { desiredGap, simulateColumn } from "../lib/car-following"
 import { type Policy, SPRING, type SpringPreset } from "../lib/scenes"
@@ -28,15 +28,19 @@ const playing = ref(false)
 const canvas = ref<HTMLCanvasElement | null>(null)
 
 let context: ReturnType<typeof useSlideContext> | null = null
+let printMode: { value: boolean } = { value: false }
 try {
   context = useSlideContext()
+  // An exported slide gets a fixed navigation whose isPrintMode is always false; the global one
+  // reads the export's ?print query.
+  printMode = useNav().isPrintMode
 } catch {
   context = null
 }
 const animatable = computed(() => {
   if (!context) return true
   const where = context.$renderContext?.value
-  if (context.$nav.value.isPrintMode || (where !== "slide" && where !== "presenter")) return false
+  if (printMode.value || (where !== "slide" && where !== "presenter")) return false
   return context.$page.value === context.$nav.value.currentSlideNo
 })
 
