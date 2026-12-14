@@ -1,5 +1,5 @@
 # Lecture 8 ACC: run, score and plot the same traces in the practical and the tests.
-using VehicleSystemsComponents
+isdefined(Main, :VehicleSystemsComponents) || @eval using VehicleSystemsComponents
 using DyadInterface: symbolic_container
 using Plots
 using ModelingToolkit: substitute_component

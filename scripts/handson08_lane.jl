@@ -1,4 +1,4 @@
-using VehicleSystemsComponents
+isdefined(Main, :VehicleSystemsComponents) || @eval using VehicleSystemsComponents
 using DyadInterface: symbolic_container
 
 const Lane08 = VehicleSystemsComponents.HandsOn08
@@ -68,8 +68,10 @@ jerk = maximum(abs(acceleration(t + window) - acceleration(t)) / window
     return (; offset = maximum(abs, z.e), reversals, rate = maximum(abs, rate), ay = maximum(abs, z.ay), jerk, exit_peaks)
 end
 
+score_lane(result) = lane_score(lane_trace(result))
+
 if abspath(PROGRAM_FILE) == @__FILE__
-    score = lane_score(lane_trace(Lane08.StarterLaneTransient()))
+    score = score_lane(Lane08.StarterLaneTransient())
     @show score.offset score.reversals score.rate score.ay score.jerk
     score.offset <= 0.5 && score.reversals <= 12 && score.rate <= 90 && score.ay <= 3 && score.jerk <= 5 || error("Student lane keeper exceeds a scoring limit")
 end
