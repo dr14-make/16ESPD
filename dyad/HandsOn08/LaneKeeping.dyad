@@ -28,12 +28,6 @@ relations
   steer = 0.0
 end
 
-component ReferenceLaneKeeper
-  extends LaneController()
-  parameter K::Real = 0.65
-relations
-  steer = -K * lane_offset
-end
 
 component CurveBEV
   extends VehicleSystemsComponents.Vehicle.Planar.RoadBEVDrive(road_file = "dyad://VehicleSystemsComponents/roads/curve_mu.crg", height_file = "dyad://VehicleSystemsComponents/roads/curve_z.crg")
@@ -66,19 +60,7 @@ relations
   connect(pedals.throttle, ego.throttle)
   connect(pedals.brake, ego.brake)
 end
-component ReferenceLaneScene
-  extends LaneScene()
-  keeper = ReferenceLaneKeeper()
-relations
-  connect(lane.lane_offset, keeper.lane_offset)
-  connect(lane.heading_error, keeper.heading_error)
-  connect(keeper.steer, ego.steer)
-end
 
-analysis ReferenceLaneTransient
-  extends TransientAnalysis(stop = 64.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
-  model = ReferenceLaneScene()
-end
 component StarterLaneScene
   extends LaneScene()
   keeper = StarterLaneKeeper()
