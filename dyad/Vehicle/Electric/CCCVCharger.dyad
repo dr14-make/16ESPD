@@ -65,6 +65,7 @@ relations
   connect(cc_cv.y, phase_selector.u3) {^cc_cv_wire}
   connect(phase_selector.y, phase) {^phase_wire}
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "delivered": {"Dyad": {"placement": {"diagram": {"x1": 240, "y1": 50, "x2": 180, "y2": 110}}}},
     "source": {"Dyad": {"placement": {"diagram": {"x1": 700, "y1": 110, "x2": 760, "y2": 50}}}},

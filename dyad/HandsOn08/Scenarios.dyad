@@ -8,49 +8,90 @@ partial component ACCScene
   parameter t_change::Time = 16.0
   parameter duration::Time = 6.0
   parameter recovery::Velocity = 0.0
-  ego = VehicleSystemsComponents.Vehicle.Planar.RoadBEVDrive(v0 = ego_v0)
-  lead = ScriptedLead(car_length = car_length, x0 = gap0 + car_length, v0 = lead_v0, dv = lead_dv, t_change = t_change, duration = duration, recovery = recovery)
-  sensor = IdealGapSensor()
-  pedals = AccelerationPedals(v0 = ego_v0)
+  ego = VehicleSystemsComponents.Vehicle.Planar.RoadBEVDrive(v0 = ego_v0) {^ego}
+  lead = ScriptedLead(car_length = car_length, x0 = gap0 + car_length, v0 = lead_v0, dv = lead_dv, t_change = t_change, duration = duration, recovery = recovery) {^lead}
+  sensor = IdealGapSensor() {^sensor}
+  pedals = AccelerationPedals(v0 = ego_v0) {^pedals}
 relations
-  connect(lead.gap, sensor.gap_in)
-  connect(lead.gap_rate, sensor.rate_in)
-  lead.x_ego = ego.motion.x
-  lead.v_ego = ego.motion.vx
-  pedals.v = ego.motion.vx
-  connect(pedals.throttle, ego.throttle)
-  connect(pedals.brake, ego.brake)
+  connect(lead.gap, sensor.gap_in) {^wire_ACCScene_1}
+  connect(lead.gap_rate, sensor.rate_in) {^wire_ACCScene_2}
+  connect(ego.out_x, lead.x_ego) {^wire_ACCScene_3}
+  connect(ego.out_vx, lead.v_ego) {^wire_ACCScene_4}
+  connect(ego.out_vx, pedals.v) {^wire_ACCScene_5}
+  connect(pedals.throttle, ego.throttle) {^wire_ACCScene_6}
+  connect(pedals.brake, ego.brake) {^wire_ACCScene_7}
   ego.steer = 0.0
+metadata {
+  "_links": {
+    "ego": {"Dyad": {"placement":{"diagram":{"x1":827,"y1":420,"x2":967,"y2":560}}}},
+    "lead": {"Dyad": {"placement":{"diagram":{"x1":35,"y1":185,"x2":185,"y2":335}}}},
+    "sensor": {"Dyad": {"placement":{"diagram":{"x1":235,"y1":185,"x2":347,"y2":297}}}},
+    "pedals": {"Dyad": {"placement":{"diagram":{"x1":657,"y1":221,"x2":777,"y2":341}}}},
+    "wire_ACCScene_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ACCScene_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ACCScene_3": {"Dyad": {"edges":[{"S":1,"M":[{"x":995,"y":476},{"x":995,"y":640},{"x":8,"y":640},{"x":8,"y":235}],"E":2}],"renderStyle":"standard"}},
+    "wire_ACCScene_4": {"Dyad": {"edges":[{"S":1,"M":[{"x":980,"y":448},{"x":980,"y":610},{"x":22,"y":610},{"x":22,"y":285}],"E":2}],"renderStyle":"standard"}},
+    "wire_ACCScene_5": {"Dyad": {"edges":[{"S":1,"M":[{"x":980,"y":448},{"x":980,"y":610},{"x":640,"y":610},{"x":640,"y":301}],"E":2}],"renderStyle":"standard"}},
+    "wire_ACCScene_6": {"Dyad": {"edges":[{"S":1,"M":[{"x":810,"y":261},{"x":810,"y":455}],"E":2}],"renderStyle":"standard"}},
+    "wire_ACCScene_7": {"Dyad": {"edges":[{"S":1,"M":[{"x":795,"y":301},{"x":795,"y":490}],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component StarterFollow
   extends ACCScene()
-  acc = StarterACC()
+  acc = StarterACC() {^acc}
 relations
-  connect(sensor.gap, acc.gap)
-  connect(sensor.gap_rate, acc.gap_rate)
-  acc.v = ego.motion.vx
+  connect(sensor.gap, acc.gap) {^wire_StarterFollow_1}
+  connect(sensor.gap_rate, acc.gap_rate) {^wire_StarterFollow_2}
+  connect(ego.out_vx, acc.v) {^wire_StarterFollow_3}
   acc.v_set = v_set
-  connect(acc.a_req, pedals.a_req)
+  connect(acc.a_req, pedals.a_req) {^wire_StarterFollow_4}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/StarterFollow.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "acc": {"Dyad": {"placement":{"diagram":{"x1":407,"y1":161,"x2":607,"y2":361}}}},
+    "wire_StarterFollow_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":377,"y":213},{"x":377,"y":201}],"E":2}],"renderStyle":"standard"}},
+    "wire_StarterFollow_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_StarterFollow_3": {"Dyad": {"edges":[{"S":1,"M":[{"x":980,"y":448},{"x":980,"y":610},{"x":392,"y":610},{"x":392,"y":281}],"E":2}],"renderStyle":"standard"}},
+    "wire_StarterFollow_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component ReferenceFollow
   extends ACCScene()
-  acc = ReferenceACC()
+  acc = ReferenceACC() {^acc}
 relations
-  connect(sensor.gap, acc.gap)
-  connect(sensor.gap_rate, acc.gap_rate)
-  acc.v = ego.motion.vx
+  connect(sensor.gap, acc.gap) {^wire_ReferenceFollow_1}
+  connect(sensor.gap_rate, acc.gap_rate) {^wire_ReferenceFollow_2}
+  connect(ego.out_vx, acc.v) {^wire_ReferenceFollow_3}
   acc.v_set = v_set
-  connect(acc.a_req, pedals.a_req)
+  connect(acc.a_req, pedals.a_req) {^wire_ReferenceFollow_4}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/ReferenceFollow.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "acc": {"Dyad": {"placement":{"diagram":{"x1":407,"y1":161,"x2":607,"y2":361}}}},
+    "wire_ReferenceFollow_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":377,"y":213},{"x":377,"y":201}],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceFollow_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceFollow_3": {"Dyad": {"edges":[{"S":1,"M":[{"x":980,"y":448},{"x":980,"y":610},{"x":392,"y":610},{"x":392,"y":281}],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceFollow_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component ReferenceSlowRecover
   extends ReferenceFollow(lead_dv = -4.0, recovery = 4.0)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/ReferenceSlowRecover.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 
 component ReferenceLeadChange
   extends ReferenceFollow(lead_dv = 6.0)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/ReferenceLeadChange.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 
 analysis ACCConstantTransient
@@ -73,19 +114,29 @@ analysis StarterFollowTransient
   model = StarterFollow()
 end
 component PedalReversal
-  ego = VehicleSystemsComponents.Vehicle.Planar.RoadBEVDrive(x0 = 10.0, y0 = -3.0, heading0 = 0.3, v0 = 15.0)
-  pedals = AccelerationPedals(v0 = 15.0)
+  ego = VehicleSystemsComponents.Vehicle.Planar.RoadBEVDrive(x0 = 10.0, y0 = -3.0, heading0 = 0.3, v0 = 15.0) {^ego}
+  pedals = AccelerationPedals(v0 = 15.0) {^pedals}
 relations
   pedals.a_req = ifelse(time < 14.0, 8.0, -2.0)
-  pedals.v = ego.motion.vx
-  connect(pedals.throttle, ego.throttle)
-  connect(pedals.brake, ego.brake)
+  connect(ego.out_vx, pedals.v) {^wire_PedalReversal_1}
+  connect(pedals.throttle, ego.throttle) {^wire_PedalReversal_2}
+  connect(pedals.brake, ego.brake) {^wire_PedalReversal_3}
   ego.steer = 0.0
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PedalReversal.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "ego": {"Dyad": {"placement":{"diagram":{"x1":770,"y1":670,"x2":920,"y2":820}}}},
+    "pedals": {"Dyad": {"placement":{"diagram":{"x1":770,"y1":270,"x2":920,"y2":420}}}},
+    "wire_PedalReversal_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PedalReversal_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PedalReversal_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component ACCClampProbe
   variable gap::Length
-  acc = ReferenceACC()
+  acc = ReferenceACC() {^acc}
 relations
   acc.v = 10.0
   acc.v_set = 24.0
@@ -93,4 +144,10 @@ relations
   der(gap) = acc.gap_rate
   acc.gap = gap
   acc.gap_rate = -20.0
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/ACCClampProbe.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "acc": {"Dyad": {"placement":{"diagram":{"x1":520,"y1":270,"x2":670,"y2":420}}}}
+  }
+}
 end

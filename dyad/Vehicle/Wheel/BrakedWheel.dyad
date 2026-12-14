@@ -62,6 +62,7 @@ relations
   connect(mu_scale, tire.mu_scale) {^id16}
   kappa = tire.kappa
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "spline": {
       "Dyad": {"placement": {"diagram": {"x1": -80, "x2": 20, "y1": 450, "y2": 550}}}

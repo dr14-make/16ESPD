@@ -37,6 +37,10 @@
  * `road_r` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `force_f` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `force_r` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
+ * `seat_accel` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `front_velocity` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `rear_velocity` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `rear_acceleration` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 
 ## Variables
 
@@ -55,7 +59,6 @@
 | `Ff`         |                          | N  |
 | `Fr`         |                          | N  |
 | `Fs`         |                          | N  |
-| `seat_accel`         |                          | m/s2  |
 """
 @component function HalfCar(; name = nothing, var"m_total"=Float64(1500.0), var"Iyy"=Float64(2400.0), var"a"=1.2, var"b"=1.5, var"h"=0.55, var"mf"=Float64(75.0), var"mr"=Float64(70.0), var"kf"=Float64(72000.0), var"kr"=Float64(58500.0), var"cf"=Float64(4500.0), var"cr"=Float64(4000.0), var"ktf"=Float64(400000.0), var"ktr"=Float64(400000.0), var"xs"=0.35, var"ms"=Float64(75.0), var"ks"=Float64(60000.0), var"cs"=Float64(900.0), var"m"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -174,6 +177,10 @@
   append!(__vars, @variables (road_r(t)::Real), [input = true])
   append!(__vars, @variables (force_f(t)::Real), [input = true])
   append!(__vars, @variables (force_r(t)::Real), [input = true])
+  append!(__vars, @variables (seat_accel(t)::Real), [output = true])
+  append!(__vars, @variables (front_velocity(t)::Real), [output = true])
+  append!(__vars, @variables (rear_velocity(t)::Real), [output = true])
+  append!(__vars, @variables (rear_acceleration(t)::Real), [output = true])
 
   ### Variables (declarations)
   append!(__vars, @variables (z(t)::Real))
@@ -189,7 +196,6 @@
   append!(__vars, @variables (Ff(t)::Real))
   append!(__vars, @variables (Fr(t)::Real))
   append!(__vars, @variables (Fs(t)::Real))
-  append!(__vars, @variables (seat_accel(t)::Real))
 
   ### Variables (assignments)
   __ovr_z = pop!(__overrides, "z", nothing); isnothing(__ovr_z) || push!(__eqs, z ~ __ovr_z)
@@ -241,9 +247,6 @@
   __ovr_Fs = pop!(__overrides, "Fs", nothing); isnothing(__ovr_Fs) || push!(__eqs, Fs ~ __ovr_Fs)
   __ovr_Fs__initial = pop!(__overrides, "Fs.initial", nothing); isnothing(__ovr_Fs__initial) || (__initial_conditions[Fs] = __ovr_Fs__initial)
   __ovr_Fs__guess = pop!(__overrides, "Fs.guess", nothing)
-  __ovr_seat_accel = pop!(__overrides, "seat_accel", nothing); isnothing(__ovr_seat_accel) || push!(__eqs, seat_accel ~ __ovr_seat_accel)
-  __ovr_seat_accel__initial = pop!(__overrides, "seat_accel.initial", nothing); isnothing(__ovr_seat_accel__initial) || (__initial_conditions[seat_accel] = __ovr_seat_accel__initial)
-  __ovr_seat_accel__guess = pop!(__overrides, "seat_accel.guess", nothing)
 
   ### Constants
   __constants = Any[]
@@ -267,7 +270,6 @@
   isnothing(__ovr_Ff__guess) || (__guesses[Ff] = __ovr_Ff__guess)
   isnothing(__ovr_Fr__guess) || (__guesses[Fr] = __ovr_Fr__guess)
   isnothing(__ovr_Fs__guess) || (__guesses[Fs] = __ovr_Fs__guess)
-  isnothing(__ovr_seat_accel__guess) || (__guesses[seat_accel] = __ovr_seat_accel__guess)
 
   ### Initialization Equations
 
@@ -287,6 +289,9 @@
   push!(__eqs, ModelingToolkit.D_nounits(omega) ~ (a * Ff - b * Fr - xs * Fs + m_total * ax * h) / Iyy)
   push!(__eqs, ModelingToolkit.D_nounits(vf) ~ (ktf * (road_f - zf) - Ff) / mf)
   push!(__eqs, ModelingToolkit.D_nounits(vr) ~ (ktr * (road_r - zr) - Fr) / mr)
+  push!(__eqs, front_velocity ~ vz + a * omega)
+  push!(__eqs, rear_velocity ~ vz - b * omega)
+  push!(__eqs, rear_acceleration ~ ModelingToolkit.D_nounits(vz) - b * ModelingToolkit.D_nounits(omega))
   push!(__eqs, seat_accel ~ Fs / ms)
   push!(__eqs, ModelingToolkit.D_nounits(vs) ~ seat_accel)
 

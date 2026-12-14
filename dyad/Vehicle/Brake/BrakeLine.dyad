@@ -12,4 +12,7 @@ component BrakeLine
 relations
   m_flow = port_a.m_flow
   Δp = 128 * nu * L * m_flow / (π * D ^ 4)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}}
+}
 end

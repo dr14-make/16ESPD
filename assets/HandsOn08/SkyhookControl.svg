@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <rect x="8" y="8" width="984" height="984" fill="white" stroke="#42cc33" stroke-width="16"/>
+  <path transform="translate(0,130)" d="M250 200H750 M300 200L250 260 M420 200L370 260 M540 200L490 260 M660 200L610 260 M500 200V420 M420 420H580 M440 420V340H560V420" fill="none" stroke="#222" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="540" y="830" font-size="140" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" fill="#222" text-anchor="middle">skyhook</text>
+</svg>

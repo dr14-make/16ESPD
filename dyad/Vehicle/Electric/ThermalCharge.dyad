@@ -83,6 +83,7 @@ relations
   connect(drive_gate.y, drive_command.u2) {^thermal_wire27}
   connect(drive_command.y, load.I) {^thermal_wire28}
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "charger": {"Dyad": {"placement": {"diagram": {"x1": 140, "y1": 100, "x2": 220, "y2": 180}}}},
     "link": {"Dyad": {"placement": {"diagram": {"x1": 150, "y1": 240, "x2": 210, "y2": 300}}}},

@@ -70,8 +70,8 @@
 
   ### Equations
   push!(__eqs, pedals.a_req ~ ifelse(t < 14.0, 8.0, -2.0))
-  push!(__eqs, pedals.v ~ ego.motion.vx)
   push!(__eqs, ego.steer ~ 0.0)
+  push!(__eqs, connect(ego.out_vx, pedals.v))
   push!(__eqs, connect(pedals.throttle, ego.throttle))
   push!(__eqs, connect(pedals.brake, ego.brake))
 

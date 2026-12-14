@@ -51,6 +51,7 @@ relations
   # passes the negated sum out through the support.
   spline_a.tau + spline_b.tau = tau_friction
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "tau_cmd": {
       "Dyad": {

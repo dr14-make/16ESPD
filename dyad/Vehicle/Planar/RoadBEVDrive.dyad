@@ -13,11 +13,11 @@ component RoadBEVDrive
   "Distance beyond a road file's grid over which its values blend to the defaults"
   structural parameter blend_width::Length = 2.0
   "Throttle pedal fraction, from zero to one"
-  throttle = RealInput()
+  throttle = RealInput() {^throttle}
   "Brake pedal fraction, from zero to one"
-  brake = RealInput()
+  brake = RealInput() {^brake}
   "Steering-wheel angle in radians"
-  steer = RealInput()
+  steer = RealInput() {^steer}
   "ESP enable, fixed for the run"
   parameter esp_on::Real = 1.0
   "ABS enable, fixed for the run"
@@ -75,7 +75,15 @@ component RoadBEVDrive
   roadgrade = VehicleSystemsComponents.Vehicle.Planar.RoadGrade(slope = slope) {^roadgrade}
   motion = VehicleSystemsComponents.Vehicle.Planar.BusMotion() {^motion}
   slips = VehicleSystemsComponents.Vehicle.Planar.BusSlip() {^slips}
+  out_vx = RealOutput() {^out_vx}
+  out_x = RealOutput() {^out_x}
+  out_y = RealOutput() {^out_y}
+  out_ax = RealOutput() {^out_ax}
 relations
+  connect(motion.vx, out_vx) {^export1}
+  connect(motion.x, out_x) {^export2}
+  connect(motion.y, out_y) {^export3}
+  connect(motion.ax, out_ax) {^export4}
   connect(car.bus, motion.bus, slips.bus) {^wbus}
   connect(throttle, pedals.u1) {^w1}
   connect(brake, pedals.u2) {^w2}
@@ -124,4 +132,64 @@ relations
   initial drive.converter.i_out = 0.0
   initial torque_response.x = 0.0
   initial steering_response.x = 0.0
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Planar/PlanarCar.svg"}},
+  "_links": {
+    "pedals": {"Dyad": {"placement":{"diagram":{"x1":80,"y1":130,"x2":190,"y2":240}}}},
+    "torque_response": {"Dyad": {"placement":{"diagram":{"x1":260,"y1":130,"x2":370,"y2":240}}}},
+    "blend": {"Dyad": {"placement":{"diagram":{"x1":440,"y1":130,"x2":550,"y2":240}}}},
+    "drive": {"Dyad": {"placement":{"diagram":{"x1":620,"y1":130,"x2":730,"y2":240}}}},
+    "mount": {"Dyad": {"placement":{"diagram":{"x1":800,"y1":130,"x2":910,"y2":240}}}},
+    "kmh": {"Dyad": {"placement":{"diagram":{"x1":80,"y1":440,"x2":190,"y2":550}}}},
+    "slips": {"Dyad": {"placement":{"diagram":{"x1":260,"y1":440,"x2":370,"y2":550}}}},
+    "ecu": {"Dyad": {"placement":{"diagram":{"x1":440,"y1":440,"x2":550,"y2":550}}}},
+    "differential": {"Dyad": {"placement":{"diagram":{"x1":620,"y1":440,"x2":730,"y2":550}}}},
+    "motion": {"Dyad": {"placement":{"diagram":{"x1":800,"y1":440,"x2":910,"y2":550}}}},
+    "steering_response": {"Dyad": {"placement":{"diagram":{"x1":80,"y1":750,"x2":190,"y2":860}}}},
+    "robot": {"Dyad": {"placement":{"diagram":{"x1":260,"y1":750,"x2":370,"y2":860}}}},
+    "car": {"Dyad": {"placement":{"diagram":{"x1":440,"y1":750,"x2":550,"y2":860}}}},
+    "roadload": {"Dyad": {"placement":{"diagram":{"x1":620,"y1":750,"x2":730,"y2":860}}}},
+    "roadgrade": {"Dyad": {"placement":{"diagram":{"x1":800,"y1":750,"x2":910,"y2":860}}}},
+    "export1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "export2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "export3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "export4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wbus": {"Dyad": {"edges":[{"S":1,"M":[],"E":2},{"S":1,"M":[],"E":3}],"renderStyle":"standard"}},
+    "w1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w7": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w8": {"Dyad": {"edges":[{"S":1,"M":[],"E":2},{"S":1,"M":[],"E":3}],"renderStyle":"standard"}},
+    "w9": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w10": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w11": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w28": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w12": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w13": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w14": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w15": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w16": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w17": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w18": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w19": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w20": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w21": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w22": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w23": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w24": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w25": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w26": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "w27": {"Dyad": {"edges":[{"S":1,"M":[],"E":2},{"S":1,"M":[],"E":3}],"renderStyle":"standard"}},
+    "throttle": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":200,"x2":50,"y2":300},"diagram":{"x1":-50,"y1":200,"x2":50,"y2":300}}}},
+    "brake": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "steer": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":700,"x2":50,"y2":800},"diagram":{"x1":-50,"y1":700,"x2":50,"y2":800}}}},
+    "out_vx": {"Dyad": {"placement":{"icon":{"x1":950,"y1":150,"x2":1050,"y2":250},"diagram":{"x1":950,"y1":150,"x2":1050,"y2":250}}}},
+    "out_x": {"Dyad": {"placement":{"icon":{"x1":950,"y1":350,"x2":1050,"y2":450},"diagram":{"x1":950,"y1":350,"x2":1050,"y2":450}}}},
+    "out_y": {"Dyad": {"placement":{"icon":{"x1":950,"y1":550,"x2":1050,"y2":650},"diagram":{"x1":950,"y1":550,"x2":1050,"y2":650}}}},
+    "out_ax": {"Dyad": {"placement":{"icon":{"x1":950,"y1":750,"x2":1050,"y2":850},"diagram":{"x1":950,"y1":750,"x2":1050,"y2":850}}}}
+  }
+}
 end

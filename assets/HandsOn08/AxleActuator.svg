@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <rect x="8" y="8" width="984" height="984" fill="white" stroke="#42cc33" stroke-width="16"/>
+  <path d="M330 180H670V600H330Z M330 420H670 M500 600V840 M380 840H620 M160 300V700 M110 360L160 300L210 360 M110 640L160 700L210 640" fill="none" stroke="#222" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="790" y="540" font-size="150" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" fill="#222" text-anchor="middle">F</text>
+</svg>

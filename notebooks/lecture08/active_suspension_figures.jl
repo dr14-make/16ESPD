@@ -6,7 +6,7 @@ plotly()
 include(joinpath(@__DIR__, "../../scripts/lecture08_half_car.jl"))
 include(joinpath(@__DIR__, "../../scripts/plotly_svg.jl"))
 using .Lecture08HalfCar
-const OUT = normpath(@__DIR__, "../../slides/decks/lecture-08/public/figures")
+const OUT = get(ENV, "WRITE_DECK", "0") == "1" ? normpath(@__DIR__, "../../slides/decks/lecture-08/public/figures") : joinpath(pwd(), "figures-lecture08")
 
 function main(; speed=50/3.6, amplitude=1.0)
     passive, active = (active_run(k,:Stop) for k in (:Passive,:AntiDive))

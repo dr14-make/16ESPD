@@ -130,18 +130,18 @@
   __assertions = []
 
   ### Equations
-  push!(__eqs, lead.x_ego ~ ego.motion.x)
-  push!(__eqs, lead.v_ego ~ ego.motion.vx)
-  push!(__eqs, pedals.v ~ ego.motion.vx)
   push!(__eqs, ego.steer ~ 0.0)
-  push!(__eqs, acc.v ~ ego.motion.vx)
   push!(__eqs, acc.v_set ~ v_set)
   push!(__eqs, connect(lead.gap, sensor.gap_in))
   push!(__eqs, connect(lead.gap_rate, sensor.rate_in))
+  push!(__eqs, connect(ego.out_x, lead.x_ego))
+  push!(__eqs, connect(ego.out_vx, lead.v_ego))
+  push!(__eqs, connect(ego.out_vx, pedals.v))
   push!(__eqs, connect(pedals.throttle, ego.throttle))
   push!(__eqs, connect(pedals.brake, ego.brake))
   push!(__eqs, connect(sensor.gap, acc.gap))
   push!(__eqs, connect(sensor.gap_rate, acc.gap_rate))
+  push!(__eqs, connect(ego.out_vx, acc.v))
   push!(__eqs, connect(acc.a_req, pedals.a_req))
 
   # Return completely constructed System

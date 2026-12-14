@@ -47,6 +47,9 @@ component ToRPM
   extends BlockComponents.Interfaces.SISO
 relations
   y = (60 / (2 * pi)) * u
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}}
+}
 end
 
 test component TestToRPM
@@ -81,6 +84,9 @@ component ToPercent
   extends BlockComponents.Interfaces.SISO
 relations
   y = 100 * u
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}}
+}
 end
 
 test component TestToPercent

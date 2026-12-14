@@ -32,6 +32,7 @@ relations
   I_bleed = shunt.i
   P_bleed = v * I_bleed
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "cell": {"Dyad": {"placement": {"diagram": {"x1": 420, "y1": 420, "x2": 580, "y2": 580}}}},
     "shunt": {"Dyad": {"placement": {"diagram": {"x1": 440, "y1": 190, "x2": 560, "y2": 310}}}},

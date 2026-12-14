@@ -126,8 +126,8 @@
   push!(__eqs, xr ~ xf - body.a - body.b)
   push!(__eqs, front.x ~ xf)
   push!(__eqs, rear.x ~ xr)
-  push!(__eqs, body.road_f ~ front.height)
-  push!(__eqs, body.road_r ~ rear.height)
+  push!(__eqs, connect(front.height, body.road_f))
+  push!(__eqs, connect(rear.height, body.road_r))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

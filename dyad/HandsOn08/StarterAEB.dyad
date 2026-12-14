@@ -1,9 +1,18 @@
 partial component AEBInterface
-  gap = RealInput()
-  gap_rate = RealInput()
-  v = RealInput()
-  a_req = RealOutput()
-  warning = BooleanOutput()
+  gap = RealInput() {^gap}
+  gap_rate = RealInput() {^gap_rate}
+  v = RealInput() {^v}
+  a_req = RealOutput() {^a_req}
+  warning = BooleanOutput() {^warning}
+metadata {
+  "_links": {
+    "gap": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":200,"x2":50,"y2":300},"diagram":{"x1":-50,"y1":200,"x2":50,"y2":300}}}},
+    "gap_rate": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "v": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":700,"x2":50,"y2":800},"diagram":{"x1":-50,"y1":700,"x2":50,"y2":800}}}},
+    "a_req": {"Dyad": {"placement":{"icon":{"x1":950,"y1":283,"x2":1050,"y2":383},"diagram":{"x1":950,"y1":283,"x2":1050,"y2":383}}}},
+    "warning": {"Dyad": {"placement":{"icon":{"x1":950,"y1":617,"x2":1050,"y2":717},"diagram":{"x1":950,"y1":617,"x2":1050,"y2":717}}}}
+  }
+}
 end
 
 component StarterAEB
@@ -12,4 +21,7 @@ relations
   # Zero means no intervention, not a request to cancel positive ACC acceleration.
   a_req = 0.0
   warning = false
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/StarterAEB.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end

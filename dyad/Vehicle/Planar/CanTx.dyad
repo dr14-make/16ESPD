@@ -42,19 +42,26 @@ metadata {
 end
 
 component CanPack@[input clk extends Discrete]
-  u = RealInput@[clk]()
-  y = RealOutput@[clk]()
+  u = RealInput@[clk]() {^u}
+  y = RealOutput@[clk]() {^y}
   parameter scale::Real = 1
   parameter offset::Real = 0
   parameter raw_min::Real = 0
   parameter raw_max::Real = 65535
 relations
   y = offset + scale * clamp(floor((u - offset) / scale + 0.5), raw_min, raw_max)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "_links": {
+    "u": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "y": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}}
+  }
+}
 end
 
 component CanLink
-  u = RealInput()
-  y = RealOutput()
+  u = RealInput() {^u}
+  y = RealOutput() {^y}
   structural parameter ideal::Boolean = false
   structural parameter period::Real = 0.01
   parameter scale::Real = 1
@@ -76,6 +83,13 @@ relations
     connect(delay.y, hold.u)
     connect(hold.y, y)
   end
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "_links": {
+    "u": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "y": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}}
+  }
+}
 end
 
 partial component CanTxBase
@@ -133,7 +147,7 @@ end
 
 component CanTxInteger
   extends CanTxBase
-  u = IntegerInput()
+  u = IntegerInput() {^u}
   parameter scale::Real = 1
   parameter offset::Real = 0
   parameter raw_min::Real = 0
@@ -142,15 +156,27 @@ component CanTxInteger
 relations
   link.u = u
   wire = link.y
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "_links": {
+    "u": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}}
+  }
+}
 end
 
 component CanTxBoolean
   extends CanTxBase
-  u = BooleanInput()
+  u = BooleanInput() {^u}
   link = CanLink(ideal = ideal, period = period, scale = 1, offset = 0, raw_min = 0, raw_max = 1)
 relations
   link.u = ifelse(u, 1.0, 0.0)
   wire = link.y
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "_links": {
+    "u": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}}
+  }
+}
 end
 
 "Reads one slot; draws no flow on any slot."
@@ -193,16 +219,28 @@ end
 
 component CanRxInteger
   extends CanRxBase
-  y = IntegerOutput()
+  y = IntegerOutput() {^y}
 relations
   y = floor(wire + 0.5)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "_links": {
+    "y": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}}
+  }
+}
 end
 
 component CanRxBoolean
   extends CanRxBase
-  y = BooleanOutput()
+  y = BooleanOutput() {^y}
 relations
   y = wire > 0.5
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "_links": {
+    "y": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}}
+  }
+}
 end
 
 component CanTxStep

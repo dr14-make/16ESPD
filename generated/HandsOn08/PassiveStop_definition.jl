@@ -7,6 +7,10 @@
 @doc Markdown.doc"""
    PassiveStop(; name, __overrides)
 
+## Connectors
+
+ * `rear_accel` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+
 ## Variables
 
 | Name         | Description                         | Units  | 
@@ -14,7 +18,6 @@
 | `request`         |                          | m/s2  |
 | `ahead_f`         |                          | m  |
 | `ahead_r`         |                          | m  |
-| `rear_accel`         |                          | m/s2  |
 """
 @component function PassiveStop(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -51,12 +54,12 @@
   ### Final Parameters (assignments)
 
   ### Final Path Parameters
+  append!(__vars, @variables (rear_accel(t)::Real), [output = true])
 
   ### Variables (declarations)
   append!(__vars, @variables (request(t)::Real))
   append!(__vars, @variables (ahead_f(t)::Real))
   append!(__vars, @variables (ahead_r(t)::Real))
-  append!(__vars, @variables (rear_accel(t)::Real))
 
   ### Variables (assignments)
   __ovr_request = pop!(__overrides, "request", nothing); isnothing(__ovr_request) || push!(__eqs, request ~ __ovr_request)
@@ -68,9 +71,6 @@
   __ovr_ahead_r = pop!(__overrides, "ahead_r", nothing); isnothing(__ovr_ahead_r) || push!(__eqs, ahead_r ~ __ovr_ahead_r)
   __ovr_ahead_r__initial = pop!(__overrides, "ahead_r.initial", nothing); isnothing(__ovr_ahead_r__initial) || (__initial_conditions[ahead_r] = __ovr_ahead_r__initial)
   __ovr_ahead_r__guess = pop!(__overrides, "ahead_r.guess", nothing)
-  __ovr_rear_accel = pop!(__overrides, "rear_accel", nothing); isnothing(__ovr_rear_accel) || push!(__eqs, rear_accel ~ __ovr_rear_accel)
-  __ovr_rear_accel__initial = pop!(__overrides, "rear_accel.initial", nothing); isnothing(__ovr_rear_accel__initial) || (__initial_conditions[rear_accel] = __ovr_rear_accel__initial)
-  __ovr_rear_accel__guess = pop!(__overrides, "rear_accel.guess", nothing)
 
   ### Constants
   __constants = Any[]
@@ -102,7 +102,6 @@
   isnothing(__ovr_request__guess) || (__guesses[request] = __ovr_request__guess)
   isnothing(__ovr_ahead_f__guess) || (__guesses[ahead_f] = __ovr_ahead_f__guess)
   isnothing(__ovr_ahead_r__guess) || (__guesses[ahead_r] = __ovr_ahead_r__guess)
-  isnothing(__ovr_rear_accel__guess) || (__guesses[rear_accel] = __ovr_rear_accel__guess)
 
   ### Initialization Equations
 
@@ -110,23 +109,23 @@
   __assertions = []
 
   ### Equations
-  push!(__eqs, body.force_f ~ front_act.applied)
-  push!(__eqs, body.force_r ~ rear_act.applied)
-  push!(__eqs, rear_accel ~ ModelingToolkit.D_nounits(body.vz) - body.b * ModelingToolkit.D_nounits(body.omega))
-  push!(__eqs, body.ax ~ scene.ego.motion.ax)
-  push!(__eqs, request ~ scene.aeb.a_req * max(0.0, min(1.0, scene.ego.motion.vx / 1.0)))
+  push!(__eqs, request ~ scene.suspension_request)
   push!(__eqs, body.road_f ~ 0.0)
   push!(__eqs, body.road_r ~ 0.0)
   push!(__eqs, ahead_f ~ 0.0)
   push!(__eqs, ahead_r ~ 0.0)
-  push!(__eqs, front_ctl.velocity ~ body.vz + body.a * body.omega)
-  push!(__eqs, front_ctl.request ~ request)
   push!(__eqs, front_ctl.arrival_height ~ ahead_f)
-  push!(__eqs, front_act.command ~ front_ctl.command)
-  push!(__eqs, rear_ctl.velocity ~ body.vz - body.b * body.omega)
-  push!(__eqs, rear_ctl.request ~ request)
   push!(__eqs, rear_ctl.arrival_height ~ ahead_r)
-  push!(__eqs, rear_act.command ~ rear_ctl.command)
+  push!(__eqs, connect(front_act.force, body.force_f))
+  push!(__eqs, connect(rear_act.force, body.force_r))
+  push!(__eqs, connect(body.rear_acceleration, rear_accel))
+  push!(__eqs, connect(scene.acceleration, body.ax))
+  push!(__eqs, connect(body.front_velocity, front_ctl.velocity))
+  push!(__eqs, connect(scene.suspension_request, front_ctl.request))
+  push!(__eqs, connect(front_ctl.command, front_act.command))
+  push!(__eqs, connect(body.rear_velocity, rear_ctl.velocity))
+  push!(__eqs, connect(scene.suspension_request, rear_ctl.request))
+  push!(__eqs, connect(rear_ctl.command, rear_act.command))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

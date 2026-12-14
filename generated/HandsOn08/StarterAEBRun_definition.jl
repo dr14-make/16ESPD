@@ -172,24 +172,24 @@
   __assertions = []
 
   ### Equations
-  push!(__eqs, lead.x_ego ~ ego.motion.x)
-  push!(__eqs, lead.v_ego ~ ego.motion.vx)
-  push!(__eqs, pedals.v ~ ego.motion.vx)
   push!(__eqs, ego.steer ~ 0.0)
-  push!(__eqs, acc.v ~ ego.motion.vx)
   push!(__eqs, acc.v_set ~ v_set)
-  push!(__eqs, normal_request ~ ifelse(cruise_only, max(a_min, min(a_max, k_speed * (v_set - ego.motion.vx))), acc.a_req))
-  push!(__eqs, aeb.v ~ ego.motion.vx)
+  push!(__eqs, normal_request ~ ifelse(cruise_only, max(a_min, min(a_max, k_speed * (v_set - ego.out_vx))), acc.a_req))
   push!(__eqs, pedals.emergency ~ 0.0)
   push!(__eqs, pedals.a_req ~ normal_request)
   push!(__eqs, connect(lead.gap, sensor.gap_in))
   push!(__eqs, connect(lead.gap_rate, sensor.rate_in))
+  push!(__eqs, connect(ego.out_x, lead.x_ego))
+  push!(__eqs, connect(ego.out_vx, lead.v_ego))
+  push!(__eqs, connect(ego.out_vx, pedals.v))
   push!(__eqs, connect(pedals.throttle, ego.throttle))
   push!(__eqs, connect(pedals.brake, ego.brake))
   push!(__eqs, connect(sensor.gap, acc.gap))
   push!(__eqs, connect(sensor.gap_rate, acc.gap_rate))
+  push!(__eqs, connect(ego.out_vx, acc.v))
   push!(__eqs, connect(sensor.gap, aeb.gap))
   push!(__eqs, connect(sensor.gap_rate, aeb.gap_rate))
+  push!(__eqs, connect(ego.out_vx, aeb.v))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

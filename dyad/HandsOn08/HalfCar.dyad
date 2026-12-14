@@ -22,11 +22,11 @@ component HalfCar
   parameter ms::Mass = 75.0
   parameter ks::TranslationalSpringConstant = 60000.0
   parameter cs::TranslationalDampingConstant = 900.0
-  ax = RealInput()
-  road_f = RealInput()
-  road_r = RealInput()
-  force_f = RealInput()
-  force_r = RealInput()
+  ax = RealInput() {^ax}
+  road_f = RealInput() {^road_f}
+  road_r = RealInput() {^road_r}
+  force_f = RealInput() {^force_f}
+  force_r = RealInput() {^force_r}
   variable z::Length = initial 0.0
   variable vz::Velocity = initial 0.0
   variable pitch::Angle = initial 0.0
@@ -40,7 +40,10 @@ component HalfCar
   variable Ff::Force
   variable Fr::Force
   variable Fs::Force
-  variable seat_accel::Acceleration
+  seat_accel = RealOutput() {^seat_accel}
+  front_velocity = RealOutput() {^front_velocity}
+  rear_velocity = RealOutput() {^rear_velocity}
+  rear_acceleration = RealOutput() {^rear_acceleration}
 relations
   der(z) = vz
   der(pitch) = omega
@@ -54,8 +57,25 @@ relations
   der(omega) = (a * Ff - b * Fr - xs * Fs + m_total * ax * h) / Iyy
   der(vf) = (ktf * (road_f - zf) - Ff) / mf
   der(vr) = (ktr * (road_r - zr) - Fr) / mr
+  front_velocity = vz + a * omega
+  rear_velocity = vz - b * omega
+  rear_acceleration = der(vz) - b * der(omega)
   seat_accel = Fs / ms
   der(vs) = seat_accel
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/HalfCar.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "ax": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":117,"x2":50,"y2":217},"diagram":{"x1":-50,"y1":117,"x2":50,"y2":217}}}},
+    "road_f": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":283,"x2":50,"y2":383},"diagram":{"x1":-50,"y1":283,"x2":50,"y2":383}}}},
+    "road_r": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "force_f": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":617,"x2":50,"y2":717},"diagram":{"x1":-50,"y1":617,"x2":50,"y2":717}}}},
+    "force_r": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":783,"x2":50,"y2":883},"diagram":{"x1":-50,"y1":783,"x2":50,"y2":883}}}},
+    "seat_accel": {"Dyad": {"placement":{"icon":{"x1":950,"y1":150,"x2":1050,"y2":250},"diagram":{"x1":950,"y1":150,"x2":1050,"y2":250}}}},
+    "front_velocity": {"Dyad": {"placement":{"icon":{"x1":950,"y1":350,"x2":1050,"y2":450},"diagram":{"x1":950,"y1":350,"x2":1050,"y2":450}}}},
+    "rear_velocity": {"Dyad": {"placement":{"icon":{"x1":950,"y1":550,"x2":1050,"y2":650},"diagram":{"x1":950,"y1":550,"x2":1050,"y2":650}}}},
+    "rear_acceleration": {"Dyad": {"placement":{"icon":{"x1":950,"y1":750,"x2":1050,"y2":850},"diagram":{"x1":950,"y1":750,"x2":1050,"y2":850}}}}
+  }
+}
 end
 # Relative forward torso excursion from a compliant upright posture.
 # The 40 kg upper body has compliant postural support and seated friction during partial braking.
@@ -72,34 +92,53 @@ component BeltedTorso
   parameter slack0::Length = 0.06
   parameter tau::Time = 0.005
   parameter enabled::Boolean = true
-  ax = RealInput()
-  full_stage = RealInput()
+  ax = RealInput() {^ax}
+  full_stage = RealInput() {^full_stage}
   variable x::Length = initial 0.0
   variable v::Velocity = initial 0.0
   variable slack::Length = initial slack0
   variable slack_rate::Velocity
-  variable tension::Force
+  tension = RealOutput() {^tension}
 relations
   slack_rate = (ifelse(enabled and full_stage > 0.5, 0.0, slack0) - slack) / tau
   der(slack) = slack_rate
   tension = ifelse(x > slack, max(0.0, belt_k * (x - slack) + belt_c * (v - slack_rate)), 0.0)
   der(x) = v
   der(v) = -ax - (tension + friction * tanh(v / creep) + posture_k * x + posture_c * v) / mass
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/BeltedTorso.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "ax": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":283,"x2":50,"y2":383},"diagram":{"x1":-50,"y1":283,"x2":50,"y2":383}}}},
+    "full_stage": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":617,"x2":50,"y2":717},"diagram":{"x1":-50,"y1":617,"x2":50,"y2":717}}}},
+    "tension": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}}
+  }
+}
 end
 component HalfCarStop
   parameter pretensioner::Boolean = true
   scene = ReferenceAEBRun(ego_v0=50.0/3.6, lead_v0=0.0, v_set=50.0/3.6,
-                          gap0=200.0/3.6, cruise_only=true)
-  body = HalfCar()
-  torso = BeltedTorso(enabled=pretensioner)
+                          gap0=200.0/3.6, cruise_only=true) {^scene}
+  body = HalfCar() {^body}
+  torso = BeltedTorso(enabled=pretensioner) {^torso}
 relations
   body.force_f = 0.0
   body.force_r = 0.0
-  body.ax = scene.ego.motion.ax
-  torso.ax = scene.ego.motion.ax
-  torso.full_stage = ifelse(scene.aeb.full_active, 1.0, 0.0)
+  connect(scene.acceleration, body.ax) {^wire_HalfCarStop_1}
+  connect(scene.acceleration, torso.ax) {^wire_HalfCarStop_2}
+  connect(scene.full_stage, torso.full_stage) {^wire_HalfCarStop_3}
   body.road_f = 0.0
   body.road_r = 0.0
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/HalfCarStop.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "scene": {"Dyad": {"placement":{"diagram":{"x1":60,"y1":400,"x2":210,"y2":550}}}},
+    "body": {"Dyad": {"placement":{"diagram":{"x1":640,"y1":400,"x2":860,"y2":620}}}},
+    "torso": {"Dyad": {"placement":{"diagram":{"x1":640,"y1":700,"x2":790,"y2":850}}}},
+    "wire_HalfCarStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_HalfCarStop_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":400,"y":437.5},{"x":400,"y":750}],"E":2}],"renderStyle":"standard"}},
+    "wire_HalfCarStop_3": {"Dyad": {"edges":[{"S":1,"M":[{"x":380,"y":475},{"x":380,"y":800}],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 analysis HalfCarStopTransient
   extends TransientAnalysis(stop=20.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
@@ -110,8 +149,8 @@ component SpatialRoad
   parameter bump::Boolean = true
   parameter rough::Boolean = false
   parameter amplitude::Real = 1.0
-  x = RealInput()
-  height = RealOutput()
+  x = RealInput() {^x}
+  height = RealOutput() {^height}
 relations
   height = ifelse(bump and x >= 0.0 and x <= 0.5, 0.010 * (1.0 - cos(12.566370614359172 * x)), 0.0) + ifelse(rough, amplitude * (
     0.0031250370252671094 * cos(0.13650968286044057 * x + 2.5877655072503036) +
@@ -146,15 +185,22 @@ relations
     0.00028327023994413776 * cos(16.613911445137045 * x + 3.401200209768401) +
     0.00026076383334621664 * cos(19.60555218707118 * x + 0.6864148455243102) +
     0.00024004560731414302 * cos(23.135892943048052 * x + 4.396504703853677)), 0.0)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/SpatialRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "x": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "height": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}}
+  }
+}
 end
 component HalfCarRoad
   parameter bump::Boolean = true
   parameter amplitude::Real = 1.0
   parameter rough::Boolean = bump == false
   parameter speed::Velocity = 50.0/3.6
-  body = HalfCar()
-  front = SpatialRoad(bump=bump, rough=rough, amplitude=amplitude)
-  rear = SpatialRoad(bump=bump, rough=rough, amplitude=amplitude)
+  body = HalfCar() {^body}
+  front = SpatialRoad(bump=bump, rough=rough, amplitude=amplitude) {^front}
+  rear = SpatialRoad(bump=bump, rough=rough, amplitude=amplitude) {^rear}
   variable xf::Length
   variable xr::Length
 relations
@@ -165,8 +211,18 @@ relations
   xr = xf - body.a - body.b
   front.x = xf
   rear.x = xr
-  body.road_f = front.height
-  body.road_r = rear.height
+  connect(front.height, body.road_f) {^wire_HalfCarRoad_1}
+  connect(rear.height, body.road_r) {^wire_HalfCarRoad_2}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/HalfCarRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "body": {"Dyad": {"placement":{"diagram":{"x1":640,"y1":400,"x2":860,"y2":620}}}},
+    "front": {"Dyad": {"placement":{"diagram":{"x1":300,"y1":408,"x2":430,"y2":538}}}},
+    "rear": {"Dyad": {"placement":{"diagram":{"x1":300,"y1":580,"x2":430,"y2":710}}}},
+    "wire_HalfCarRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_HalfCarRoad_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":530,"y":645},{"x":530,"y":510}],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 analysis HalfCarRoadTransient
   extends TransientAnalysis(stop=12.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())

@@ -138,8 +138,11 @@ up on a brake request; a preview camera at the windshield looking at a bump ahea
 </div>
 <div>
 
-<div class="todo">TODO: Dyad Studio diagram of HandsOn08.AntiDiveStop (body, actuators,
-controllers, AEB scene), same labels as the schematic</div>
+<img src="/screenshots/anti-dive-stop.png" alt="Dyad Studio diagram of HandsOn08.AntiDiveStop:
+the AEB scene sends its suspension request to the front and rear anti-dive controllers front_ctl
+and rear_ctl, which command the axle actuators front_act and rear_act. Their forces act on the half
+car body, which also takes the scene's longitudinal acceleration. The body's front and rear
+vertical velocities return to the controllers, and its rear acceleration is the output rear_accel.">
 
 </div>
 </div>
@@ -156,7 +159,8 @@ controllers, AEB scene), same labels as the schematic</div>
 
 <!--
 The same half car as in section 07, with one change: a force actuator, F_act, beside the spring
-and damper at each axle. Right: the same model as you run it in Dyad.
+and damper at each axle. Right: the anti-dive bench as it opens in Dyad Studio: the AEB scene,
+two anti-dive controllers, the two axle actuators and the half car.
 
 Three strategies for the actuators, each drawn on the schematic. Skyhook, from Karnopp in 1974:
 push against the body's vertical speed, as if a damper connected the body to a fixed point in the

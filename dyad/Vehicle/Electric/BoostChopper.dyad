@@ -79,4 +79,13 @@ relations
   P_diode = diode.LossPower
   P_winding = winding.v * winding.i
   P_loss = P_switch + P_diode + P_winding
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "_links": {
+    "p_in": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":283,"x2":50,"y2":383},"diagram":{"x1":-50,"y1":283,"x2":50,"y2":383}}}},
+    "d": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":617,"x2":50,"y2":717},"diagram":{"x1":-50,"y1":617,"x2":50,"y2":717}}}},
+    "p_out": {"Dyad": {"placement":{"icon":{"x1":950,"y1":283,"x2":1050,"y2":383},"diagram":{"x1":950,"y1":283,"x2":1050,"y2":383}}}},
+    "n": {"Dyad": {"placement":{"icon":{"x1":950,"y1":617,"x2":1050,"y2":717},"diagram":{"x1":950,"y1":617,"x2":1050,"y2":717}}}}
+  }
+}
 end

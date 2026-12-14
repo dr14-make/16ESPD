@@ -44,6 +44,10 @@ under ABS control.
  * `throttle` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `brake` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `steer` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
+ * `out_vx` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `out_x` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `out_y` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `out_ax` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 """
 @component function RoadBEVDrive(; name = nothing, var"road_file"="dyad://VehicleSystemsComponents/roads/uniform_mu.crg", var"default_grip"=Float64(1.0), var"default_height"=Float64(0.0), var"blend_width"=Float64(2.0), var"height_file"="dyad://VehicleSystemsComponents/roads/flat_z.crg", var"esp_on"=Float64(1.0), var"abs_on"=Float64(1.0), var"mu"=Float64(1.0), var"T_actuator"=0.05, var"m"=Float64(1500.0), var"radius"=0.31, var"T_full"=Float64(2500.0), var"tau_max"=Float64(320.0), var"P_charge"=Float64(80500.0), var"v_fade"=Float64(10.0), var"P_aux"=Float64(300.0), var"ratio"=8.193, var"x0"=Float64(0.0), var"y0"=Float64(0.0), var"heading0"=Float64(0.0), var"v0"=Float64(0.0), var"dv_wheel"=0.01, var"slope"=nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -163,6 +167,10 @@ under ABS control.
   append!(__vars, @variables (throttle(t)::Real), [input = true])
   append!(__vars, @variables (brake(t)::Real), [input = true])
   append!(__vars, @variables (steer(t)::Real), [input = true])
+  append!(__vars, @variables (out_vx(t)::Real), [output = true])
+  append!(__vars, @variables (out_x(t)::Real), [output = true])
+  append!(__vars, @variables (out_y(t)::Real), [output = true])
+  append!(__vars, @variables (out_ax(t)::Real), [output = true])
 
   ### Variables (declarations)
 
@@ -248,6 +256,10 @@ under ABS control.
   __assertions = []
 
   ### Equations
+  push!(__eqs, connect(motion.vx, out_vx))
+  push!(__eqs, connect(motion.x, out_x))
+  push!(__eqs, connect(motion.y, out_y))
+  push!(__eqs, connect(motion.ax, out_ax))
   push!(__eqs, connect(car.bus, motion.bus, slips.bus))
   push!(__eqs, connect(throttle, pedals.u1))
   push!(__eqs, connect(brake, pedals.u2))

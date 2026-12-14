@@ -79,6 +79,7 @@ relations
   energy_corr = 1e-9 * fuel_corr * rho_f * H_u
   E_batt_MJ = 1e-6 * E_batt
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "mdot_fuel": {"Dyad": {"placement": {"icon": {"x1": -50, "y1": 150, "x2": 50, "y2": 250}}}},
     "P_stored": {"Dyad": {"placement": {"icon": {"x1": -50, "y1": 450, "x2": 50, "y2": 550}}}},

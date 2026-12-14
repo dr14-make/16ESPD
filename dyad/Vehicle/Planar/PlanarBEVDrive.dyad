@@ -5,11 +5,11 @@ under ABS control.
 """
 component PlanarBEVDrive
   "Throttle pedal fraction, from zero to one"
-  throttle = RealInput()
+  throttle = RealInput() {^throttle}
   "Brake pedal fraction, from zero to one"
-  brake = RealInput()
+  brake = RealInput() {^brake}
   "Steering-wheel angle in radians"
-  steer = RealInput()
+  steer = RealInput() {^steer}
   "ESP enable, fixed for the run"
   parameter esp_on::Real = 1.0
   "ABS enable, fixed for the run"
@@ -105,7 +105,11 @@ relations
   initial torque_response.x = 0.0
   initial steering_response.x = 0.0
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Planar/PlanarCar.svg"}},
   "_links": {
+    "throttle": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":200,"x2":50,"y2":300},"diagram":{"x1":-50,"y1":200,"x2":50,"y2":300}}}},
+    "brake": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "steer": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":700,"x2":50,"y2":800},"diagram":{"x1":-50,"y1":700,"x2":50,"y2":800}}}},
     "pedals": {"Dyad": {"placement": {"diagram": {"x1": 155, "x2": 235, "y1": 95, "y2": 175}}}},
     "torque_response": {"Dyad": {"placement": {"diagram": {"x1": 275, "x2": 355, "y1": 95, "y2": 175}}}},
     "blend": {"Dyad": {"placement": {"diagram": {"x1": 410, "x2": 510, "y1": 105, "y2": 205}}}},

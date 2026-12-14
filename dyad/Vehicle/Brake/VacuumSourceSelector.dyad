@@ -20,6 +20,7 @@ relations
   manifold.mdot = ifelse(use_pump > 0.5, 0.0, -booster.mdot)
   pump.mdot = ifelse(use_pump > 0.5, -booster.mdot, 0.0)
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "booster": {"Dyad": {"placement": {"icon": {"iconName": "gas_port_a", "x1": 450, "y1": 950, "x2": 550, "y2": 1050}}}},
     "manifold": {"Dyad": {"placement": {"icon": {"iconName": "gas_port_b", "x1": -50, "y1": 450, "x2": 50, "y2": 550}}}},

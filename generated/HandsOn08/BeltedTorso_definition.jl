@@ -26,6 +26,7 @@
 
  * `ax` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
  * `full_stage` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
+ * `tension` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 
 ## Variables
 
@@ -35,7 +36,6 @@
 | `v`         |                          | m/s  |
 | `slack`         |                          | m  |
 | `slack_rate`         |                          | m/s  |
-| `tension`         |                          | N  |
 """
 @component function BeltedTorso(; name = nothing, var"mass"=Float64(40.0), var"friction"=Float64(245.0), var"creep"=0.0005, var"posture_k"=Float64(1800.0), var"posture_c"=Float64(150.0), var"belt_k"=Float64(18000.0), var"belt_c"=Float64(300.0), var"slack0"=0.06, var"tau"=0.005, var"enabled"=true, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -116,13 +116,13 @@
   ### Final Path Parameters
   append!(__vars, @variables (ax(t)::Real), [input = true])
   append!(__vars, @variables (full_stage(t)::Real), [input = true])
+  append!(__vars, @variables (tension(t)::Real), [output = true])
 
   ### Variables (declarations)
   append!(__vars, @variables (x(t)::Real))
   append!(__vars, @variables (v(t)::Real))
   append!(__vars, @variables (slack(t)::Real))
   append!(__vars, @variables (slack_rate(t)::Real))
-  append!(__vars, @variables (tension(t)::Real))
 
   ### Variables (assignments)
   __ovr_x = pop!(__overrides, "x", nothing); isnothing(__ovr_x) || push!(__eqs, x ~ __ovr_x)
@@ -140,9 +140,6 @@
   __ovr_slack_rate = pop!(__overrides, "slack_rate", nothing); isnothing(__ovr_slack_rate) || push!(__eqs, slack_rate ~ __ovr_slack_rate)
   __ovr_slack_rate__initial = pop!(__overrides, "slack_rate.initial", nothing); isnothing(__ovr_slack_rate__initial) || (__initial_conditions[slack_rate] = __ovr_slack_rate__initial)
   __ovr_slack_rate__guess = pop!(__overrides, "slack_rate.guess", nothing)
-  __ovr_tension = pop!(__overrides, "tension", nothing); isnothing(__ovr_tension) || push!(__eqs, tension ~ __ovr_tension)
-  __ovr_tension__initial = pop!(__overrides, "tension.initial", nothing); isnothing(__ovr_tension__initial) || (__initial_conditions[tension] = __ovr_tension__initial)
-  __ovr_tension__guess = pop!(__overrides, "tension.guess", nothing)
 
   ### Constants
   __constants = Any[]
@@ -157,7 +154,6 @@
   isnothing(__ovr_v__guess) || (__guesses[v] = __ovr_v__guess)
   isnothing(__ovr_slack__guess) || (__guesses[slack] = __ovr_slack__guess)
   isnothing(__ovr_slack_rate__guess) || (__guesses[slack_rate] = __ovr_slack_rate__guess)
-  isnothing(__ovr_tension__guess) || (__guesses[tension] = __ovr_tension__guess)
 
   ### Initialization Equations
 

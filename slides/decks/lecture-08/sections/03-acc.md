@@ -705,9 +705,11 @@ routeAlias: acc-requirements
 - **out**: acceleration request $a_\text{req}$, m/s²
 - behind it: the given lower level and the planar car
 
-<div class="todo" style="min-height: 19rem">TODO: Dyad Studio screenshot of HandsOn08.StarterFollow (scripted lead, ideal
-gap sensor, StarterACC, pedals, planar car), StarterACC's ports gap, gap_rate, v, v_set and a_req
-labeled</div>
+<img src="/screenshots/starter-follow.png" alt="Dyad Studio diagram of HandsOn08.StarterFollow:
+the scripted lead feeds the ideal gap sensor, whose gap and gap rate go to the StarterACC block acc.
+acc has inputs gap, gap_rate, v and v_set and output a_req, which drives the pedals block; the
+pedals' throttle and brake drive the planar car ego, whose speed returns to acc, the pedals and the
+lead, and whose position returns to the lead.">
 
 </div>
 <div>
@@ -727,7 +729,9 @@ worst settled gap error 0.23 m; measured acceleration −0.63 to +0.88 m/s².</d
 <!--
 This is the first step of the practical. You get an empty block with fixed ports: gap, gap rate,
 own speed and set speed in, the acceleration request out. Behind it sits the lower level you just
-saw, and the planar car.
+saw, and the planar car. The screenshot is the starter scene as it opens in Dyad Studio: lead,
+sensor, your block, the pedals and the car, with the car's speed and position fed back along the
+bottom.
 
 Score true gap over the final five seconds of the constant, slow and recovered plateaus, and
 the five seconds before the switch lead accelerates. After that lead pulls away, the gap should
