@@ -24,14 +24,14 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/StarterAEBRun.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "acc": {"Dyad": {"placement":{"diagram":{"x1":520,"y1":270,"x2":670,"y2":420}}}},
-    "aeb": {"Dyad": {"placement":{"diagram":{"x1":520,"y1":500,"x2":670,"y2":650}}}},
-    "wire_StarterAEBRun_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "acc": {"Dyad": {"placement":{"diagram":{"x1":407,"y1":161,"x2":607,"y2":361}}}},
+    "aeb": {"Dyad": {"placement":{"diagram":{"x1":407,"y1":400,"x2":557,"y2":550}}}},
+    "wire_StarterAEBRun_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":377,"y":213},{"x":377,"y":201}],"E":2}],"renderStyle":"standard"}},
     "wire_StarterAEBRun_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_StarterAEBRun_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_StarterAEBRun_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_StarterAEBRun_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_StarterAEBRun_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+    "wire_StarterAEBRun_3": {"Dyad": {"edges":[{"S":1,"M":[{"x":980,"y":448},{"x":980,"y":610},{"x":392,"y":610},{"x":392,"y":281}],"E":2}],"renderStyle":"standard"}},
+    "wire_StarterAEBRun_4": {"Dyad": {"edges":[{"S":1,"M":[{"x":382,"y":213},{"x":382,"y":437.5}],"E":2}],"renderStyle":"standard"}},
+    "wire_StarterAEBRun_5": {"Dyad": {"edges":[{"S":1,"M":[{"x":367,"y":241},{"x":367,"y":475}],"E":2}],"renderStyle":"standard"}},
+    "wire_StarterAEBRun_6": {"Dyad": {"edges":[{"S":1,"M":[{"x":980,"y":448},{"x":980,"y":610},{"x":392,"y":610},{"x":392,"y":512.5}],"E":2}],"renderStyle":"standard"}}
   }
 }
 end

@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
   <rect x="8" y="8" width="984" height="984" fill="white" stroke="#42cc33" stroke-width="16"/>
-  <path d="M180 230H820 M500 230V300L350 360L650 440L350 520L650 600L500 660V730 M230 730H770 M170 820H830" fill="none" stroke="#222" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(0,130)" d="M200 380L800 230 M680 260L800 230L700 330" fill="none" stroke="#222" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="540" y="830" font-size="140" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" fill="#222" text-anchor="middle">anti-dive</text>
 </svg>

@@ -1,4 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
   <rect x="8" y="8" width="984" height="984" fill="white" stroke="#42cc33" stroke-width="16"/>
-  <path d="M500 180L840 780H160Z M500 390V560 M500 660V680" fill="none" stroke="#222" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M440 70L580 320H300Z M440 155V235 M440 280V285" fill="none" stroke="#222" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="110" fill="#222">
+    <text x="70" y="288">gap</text>
+    <text x="70" y="538">gap_rate</text>
+    <text x="70" y="788">v</text>
+    <text x="930" y="371" text-anchor="end">a_req</text>
+    <text x="930" y="705" text-anchor="end">warning</text>
+  </g>
 </svg>

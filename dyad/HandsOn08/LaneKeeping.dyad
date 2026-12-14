@@ -86,24 +86,24 @@ relations
   connect(pedals.brake, ego.brake) {^wire_LaneScene_12}
 metadata {
   "_links": {
-    "ego": {"Dyad": {"placement":{"diagram":{"x1":770,"y1":670,"x2":920,"y2":820}}}},
-    "lead": {"Dyad": {"placement":{"diagram":{"x1":60,"y1":270,"x2":210,"y2":420}}}},
-    "sensor": {"Dyad": {"placement":{"diagram":{"x1":290,"y1":270,"x2":440,"y2":420}}}},
-    "lane": {"Dyad": {"placement":{"diagram":{"x1":60,"y1":670,"x2":210,"y2":820}}}},
-    "acc": {"Dyad": {"placement":{"diagram":{"x1":520,"y1":270,"x2":670,"y2":420}}}},
-    "pedals": {"Dyad": {"placement":{"diagram":{"x1":770,"y1":270,"x2":920,"y2":420}}}},
-    "wire_LaneScene_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_LaneScene_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_LaneScene_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "ego": {"Dyad": {"placement":{"diagram":{"x1":827,"y1":420,"x2":967,"y2":560}}}},
+    "lead": {"Dyad": {"placement":{"diagram":{"x1":35,"y1":185,"x2":185,"y2":335}}}},
+    "sensor": {"Dyad": {"placement":{"diagram":{"x1":235,"y1":185,"x2":347,"y2":297}}}},
+    "lane": {"Dyad": {"placement":{"diagram":{"x1":35,"y1":420,"x2":185,"y2":570}}}},
+    "acc": {"Dyad": {"placement":{"diagram":{"x1":407,"y1":161,"x2":607,"y2":361}}}},
+    "pedals": {"Dyad": {"placement":{"diagram":{"x1":657,"y1":221,"x2":777,"y2":341}}}},
+    "wire_LaneScene_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":1010,"y":476},{"x":1010,"y":700},{"x":20,"y":700},{"x":20,"y":457.5}],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":995,"y":504},{"x":995,"y":680},{"x":28,"y":680},{"x":28,"y":495}],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_3": {"Dyad": {"edges":[{"S":1,"M":[{"x":205,"y":510},{"x":205,"y":615},{"x":10,"y":615},{"x":10,"y":235}],"E":2}],"renderStyle":"standard"}},
     "wire_LaneScene_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
     "wire_LaneScene_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_LaneScene_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_6": {"Dyad": {"edges":[{"S":1,"M":[{"x":377,"y":213},{"x":377,"y":201}],"E":2}],"renderStyle":"standard"}},
     "wire_LaneScene_7": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_LaneScene_8": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_LaneScene_9": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_8": {"Dyad": {"edges":[{"S":1,"M":[{"x":980,"y":448},{"x":980,"y":640},{"x":392,"y":640},{"x":392,"y":281}],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_9": {"Dyad": {"edges":[{"S":1,"M":[{"x":980,"y":448},{"x":980,"y":640},{"x":640,"y":640},{"x":640,"y":301}],"E":2}],"renderStyle":"standard"}},
     "wire_LaneScene_10": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_LaneScene_11": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_LaneScene_12": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+    "wire_LaneScene_11": {"Dyad": {"edges":[{"S":1,"M":[{"x":810,"y":261},{"x":810,"y":455}],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_12": {"Dyad": {"edges":[{"S":1,"M":[{"x":795,"y":301},{"x":795,"y":490}],"E":2}],"renderStyle":"standard"}}
   }
 }
 end
@@ -118,10 +118,10 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/StarterLaneScene.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "keeper": {"Dyad": {"placement":{"diagram":{"x1":350,"y1":670,"x2":500,"y2":820}}}},
+    "keeper": {"Dyad": {"placement":{"diagram":{"x1":255,"y1":420,"x2":345,"y2":510}}}},
     "wire_StarterLaneScene_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
     "wire_StarterLaneScene_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_StarterLaneScene_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+    "wire_StarterLaneScene_3": {"Dyad": {"edges":[{"S":1,"M":[{"x":620,"y":465},{"x":620,"y":525}],"E":2}],"renderStyle":"standard"}}
   }
 }
 end
