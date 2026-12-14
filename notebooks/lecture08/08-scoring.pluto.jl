@@ -18,29 +18,47 @@ end
 
 # ╔═╡ ce1615bf-96c4-460d-b25a-f4c200236c01
 begin
-    import Pkg
-    Pkg.activate(joinpath(@__DIR__, "..", ".."))
-    using Revise, PlutoUI, Plots
+    import Pkg, TOML
+    # The project that holds this file: a student's MyCar when copied there, else the course library.
+    project = Base.current_project(@__DIR__)
+    Pkg.activate(project)
+    using Revise, Plots
+    using VehicleSystemsComponents
+    # A student project gets PlutoUI through the course library rather than as its own dependency.
+    PlutoUI = Base.require(Base.identify_package(Base.PkgId(VehicleSystemsComponents), "PlutoUI"))
     plotly()
-    include(joinpath(@__DIR__, "..", "..", "scripts", "handson08_score.jl"))
+    include(joinpath(pkgdir(VehicleSystemsComponents), "scripts", "handson08_score.jl"))
+    project_name = TOML.parsefile(project)["name"]
+    student_module = project_name == "VehicleSystemsComponents" ? nothing :
+                     Base.require(Base.identify_package(project_name))
 end
+
+# ╔═╡ 5b0e7a52-3c41-4d8e-9f1a-6a2d1c7e4b90
+"The student's own copy named `name`, or `nothing` to score the library's starter instead."
+own(name) = !isnothing(student_module) && isdefined(student_module, name) ?
+            getproperty(student_module, name) : nothing
 
 # ╔═╡ 0c748057-be5b-416e-8b0e-ea75fb64cdbf
 md"""
 # Lecture 8 — Score the practical
-Choose a target and extras, then press **Run all**. Collision uses true bumper gap, even with the tracker. Compile your edited starter before running.
+Choose a target and extras, then press **Run all**. Collision uses true bumper gap, even with the tracker. Compile your copies before running.
+
+Project: **$(project_name)**. Student scores $(join([isnothing(own(n)) ? "the library's `$n`" : "`$(project_name).$n`" for n in (:StarterACC, :StarterAEBRun, :StarterLaneKeeper)], ", ", " and ")).
 """
 
 # ╔═╡ 9a21b330-92e4-434f-bf18-c0f151474212
 @bind options PlutoUI.confirm(PlutoUI.combine() do Child
-    md"""Target: $(Child(:target, Select(["Student", "Reference"]))) • Tracker: $(Child(:tracked, CheckBox())) • Lane: $(Child(:lane, CheckBox()))"""
+    md"""Target: $(Child(:target, PlutoUI.Select(["Student", "Reference"]))) • Tracker: $(Child(:tracked, PlutoUI.CheckBox())) • Lane: $(Child(:lane, PlutoUI.CheckBox()))"""
 end; label="Run all")
 
 # ╔═╡ a8a46d0a-768f-405c-97c2-65901bd66462
 result = begin
     options
     Revise.revise()
-    PracticalScore.score_all(student=options.target == "Student", tracked=options.tracked, lane=options.lane)
+    PracticalScore.score_all(student=options.target == "Student", tracked=options.tracked, lane=options.lane,
+        acc=options.target == "Student" ? own(:StarterACC) : nothing,
+        aeb_bench=options.target == "Student" ? own(:StarterAEBRun) : nothing,
+        keeper=options.target == "Student" ? own(:StarterLaneKeeper) : nothing)
 end;
 
 # ╔═╡ 22986a94-6093-4ea3-86d5-ac6ddd9878cc
@@ -48,14 +66,14 @@ md"Scenarios and scoring: **$(round(result.seconds; digits=1)) s**."
 
 
 # ╔═╡ f3cf9d80-233d-485b-a313-57605da15e23
-Markdown.MD(Markdown.Table(vcat([["Run", "Metric", "Measured", "Limit", "Result"]],
-[[r.test,r.metric,string(r.measured isa Real ? round(r.measured; sigdigits=6) : r.measured),r.limit,r.pass ? "✓" : "✗"] for r in result.rows]), [:l,:l,:r,:r,:c]))
+PracticalScore.scorecard(result)
 
 # ╔═╡ accd476d-b828-4b4a-bff5-14aaae61177d
 PlutoUI.ExperimentalLayout.vbox([PlutoUI.ExperimentalLayout.vbox([id, draw()]) for (id,draw) in result.failures])
 
 # ╔═╡ Cell order:
 # ╠═ce1615bf-96c4-460d-b25a-f4c200236c01
+# ╠═5b0e7a52-3c41-4d8e-9f1a-6a2d1c7e4b90
 # ╠═0c748057-be5b-416e-8b0e-ea75fb64cdbf
 # ╠═9a21b330-92e4-434f-bf18-c0f151474212
 # ╠═a8a46d0a-768f-405c-97c2-65901bd66462

@@ -1,4 +1,5 @@
 module PracticalScore
+using Markdown
 include("handson08.jl")
 include("handson08_lane.jl")
 
@@ -53,37 +54,41 @@ function assess(run, rows, failures, id, trace, score, draw)
     end
 end
 
-function score_acc(; student=true, tracked=false, acc_transform=identity)
+# `controller`, `bench` and `keeper` take a student's own components, such as `MyCar.StarterACC`;
+# `nothing` falls back to the library's starter (`student = true`) or reference.
+function score_acc(; student=true, tracked=false, acc_transform=identity, controller=nothing)
     rows, failures = Row[], Pair{String,Any}[]
     for case in keys(ACC_RUNS)
         assess(rows, failures, "ACC $case",acc_trace,x -> acc_rows(x,case),acc_follow_plot) do
-            acc_run(case; student,tracked,transform=acc_transform)
+            acc_run(case; controller,student,tracked,transform=acc_transform)
         end
     end
     (; rows, failures)
 end
 
-function score_aeb(; student=true, tracked=false, aeb_transform=identity)
+function score_aeb(; student=true, tracked=false, aeb_transform=identity, controller=nothing, bench=nothing)
     rows, failures = Row[], Pair{String,Any}[]
     for case in (AEB_CASES..., :follow)
         assess(rows, failures, "AEB $case",aeb_trace,x -> aeb_rows(x,case),x -> plot(x.t,[x.gap x.request x.warning];
             layout=(3,1),label=["Gap (m)" "Request (m/s²)" "Warning"],xlabel="Time (s)")) do
-            aeb_run(case; student,tracked,transform=aeb_transform)
+            aeb_run(case; bench,controller,student,tracked,transform=aeb_transform)
         end
     end
     (; rows, failures)
 end
 
-function score_lane(; student=true)
+function score_lane(; student=true, keeper=nothing)
     rows, failures = Row[], Pair{String,Any}[]
     assess(rows, failures, "Lane",lane_trace,lane_rows,x -> plot(x.s,[x.e x.w x.ay];layout=(3,1),
         label=["Offset (m)" "Wheel (°)" "Lateral acceleration (m/s²)"],xlabel="Station (m)")) do
-        student ? Lane08.StarterLaneTransient() : lane_run(lane_previews.reference)
+        isnothing(keeper) ? (student ? Lane08.StarterLaneTransient() : lane_run(lane_previews.reference)) :
+            lane_run(; controller=keeper)
     end
     (; rows, failures)
 end
 
-function score_all(; student=true, tracked=false, lane=false, acc_transform=identity, aeb_transform=identity)
+function score_all(; student=true, tracked=false, lane=false, acc_transform=identity, aeb_transform=identity,
+                   acc=nothing, aeb=nothing, aeb_bench=nothing, keeper=nothing)
     rows = Row[]
     failures = Pair{String,Any}[]
     function collect_step(step)
@@ -91,10 +96,15 @@ function score_all(; student=true, tracked=false, lane=false, acc_transform=iden
         append!(failures, step.failures)
     end
     seconds = @elapsed begin
-        collect_step(score_acc(; student, tracked, acc_transform))
-        collect_step(score_aeb(; student, tracked, aeb_transform))
-        lane && collect_step(score_lane(; student))
+        collect_step(score_acc(; student, tracked, acc_transform, controller=acc))
+        collect_step(score_aeb(; student, tracked, aeb_transform, controller=aeb, bench=aeb_bench))
+        lane && collect_step(score_lane(; student, keeper))
     end
     (; rows, failures, seconds)
 end
+
+"The scorecard of `score_all` as a table: one row per check, its limit and pass or fail."
+scorecard(result) = Markdown.MD(Markdown.Table(vcat([["Run", "Metric", "Measured", "Limit", "Result"]],
+    [[r.test, r.metric, string(r.measured isa Real ? round(r.measured; sigdigits=6) : r.measured), r.limit,
+      r.pass ? "✓" : "✗"] for r in result.rows]), [:l, :l, :r, :r, :c]))
 end

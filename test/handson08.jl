@@ -81,3 +81,15 @@ end
         @test sol.t[release] - 14 < 1.25
     end
 end
+
+# A student's copy lives in their own module; any component with ACC's ports stands in for it.
+@testset "Student controller substituted into the starter scene" begin
+    h = ACCPractical.H08
+    x = ACCPractical.acc_trace(ACCPractical.acc_run(:follow; controller = h.ReferenceACC))
+    reference = ACCPractical.acc_trace(ACCPractical.acc_run(:follow))
+    # Solver steps differ slightly between the two compiled systems, so compare the checkpoint.
+    c, r = ACCPractical.acc_checkpoint(x, :follow), ACCPractical.acc_checkpoint(reference, :follow)
+    @test c.settled_errors ≈ r.settled_errors atol = 1e-6
+    @test all(isapprox.(c.requested, r.requested; atol = 1e-6))
+    @test c.max_speed ≈ r.max_speed atol = 1e-6
+end

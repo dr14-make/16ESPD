@@ -1,12 +1,22 @@
 isdefined(Main, :VehicleSystemsComponents) || @eval using VehicleSystemsComponents
 isdefined(@__MODULE__, :VehicleSystemsComponents) || @eval import Main.VehicleSystemsComponents
 using DyadInterface: symbolic_container
+using ModelingToolkit: substitute_component
 
 const Lane08 = VehicleSystemsComponents.HandsOn08
 const lane_previews = (short = 4.0, reference = 12.0, long = 30.0)
 
-function lane_run(L)
-    Lane08.ReferenceLaneTransient(model = Lane08.ReferenceLaneScene(name = :scene, L = L))
+"""
+    lane_run(L = 12.0; controller = nothing)
+
+Run the curved road with look-ahead `L`. `controller = MyCar.StarterLaneKeeper` steers with a
+student's own block in the starter scene; without it, `ReferenceLaneKeeper` steers.
+"""
+function lane_run(L = lane_previews.reference; controller = nothing)
+    isnothing(controller) &&
+        return Lane08.ReferenceLaneTransient(model = Lane08.ReferenceLaneScene(name = :scene, L = L))
+    scene = Lane08.StarterLaneScene(name = :scene, L = L)
+    Lane08.StarterLaneTransient(model = substitute_component(scene, scene.keeper => controller(name = :keeper)))
 end
 
 function lane_trace(result)
