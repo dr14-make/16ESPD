@@ -25,20 +25,37 @@ function main()
         k = stop + 1
     end
     sort!(unique!(keep))
-    a = plot(t[keep], raw[keep]; ylabel="Lead accel. (m/s²)", ylims=(-12, 4), legend=false,
-             title="Confirmed run: inferred lead acceleration (startup peak $(peak) m/s², off scale)")
-    b = plot(; xlabel="Time (s)", ylabel="AEB request (m/s²)", legend=:bottomright)
+    orange, green, ink = "#D55E00", "#009E73", "#333333"
+    font = (; tickfontsize=12, guidefontsize=13, titlefontsize=14)
+    a = plot(t[keep], raw[keep]; font..., ylabel="Lead accel. (m/s²)", ylims=(-12, 4), legend=false,
+             color="#0072B2", linewidth=1.5,
+             title="CCRs, parked target, ego 50 km/h: tracker's estimate of the parked car's acceleration")
+    hline!(a, [0.0]; color=ink, linestyle=:dash, linewidth=1.5)
+    annotate!(a, 0.9, 1.6, text("true value: 0 (parked)", 11, :left, ink))
+    annotate!(a, 0.13, -11, text("← first Doppler update: $(peak) m/s², off scale", 11, :left, ink))
+    b = plot(; font..., xlabel="Time (s)", ylabel="AEB request (m/s²)", ylims=(-10, 1), legend=false)
     confirmed = symbolic_container(on).aeb.confirmation_time
     tc = on.sol.prob.ps[confirmed]
-    for (panel, label) in ((a, false), (b, "Track confirmed ($(tc) s)"))
-        vline!(panel, [tc]; color=:gray, linestyle=:dash, label)
+    # The unconfirmed window is drawn first so the request curves sit on top of it.
+    for (panel, (lo, hi)) in ((a, (-12, 4)), (b, (-10, 1)))
+        plot!(panel, Shape([0, tc, tc, 0], [lo, lo, hi, hi]); color=:gray, fillalpha=0.18, linealpha=0)
     end
-    for (r, label) in ((off, "Unconfirmed"), (on, "Confirmed"))
+    annotate!(b, tc / 2 + 0.04, -5.0, text("not yet confirmed", 11, :center, ink))
+    for (r, color) in ((off, orange), (on, green))
         t, y = window(r, symbolic_container(r).aeb.a_req)
         changes = unique!([1; findall(!iszero, diff(y)) .+ 1; length(t)])
-        plot!(b, t[changes], y[changes]; label, linewidth=2, seriestype=:steppost)
+        plot!(b, t[changes], y[changes]; color, linewidth=2.5, seriestype=:steppost)
     end
-    p = plot(a, b; layout=(2,1), size=(960,520), link=:x, xlims=(0,5))
+    vline!(b, [tc]; color=ink, linewidth=2)
+    tw, w = window(on, symbolic_container(on).aeb.warning)
+    warn = tw[findfirst(>(0.5), w)]
+    scatter!(b, [warn], [0.0]; color=green, markersize=8, markershape=:diamond)
+    annotate!(b, warn, -0.9, text("warning $(round(warn; digits=2)) s", 11, :center, green))
+    annotate!(b, 0.2, -8.3, text("unconfirmed: full braking at 0.1 s", 11, :left, orange))
+    annotate!(b, 3.62, -8.3, text("confirmed", 11, :left, green))
+    annotate!(b, 2.45, -3.3, text("partial", 11, :left, green))
+    annotate!(b, 1.95, -1.4, text("standstill hold −2", 11, :left, orange))
+    p = plot(a, b; layout=(2,1), size=(960,560), link=:x, xlims=(0,5))
     path = joinpath(@__DIR__, "../../slides/decks/lecture-08/public/figures/05-track-confirmation.svg")
     save_svg(p, path)
     filesize(path) < 300_000 || error("Figure exceeds slide size budget")

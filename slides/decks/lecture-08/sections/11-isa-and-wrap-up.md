@@ -29,7 +29,7 @@ Delegated Regulation (EU) 2021/1958.</div>
 
 <!--
 Intelligent speed adaptation started as a research topic. It is now mandatory, and called
-intelligent speed assistance.
+intelligent speed assistance (ISA).
 
 The car knows the speed limit from two sources: the windshield camera reads the signs, and the
 navigation map knows the limit of the road. It then either advises, showing the limit and warning
@@ -38,7 +38,7 @@ beyond the limit. In every case the driver can override it by pressing the pedal
 switch it off for the current drive; at the next start it is on again.
 
 In terms of today's lecture, the intervening version is a cruise control with the set speed taken
-from the road: the speed mode of ACC, with the limit as an upper bound.
+from the road: the speed mode of adaptive cruise control (ACC), with the limit as an upper bound.
 -->
 
 ---
@@ -74,12 +74,12 @@ To take home.
 
 Every function is sense, decide, act, and today was decide.
 
-ACC works in two levels: traffic decides an acceleration, the car delivers it. It holds a constant
-time gap, never shorter than 0.8 seconds, and takes the smaller of the speed and the gap request. A
-constant time gap is also what keeps a column of cars string stable.
+Adaptive cruise control (ACC) works in two levels: traffic decides an acceleration, the car delivers
+it. It holds a constant time gap, never shorter than 0.8 seconds, and takes the smaller of the speed
+and the gap request. A constant time gap is also what keeps a column of cars string stable.
 
-AEB acts in stages on the time to collision, and a good one checks the required deceleration,
-because TTC alone misjudges a braking lead.
+Autonomous emergency braking (AEB) acts in stages on the time to collision (TTC), and a good one
+checks the required deceleration, because TTC alone misjudges a braking lead.
 
 At high speed swerving needs less distance than braking, but only if the next lane is free, which
 is why cars brake by themselves and only help the driver steer. The same AEB signal fires the belt
@@ -92,8 +92,8 @@ If the crash still happens, the belt and the airbags do their work in about fort
 eCall calls for help, and the event data recorder keeps what the assistance systems did in the
 five seconds before.
 
-And three of these functions, speed assistance, emergency braking and emergency lane keeping, are
-now law.
+And three of these functions, intelligent speed assistance (ISA), emergency braking and emergency
+lane keeping (ELKS), are now law.
 -->
 
 ---
@@ -121,17 +121,19 @@ routeAlias: practical
 The practical, about ninety minutes. You design two controllers yourself, from requirements and
 tests, like a supplier does.
 
-Step 1, ACC, with the three requirements from section 03. Step 2, AEB and its hand-over with your
-ACC, against the three Euro NCAP tests and a follow run in which it must stay quiet.
+Step 1, adaptive cruise control (ACC), with the three requirements from section 03. Step 2,
+autonomous emergency braking (AEB) and its hand-over with your ACC, against the three Euro NCAP
+car-to-car rear tests, stationary, moving and braking (CCRs, CCRm, CCRb), and a follow run in which
+it must stay quiet.
 
-Two extra steps for those who finish. The first needs no new code: one switch swaps the ideal
-sensor for the Lecture 7 radar, camera and tracker, and you rerun the tests to see which ones your
+Two extra steps for those who finish. The first needs no new code: one switch swaps the ideal sensor
+for the Lecture 7 radar, camera and tracker, and you rerun the tests to see which ones your
 controllers still pass with real sensing. With the reference controllers, ACC stays within 0.25 m
-and nothing collides. The reference AEB ignores the inferred lead acceleration for the first
-0.8 s of a track, while TTC braking works from the start. Switch that confirmation off and CCRs 50
-brakes fully almost at once, with 3.9 s still to go instead of 0.9 s: the tracker starts at zero
-closing speed, and its first Doppler update looks like the lead braking hard. The second extra
-step is lane keeping on a curved road.
+and nothing collides. The reference AEB ignores the inferred lead acceleration for the first 0.8 s
+of a track, while time-to-collision (TTC) braking works from the start. Switch that confirmation off
+and CCRs 50 brakes fully almost at once, with 3.9 s still to go instead of 0.9 s: the tracker starts
+at zero closing speed, and its first Doppler update looks like the lead braking hard. The second
+extra step is lane keeping on a curved road.
 
 The starters give you empty blocks with fixed ports, the car, the lead and the sensors. The laws on
 the slides are starting points; you may use any law you like. Only the tests count.

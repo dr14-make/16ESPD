@@ -22,8 +22,7 @@ presenter mode from the nav bar, bottom left
 
 <!--
 Welcome to Lecture 8. Last time the car learned to see: radar, camera and a tracker that turns
-noisy samples into a belief, the gap to the car in front, how fast it changes, and where the lane
-is.
+noisy samples into a belief about the world.
 
 Today the car acts on that belief. It holds a safe gap behind the car in front, it brakes on its
 own when a collision is close, and it keeps its lane. These are the driver-assistance functions
@@ -39,7 +38,7 @@ same kind a supplier gets, and you design the controller that passes them.
 
 | # | Section | What it covers | Min |
 |---|---|---|---|
-| <Link to="recap">01</Link> | What perception hands to control | gap, closing speed, lane offset and heading; ideal sensors | 3 |
+| <Link to="recap">01</Link> | What perception hands to control | the signals the controllers read; ideal sensors | 3 |
 | <Link to="function-map">02</Link> | The function map | which function does what; what EU law makes mandatory | 5 |
 | <Link to="acc">03</Link> | From cruise control to ACC | two control levels, the constant time gap, ISO 15622 | 20 |
 | <Link to="string-stability">04</Link> | String stability | why the gap grows with speed: five cars in a row | 8 |
@@ -55,12 +54,13 @@ same kind a supplier gets, and you design the controller that passes them.
 Here is the plan for the ninety minutes.
 
 Section 01 is a short recap: what Lecture 7's perception hands to control. Section 02 maps the
-functions and shows which ones the EU now makes mandatory.
+functions and shows which ones the EU now makes mandatory under the General Safety Regulation.
 
-Then the core, three functions in depth. Section 03, adaptive cruise control, the longest: how a
-cruise control became a gap controller, and the law it follows. Section 04 shows why that law
-grows the gap with speed: with five cars in a row, the wrong spacing policy turns one brake tap
-into a jam. Section 05, emergency braking: when to warn, when to brake, and how Euro NCAP tests it.
+Then the core, three functions in depth. Section 03, adaptive cruise control (ACC), the longest: how
+a cruise control became a gap controller, and the law it follows. Section 04 shows why that law
+grows the gap with speed: with five cars in a row, the wrong spacing policy turns one brake tap into
+a jam. Section 05, autonomous emergency braking (AEB): when to warn, when to brake, and how Euro
+NCAP, the European New Car Assessment Programme, tests it.
 
 Sections 06 to 08 follow the emergency stop further. Is braking even the right answer, or should
 the car swerve? What happens to the people inside, and what the belt does before the crash? And how
@@ -68,5 +68,6 @@ an active suspension keeps the body flat while it brakes.
 
 Section 09 turns to the lane: warning first, then steering. Section 10 asks what happens when all
 of it fails: the belt and the airbags in the tenth of a second of the crash, and the call for help
-after it. Section 11 closes with speed limits and with how your practical is scored.
+after it. Section 11 closes with intelligent speed assistance (ISA) and with how your practical is
+scored.
 -->
