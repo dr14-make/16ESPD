@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 360" width="620" height="360">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .t { font-size: 18px; font-weight: 600; }
+    .lbl { font-size: 16px; fill: #4a5a6b; }
+    .dim { stroke: #16202c; stroke-width: 1.5; fill: none; }
+    .guide { stroke: #4a5a6b; stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+  </style>
+  <defs>
+    <marker id="im-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+  </defs>
+
+<path d="M95 290.0 L520 62.0 L520 310 L115 310 Z" fill="#1f5fa8" opacity="0.10"/>
+<path class="guide" d="M95 290.0 L520 62.0"/>
+<line x1="10" y1="310" x2="530" y2="310" stroke="#16202c" stroke-width="2.5"/>
+<path d="M15 304 V270.0 L40 252.0 H70 L88 270.0 H95 V304 Z" fill="#ffffff" stroke="#16202c" stroke-width="2.5"/>
+<circle cx="32" cy="303" r="8" fill="#16202c"/>
+<circle cx="78" cy="303" r="8" fill="#16202c"/>
+<rect x="91" y="284.0" width="8" height="12" fill="#1f5fa8"/>
+<text x="20" y="240.0" class="lbl">radar, 0.5 m</text>
+<rect x="360" y="78.0" width="160" height="32.0" fill="#eef2f6" stroke="#16202c" stroke-width="2.5"/>
+<text x="440.0" y="68.0" text-anchor="middle" class="t">bridge, 5 m</text>
+<path d="M400 304 V270.0 L412 250.0 H455 L475 270.0 H490 V304 Z" fill="#ffffff" stroke="#16202c" stroke-width="2.5"/>
+<circle cx="417" cy="303" r="8" fill="#16202c"/>
+<circle cx="472" cy="303" r="8" fill="#16202c"/>
+<text x="445" y="334" text-anchor="middle" class="t">stopped car</text>
+<circle cx="404.8" cy="113.6" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="446.0" cy="114.8" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="431.5" cy="110.1" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="371.3" cy="107.9" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="368.7" cy="109.1" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="372.8" cy="114.5" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="417.5" cy="102.8" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="379.6" cy="112.4" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="443.1" cy="100.8" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="436.7" cy="109.7" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="487.0" cy="115.3" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="472.2" cy="111.4" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="382.2" cy="114.1" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="402.9" cy="102.9" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="386.8" cy="106.7" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="444.5" cy="110.0" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="433.0" cy="115.0" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="371.5" cy="112.7" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="449.7" cy="109.2" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="403.6" cy="106.6" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="421.1" cy="111.2" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="464.1" cy="104.8" r="5" fill="#90d743" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="396.9" cy="270.7" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="400.3" cy="257.5" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="402.8" cy="283.3" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="405.8" cy="290.8" r="5" fill="#440154" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="399.0" cy="262.7" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="395.8" cy="274.5" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="394.5" cy="266.6" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="403.2" cy="270.8" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="404.5" cy="282.2" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="402.3" cy="269.8" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="401.0" cy="275.9" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="404.1" cy="254.4" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="399.7" cy="266.8" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="394.7" cy="265.1" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="401.8" cy="252.3" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="403.9" cy="283.5" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="398.6" cy="266.6" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="394.3" cy="275.7" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="396.0" cy="290.8" r="5" fill="#440154" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="394.7" cy="262.2" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="415.2" cy="252.0" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="425.6" cy="247.0" r="5" fill="#31688e" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="413.2" cy="250.4" r="5" fill="#443983" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="432.0" cy="246.9" r="5" fill="#31688e" stroke="#16202c" stroke-width="0.8"/>
+<circle cx="442.8" cy="247.1" r="5" fill="#31688e" stroke="#16202c" stroke-width="0.8"/>
+<path class="dim" d="M516 134.0 H450" marker-end="url(#im-ink)"/>
+<text x="516" y="156.0" text-anchor="end" class="lbl">−20 m/s</text>
+<path class="dim" d="M386 206.0 H320" marker-end="url(#im-ink)"/>
+<text x="386" y="196.0" text-anchor="end" class="lbl">−20 m/s</text>
+<text x="560" y="40.0" text-anchor="middle" class="lbl">height</text>
+<rect x="550" y="290" width="20" height="20" fill="#440154"/>
+<rect x="550" y="250" width="20" height="40" fill="#443983"/>
+<rect x="550" y="210" width="20" height="40" fill="#31688e"/>
+<rect x="550" y="170" width="20" height="40" fill="#21918c"/>
+<rect x="550" y="130" width="20" height="40" fill="#35b779"/>
+<rect x="550" y="90" width="20" height="40" fill="#90d743"/>
+<rect x="550" y="50" width="20" height="40" fill="#fde725"/>
+<rect x="550" y="50" width="20" height="260" fill="none" stroke="#16202c" stroke-width="1"/>
+<line x1="570" y1="310" x2="576" y2="310" stroke="#16202c"/>
+<text x="580" y="315" class="lbl">0 m</text>
+<line x1="570" y1="230" x2="576" y2="230" stroke="#16202c"/>
+<text x="580" y="235" class="lbl">2 m</text>
+<line x1="570" y1="150" x2="576" y2="150" stroke="#16202c"/>
+<text x="580" y="155" class="lbl">4 m</text>
+<line x1="570" y1="70" x2="576" y2="70" stroke="#16202c"/>
+<text x="580" y="75" class="lbl">6 m</text>
+<text x="15" y="30" class="t">same range, same speed:</text>
+<text x="15" y="54" class="t">only the height tells them apart</text>
+<text x="15" y="348" class="lbl">not to scale</text>
+</svg>

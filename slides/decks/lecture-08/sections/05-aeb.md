@@ -489,7 +489,7 @@ routeAlias: aeb-requirements
 | CCRs | Ego 10, 20, 30, 40, 50 km/h | 3.125, 3.932, 3.870, 1.834, 3.072 |
 | CCRm | Ego 50, 80 km/h | 2.450, 1.491 |
 | CCRb | 12 m; lead braking at 2, 6 m/s² | 0.965, 8.663 |
-| CCRb | 40 m; lead braking at 2, 6 m/s² | 4.937, 37.560 |
+| CCRb | 40 m; lead braking at 2, 6 m/s² | 4.252, 36.511 |
 
 <!--
 The second step of the practical. An empty block: gap, gap rate and own speed in; a deceleration

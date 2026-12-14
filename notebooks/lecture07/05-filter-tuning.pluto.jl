@@ -40,7 +40,7 @@ a data sheet:
 - **Q**, the process noise. `q` (m²/s³) is how hard the filter expects the gap rate to change:
   over one second its rate guess drifts by about √q m/s. Too small and the filter trusts its
   constant-rate model through a braking lead car and lags; too large and it follows the noise.
-- **R**, the measurement noise. `sigma_r` (m) is how noisy the filter *believes* the radar is.
+- **R**, the sample noise. `sigma_r` (m) is how noisy the filter *believes* the radar is.
   The radar in this scene really has σ = 0.4 m. Claim less and the filter chases every sample;
   claim more and it smooths and lags.
 
@@ -69,7 +69,7 @@ move then `remake`s the compiled problem with the new `tracker.q` and `tracker.s
 solves it again. The first such solve, the reference run below, takes some 20 s while the
 solver specializes; every slider move after it takes a fraction of a second. The result equals a fresh `RadarTrackingTransient` with the two
 parameters overridden, which recompiles and takes 12–15 s a run. The radar keeps its seed, so
-every run sees the same measurements.
+every run sees the same samples.
 """
 
 # ╔═╡ 1a2104e7-8414-4470-8dd4-352be3758910
@@ -90,7 +90,7 @@ md"""
 
 # ╔═╡ 16af255a-46ec-4ba7-b39c-57ab6d7ccd83
 md"""
-**Measurement noise the filter assumes** `sigma_r` [m] — the radar's true σ is 0.4.
+**Sample noise the filter assumes** `sigma_r` [m] — the radar's true σ is 0.4.
 """
 
 # ╔═╡ dde8a53f-8c54-44a0-aed1-ae13e0b9ff5c
@@ -116,23 +116,23 @@ end
 
 # ╔═╡ b3d0f80a-8f3b-4257-b9ef-937effa1ba8c
 md"""
-## 1. The estimate and its band
+## 1. The belief and its band
 
-The shaded band is ± 2σ, σ = √p11, the filter's own claim of how far off it is. At the closest
+The shaded band is ± 2σ, σ = √p11, the belief's own claim of how far off it is. At the closest
 approach (14 s) the gap turns from closing to opening; a filter that expects a constant rate
 keeps closing past it, and with a small `q` the true gap leaves the band.
 """
 
 # ╔═╡ 138939ed-0273-4f25-ae94-0ab7e00c2cf1
-estimate_plot(tuned)
+belief_plot(tuned)
 
 # ╔═╡ ac191dd9-6f0d-43ac-a341-9675aa2cb6bd
 md"""
 ## 2. The error against the band
 
-The error is estimate − true gap, the gray trace is the reference tuning. While the lead car
+The error is belief − true gap, the gray trace is the reference tuning. While the lead car
 brakes (2–8 s) the gap closes ever faster than the filter's constant-rate model expects and the
-estimate sits above the truth; once it accelerates (8–20 s) the sign flips. That offset is the
+belief sits above the truth; once it accelerates (8–20 s) the sign flips. That offset is the
 **lag**. A larger `q` shrinks it and widens the band; a
 smaller `sigma_r` shrinks it too, but lets the radar noise through.
 """
@@ -149,7 +149,8 @@ Mostly outside means the filter is overconfident; hugging zero means it is under
 This needs the true gap, which only a simulation or a reference sensor has.
 
 **Bottom: normalized innovation squared, NIS = ν²/S.** On every radar update the filter
-predicts the measurement with variance S = p11 + sigma_r²; ν is how far the sample landed.
+predicts the sample with variance S = p11 + sigma_r²; the innovation ν is how far the sample
+landed from the predicted belief.
 For an honest filter ν²/S averages to 1, and a 1 s mean of its 20 samples stays inside the red
 band 95 % of the time. NIS needs no truth, so it is the check you can run in a car.
 

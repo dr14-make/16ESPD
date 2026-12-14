@@ -1,0 +1,229 @@
+"""
+Matched filtering of a radar pulse on a sample clock, in complex baseband.
+
+Each tick is one received sample. The pulse, rectangular (`lfm = 0`) or a linear chirp over
+`bandwidth` (`lfm = 1`), lasts `tau` and repeats every `pri` samples. The echo of each point
+target is the pulse at the retarded time `t - 2R/c`, turned by the Doppler shift and summed with
+unit complex noise scaled by `sigma`. The filter is an `n`-tap FIR whose taps are the
+time-reversed conjugate of the pulse, so its output at a tick is the correlation of the last `n`
+samples with the template. The output peaks `n - 1` samples after an echo starts; `range_axis`
+subtracts that latency, so plotting `out_mag` against `range_axis` reads range directly.
+
+A sample stands for `dt` of radar time. Every equation reads only the tick index, so the tick
+period sets the playback speed and nothing else.
+"""
+component PulseCompressor@[input clk extends Discrete]
+  "Sampled simulation time"
+  time_in = RealInput@[clk]() {^time_in}
+  "Received sample, in phase"
+  rx_re = RealOutput@[clk]() {^rx_re}
+  "Received sample, quadrature"
+  rx_im = RealOutput@[clk]() {^rx_im}
+  "Filter output magnitude, 1 for a noise-free echo"
+  out_mag = RealOutput@[clk]() {^out_mag}
+  "Range the current output sample belongs to"
+  range_axis = RealOutput@[clk]() {^range_axis}
+  "Filter taps; covers pulses up to n·dt"
+  structural parameter n::Integer = 100
+  "Tick period"
+  structural parameter Ts::Real = SampleTime()
+  "Radar time per sample"
+  parameter dt::Time = 1e-9
+  "Samples per pulse repetition"
+  parameter pri::Real = 400
+  "Waveform: 0 plain pulse, 1 linear chirp"
+  parameter lfm::Real = 0
+  "Pulse length"
+  parameter tau::Time = 40e-9
+  "Chirp bandwidth"
+  parameter bandwidth::Frequency = 300e6
+  "Range of the first target"
+  parameter range1::Length = 18
+  "Second target's range behind the first"
+  parameter separation::Length = 4
+  "1 adds the second target, 0 leaves it out"
+  parameter two_targets::Real = 1
+  "Radial speed of both targets, positive receding"
+  parameter speed::Velocity = 0
+  "Doppler shift multiplier as a power of 10, to make the shift visible"
+  parameter exaggeration::Real = 0
+  "Noise level; 1 is unit power per sample"
+  parameter sigma::Real = 1
+  "Noise pattern"
+  parameter seed::Real = 1
+  final parameter c0::Velocity = 299792458.0
+  final parameter f0::Frequency = 77e9
+  "Global sample index"
+  variable kg::Real
+  "Radar time since the current pulse left"
+  variable tr::Real
+  variable fd::Frequency
+  variable slope::Real
+  variable u1::Real
+  variable u2::Real
+  variable in1::Real
+  variable in2::Real
+  variable ph1::Real
+  variable ph2::Real
+  variable turn::Real
+  variable h1::Real
+  variable h2::Real
+  variable nr::Real
+  variable np::Real
+  variable taps::Real
+  variable y_re::Real
+  variable y_im::Real
+  "Template, conj(s((n - i)·dt))"
+  variable h_re::Real[n]
+  variable h_im::Real[n]
+  variable cu_re::Real[n]
+  variable cu_im::Real[n]
+relations
+  kg@clk = floor(time_in@clk / Ts + 0.5)
+  tr@clk = (kg@clk - pri * floor(kg@clk / pri)) * dt
+  fd@clk = -2 * speed * f0 / c0 * 10^exaggeration
+  slope@clk = lfm * bandwidth / tau
+  u1@clk = tr@clk - 2 * range1 / c0
+  u2@clk = tr@clk - 2 * (range1 + separation) / c0
+  in1@clk = ifelse(u1@clk >= 0 and u1@clk < tau, 1.0, 0.0)
+  in2@clk = two_targets * ifelse(u2@clk >= 0 and u2@clk < tau, 1.0, 0.0)
+  ph1@clk = pi * slope@clk * (u1@clk - tau / 2)^2
+  ph2@clk = pi * slope@clk * (u2@clk - tau / 2)^2
+  turn@clk = 2 * pi * fd@clk * tr@clk
+  # Sine-hash uniforms and Box-Muller: plain float math, so the noise needs no RNG state.
+  h1@clk = sin(12.9898 * kg@clk + 78.233 * seed) * 43758.5453
+  h2@clk = sin(39.3468 * kg@clk + 11.135 * seed) * 24634.6345
+  nr@clk = sqrt(-log(max(h1@clk - floor(h1@clk), 1e-12)))
+  np@clk = 2 * pi * (h2@clk - floor(h2@clk))
+  rx_re@clk = in1@clk * cos(ph1@clk + turn@clk) + in2@clk * cos(ph2@clk + turn@clk) + sigma * nr@clk * cos(np@clk)
+  rx_im@clk = in1@clk * sin(ph1@clk + turn@clk) + in2@clk * sin(ph2@clk + turn@clk) + sigma * nr@clk * sin(np@clk)
+  for i in 1:n
+    h_re[i] = ifelse((n - i) * dt < tau, cos(pi * slope@clk * ((n - i) * dt - tau / 2)^2), 0.0)
+    h_im[i] = ifelse((n - i) * dt < tau, -sin(pi * slope@clk * ((n - i) * dt - tau / 2)^2), 0.0)
+  end
+  cu_re[1] = rx_re@clk * h_re[1] - rx_im@clk * h_im[1]
+  cu_im[1] = rx_re@clk * h_im[1] + rx_im@clk * h_re[1]
+  for i in 2:n
+    cu_re[i] = rx_re@(clk-(i-1)) * h_re[i] - rx_im@(clk-(i-1)) * h_im[i]
+    cu_im[i] = rx_re@(clk-(i-1)) * h_im[i] + rx_im@(clk-(i-1)) * h_re[i]
+  end
+  y_re@clk = sum(cu_re)
+  y_im@clk = sum(cu_im)
+  taps@clk = min(n, -floor(-tau / dt))
+  out_mag@clk = sqrt(y_re@clk^2 + y_im@clk^2) / taps@clk
+  range_axis@clk = (tr@clk / dt - (n - 1)) * dt * c0 / 2
+  for i in 1:(n - 1)
+    initial rx_re@(clk-i) = 0.0
+    initial rx_im@(clk-i) = 0.0
+  end
+end
+
+"""
+The pulse-compression demo as one model: a sample clock, the sampled simulation time, and the
+`PulseCompressor`, with its outputs held between ticks. The scenario parameters are the inputs a
+page sets between steps.
+"""
+component PulseCompressionBench
+  "Tick period; one received sample per tick"
+  structural parameter period::Time = 0.01
+  parameter lfm::Real = 0
+  parameter tau::Time = 40e-9
+  parameter bandwidth::Frequency = 300e6
+  parameter range1::Length = 18
+  parameter separation::Length = 4
+  parameter two_targets::Real = 1
+  parameter speed::Velocity = 0
+  parameter exaggeration::Real = 0
+  parameter sigma::Real = 1
+  rx_re = RealOutput() {^rx_re}
+  rx_im = RealOutput() {^rx_im}
+  out_mag = RealOutput() {^out_mag}
+  range_axis = RealOutput() {^range_axis}
+  clock = DiscreteComponents.PeriodicClock(dt = period) {^clock}
+  sim_time = BlockComponents.Sources.ContinuousClock() {^sim_time}
+  time_sampler = DiscreteComponents.Sampler() {^time_sampler}
+  core = PulseCompressor(lfm = lfm, tau = tau, bandwidth = bandwidth, range1 = range1, separation = separation, two_targets = two_targets, speed = speed, exaggeration = exaggeration, sigma = sigma) {^core}
+  hold_re = DiscreteComponents.ZeroOrderHold() {^hold_re}
+  hold_im = DiscreteComponents.ZeroOrderHold() {^hold_im}
+  hold_mag = DiscreteComponents.ZeroOrderHold() {^hold_mag}
+  hold_range = DiscreteComponents.ZeroOrderHold() {^hold_range}
+relations
+  connect(sim_time.y, time_sampler.u) {^w_time}
+  connect(time_sampler.y, core.time_in, clock.y) {^w_sampled_time}
+  connect(core.rx_re, hold_re.u) {^w_re}
+  connect(core.rx_im, hold_im.u) {^w_im}
+  connect(core.out_mag, hold_mag.u) {^w_mag}
+  connect(core.range_axis, hold_range.u) {^w_range}
+  connect(hold_re.y, rx_re) {^w_re_out}
+  connect(hold_im.y, rx_im) {^w_im_out}
+  connect(hold_mag.y, out_mag) {^w_mag_out}
+  connect(hold_range.y, range_axis) {^w_range_out}
+end
+
+"Three pulse repetitions, 12 s at one sample per 10 ms."
+analysis PulseCompressionTransient
+  extends TransientAnalysis(stop = 12.0, alg = ODEAlg.Tsit5())
+  model = PulseCompressionBench()
+end
+
+"""
+FMCW dechirp in continuous time, played `slowdown` times slower than the radar: a sawtooth chirp,
+the echo of one point target, a mixer and a second-order low-pass that keeps the beat tone.
+
+The chirp sweeps `f_start` to `f_start + bandwidth` in `t_chirp`. The echo is the chirp at the
+retarded time `t - 2R/c`; for a quadratic phase that is the transmitted phase minus
+`2π f(t) τ` plus `π S τ²`, so no delay line is needed. The carrier term `4π f0 R/c` carries the
+Doppler phase, which turns slowly from chirp to chirp. Starting the sweep at `f_start` keeps the
+mixer's sum tone above `2 f_start`, well clear of the beat.
+"""
+component FmcwDechirp
+  "Low-passed mixer output: the beat tone"
+  beat = RealOutput() {^beat}
+  "Transmitted chirp"
+  tx = RealOutput() {^tx}
+  "Received echo"
+  rx = RealOutput() {^rx}
+  "Radar time per second of simulation"
+  parameter slowdown::Real = 1e5
+  parameter t_chirp::Time = 25.6e-6
+  parameter bandwidth::Frequency = 256e6
+  parameter f_start::Frequency = 256e6
+  "Target range at time zero"
+  parameter range0::Length = 30
+  "Radial speed, positive receding"
+  parameter speed::Velocity = 0
+  "Low-pass corner"
+  parameter f_cut::Frequency = 10e6
+  final parameter c0::Velocity = 299792458.0
+  final parameter f0::Frequency = 77e9
+  variable tr::Time
+  variable tc::Time
+  variable slope::Real
+  variable delay::Time
+  variable ph_tx::Real
+  variable ph_rx::Real
+  variable mix::Real
+  variable x1::Real
+  variable x2::Real
+relations
+  tr = time / slowdown
+  tc = tr - t_chirp * floor(tr / t_chirp)
+  slope = bandwidth / t_chirp
+  delay = 2 * (range0 + speed * tr) / c0
+  ph_tx = 2 * pi * (f_start * tc + slope * tc^2 / 2)
+  ph_rx = ph_tx - 2 * pi * (f_start + slope * tc) * delay + pi * slope * delay^2 - 2 * pi * f0 * delay
+  tx = cos(ph_tx)
+  rx = cos(ph_rx)
+  mix = tx * rx
+  initial x1 = 0
+  initial x2 = 0
+  der(x1) = 2 * pi * f_cut / slowdown * (2 * mix - x1)
+  der(x2) = 2 * pi * f_cut / slowdown * (x1 - x2)
+  beat = x2
+end
+
+"Two chirps at 2.56 s each; the 30 m target beats at 2 S R / c = 2 MHz, 20 Hz on screen."
+analysis FmcwDechirpTransient
+  extends TransientAnalysis(stop = 5.12, alg = ODEAlg.Tsit5(), abstol = 1e-6, reltol = 1e-6, saveat = 0.001)
+  model = FmcwDechirp()
+end

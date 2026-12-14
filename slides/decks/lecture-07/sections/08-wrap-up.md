@@ -10,7 +10,8 @@ layout: section
 What you take home, and what Lecture 8 does with the belief.
 
 <!--
-Section 08, the wrap-up.
+Section eight, the wrap-up. We look back at what you take home from today. Then we look ahead at
+what Lecture eight does with the belief your tracker builds.
 -->
 
 ---
@@ -49,15 +50,19 @@ Lecture 8 treats these as ideal sensors, with a one-slide recap of today.
 </div>
 
 <!--
-To take home. Five sensors, each measuring one slice of the world: sound, radio, heat, laser light
+Left, today. Five sensors, each measuring one slice of the world: sound, radio, heat, laser light
 and visible light. Radar measures range and closing speed directly, in any weather. The camera
-reads meaning, lanes, signs, what an object is, but has to infer distance, with an error that grows
-with the square of the distance. And a tracker keeps a belief and its uncertainty, and weighs every
-sample by trust.
+reads meaning, lanes, signs, what an object is. But it has to infer distance, with an error that
+grows with the square of the distance. Each sensor's chain ends in an object list. The camera also
+gives the lane, and the lidar gives the car's own position on a map. And a tracker keeps a belief
+and its uncertainty, and weighs every sample by its gain. The gain is trust.
 
-Lecture 8 uses that belief. The tracker's three outputs, the gap, its rate and the uncertainty
-p11, are exactly what driver assistance needs. Adaptive cruise control holds a time gap to the car
-in front. Emergency braking brakes when the time to collision gets short, and the uncertainty tells
-it whether the belief is good enough to act on. Lane keeping steers on the camera's lane lines.
-You will close those loops on the car you already built.
+Right, Lecture eight. It uses that belief. The tracker's three outputs, gap, gap rate and p one
+one, its uncertainty, are exactly what driver assistance needs. Adaptive cruise control holds a
+time gap to the car in front. Emergency braking brakes when the time to collision gets short. It
+uses the square root of p one one to judge whether the belief is good enough to act on. Lane
+keeping steers on the lane's offset and heading, from the camera.
+
+In Lecture eight we treat these as ideal sensors, with a one-slide recap of today. You will close
+those loops on the car you already built.
 -->

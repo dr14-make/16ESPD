@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 360" width="620" height="360">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .t { font-size: 18px; font-weight: 600; }
+    .lbl { font-size: 16px; fill: #4a5a6b; }
+    .dim { stroke: #16202c; stroke-width: 1.5; fill: none; }
+    .guide { stroke: #4a5a6b; stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+  </style>
+  <defs>
+    <marker id="im-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+  </defs>
+
+<text x="40" y="30" class="t">real antennas: 3 TX + 4 RX = 7</text>
+<rect x="30" y="110" width="20" height="20" fill="#1f5fa8"/>
+<text x="40" y="104" text-anchor="middle" class="lbl" style="fill:#1f5fa8;font-weight:600">TX1</text>
+<rect x="166" y="110" width="20" height="20" fill="#d55e00"/>
+<text x="176" y="104" text-anchor="middle" class="lbl" style="fill:#d55e00;font-weight:600">TX2</text>
+<rect x="98" y="76" width="20" height="20" fill="#009e73"/>
+<text x="108" y="70" text-anchor="middle" class="lbl" style="fill:#009e73;font-weight:600">TX3</text>
+<path class="dim" d="M40 142 H176" marker-start="url(#im-ink)" marker-end="url(#im-ink)"/>
+<text x="108" y="162" text-anchor="middle" class="lbl">4d</text>
+<path class="dim" d="M200 120 V86" marker-start="url(#im-ink)" marker-end="url(#im-ink)"/>
+<text x="206" y="108.0" class="lbl">d</text>
+<circle cx="40" cy="230" r="10" fill="#ffffff" stroke="#16202c" stroke-width="2.5"/>
+<circle cx="74" cy="230" r="10" fill="#ffffff" stroke="#16202c" stroke-width="2.5"/>
+<circle cx="108" cy="230" r="10" fill="#ffffff" stroke="#16202c" stroke-width="2.5"/>
+<circle cx="142" cy="230" r="10" fill="#ffffff" stroke="#16202c" stroke-width="2.5"/>
+<text x="91.0" y="210" text-anchor="middle" class="lbl" style="font-weight:600;fill:#16202c">RX1…RX4</text>
+<path class="dim" d="M40 252 H74" marker-start="url(#im-ink)" marker-end="url(#im-ink)"/>
+<text x="57.0" y="272" text-anchor="middle" class="lbl">d = λ/2</text>
+<path class="dim" d="M215 175 H280" stroke-width="2.5" marker-end="url(#im-ink)"/>
+<text x="248" y="160" text-anchor="middle" class="lbl">TX + RX</text>
+<text x="325" y="30" class="t">virtual array: 3 × 4 = 12</text>
+<circle cx="325" cy="190" r="10" fill="#1f5fa8" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="359" cy="190" r="10" fill="#1f5fa8" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="393" cy="190" r="10" fill="#1f5fa8" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="427" cy="190" r="10" fill="#1f5fa8" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="461" cy="190" r="10" fill="#d55e00" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="495" cy="190" r="10" fill="#d55e00" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="529" cy="190" r="10" fill="#d55e00" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="563" cy="190" r="10" fill="#d55e00" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="393" cy="156" r="10" fill="#009e73" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="427" cy="156" r="10" fill="#009e73" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="461" cy="156" r="10" fill="#009e73" stroke="#16202c" stroke-width="1.5"/>
+<circle cx="495" cy="156" r="10" fill="#009e73" stroke="#16202c" stroke-width="1.5"/>
+<path class="dim" d="M325 214 H563" marker-start="url(#im-ink)" marker-end="url(#im-ink)"/>
+<text x="444.0" y="236" text-anchor="middle" class="lbl">8 in a row: azimuth</text>
+<path class="dim" d="M301 190 V156" marker-start="url(#im-ink)" marker-end="url(#im-ink)"/>
+<text x="444.0" y="258" text-anchor="middle" class="lbl">a row offset by d: elevation</text>
+<text x="40" y="318" class="lbl">each TX sends in turn, every RX listens: one channel per pair,</text>
+<text x="40" y="342" class="lbl">at the sum of the two positions. ARS 540: 12 × 16 = 192 channels.</text>
+</svg>

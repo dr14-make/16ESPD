@@ -2,11 +2,11 @@
   <style>
     text { font-family: sans-serif; fill: #16202c; }
     .axis { stroke: #16202c; stroke-width: 2; fill: none; }
-    .belief { fill: rgba(31,95,168,0.12); stroke: #1f5fa8; stroke-width: 2.5; }
-    .pred { fill: none; stroke: #1f5fa8; stroke-width: 2.5; stroke-dasharray: 7 5; }
+    .belief { fill: rgba(0,114,178,0.12); stroke: #0072B2; stroke-width: 2.5; }
+    .pred { fill: none; stroke: #0072B2; stroke-width: 2.5; stroke-dasharray: 7 5; }
     .radar { fill: rgba(213,94,0,0.10); stroke: #d55e00; stroke-width: 2.5; }
     .camera { fill: rgba(0,158,115,0.10); stroke: #009e73; stroke-width: 2.5; }
-    .post { fill: rgba(31,95,168,0.22); stroke: #16202c; stroke-width: 3; }
+    .post { fill: rgba(0,114,178,0.22); stroke: #16202c; stroke-width: 3; }
     .arrow { stroke: #4a5a6b; stroke-width: 2; fill: none; }
     .t { font-size: 18px; font-weight: 600; }
     .lbl { font-size: 15px; fill: #4a5a6b; }
@@ -22,7 +22,7 @@
   <path class="axis" d="M40 280 H520" marker-end="url(#fg-ar)"/>
   <text x="296" y="86" text-anchor="end" class="t" style="fill:#009e73">camera</text>
   <text x="366" y="220" class="t" style="fill:#d55e00">radar</text>
-  <text x="210" y="220" text-anchor="end" class="lbl" style="fill:#1f5fa8">predicted</text>
+  <text x="210" y="220" text-anchor="end" class="lbl" style="fill:#0072B2">predicted belief</text>
   <text x="280.0" y="314" text-anchor="middle" class="lbl">camera gain high, radar gain low</text>
   <text x="820.0" y="34" text-anchor="middle" class="t">lead car far, 50 m</text>
   <path class="pred" d="M671.0 279.9 L674.0 279.9 L677.0 279.8 L679.9 279.7 L682.9 279.7 L685.9 279.5 L688.9 279.4 L691.8 279.2 L694.8 279.0 L697.8 278.8 L700.8 278.4 L703.7 278.0 L706.7 277.5 L709.7 277.0 L712.6 276.3 L715.6 275.5 L718.6 274.6 L721.6 273.5 L724.5 272.3 L727.5 270.9 L730.5 269.3 L733.5 267.6 L736.5 265.7 L739.4 263.7 L742.4 261.5 L745.4 259.2 L748.4 256.7 L751.3 254.2 L754.3 251.6 L757.3 249.0 L760.2 246.4 L763.2 243.9 L766.2 241.4 L769.2 239.1 L772.1 237.1 L775.1 235.2 L778.1 233.6 L781.1 232.4 L784.0 231.5 L787.0 230.9 L790.0 230.7 L793.0 230.9 L796.0 231.5 L798.9 232.4 L801.9 233.6 L804.9 235.2 L807.9 237.1 L810.8 239.1 L813.8 241.4 L816.8 243.9 L819.8 246.4 L822.7 249.0 L825.7 251.6 L828.7 254.2 L831.6 256.7 L834.6 259.2 L837.6 261.5 L840.6 263.7 L843.5 265.7 L846.5 267.6 L849.5 269.3 L852.5 270.9 L855.5 272.3 L858.4 273.5 L861.4 274.6 L864.4 275.5 L867.4 276.3 L870.3 277.0 L873.3 277.5 L876.3 278.0 L879.2 278.4 L882.2 278.8 L885.2 279.0 L888.2 279.2 L891.1 279.4 L894.1 279.5 L897.1 279.7 L900.1 279.7 L903.0 279.8 L906.0 279.9 L909.0 279.9"/>
@@ -31,6 +31,6 @@
   <path class="axis" d="M580 280 H1060" marker-end="url(#fg-ar)"/>
   <text x="600" y="258" class="t" style="fill:#009e73">camera</text>
   <text x="906" y="220" class="t" style="fill:#d55e00">radar</text>
-  <text x="750" y="220" text-anchor="end" class="lbl" style="fill:#1f5fa8">predicted</text>
+  <text x="750" y="220" text-anchor="end" class="lbl" style="fill:#0072B2">predicted belief</text>
   <text x="820.0" y="314" text-anchor="middle" class="lbl">camera gain near zero, radar carries it</text>
 </svg>
