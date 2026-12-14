@@ -705,6 +705,10 @@ routeAlias: acc-requirements
 - **out**: acceleration request $a_\text{req}$, m/s²
 - behind it: the given lower level and the planar car
 
+<div class="todo" style="min-height: 19rem">TODO: Dyad Studio screenshot of HandsOn08.StarterFollow (scripted lead, ideal
+gap sensor, StarterACC, pedals, planar car), StarterACC's ports gap, gap_rate, v, v_set and a_req
+labeled</div>
+
 </div>
 <div>
 
