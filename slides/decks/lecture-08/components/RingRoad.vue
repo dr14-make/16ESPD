@@ -127,7 +127,7 @@ function draw() {
   ctx.fillStyle = "#fff"
   ctx.fillRect(0, 0, W, H)
   const r = run.value, tr = r.trace
-  const k = Math.min(tr.samples - 1, Math.round(cursor.value / tr.sampleDt))
+  const k = Math.max(0, Math.min(tr.samples - 1, Math.round(cursor.value / tr.sampleDt)))
   ctx.textBaseline = "middle"
 
   // the ring, seen from above; cars drive counterclockwise
@@ -197,8 +197,9 @@ function draw() {
 
 let frame = 0
 let last = 0
+// A frame timestamp can precede the performance.now() taken in play(), so never step backward.
 function tick(now: number) {
-  cursor.value = Math.min(DURATION, cursor.value + ((now - last) / 1000) * speed.value)
+  cursor.value = Math.min(DURATION, cursor.value + (Math.max(0, now - last) / 1000) * speed.value)
   last = now
   if (cursor.value >= DURATION) { playing.value = false; return }
   frame = requestAnimationFrame(tick)

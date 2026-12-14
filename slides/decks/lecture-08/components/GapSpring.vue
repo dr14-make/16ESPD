@@ -125,7 +125,7 @@ function draw() {
   ctx.fillRect(0, 0, W, H)
   ctx.textBaseline = "middle"
   const tr = run.value.trace, n = tr.n, sr = series.value
-  const k = Math.min(tr.samples - 1, Math.round(cursor.value / tr.sampleDt))
+  const k = Math.max(0, Math.min(tr.samples - 1, Math.round(cursor.value / tr.sampleDt)))
   const gap = sr.gap[k], want = sr.want[k]
 
   // road, seen from the follower: the lane marks move past at its speed
@@ -210,8 +210,9 @@ function draw() {
 
 let frame = 0
 let last = 0
+// A frame timestamp can precede the performance.now() taken in play(), so never step backward.
 function tick(now: number) {
-  cursor.value = Math.min(SPRING.duration, cursor.value + ((now - last) / 1000) * (SPRING.duration / PLAY_S))
+  cursor.value = Math.min(SPRING.duration, cursor.value + (Math.max(0, now - last) / 1000) * (SPRING.duration / PLAY_S))
   last = now
   if (cursor.value >= SPRING.duration) { playing.value = false; return }
   frame = requestAnimationFrame(tick)
