@@ -88,12 +88,12 @@ relations
   connect(body.rear_acceleration, rear_accel) {^wire_ControlledHalfCar_3}
 metadata {
   "_links": {
-    "rear_accel": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}},
-    "body": {"Dyad": {"placement":{"diagram":{"x1":760,"y1":410,"x2":910,"y2":560}}}},
-    "front_act": {"Dyad": {"placement":{"diagram":{"x1":510,"y1":225,"x2":660,"y2":375}}}},
-    "rear_act": {"Dyad": {"placement":{"diagram":{"x1":510,"y1":605,"x2":660,"y2":755}}}},
-    "wire_ControlledHalfCar_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_ControlledHalfCar_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "rear_accel": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":526,"x2":1050,"y2":626}}}},
+    "body": {"Dyad": {"placement":{"diagram":{"x1":690,"y1":400,"x2":910,"y2":620}}}},
+    "front_act": {"Dyad": {"placement":{"diagram":{"x1":500,"y1":180,"x2":630,"y2":310}}}},
+    "rear_act": {"Dyad": {"placement":{"diagram":{"x1":500,"y1":700,"x2":630,"y2":830}}}},
+    "wire_ControlledHalfCar_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":655,"y":245},{"x":655,"y":546.7}],"E":2}],"renderStyle":"standard"}},
+    "wire_ControlledHalfCar_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":670,"y":765},{"x":670,"y":583.3}],"E":2}],"renderStyle":"standard"}},
     "wire_ControlledHalfCar_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
   }
 }
@@ -112,7 +112,7 @@ relations
   ahead_r = 0.0
 metadata {
   "_links": {
-    "scene": {"Dyad": {"placement":{"diagram":{"x1":90,"y1":410,"x2":240,"y2":560}}}},
+    "scene": {"Dyad": {"placement":{"diagram":{"x1":30,"y1":399,"x2":180,"y2":549}}}},
     "wire_ControlledStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
   }
 }
@@ -142,12 +142,12 @@ relations
   ahead_r = front_track.height
 metadata {
   "_links": {
-    "front": {"Dyad": {"placement":{"diagram":{"x1":480,"y1":40,"x2":630,"y2":190}}}},
-    "rear": {"Dyad": {"placement":{"diagram":{"x1":480,"y1":790,"x2":630,"y2":940}}}},
-    "camera_track": {"Dyad": {"placement":{"diagram":{"x1":50,"y1":225,"x2":200,"y2":375}}}},
-    "front_track": {"Dyad": {"placement":{"diagram":{"x1":50,"y1":605,"x2":200,"y2":755}}}},
-    "wire_ControlledRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_ControlledRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+    "front": {"Dyad": {"placement":{"diagram":{"x1":430,"y1":380,"x2":540,"y2":490}}}},
+    "rear": {"Dyad": {"placement":{"diagram":{"x1":430,"y1":530,"x2":540,"y2":640}}}},
+    "camera_track": {"Dyad": {"placement":{"diagram":{"x1":60,"y1":213,"x2":190,"y2":343}}}},
+    "front_track": {"Dyad": {"placement":{"diagram":{"x1":60,"y1":733,"x2":190,"y2":863}}}},
+    "wire_ControlledRoad_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":600,"y":435},{"x":600,"y":473.3}],"E":2}],"renderStyle":"standard"}},
+    "wire_ControlledRoad_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":615,"y":585},{"x":615,"y":510}],"E":2}],"renderStyle":"standard"}}
   }
 }
 end
@@ -155,9 +155,9 @@ end
 component PassiveRoad
   extends ControlledRoad
   front_ctl = PassiveControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
-                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf) {^front_ctl}
   rear_ctl = PassiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
-                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr) {^rear_ctl}
 relations
   connect(body.front_velocity, front_ctl.velocity) {^wire_PassiveRoad_1}
   front_ctl.request = request
@@ -170,10 +170,12 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PassiveRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "wire_PassiveRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "front_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":180,"x2":410,"y2":310}}}},
+    "rear_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":700,"x2":410,"y2":830}}}},
+    "wire_PassiveRoad_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":488},{"x":930,"y":120},{"x":255,"y":120},{"x":255,"y":212.5}],"E":2}],"renderStyle":"standard"}},
     "wire_PassiveRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
     "wire_PassiveRoad_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_PassiveRoad_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveRoad_4": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":532},{"x":930,"y":900},{"x":255,"y":900},{"x":255,"y":732.5}],"E":2}],"renderStyle":"standard"}},
     "wire_PassiveRoad_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
     "wire_PassiveRoad_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
   }
@@ -183,9 +185,9 @@ end
 component SkyhookRoad
   extends ControlledRoad
   front_ctl = SkyhookControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
-                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf) {^front_ctl}
   rear_ctl = SkyhookControl(moment_gain=body.m_total * body.h / (body.a + body.b),
-                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr) {^rear_ctl}
 relations
   connect(body.front_velocity, front_ctl.velocity) {^wire_SkyhookRoad_1}
   front_ctl.request = request
@@ -198,10 +200,12 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/SkyhookRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "wire_SkyhookRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "front_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":180,"x2":410,"y2":310}}}},
+    "rear_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":700,"x2":410,"y2":830}}}},
+    "wire_SkyhookRoad_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":488},{"x":930,"y":120},{"x":255,"y":120},{"x":255,"y":212.5}],"E":2}],"renderStyle":"standard"}},
     "wire_SkyhookRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
     "wire_SkyhookRoad_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_SkyhookRoad_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookRoad_4": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":532},{"x":930,"y":900},{"x":255,"y":900},{"x":255,"y":732.5}],"E":2}],"renderStyle":"standard"}},
     "wire_SkyhookRoad_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
     "wire_SkyhookRoad_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
   }
@@ -211,9 +215,9 @@ end
 component AntiDiveRoad
   extends ControlledRoad
   front_ctl = AntiDiveControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
-                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf) {^front_ctl}
   rear_ctl = AntiDiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
-                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr) {^rear_ctl}
 relations
   connect(body.front_velocity, front_ctl.velocity) {^wire_AntiDiveRoad_1}
   front_ctl.request = request
@@ -226,10 +230,12 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/AntiDiveRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "wire_AntiDiveRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "front_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":180,"x2":410,"y2":310}}}},
+    "rear_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":700,"x2":410,"y2":830}}}},
+    "wire_AntiDiveRoad_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":488},{"x":930,"y":120},{"x":255,"y":120},{"x":255,"y":212.5}],"E":2}],"renderStyle":"standard"}},
     "wire_AntiDiveRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
     "wire_AntiDiveRoad_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_AntiDiveRoad_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveRoad_4": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":532},{"x":930,"y":900},{"x":255,"y":900},{"x":255,"y":732.5}],"E":2}],"renderStyle":"standard"}},
     "wire_AntiDiveRoad_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
     "wire_AntiDiveRoad_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
   }
@@ -239,9 +245,9 @@ end
 component PreviewRoad
   extends ControlledRoad
   front_ctl = PreviewControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
-                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf) {^front_ctl}
   rear_ctl = PreviewControl(moment_gain=body.m_total * body.h / (body.a + body.b),
-                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr) {^rear_ctl}
 relations
   connect(body.front_velocity, front_ctl.velocity) {^wire_PreviewRoad_1}
   front_ctl.request = request
@@ -254,10 +260,12 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PreviewRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "wire_PreviewRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "front_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":180,"x2":410,"y2":310}}}},
+    "rear_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":700,"x2":410,"y2":830}}}},
+    "wire_PreviewRoad_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":488},{"x":930,"y":120},{"x":255,"y":120},{"x":255,"y":212.5}],"E":2}],"renderStyle":"standard"}},
     "wire_PreviewRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
     "wire_PreviewRoad_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_PreviewRoad_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewRoad_4": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":532},{"x":930,"y":900},{"x":255,"y":900},{"x":255,"y":732.5}],"E":2}],"renderStyle":"standard"}},
     "wire_PreviewRoad_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
     "wire_PreviewRoad_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
   }
@@ -267,9 +275,9 @@ end
 component PassiveStop
   extends ControlledStop
   front_ctl = PassiveControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
-                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf) {^front_ctl}
   rear_ctl = PassiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
-                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr) {^rear_ctl}
 relations
   connect(body.front_velocity, front_ctl.velocity) {^wire_PassiveStop_1}
   connect(scene.suspension_request, front_ctl.request) {^wire_PassiveStop_2}
@@ -282,11 +290,13 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PassiveStop.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "wire_PassiveStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_PassiveStop_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "front_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":180,"x2":410,"y2":310}}}},
+    "rear_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":700,"x2":410,"y2":830}}}},
+    "wire_PassiveStop_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":488},{"x":930,"y":120},{"x":255,"y":120},{"x":255,"y":212.5}],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveStop_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":230,"y":511.5},{"x":230,"y":245}],"E":2}],"renderStyle":"standard"}},
     "wire_PassiveStop_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_PassiveStop_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_PassiveStop_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveStop_4": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":532},{"x":930,"y":900},{"x":255,"y":900},{"x":255,"y":732.5}],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveStop_5": {"Dyad": {"edges":[{"S":1,"M":[{"x":230,"y":511.5},{"x":230,"y":765}],"E":2}],"renderStyle":"standard"}},
     "wire_PassiveStop_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
   }
 }
@@ -295,9 +305,9 @@ end
 component SkyhookStop
   extends ControlledStop
   front_ctl = SkyhookControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
-                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf) {^front_ctl}
   rear_ctl = SkyhookControl(moment_gain=body.m_total * body.h / (body.a + body.b),
-                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr) {^rear_ctl}
 relations
   connect(body.front_velocity, front_ctl.velocity) {^wire_SkyhookStop_1}
   connect(scene.suspension_request, front_ctl.request) {^wire_SkyhookStop_2}
@@ -310,11 +320,13 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/SkyhookStop.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "wire_SkyhookStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_SkyhookStop_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "front_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":180,"x2":410,"y2":310}}}},
+    "rear_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":700,"x2":410,"y2":830}}}},
+    "wire_SkyhookStop_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":488},{"x":930,"y":120},{"x":255,"y":120},{"x":255,"y":212.5}],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookStop_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":230,"y":511.5},{"x":230,"y":245}],"E":2}],"renderStyle":"standard"}},
     "wire_SkyhookStop_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_SkyhookStop_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_SkyhookStop_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookStop_4": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":532},{"x":930,"y":900},{"x":255,"y":900},{"x":255,"y":732.5}],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookStop_5": {"Dyad": {"edges":[{"S":1,"M":[{"x":230,"y":511.5},{"x":230,"y":765}],"E":2}],"renderStyle":"standard"}},
     "wire_SkyhookStop_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
   }
 }
@@ -323,9 +335,9 @@ end
 component AntiDiveStop
   extends ControlledStop
   front_ctl = AntiDiveControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
-                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf) {^front_ctl}
   rear_ctl = AntiDiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
-                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr) {^rear_ctl}
 relations
   connect(body.front_velocity, front_ctl.velocity) {^wire_AntiDiveStop_1}
   connect(scene.suspension_request, front_ctl.request) {^wire_AntiDiveStop_2}
@@ -338,11 +350,13 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/AntiDiveStop.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "wire_AntiDiveStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_AntiDiveStop_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "front_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":180,"x2":410,"y2":310}}}},
+    "rear_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":700,"x2":410,"y2":830}}}},
+    "wire_AntiDiveStop_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":488},{"x":930,"y":120},{"x":255,"y":120},{"x":255,"y":212.5}],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveStop_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":230,"y":511.5},{"x":230,"y":245}],"E":2}],"renderStyle":"standard"}},
     "wire_AntiDiveStop_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_AntiDiveStop_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_AntiDiveStop_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveStop_4": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":532},{"x":930,"y":900},{"x":255,"y":900},{"x":255,"y":732.5}],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveStop_5": {"Dyad": {"edges":[{"S":1,"M":[{"x":230,"y":511.5},{"x":230,"y":765}],"E":2}],"renderStyle":"standard"}},
     "wire_AntiDiveStop_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
   }
 }
@@ -351,9 +365,9 @@ end
 component PreviewStop
   extends ControlledStop
   front_ctl = PreviewControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
-                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf) {^front_ctl}
   rear_ctl = PreviewControl(moment_gain=body.m_total * body.h / (body.a + body.b),
-                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr) {^rear_ctl}
 relations
   connect(body.front_velocity, front_ctl.velocity) {^wire_PreviewStop_1}
   connect(scene.suspension_request, front_ctl.request) {^wire_PreviewStop_2}
@@ -366,11 +380,13 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PreviewStop.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "wire_PreviewStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_PreviewStop_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "front_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":180,"x2":410,"y2":310}}}},
+    "rear_ctl": {"Dyad": {"placement":{"diagram":{"x1":280,"y1":700,"x2":410,"y2":830}}}},
+    "wire_PreviewStop_1": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":488},{"x":930,"y":120},{"x":255,"y":120},{"x":255,"y":212.5}],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewStop_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":230,"y":511.5},{"x":230,"y":245}],"E":2}],"renderStyle":"standard"}},
     "wire_PreviewStop_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_PreviewStop_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_PreviewStop_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewStop_4": {"Dyad": {"edges":[{"S":1,"M":[{"x":930,"y":532},{"x":930,"y":900},{"x":255,"y":900},{"x":255,"y":732.5}],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewStop_5": {"Dyad": {"edges":[{"S":1,"M":[{"x":230,"y":511.5},{"x":230,"y":765}],"E":2}],"renderStyle":"standard"}},
     "wire_PreviewStop_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
   }
 }

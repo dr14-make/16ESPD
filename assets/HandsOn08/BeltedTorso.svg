@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
   <rect x="8" y="8" width="984" height="984" fill="white" stroke="#42cc33" stroke-width="16"/>
-  <path d="M500 180L840 780H160Z M500 390V560 M500 660V680" fill="none" stroke="#222" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="500" cy="230" r="100" fill="none" stroke="#222" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M330 860V480Q330 380 430 380H570Q670 380 670 480V860" fill="none" stroke="#222" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M640 400L360 760" fill="none" stroke="#2e8b57" stroke-width="44" stroke-linecap="round"/>
 </svg>

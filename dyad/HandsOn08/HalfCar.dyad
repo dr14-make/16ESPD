@@ -131,12 +131,12 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/HalfCarStop.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "scene": {"Dyad": {"placement":{"diagram":{"x1":90,"y1":410,"x2":240,"y2":560}}}},
-    "body": {"Dyad": {"placement":{"diagram":{"x1":760,"y1":410,"x2":910,"y2":560}}}},
-    "torso": {"Dyad": {"placement":{"diagram":{"x1":760,"y1":690,"x2":910,"y2":840}}}},
+    "scene": {"Dyad": {"placement":{"diagram":{"x1":60,"y1":400,"x2":210,"y2":550}}}},
+    "body": {"Dyad": {"placement":{"diagram":{"x1":640,"y1":400,"x2":860,"y2":620}}}},
+    "torso": {"Dyad": {"placement":{"diagram":{"x1":640,"y1":700,"x2":790,"y2":850}}}},
     "wire_HalfCarStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_HalfCarStop_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_HalfCarStop_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+    "wire_HalfCarStop_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":400,"y":437.5},{"x":400,"y":750}],"E":2}],"renderStyle":"standard"}},
+    "wire_HalfCarStop_3": {"Dyad": {"edges":[{"S":1,"M":[{"x":380,"y":475},{"x":380,"y":800}],"E":2}],"renderStyle":"standard"}}
   }
 }
 end
@@ -216,11 +216,11 @@ relations
 metadata {
   "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/HalfCarRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
   "_links": {
-    "body": {"Dyad": {"placement":{"diagram":{"x1":760,"y1":410,"x2":910,"y2":560}}}},
-    "front": {"Dyad": {"placement":{"diagram":{"x1":480,"y1":40,"x2":630,"y2":190}}}},
-    "rear": {"Dyad": {"placement":{"diagram":{"x1":480,"y1":790,"x2":630,"y2":940}}}},
+    "body": {"Dyad": {"placement":{"diagram":{"x1":640,"y1":400,"x2":860,"y2":620}}}},
+    "front": {"Dyad": {"placement":{"diagram":{"x1":300,"y1":408,"x2":430,"y2":538}}}},
+    "rear": {"Dyad": {"placement":{"diagram":{"x1":300,"y1":580,"x2":430,"y2":710}}}},
     "wire_HalfCarRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
-    "wire_HalfCarRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+    "wire_HalfCarRoad_2": {"Dyad": {"edges":[{"S":1,"M":[{"x":530,"y":645},{"x":530,"y":510}],"E":2}],"renderStyle":"standard"}}
   }
 }
 end
