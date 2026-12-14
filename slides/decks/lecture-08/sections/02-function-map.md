@@ -80,7 +80,7 @@ driver, apply to every new car since July 2026.
 Note what is not on the list: adaptive cruise control. It is comfort, not safety, so the law leaves
 it to the market. AEB and emergency lane keeping (ELKS) are mandatory; ACC sells cars.
 
-Intelligent speed assistance (ISA) comes back in section 10, AEB in section 05 and ELKS in section
+Intelligent speed assistance (ISA) comes back in section 11, AEB in section 05 and ELKS in section
 09.
 
 Background, if asked; not covered today:
@@ -121,7 +121,7 @@ routeAlias: three-functions
 
 All three run on the planar car from Lectures 3–4.
 
-<div class="handson">Practical: ACC and AEB, then lane keeping as an extra; scoring in section 10.</div>
+<div class="handson">Practical: ACC and AEB, then lane keeping as an extra; scoring in section 11.</div>
 
 <!--
 This is the one place that says what each function reads, what it outputs, and which standard or
@@ -139,5 +139,5 @@ Lane keeping against UN Regulation No. 79 on steering equipment and, for emergen
 
 All three run on the planar car you already know from Lectures 3–4, with its electric drive and
 its brake control unit, the electronic stability control (ESC) with the anti-lock braking system
-(ABS) inside it. The practical is described in full in section 10.
+(ABS) inside it. The practical is described in full in section 11.
 -->
