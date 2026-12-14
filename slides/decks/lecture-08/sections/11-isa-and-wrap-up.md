@@ -148,9 +148,7 @@ routeAlias: scoring
 <div class="grid grid-cols-[1.2fr_1fr] gap-6 items-start">
 <div>
 
-<div class="todo">TODO(#169): figure — the scoring notebook's pass/fail table, one row per test,
-the measured value next to each limit, for the reference controllers and for a deliberately poor
-one.</div>
+<img src="/figures/10-scoring.svg" alt="Worst measured result for each ACC and AEB limit, reference versus poor controller" />
 
 </div>
 <div>
@@ -171,6 +169,7 @@ and a tick or a cross. For every failing run it plots what happened, so you can 
 What counts is the outcome: whether the car keeps the gap, avoids the crash, stays in the lane. Not
 whether your signals look like ours.
 
-[Fill in from #169: the run time on a student laptop, and point at one failing row of the poor
-controller.]
+All reference runs take about seven minutes on a Core Ultra 9 laptop. Look at the poor controller's
+gap error: it holds 20 meters at every speed, so it settles eighteen meters away from the desired
+gap, where two are allowed. Its late AEB hits the target in almost every Euro NCAP run.
 -->

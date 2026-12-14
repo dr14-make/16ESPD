@@ -172,7 +172,7 @@ The checkpoint column stays empty until each reference is measured (#313, #314, 
 ## Notebooks
 
 1. **Scoring** — every scenario on the student's model, the pass/fail table and the failing runs'
-   plots; states its run time on a student laptop (#169).
+   plots; `notebooks/lecture08/08-scoring.pluto.jl` reports elapsed time for the selected runs (#169).
 2. **String stability** — five point-mass cars, constant distance against constant time gap, a
    time-gap slider; produces the two deck figures (#318).
 3. **Brake or steer** — the two distances against speed, dry and wet, the crossover marked (#319).
