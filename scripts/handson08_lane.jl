@@ -1,4 +1,5 @@
 isdefined(Main, :VehicleSystemsComponents) || @eval using VehicleSystemsComponents
+isdefined(@__MODULE__, :VehicleSystemsComponents) || @eval import Main.VehicleSystemsComponents
 using DyadInterface: symbolic_container
 
 const Lane08 = VehicleSystemsComponents.HandsOn08

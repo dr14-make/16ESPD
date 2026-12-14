@@ -1,5 +1,6 @@
 # Lecture 8 ACC: run, score and plot the same traces in the practical and the tests.
 isdefined(Main, :VehicleSystemsComponents) || @eval using VehicleSystemsComponents
+isdefined(@__MODULE__, :VehicleSystemsComponents) || @eval import Main.VehicleSystemsComponents
 using DyadInterface: symbolic_container
 using Plots
 using ModelingToolkit: substitute_component
