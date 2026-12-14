@@ -99,6 +99,7 @@ struct RoadSurface <: Function
     coefficients::Matrix{Float64}
     center::Vector{Float64}
     heading::Vector{Float64}
+    arc::Vector{Float64}
     extent::@NamedTuple{x::NTuple{2, Float64}, y::NTuple{2, Float64}}
     default::Float64
     blend::Float64
@@ -213,12 +214,12 @@ function road_surface(file::AbstractString; fill_missing = nothing, elevation = 
         coefficients = (au \ z) / transpose(av)
         if straight
             return RoadSurface(cx[1], cy[1], c, s, first(u), u_breaks, v_breaks, coefficients,
-                Float64[], Float64[], extent, default_value, blend_width)
+                Float64[], Float64[], Float64[], extent, default_value, blend_width)
         end
         heading = [atan(center[min(i+1,end)] - center[max(i-1,1)],
                         xaxis[min(i+1,end)] - xaxis[max(i-1,1)]) for i in eachindex(xaxis)]
         return RoadSurface(cx[1], cy[1], c, s, 0.0, u_breaks, v_breaks, coefficients,
-            au \ center, au \ heading, extent, default_value, blend_width)
+            au \ center, au \ heading, au \ u, extent, default_value, blend_width)
     catch e
         error("$file: $(sprint(showerror, e))")
     end
@@ -345,3 +346,56 @@ function road_mesh(height_file::Union{Nothing, AbstractString}; grip_file = noth
     end
     return (; x = xs, y = ys, vertices, faces, height, grip)
 end
+
+"""
+    lane_errors(surface::RoadSurface, x, y, ψ, L=0)
+
+Signed (offset in meters, heading error in radians) near the lane. Both are positive
+leftward. Project the point `L` meters along the vehicle heading onto the lane normal.
+"""
+lane_errors(surface::RoadSurface, x, y, ψ, L=0) = lane_projection(surface, x, y, ψ, L)[1:2]
+
+function lane_projection(surface::RoadSurface, x, y, ψ, L)
+    dx = x - surface.x0 + L*cos(ψ)
+    dy = y - surface.y0 + L*sin(ψ)
+    along = surface.c*dx + surface.s*dy + surface.u0
+    cross = -surface.s*dx + surface.c*dy
+    θ = ψ - atan(surface.s, surface.c)
+    if isempty(surface.center)
+        return cross, atan(sin(θ), cos(θ)), along
+    end
+    function frame(u)
+        i, a, b, c, _ = quadratic_basis(surface.u_breaks, u)
+        value(coefs) = a*coefs[i] + b*coefs[i+1] + c*coefs[i+2]
+        h = value(surface.heading)
+        sn, cs = sincos(h)
+        rx, ry = along-u, cross-value(surface.center)
+        return h, sn, cs, rx, ry
+    end
+    u = along
+    # Far from the lane (zero-steering starter), the tangent iteration contracts more slowly.
+    for _ in 1:48
+        h, sn, cs, rx, ry = frame(u)
+        # Move the foot along its tangent, expressed in the start frame's x coordinate.
+        step = cs*(cs*rx + sn*ry)
+        u += step  # Even a zero-valued step can carry a projection derivative.
+        if abs(step) < 1e-10
+            # At a point already on the center, the primal has converged before its tangent.
+            _, sn, cs, rx, ry = frame(u)
+            u += cs*(cs*rx + sn*ry)
+            h, sn, cs, rx, ry = frame(u)
+            i, a, b, c, _ = quadratic_basis(surface.u_breaks, u)
+            arc = a*surface.arc[i] + b*surface.arc[i+1] + c*surface.arc[i+2]
+            return cs*ry - sn*rx, atan(sin(θ-h), cos(θ-h)), arc
+        end
+    end
+    throw(ArgumentError("lane normal projection did not converge"))
+end
+
+lane_offset(surface::RoadSurface, x, y, ψ, L) = first(lane_errors(surface, x, y, ψ, L))
+lane_heading(surface::RoadSurface, x, y, ψ, L) = last(lane_errors(surface, x, y, ψ, L))
+lane_station(surface::RoadSurface, x, y) = last(lane_projection(surface, x, y, 0, 0))
+
+ModelingToolkit.Symbolics.@register_symbolic lane_offset(surface::RoadSurface, x, y, ψ, L)
+ModelingToolkit.Symbolics.@register_symbolic lane_heading(surface::RoadSurface, x, y, ψ, L)
+ModelingToolkit.Symbolics.@register_symbolic lane_station(surface::RoadSurface, x, y)

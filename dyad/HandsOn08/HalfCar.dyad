@@ -1,0 +1,174 @@
+# Linear perturbations about loaded equilibrium; up and nose-up positive.
+# The 1500 kg braking mass includes the sprung body, both axles and the occupied seat.
+# Only this model uses the 0.55 m load-transfer height from Lecture3/PlanarOpenLoop.
+# Iyy is the sprung body's pitch inertia. Axle rates target body heave near 1.5 Hz,
+# damping near 0.30 and wheel hop near 12 Hz. The occupied seat targets 4.5 Hz.
+component HalfCar
+  parameter m_total::Mass = 1500.0
+  parameter m::Mass = m_total - mf - mr - ms
+  parameter Iyy::MomentOfInertia = 2400.0
+  parameter a::Length = 1.2
+  parameter b::Length = 1.5
+  parameter h::Length = 0.55
+  parameter mf::Mass = 75.0
+  parameter mr::Mass = 70.0
+  parameter kf::TranslationalSpringConstant = 72000.0
+  parameter kr::TranslationalSpringConstant = 58500.0
+  parameter cf::TranslationalDampingConstant = 4500.0
+  parameter cr::TranslationalDampingConstant = 4000.0
+  parameter ktf::TranslationalSpringConstant = 400000.0
+  parameter ktr::TranslationalSpringConstant = 400000.0
+  parameter xs::Length = 0.35
+  parameter ms::Mass = 75.0
+  parameter ks::TranslationalSpringConstant = 60000.0
+  parameter cs::TranslationalDampingConstant = 900.0
+  ax = RealInput()
+  road_f = RealInput()
+  road_r = RealInput()
+  force_f = RealInput()
+  force_r = RealInput()
+  variable z::Length = initial 0.0
+  variable vz::Velocity = initial 0.0
+  variable pitch::Angle = initial 0.0
+  variable omega::AngularVelocity = initial 0.0
+  variable zf::Length = initial 0.0
+  variable vf::Velocity = initial 0.0
+  variable zr::Length = initial 0.0
+  variable vr::Velocity = initial 0.0
+  variable zs::Length = initial 0.0
+  variable vs::Velocity = initial 0.0
+  variable Ff::Force
+  variable Fr::Force
+  variable Fs::Force
+  variable seat_accel::Acceleration
+relations
+  der(z) = vz
+  der(pitch) = omega
+  der(zf) = vf
+  der(zr) = vr
+  der(zs) = vs
+  Ff = kf * (zf - z - a * pitch) + cf * (vf - vz - a * omega) + force_f
+  Fr = kr * (zr - z + b * pitch) + cr * (vr - vz + b * omega) + force_r
+  Fs = ks * (z + xs * pitch - zs) + cs * (vz + xs * omega - vs)
+  der(vz) = (Ff + Fr - Fs) / m
+  der(omega) = (a * Ff - b * Fr - xs * Fs + m_total * ax * h) / Iyy
+  der(vf) = (ktf * (road_f - zf) - Ff) / mf
+  der(vr) = (ktr * (road_r - zr) - Fr) / mr
+  seat_accel = Fs / ms
+  der(vs) = seat_accel
+end
+# Relative forward torso excursion from a compliant upright posture.
+# The 40 kg upper body has compliant postural support and seated friction during partial braking.
+# The 60 mm slack and damped belt represent forward restraint; three time constants give 95% take-up.
+component BeltedTorso
+  parameter mass::Mass = 40.0
+  # Seated friction resists partial braking before the full-stage restraint engages.
+  parameter friction::Force = 245.0
+  parameter creep::Velocity = 0.0005
+  parameter posture_k::Real = 1800.0
+  parameter posture_c::Real = 150.0
+  parameter belt_k::Real = 18000.0
+  parameter belt_c::Real = 300.0
+  parameter slack0::Length = 0.06
+  parameter tau::Time = 0.005
+  parameter enabled::Boolean = true
+  ax = RealInput()
+  full_stage = RealInput()
+  variable x::Length = initial 0.0
+  variable v::Velocity = initial 0.0
+  variable slack::Length = initial slack0
+  variable slack_rate::Velocity
+  variable tension::Force
+relations
+  slack_rate = (ifelse(enabled and full_stage > 0.5, 0.0, slack0) - slack) / tau
+  der(slack) = slack_rate
+  tension = ifelse(x > slack, max(0.0, belt_k * (x - slack) + belt_c * (v - slack_rate)), 0.0)
+  der(x) = v
+  der(v) = -ax - (tension + friction * tanh(v / creep) + posture_k * x + posture_c * v) / mass
+end
+component HalfCarStop
+  parameter pretensioner::Boolean = true
+  scene = ReferenceAEBRun(ego_v0=50.0/3.6, lead_v0=0.0, v_set=50.0/3.6,
+                          gap0=200.0/3.6, cruise_only=true)
+  body = HalfCar()
+  torso = BeltedTorso(enabled=pretensioner)
+relations
+  body.force_f = 0.0
+  body.force_r = 0.0
+  body.ax = scene.ego.motion.ax
+  torso.ax = scene.ego.motion.ax
+  torso.full_stage = ifelse(scene.aeb.full_active, 1.0, 0.0)
+  body.road_f = 0.0
+  body.road_r = 0.0
+end
+analysis HalfCarStopTransient
+  extends TransientAnalysis(stop=20.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
+  model = HalfCarStop()
+end
+
+component SpatialRoad
+  parameter bump::Boolean = true
+  parameter rough::Boolean = false
+  parameter amplitude::Real = 1.0
+  x = RealInput()
+  height = RealOutput()
+relations
+  height = ifelse(bump and x >= 0.0 and x <= 0.5, 0.010 * (1.0 - cos(12.566370614359172 * x)), 0.0) + ifelse(rough, amplitude * (
+    0.0031250370252671094 * cos(0.13650968286044057 * x + 2.5877655072503036) +
+    0.0028767463684791273 * cos(0.161090765422629 * x + 3.1770317991281476) +
+    0.0026481829180409477 * cos(0.19009812462152212 * x + 0.4161933115518641) +
+    0.0024377793065960907 * cos(0.22432879308638143 * x + 1.6787440818536252) +
+    0.0022440926973671467 * cos(0.2647233238506927 * x + 4.061429633532663) +
+    0.0020657948899436406 * cos(0.3123916338442291 * x + 2.880000867771595) +
+    0.0019016632121855136 * cos(0.3686435009818329 * x + 1.4196502559743747) +
+    0.001750572135783716 * cos(0.4350245528147108 * x + 0.19066451247589797) +
+    0.001611485557981866 * cos(0.5133587356012154 * x + 0.6004199350958614) +
+    0.001483449696531085 * cos(0.6057984307159934 * x + 3.5549524962428793) +
+    0.0013655865491553657 * cos(0.7148835954416187 * x + 0.3690737829162604) +
+    0.0012570878726759626 * cos(0.8436115531489835 * x + 1.8256895476175836) +
+    0.0011572096405067793 * cos(0.9955193504850256 * x + 4.520641759658634) +
+    0.0010652669405132487 * cos(1.17478094448892 * x + 1.8579226738236672) +
+    0.0009806292782468474 * cos(1.3863218900384777 * x + 5.197532411423351) +
+    0.0009027162533473682 * cos(1.6359546788835266 * x + 3.0844711648064873) +
+    0.0008309935794639615 * cos(1.930538448964851 * x + 1.2962899851183582) +
+    0.0007649694204016976 * cos(2.2781674523374478 * x + 2.6528793979106253) +
+    0.000704191017368849 * cos(2.6883934602144737 * x + 0.39255569431504145) +
+    0.0006482415841963694 * cos(3.172488216135484 * x + 1.711682039361549) +
+    0.0005967374492385954 * cos(3.7437531486613453 * x + 1.6922309357881549) +
+    0.0005493254243558596 * cos(4.417884853543987 * x + 4.885036655307214) +
+    0.0005056803829368721 * cos(5.213406387692075 * x + 1.389544188258172) +
+    0.00046550303035223817 * cos(6.1521762255585495 * x + 5.214117093278258) +
+    0.0004285178515500532 * cos(7.259988862499426 * x + 1.7161366103464695) +
+    0.0003944712217192777 * cos(8.567283567828957 * x + 2.6505274907367973) +
+    0.0003631296670648124 * cos(10.10998076191578 * x + 1.6274284151282716) +
+    0.0003342782637675936 * cos(11.930468998379235 * x + 3.7442949833128845) +
+    0.0003077191641506196 * cos(14.078769670607779 * x + 4.131316151552256) +
+    0.00028327023994413776 * cos(16.613911445137045 * x + 3.401200209768401) +
+    0.00026076383334621664 * cos(19.60555218707118 * x + 0.6864148455243102) +
+    0.00024004560731414302 * cos(23.135892943048052 * x + 4.396504703853677)), 0.0)
+end
+component HalfCarRoad
+  parameter bump::Boolean = true
+  parameter amplitude::Real = 1.0
+  parameter rough::Boolean = bump == false
+  parameter speed::Velocity = 50.0/3.6
+  body = HalfCar()
+  front = SpatialRoad(bump=bump, rough=rough, amplitude=amplitude)
+  rear = SpatialRoad(bump=bump, rough=rough, amplitude=amplitude)
+  variable xf::Length
+  variable xr::Length
+relations
+  body.force_f = 0.0
+  body.force_r = 0.0
+  body.ax = 0.0
+  xf = speed * (time - 1.0)
+  xr = xf - body.a - body.b
+  front.x = xf
+  rear.x = xr
+  body.road_f = front.height
+  body.road_r = rear.height
+end
+analysis HalfCarRoadTransient
+  extends TransientAnalysis(stop=12.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
+  model = HalfCarRoad()
+end

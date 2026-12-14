@@ -1,0 +1,23 @@
+partial component ACCSpeedParameters
+  parameter k_speed::Real = 0.45
+  parameter a_min::Acceleration = -3.5
+  parameter a_max::Acceleration = 2.0
+end
+
+component ReferenceACC
+  extends ACCInterface()
+  extends ACCSpeedParameters()
+  parameter d0::Length = 2.0
+  parameter h::Time = 1.8
+  parameter k_gap::Real = 0.22
+  parameter k_rate::Real = 0.75
+  variable desired_gap::Length
+  variable a_speed::Acceleration
+  variable a_gap::Acceleration
+relations
+  desired_gap = d0 + h * v
+  a_speed = k_speed * (v_set - v)
+  a_gap = k_gap * (gap - desired_gap) + k_rate * gap_rate
+  a_req = max(a_min, min(a_max, min(a_speed, a_gap)))
+end
+

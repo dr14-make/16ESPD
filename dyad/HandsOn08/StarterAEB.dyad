@@ -1,0 +1,15 @@
+partial component AEBInterface
+  gap = RealInput()
+  gap_rate = RealInput()
+  v = RealInput()
+  a_req = RealOutput()
+  warning = BooleanOutput()
+end
+
+component StarterAEB
+  extends AEBInterface()
+relations
+  # Zero means no intervention, not a request to cancel positive ACC acceleration.
+  a_req = 0.0
+  warning = false
+end

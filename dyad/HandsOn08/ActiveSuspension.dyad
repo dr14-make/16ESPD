@@ -1,0 +1,233 @@
+component AxleActuator
+  parameter limit::Force = 4000.0
+  parameter tau::Time = 0.006
+  command = RealInput()
+  variable applied::Force = initial 0.0
+relations
+  der(applied) = (limit * tanh(command / limit) - applied) / tau
+end
+
+partial component AxleControl
+  velocity = RealInput()
+  request = RealInput()
+  arrival_height = RealInput()
+  command = RealOutput()
+  parameter moment_gain::Real = 0.0
+  parameter mu::Mass = 75.0
+  parameter kt::TranslationalSpringConstant = 400000.0
+  parameter k::TranslationalSpringConstant = 72000.0
+  parameter c::TranslationalDampingConstant = 4500.0
+end
+component PassiveControl
+  extends AxleControl
+relations
+  command = 0.0
+end
+component SkyhookControl
+  extends AxleControl
+  parameter gain::TranslationalDampingConstant = 8500.0
+relations
+  command = -gain * velocity
+end
+component AntiDiveControl
+  extends AxleControl
+relations
+  command = moment_gain * request
+end
+component PreviewControl
+  extends AxleControl
+  parameter fraction::Real = 0.60
+  variable wheel::Length = initial 0.0
+  variable rate::Velocity = initial 0.0
+relations
+  # Predict wheel motion with the uncanceled share of the suspension impedance.
+  der(wheel) = rate
+  der(rate) = (kt * (arrival_height - wheel) - (1.0 - fraction) * (k * wheel + c * rate)) / mu
+  command = -fraction * (k * wheel + c * rate)
+end
+partial component ControlledHalfCar
+  body = HalfCar()
+  front_act = AxleActuator()
+  rear_act = AxleActuator()
+  variable request::Acceleration
+  variable ahead_f::Length
+  variable ahead_r::Length
+  variable rear_accel::Acceleration
+relations
+  body.force_f = front_act.applied
+  body.force_r = rear_act.applied
+  rear_accel = der(body.vz) - body.b * der(body.omega)
+end
+partial component ControlledStop
+  extends ControlledHalfCar
+  scene = ReferenceAEBRun(ego_v0=50.0/3.6, lead_v0=0.0, v_set=50.0/3.6,
+                          gap0=200.0/3.6, cruise_only=true)
+relations
+  body.ax = scene.ego.motion.ax
+  # Standstill brake hold does not load the body in pitch.
+  request = scene.aeb.a_req * max(0.0, min(1.0, scene.ego.motion.vx / 1.0))
+  body.road_f = 0.0
+  body.road_r = 0.0
+  ahead_f = 0.0
+  ahead_r = 0.0
+end
+partial component ControlledRoad
+  extends ControlledHalfCar
+  parameter speed::Velocity = 50.0/3.6
+  parameter amplitude::Real = 1.0
+  parameter camera_distance::Length = 1.0
+  front = SpatialRoad(rough=true, amplitude=amplitude)
+  rear = SpatialRoad(rough=true, amplitude=amplitude)
+  camera_track = SpatialRoad(rough=true, amplitude=amplitude)
+  front_track = SpatialRoad(rough=true, amplitude=amplitude)
+  variable xf::Length
+relations
+  body.ax = 0.0
+  request = 0.0
+  xf = speed * (time - 1.0)
+  front.x = xf
+  rear.x = xf - body.a - body.b
+  body.road_f = front.height
+  body.road_r = rear.height
+  # Replay the spatial tracks at acquisition time, leading arrival by one actuator lag.
+  camera_track.x = speed * (time - 1.0 - camera_distance/speed + front_act.tau) + camera_distance
+  front_track.x = speed * (time - 1.0 - (body.a + body.b)/speed + rear_act.tau)
+  ahead_f = camera_track.height
+  ahead_r = front_track.height
+end
+
+component PassiveRoad
+  extends ControlledRoad
+  front_ctl = PassiveControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+  rear_ctl = PassiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+relations
+  front_ctl.velocity = body.vz + body.a * body.omega
+  front_ctl.request = request
+  front_ctl.arrival_height = ahead_f
+  front_act.command = front_ctl.command
+  rear_ctl.velocity = body.vz - body.b * body.omega
+  rear_ctl.request = request
+  rear_ctl.arrival_height = ahead_r
+  rear_act.command = rear_ctl.command
+end
+
+component SkyhookRoad
+  extends ControlledRoad
+  front_ctl = SkyhookControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+  rear_ctl = SkyhookControl(moment_gain=body.m_total * body.h / (body.a + body.b),
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+relations
+  front_ctl.velocity = body.vz + body.a * body.omega
+  front_ctl.request = request
+  front_ctl.arrival_height = ahead_f
+  front_act.command = front_ctl.command
+  rear_ctl.velocity = body.vz - body.b * body.omega
+  rear_ctl.request = request
+  rear_ctl.arrival_height = ahead_r
+  rear_act.command = rear_ctl.command
+end
+
+component AntiDiveRoad
+  extends ControlledRoad
+  front_ctl = AntiDiveControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+  rear_ctl = AntiDiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+relations
+  front_ctl.velocity = body.vz + body.a * body.omega
+  front_ctl.request = request
+  front_ctl.arrival_height = ahead_f
+  front_act.command = front_ctl.command
+  rear_ctl.velocity = body.vz - body.b * body.omega
+  rear_ctl.request = request
+  rear_ctl.arrival_height = ahead_r
+  rear_act.command = rear_ctl.command
+end
+
+component PreviewRoad
+  extends ControlledRoad
+  front_ctl = PreviewControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+  rear_ctl = PreviewControl(moment_gain=body.m_total * body.h / (body.a + body.b),
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+relations
+  front_ctl.velocity = body.vz + body.a * body.omega
+  front_ctl.request = request
+  front_ctl.arrival_height = ahead_f
+  front_act.command = front_ctl.command
+  rear_ctl.velocity = body.vz - body.b * body.omega
+  rear_ctl.request = request
+  rear_ctl.arrival_height = ahead_r
+  rear_act.command = rear_ctl.command
+end
+
+component PassiveStop
+  extends ControlledStop
+  front_ctl = PassiveControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+  rear_ctl = PassiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+relations
+  front_ctl.velocity = body.vz + body.a * body.omega
+  front_ctl.request = request
+  front_ctl.arrival_height = ahead_f
+  front_act.command = front_ctl.command
+  rear_ctl.velocity = body.vz - body.b * body.omega
+  rear_ctl.request = request
+  rear_ctl.arrival_height = ahead_r
+  rear_act.command = rear_ctl.command
+end
+
+component SkyhookStop
+  extends ControlledStop
+  front_ctl = SkyhookControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+  rear_ctl = SkyhookControl(moment_gain=body.m_total * body.h / (body.a + body.b),
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+relations
+  front_ctl.velocity = body.vz + body.a * body.omega
+  front_ctl.request = request
+  front_ctl.arrival_height = ahead_f
+  front_act.command = front_ctl.command
+  rear_ctl.velocity = body.vz - body.b * body.omega
+  rear_ctl.request = request
+  rear_ctl.arrival_height = ahead_r
+  rear_act.command = rear_ctl.command
+end
+
+component AntiDiveStop
+  extends ControlledStop
+  front_ctl = AntiDiveControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+  rear_ctl = AntiDiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+relations
+  front_ctl.velocity = body.vz + body.a * body.omega
+  front_ctl.request = request
+  front_ctl.arrival_height = ahead_f
+  front_act.command = front_ctl.command
+  rear_ctl.velocity = body.vz - body.b * body.omega
+  rear_ctl.request = request
+  rear_ctl.arrival_height = ahead_r
+  rear_act.command = rear_ctl.command
+end
+
+component PreviewStop
+  extends ControlledStop
+  front_ctl = PreviewControl(moment_gain=-body.m_total * body.h / (body.a + body.b),
+                      mu=body.mf, kt=body.ktf, k=body.kf, c=body.cf)
+  rear_ctl = PreviewControl(moment_gain=body.m_total * body.h / (body.a + body.b),
+                      mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
+relations
+  front_ctl.velocity = body.vz + body.a * body.omega
+  front_ctl.request = request
+  front_ctl.arrival_height = ahead_f
+  front_act.command = front_ctl.command
+  rear_ctl.velocity = body.vz - body.b * body.omega
+  rear_ctl.request = request
+  rear_ctl.arrival_height = ahead_r
+  rear_act.command = rear_ctl.command
+end
