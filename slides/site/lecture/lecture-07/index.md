@@ -71,9 +71,9 @@ only), `RadarCameraTracker` (adds the camera), `RadarCameraRangeRateTracker` (ad
 gain of every update they make, such as `radar_k1` and `camera_k1`. A gain is zero on ticks
 without a fresh sample from its sensor.
 
-**A gain** is the share of the miss that the tracker accepts. With `camera_k1 = 0.32`, the gap
-estimate moves 32 % of the way from its prediction to the camera's sample. A gain near 1 trusts the
-sample; a gain near 0 trusts the prediction. The tracker computes it as k1 = p11 / (p11 + R), where
+**A gain** is the share of the miss that the tracker accepts. With `camera_k1 = 0.32`, the belief's
+gap moves 32 % of the way from the predicted belief to the camera's sample. A gain near 1 trusts the
+sample; a gain near 0 trusts the predicted belief. The tracker computes it as k1 = p11 / (p11 + R), where
 R is the sensor's own variance at that moment. So a noisy sensor, or a tracker that is already
 sure, gives a small gain. Gains named `k1` correct the gap, and gains named `k2` correct the rate.
 
@@ -253,7 +253,7 @@ Lecture deck: [our radar against the truth](../../lecture-07/index.html#/our-rad
 
 #### Goal
 
-See what a noisy measurement looks like before you filter it: how far each radar sample misses,
+See what a noisy sample stream looks like before you filter it: how far each radar sample misses,
 and that the same seed gives the same noise on every run.
 
 #### Given
@@ -508,7 +508,7 @@ radar's gain low near and rising with the gap. The two clouds cross at about 23 
 
 The camera's and the radar's mean gains cross near **23 m** (item 6). Below that the tracker
 leans on the camera and the gap error near the car drops to a third; above it the camera's gain
-fades to almost nothing, and the radar carries the estimate. The tracker computes each gain from
+fades to almost nothing, and the radar carries the update. The tracker computes each gain from
 how unsure it is and how noisy that sensor is at this gap: that is fusion by gain.
 
 :::
@@ -600,7 +600,7 @@ closely.
 | mean camera gap gain, true gap 10–20 m | 0.257 | **0.042** |
 
 The camera's gain drops about **6.2×**. Once the radar measures the closing speed directly, the
-tracker's prediction is so good that a camera sample adds little. With the rate known to about
+tracker's predicted belief is so good that a camera sample adds little. With the rate known to about
 0.1 m/s, p11 barely grows between samples, and a small p11 makes k1 = p11 / (p11 + R) small for
 every sensor, the camera included. That is why radar runs adaptive
 cruise control, and it is what a camera-only car gives up (Lecture 9).
@@ -791,12 +791,12 @@ wired as `Perception.RadarTracker` is inside:
   filter's clock.
 - `predict` (`Step6Predict`) feeds `radar_update` (`Step6RangeUpdate`), whose result goes back
   into `predict`, read one tick later, and out through the holds `hold_gap`, `hold_rate` and
-  `hold_p11`, whose outputs `y` are the estimate.
+  `hold_p11`, whose outputs `y` are the updated belief.
 
 The five wires between the two blocks carry the state: `gap`, `rate`, and the covariance as
-`p11`, `p12` and `p22`. As shipped, `predict` only holds the previous estimate, and `radar_update`
-uses fixed gains, `k1_fixed = 1` and `k2_fixed = 0`: the estimate jumps to each radar sample and
-stays there. As shipped, the estimate's gap RMS error is **0.430 m**, worse than the radar
+`p11`, `p12` and `p22`. As shipped, `predict` only holds the previous belief, and `radar_update`
+uses fixed gains, `k1_fixed = 1` and `k2_fixed = 0`: the belief jumps to each radar sample and
+stays there. As shipped, the belief's gap RMS error is **0.430 m**, worse than the radar
 itself, because the held sample is up to 50 ms old.
 
 The icons of `predict` and `radar_update` label each state port by name, `gap`, `rate`, `p11`,
@@ -852,7 +852,7 @@ Items 3–5 edit your copies of the two blocks; open each from COMPONENTS › `M
    ```
 
    `Ts` is the filter tick, taken from the clock, and `q` the process noise, 1 m²/s³. The
-   `*_in` inputs are the estimate after the last update, so `@(clk-1)` reads the previous tick.
+   `*_in` inputs are the updated belief after the last update, so `@(clk-1)` reads the previous tick.
 4. Open `Step6RangeUpdate` in code view. Above `relations`, next to `variable s::Real`, declare
    the innovation variance and the two gains:
 
@@ -877,29 +877,29 @@ Items 3–5 edit your copies of the two blocks; open each from COMPONENTS › `M
    p22@clk = p22_in@clk - k2@clk * p12_in@clk
    ```
 
-   The update reads the prediction at the same tick, `@clk`. `z` is the radar range [m], and
+   The update reads the predicted belief at the same tick, `@clk`. `z` is the radar range [m], and
    `sigma` the radar's noise σ<sub>r</sub>, 0.4 m, so `sigma^2` is its variance R.
    `z - gap_in` is the innovation, and `S` = p11 + R its variance [m²]. Capital `S` is not the
    gate `s`. k1 = p11/S is the share of the innovation added to the gap, between 0 and 1. k2 [1/s]
    corrects the rate through p12. The gate `s` is given: 1 on a tick with a fresh, valid radar
-   sample, 0 otherwise. So on four ticks out of five both gains are 0, and the prediction passes
-   through.
+   sample, 0 otherwise. So on four ticks out of five both gains are 0, and the predicted belief
+   passes through.
 6. Save, wait for the compile, and run `Step6WriteFilterTransient`. If the gap error is still
    0.430 m, your starter copy still uses the library's blocks: check item 2.
-7. Keep the run, and read the filter's and the radar's gap RMS error, and the filter's own σ,
+7. Keep the run, and read the belief's and the radar's gap RMS error, and the belief's own σ,
    √mean(p11):
 
    ```julia
    r6b = solution; filter_numbers(r6b)
    ```
 
-8. Plot the estimate over the radar:
+8. Plot the belief over the radar:
 
    ```julia
    filter_plot(r6b)
    ```
 
-9. Plot the filter's own standard deviation over the same two seconds:
+9. Plot the belief's own standard deviation over the same two seconds:
 
    ```julia
    filter_sigma_plot(r6b)
@@ -910,9 +910,9 @@ clocked input: compare it with the block above, character by character.
 
 [![Step6Predict in code view with the five predict equations written in.](/lecture/lecture-07/img/step06b-predict-code.png)](/lecture/lecture-07/img/step06b-predict-code.png)
 
-[![Step 6b, item 8: from 12 s to 14 s, the true gap, the radar dots and the Kalman estimate as a staircase slightly below the true gap while it closes.](/lecture/lecture-07/img/step06b-tracker-plot.png)](/lecture/lecture-07/img/step06b-tracker-plot.png)
+[![Step 6b, item 8: from 12 s to 14 s, the true gap, the radar dots and the belief as a staircase slightly below the true gap while it closes.](/lecture/lecture-07/img/step06b-tracker-plot.png)](/lecture/lecture-07/img/step06b-tracker-plot.png)
 
-You should see the Kalman estimate as a staircase that runs through the middle of the radar dots, a
+You should see the belief as a staircase that runs through the middle of the radar dots, a
 little below the true gap while the gap closes, up to about 0.5 m: it lags, as Checkpoint 6b
 explains.
 
@@ -923,9 +923,9 @@ explains.
 | radar samples (`radar_rms`) | 0.406 m |
 | starter as shipped, the held radar sample | 0.430 m |
 | **your Kalman tracker** (item 7's `filter`) | **0.226 m** |
-| the filter's own σ, √mean(p11) | 0.193 m |
+| the belief's own σ, √mean(p11) | 0.193 m |
 
-Your filter matches `Perception.RadarTracker`. The estimate misses by about half as much as a
+Your filter matches `Perception.RadarTracker`. The belief misses by about half as much as a
 single radar sample. √p11 is a sawtooth: it grows on every 10 ms predict and drops at each radar
 sample. The radar's gain `k1` starts near 1 and settles at about 0.21 within a second. An
 alpha-beta filter is the same predict and update with fixed gains, α for the gap and β/Ts for the
@@ -933,8 +933,8 @@ rate. The settled k1 is its α. The deck's
 [gain is trust](../../lecture-07/index.html#/gain-as-trust){target="_self"} slide plots k1 settling
 over the first three seconds.
 
-The real error, 0.226 m, is a little larger than the 0.193 m the filter believes, because the lead
-car brakes at 1.5 m/s², harder than `q = 1` expects, and the estimate lags while the gap closes.
+The real error, 0.226 m, is a little larger than the 0.193 m the belief claims, because the lead
+car brakes at 1.5 m/s², harder than `q = 1` expects, and the belief lags while the gap closes.
 
 The trackers of steps 3–6a are this filter with one more update block per sensor in the chain.
 

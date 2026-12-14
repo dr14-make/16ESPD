@@ -41,7 +41,7 @@ export const RING = {
 
 export interface SpringPreset { label: string; policy: Policy; k1: number; k2: number; h: number }
 
-/** The lead of the `acc-follow` figure: 20 m/s, down to 16 over 6 s from 16 s, back from 34 s. */
+/** The lead of the gap-mode figure on `acc-modes`: 20 m/s, down to 16 over 6 s from 16 s, back from 34 s. */
 export const SPRING = {
   v0: 20,
   duration: 62,

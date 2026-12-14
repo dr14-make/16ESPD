@@ -38,7 +38,7 @@ practicals take their limits from it.
 | 5/19 cruise control | `cruise-control`, with the patent dates corrected |
 | 5/21 simple CCS structure | `speed-loop`: the request over CAN; the classic box only in the notes |
 | 5/22 ACC | `acc-history`, `iso-15622`, `stop-and-go` |
-| 5/23 Bosch ACC video | `acc-follow`: our own follow run (#313) |
+| 5/23 Bosch ACC video | `acc-modes`: our own follow run (#313) |
 | 5/24 LDW | `ldw-lka`, `lane-sensors` |
 | 5/25 LDW feedback | `lane-feedback` |
 | 5/27 ISA | `isa`, now mandatory |

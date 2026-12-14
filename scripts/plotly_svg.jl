@@ -1,7 +1,9 @@
 """
-    save_svg(p, path)
+    save_svg(p, path; edit = identity)
 
-Save the plotly-backend plot `p` as SVG through Kaleido at `p`'s own size.
+Save the plotly-backend plot `p` as SVG through Kaleido at `p`'s own size. `edit` receives the
+PlotlyBase figure just before it is drawn, for what Plots cannot express, such as an arrow
+placed in paper coordinates between subplots.
 
 The dyad-3.5 kernel ships Plots' plotly backend with Kaleido, not GR. Plots hands Kaleido no
 size, so Kaleido would draw every figure at 700 x 500; the plot is converted here and its size
@@ -12,9 +14,23 @@ the last subplot's `legend` (so a last subplot with `legend = false` hides every
 
 Include it after `using Plots` and `plotly()`, with PlotlyBase and PlotlyKaleido imported.
 """
-function save_svg(p, path)
-    Plots.prepare_output(p)
+function save_svg(p, path; edit = identity)
     width, height = p[:size]
+    figure = plotly_figure(p; edit)
+    PlotlyKaleido.is_running() || PlotlyKaleido.restart()
+    PlotlyKaleido.savefig(path, figure; width, height, format = "svg")
+    filesize(path) > 0 || error("$(basename(path)) was written empty")
+    return path
+end
+
+"""
+    plotly_figure(p; edit = identity)
+
+The PlotlyBase figure [`save_svg`](@ref) draws: line simplification off, heatmaps upright,
+legends inside their axes, then `edit` applied.
+"""
+function plotly_figure(p; edit = identity)
+    Plots.prepare_output(p)
     figure = Plots.plotlybase_syncplot(p)
     for trace in figure.data
         haskey(trace.fields, :line) && (trace["line.simplify"] = false)
@@ -27,10 +43,7 @@ function save_svg(p, path)
         end
     end
     place_legends!(figure, p)
-    PlotlyKaleido.is_running() || PlotlyKaleido.restart()
-    PlotlyKaleido.savefig(path, figure; width, height, format = "svg")
-    filesize(path) > 0 || error("$(basename(path)) was written empty")
-    return path
+    return edit(figure)
 end
 
 const LEGEND_CORNERS = Dict(:topleft => ("left", "top"), :topright => ("right", "top"),

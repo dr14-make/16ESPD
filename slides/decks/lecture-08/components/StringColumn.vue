@@ -101,7 +101,7 @@ function draw() {
   ctx.fillRect(0, 0, W, H)
   const r = run.value, tr = r.trace, n = tr.n, nf = n - 1
   const S = shownSamples.value
-  const kNow = Math.min(S - 1, Math.round(cursor.value / tr.sampleDt))
+  const kNow = Math.max(0, Math.min(S - 1, Math.round(cursor.value / tr.sampleDt)))
   ctx.font = "14px sans-serif"
   ctx.textBaseline = "middle"
 
@@ -228,8 +228,9 @@ function draw() {
 
 let frame = 0
 let last = 0
+// A frame timestamp can precede the performance.now() taken in play(), so never step backward.
 function tick(now: number) {
-  const dt = (now - last) / 1000
+  const dt = Math.max(0, now - last) / 1000
   last = now
   cursor.value = Math.min(WINDOW, cursor.value + (dt * WINDOW) / PLAY_S)
   if (cursor.value >= WINDOW) { playing.value = false; return }

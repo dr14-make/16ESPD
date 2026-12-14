@@ -11,9 +11,9 @@ Visible light, as our eyes see it: the only sensor that reads meaning, and the o
 infer distance.
 
 <!--
-Section 06, the camera. It is the only sensor that sees what we see: lane paint, signs, brake
-lights, what kind of object is in front. But it measures no distance. Distance has to be inferred,
-and that is the camera's central weakness.
+Section six, the camera. It is the only sensor that sees what we see: lane paint, signs, brake
+lights, and what kind of object is in front. It is the only one that reads meaning. But it measures
+no distance. Distance has to be inferred, and that is the camera's central weakness.
 -->
 
 ---
@@ -49,26 +49,122 @@ $$d \approx \frac{f\,h}{\Delta v}$$
 </div>
 
 <!--
-A camera's lens projects the scene onto a chip of pixels. A current front camera, like the one on
-Mobileye's newest chips, has 8 megapixels over a 120-degree field of view, about 0.05 degrees per
-pixel.
+The picture first, from the side. A camera sits at height h above a flat road. The dashed line is
+the horizon, at the camera's height. A ray to the wheels of a near car drops steeply below the
+horizon. A ray to a far car drops only a little.
 
-Each pixel tells a direction, not a distance. To get distance from one camera you need an
-assumption. The simplest: the road is flat. The camera sits at height h. A car's wheels touch the
-road, and on a flat road the farther the car, the closer its wheels sit to the horizon in the image.
-That is the one formula: distance is about focal length in pixels times camera height, divided by
-how many pixels below the horizon the wheels are. In build 02 you write this line, forward and
-backward, into the camera block.
+Now the left column. A camera's lens projects the scene onto a chip of pixels. A current front
+camera, like the one on Mobileye's newest chips, has eight megapixels over a one-hundred-twenty
+degree field of view. That is about zero point zero five degrees per pixel.
 
-The formula explains the camera's big weakness, on the right. A far car sits just below the
-horizon, so one pixel there spans many meters. Differentiate it and you get an error that grows
-with the square of the distance: with a 1-pixel error, 7 centimeters at 10 meters, 1.2 meters at
-40 meters, almost 5 meters at 80. When the car pitches under braking, the horizon moves and every
-distance moves with it.
+Each pixel gives a direction, not a distance. To get distance from one camera, you need an
+assumption. The simplest one: the road is flat. A car's wheels touch the road. On a flat road, the
+farther the car, the closer its wheels sit to the horizon in the image. That gives the one
+formula. The distance is about the focal length in pixels, f, times the camera height, h, divided
+by delta v. Delta v is how many pixels below the horizon the wheels are. In build two you write
+this line into the camera block, forward and backward.
 
-Last line: a camera must see into a dark tunnel and into low sun in the same frame. Automotive
-chips cover 120 to 140 decibels of dynamic range, a million to one or more, by merging several
-exposures. And they must catch LED traffic lights that flicker faster than the eye sees.
+The formula explains the camera's big weakness, in the right column. A far car sits just below the
+horizon, so one pixel there spans many meters. Take the derivative and you get an error that grows
+with the square of the distance. With a one-pixel error, it is seven centimeters at ten meters,
+one point two meters at forty meters, and almost five meters at eighty.
+
+Second point: when the car pitches under braking, the horizon moves, and every distance moves with
+it.
+
+Last point: a camera must see into a dark tunnel and into low sun in the same frame. Car camera
+chips cover one hundred twenty to one hundred forty decibels of dynamic range. That is a million to
+one or more. They get there by merging several exposures. And they must catch LED traffic lights
+that flicker faster than the eye can see.
+-->
+
+---
+routeAlias: camera-stereo
+---
+
+## Distance from two cameras: stereo
+
+<div class="grid grid-cols-[1fr_1.1fr] gap-6 items-start">
+<div>
+
+<img src="/diagrams/06-stereo.svg" alt="Top view of two cameras side by side, a baseline B apart, each with its image plane a focal length f in front. A point a depth Z ahead projects to u_L on the left image and u_R on the right; the disparity is d = u_L minus u_R."/>
+
+</div>
+<div>
+
+$$Z = \frac{f\,B}{d} \qquad \delta Z \approx \frac{Z^2}{f\,B}\,\delta d$$
+
+*f* = 1100 px, *B* = 0.3 m, at 40 m: *d* = 8.25 px. One pixel of disparity error is **4.8 m**;
+sub-pixel matching, 0.1–0.25 px, brings it to **0.5–1.2 m**.
+
+Not better far away, but it needs **no flat road**, is **not fooled by pitch**, and ranges **any
+object**, not only its wheels.
+
+</div>
+</div>
+
+<div class="grid grid-cols-2 gap-6 text-sm">
+<div>
+
+**Hard parts:** finding the same point in both images (blank surfaces, repeated patterns,
+glare), and a calibration that stays right to a fraction of a pixel.
+
+</div>
+<div>
+
+**Depth cameras:** passive stereo; active stereo and structured light (RealSense, Kinect v1);
+time of flight, in the cabin; monocular depth networks, an estimate, not a measurement.
+
+</div>
+</div>
+
+<div class="caption text-left">In cars: Subaru EyeSight; Mercedes' stereo camera with 6D-Vision (S- and E-Class, 2013);
+Autoliv, later Veoneer, stereo cameras. Szeliski, <em>Computer Vision: Algorithms and Applications</em>, stereo chapter.</div>
+
+<!--
+One camera sees directions, not distances. Two cameras side by side give distance back, the way
+our two eyes do.
+
+The picture on the left, from above. Two cameras sit a baseline B apart, both looking forward. A
+point ahead lands at u L in the left image and at u R in the right one. Both are measured from the
+center of each image. The difference is the disparity, d. A near point shifts a lot between the
+two images. A far point hardly shifts at all. Similar triangles give the formula on the right: the
+depth Z is the focal length times the baseline, divided by the disparity.
+
+Next, the error, done the same way as for one camera. Take the derivative, and a disparity error
+delta d becomes a depth error of Z squared over f B, times delta d. Again it grows with the square
+of the distance.
+
+The numbers under the formula. Our camera's focal length is one thousand one hundred pixels, and
+we take a baseline of thirty centimeters. A car at forty meters has a disparity of eight and a
+quarter pixels. One pixel of matching error is then four point eight meters. Good stereo matchers
+find the match to a tenth or a quarter of a pixel. That brings the error to between half a meter
+and one point two meters.
+
+Compare that with the flat-ground formula. There, one pixel of row error at forty meters was one
+point two meters. In that formula the camera's height, one point two two meters, plays the part of
+the baseline. And it is four times longer than thirty centimeters. So stereo is not automatically
+better far away. What it buys is different. It needs no flat road. A pitching car does not change
+its distances. And it ranges any object, a pole, a wall, a lost load, not just something whose
+wheels touch the road.
+
+Bottom left, the hard parts. Stereo has to find the same point in both images. On a blank wall, a
+plain truck side, a fence with repeated bars, or in glare, that matching fails or finds the wrong
+partner. And the two cameras must stay calibrated against each other to a fraction of a pixel,
+while the windshield heats up and the car shakes.
+
+Bottom right, the family of depth cameras. Passive stereo is what we just did. Active stereo and
+structured light project a pattern, so that even a blank surface has texture to match. Intel's
+RealSense and the first Kinect work this way. Time-of-flight cameras time light pulses for every
+pixel. In cars they sit in the cabin, at short range. And there are neural networks that guess
+depth from one image. They are useful, but they give an estimate learned from data, not a
+measurement.
+
+The caption: production cars. Subaru's EyeSight has used two cameras beside the mirror for years.
+Mercedes brought in a stereo camera with its 6D-Vision in the twenty thirteen S-Class and
+E-Class. 6D-Vision tracks points in three dimensions, and their motion. Autoliv, later Veoneer,
+built stereo cameras for Mercedes too. The reference for the math is the stereo chapter of
+Szeliski's book, free online.
 -->
 
 ---
@@ -77,46 +173,72 @@ routeAlias: camera-pinhole
 
 ## From a point to a pixel
 
-<div class="grid grid-cols-[1.5fr_1fr] gap-8 items-start">
+<div class="diagram-wide">
+
+<img src="/diagrams/06-projection-chain.svg" alt="A pipeline of five boxes: a world point X_w; the camera-frame point X_c by the pose, X_c = R X_w + t; normalized coordinates x = X_c over Z_c, y = Y_c over Z_c by the pinhole, where depth is lost, with a sketch of two points on one ray landing on one pixel; distorted coordinates by the lens, x_d = x times 1 plus k1 r squared plus k2 r to the fourth plus k3 r to the sixth, plus tangential terms, with a straight grid beside a barrel-distorted one; and the pixel by the intrinsics, u = f_x x_d plus c_x, v = f_y y_d plus c_y."/>
+
+</div>
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-6 items-start">
 <div>
+
+$$s\begin{bmatrix}u\\v\\1\end{bmatrix} = K\,[R\,|\,t]\begin{bmatrix}X\\Y\\Z\\1\end{bmatrix},\quad K = \begin{bmatrix}f_x & s_k & c_x\\0 & f_y & c_y\\0&0&1\end{bmatrix},\quad s = Z_c$$
+
+(without the lens step). On a flat road (*Z* = 0) *K*[*R*|*t*] collapses to a 3×3 homography
+*H* = *K*[*r*₁ *r*₂ *t*]; inverting it gives the <Link to="camera-bird-eye">bird's-eye view</Link>.
+
+</div>
+<div class="diagram-short">
 
 <img src="/figures/06-camera-view.svg" alt="A synthetic road seen by a level camera 1.22 m above it with a 1100-pixel focal length on a 1280 by 720 image: sky above a dashed horizon line through the middle row, two lane lines meeting at the horizon, a checkerboard on the road ahead. A point on the right lane line 20 m ahead lands 67 pixels below the horizon."/>
 
 </div>
-<div>
-
-Three steps take a point on the road to a pixel:
-
-1. **mounting pose**: the point moves into the camera's frame
-2. **pinhole**: divide by the depth *Z* along the optical axis
-3. **intrinsics** *K*: scale by the focal length *f* in pixels, shift to the principal point
-
-$$u = c_x + f\,\frac{X}{Z}$$
-
 </div>
-</div>
+
+<div class="caption text-left">Where K, the lens coefficients and [R|t] come from: <Link to="camera-pose">mounting pose and calibration</Link>.</div>
 
 <!--
-How a camera turns a point into a pixel. The figure is the notebook's synthetic road, seen by
-exactly the camera in our Dyad model: 1.22 meters up, focal length 1100 pixels, level.
+How a camera turns a point into a pixel. The picture at the top has four steps, with one formula
+per arrow.
 
-First the mounting pose. The point is given in the car's frame, x forward, y left, z up. Rotate
-and shift it into the camera's own frame: x to the right in the image, y down, z forward along the
-optical axis. In symbols p_cam = R times (p minus c), where c is where the camera sits and the rows
-of R are the camera's right, down and forward axes.
+First, the pose, also called the extrinsics. The point starts in the world, here the car's frame:
+x forward, y left, z up. X c equals R times X w, plus t. That says where the point is as seen from
+the camera, given how the camera is mounted: its rotation R and its position t. In the camera's
+own frame, x points right in the image, y points down, and z points forward along the optical
+axis.
 
-Second, the pinhole. Every ray passes through one point, so the image is the scene scaled by one
-over the depth: X over Z and Y over Z.
+Second, the pinhole. Every ray passes through one point. So the image is the scene divided by the
+depth: x is X over Z, and y is Y over Z. This is where depth is lost. Every point on one ray, near
+or far, divides down to the same x and y. The small sketch shows two points on one ray landing on
+one pixel. That is the "every pixel is a direction" from the first camera slide. And it is the
+reason the stereo slide needs a second camera.
 
-Third, the intrinsics, the camera matrix K. Multiply by the focal length in pixels and add the
-principal point, the pixel where the optical axis hits the chip, near the image center. The
-formula on the slide is the horizontal half; the vertical one is v = c_y + f Y over Z. Together,
-the pixel is K times p_cam divided by its third component.
+Third, the lens. A real lens bends straight lines, most at the edges. The formula: x d is x times
+one plus k one r squared, plus k two r to the fourth, plus k three r to the sixth. Here r is the
+distance from the image center. Two more terms, p one and p two, cover a lens that sits slightly
+tilted. This step is a function, not a matrix. Very wide fisheye lenses, like the surround-view
+cameras, use their own model. The sketch shows a straight grid, and the same grid through a
+barrel-shaped lens distortion.
 
-The figure shows what that gives. The red point is on the right lane line 20 meters ahead. It sits
-67 pixels below the horizon: 1100 times 1.22 divided by 20. That is the flat-ground formula of the
-last slide, now as a consequence of the projection rather than a separate rule. The horizon, where
-the road meets infinity, is the principal point's row for a level camera.
+Fourth, the intrinsics, the camera matrix K. Multiply by the focal length in pixels, f x and f y.
+Then add the principal point, c x and c y: the pixel where the optical axis hits the chip. K also
+holds a skew term, s k. It is zero in practice for every modern chip, so the arrow leaves it out.
+Our Dyad camera has square pixels, f x equals f y equals one thousand one hundred, and no
+distortion.
+
+Bottom left, the whole chain in one line, without the lens. The pixel, scaled by the depth, is K
+times R t, times the world point. And one result for later. For points on a flat road, Z is zero.
+So the third column of R drops out, and K R t becomes a plain three-by-three matrix, called a
+homography. Inverting it maps the image back onto the road. That gives the bird's-eye view in the
+lane-detection part; the link jumps there.
+
+The figure on the right is that chain applied to the notebook's synthetic road. It is seen by
+exactly our camera, one point two two meters up and level. The red point sits on the right lane
+line, twenty meters ahead. It lands sixty-seven pixels below the horizon. That is one thousand one
+hundred times one point two two, divided by twenty: the flat-ground formula of the first camera
+slide, now as a result of the projection.
+
+Where K, the lens coefficients and the pose come from is the next slide; the caption links to it.
 -->
 
 ---
@@ -128,22 +250,24 @@ routeAlias: camera-pose
 <div class="grid grid-cols-2 gap-8 items-start">
 <div>
 
+<img src="/diagrams/06-camera-pitch.svg" alt="Side view, heights exaggerated: a camera at height h on a car, the horizon as a dashed line at camera height, the optical axis pitched down with dashed lines one degree above and below it, and a ray to the wheels of a car 40 m ahead. One degree of pitch moves the horizon 19 pixels, so the 40 m car reads 25 m or 94 m."/>
+
 ### Mounting pose (extrinsics)
 
-- **height** above the road, **pitch** down, **yaw**: measured for every car at the end of the
-  line, then tracked while driving
-- pitch moves the horizon: **1° = 19 pixels** at *f* = 1100 px
-- uncorrected, 1° of pitch turns a car at 40 m into **25 m or 94 m**
+- **height**, **pitch**, **yaw**: measured for every car at the end of the line, then tracked
+  while driving
+- **1° of pitch = 19 px** at *f* = 1100 px: a car at 40 m reads **25 m or 94 m**
 
 </div>
 <div>
 
+<img src="/figures/06-calibration.svg" alt="Left: a 1280 by 720 image holding the corners of one checkerboard photographed in four poses, each pose in its own color; every detected corner, a dot, has a black cross on it, the corner reprojected by the fitted calibration. Right: one corner zoomed to plus or minus one pixel: the dot and the cross sit a third of a pixel apart."/>
+
 ### Intrinsics from a checkerboard
 
-- photograph a board of known squares in 10–20 poses
-- find every corner in every image to a fraction of a pixel
-- solve for *f*, the principal point, the lens distortion and each board pose so that the corners
-  reproject onto what was seen: residuals under half a pixel
+- photograph a board of known squares in 10–20 poses; find every corner to a fraction of a pixel
+- solve for *f*, the principal point, the lens distortion and each board pose so the corners
+  reproject onto what was seen: here 0.33 px RMS
 
 </div>
 </div>
@@ -152,28 +276,41 @@ routeAlias: camera-pose
 The two halves of calibration.
 
 On the left, the mounting pose, the extrinsics: where the camera sits and where it looks, relative
-to the car. For a front camera three numbers matter: height, pitch and yaw. At the end of the
-assembly line every car is parked in front of targets at known positions and the camera measures
-its own pose against them. While driving, it keeps tracking the pose, for instance from where the
-lane lines meet.
+to the car. For a front camera, three numbers matter: height, pitch and yaw. At the end of the
+assembly line, every car is parked in front of targets at known positions. The camera measures its
+own pose against them. While driving, it keeps tracking the pose, for example from where the lane
+lines meet.
 
-Pitch matters most. The horizon row is c_y minus f times the tangent of the pitch, so with our
-1100-pixel focal length one degree of pitch is 19 pixels. Feed that through the flat-ground
-formula: a car at 40 meters reads 25 meters if the nose comes up by a degree, and 94 meters if it
-dips by a degree under braking. That is why the camera's pitch is estimated continuously.
+The sketch shows why pitch matters most. The camera sits at height h, its axis pitched down a
+little. The horizon is the dashed line at the camera's height. The dashed lines around the axis
+show one degree of pitch either way, drawn much larger than one degree. The horizon row is c y
+minus f times the tangent of the pitch. So with our one-thousand-one-hundred-pixel focal length,
+one degree of pitch is nineteen pixels. Feed that through the flat-ground formula. A car at forty
+meters sits about thirty-four pixels below the horizon. Take nineteen away and it reads
+ninety-four meters. Add nineteen and it reads twenty-five. Which way depends on whether the nose
+comes up or dips under braking. That is why the camera's pitch is estimated all the time.
 
-On the right, the intrinsics. They belong to the camera and lens, not to the car, so they are
-calibrated once, with a checkerboard. Why a checkerboard: its corners are easy to find exactly, and
-their positions on the board are known, so many point pairs come from one photo. Take ten to twenty
-photos with the board tilted and turned. Find the corners to a fraction of a pixel. Then solve one
-least-squares problem: the focal length, the principal point, the lens distortion coefficients, and
-the pose of the board in each photo, chosen so that projecting the known corners gives the pixels
-that were measured. That is Zhang's method, OpenCV's calibrateCamera. A good calibration leaves less
-than half a pixel of reprojection error. Lens distortion is then removed from every image before
-anything else runs, which is the lens correction box in the chains that follow.
+On the right, the intrinsics. They belong to the camera and its lens, not to the car. So they are
+calibrated once, with a checkerboard. Its corners are easy to find exactly, and their positions on
+the board are known. So one photo gives many pairs of points. You photograph the board in ten to
+twenty poses.
 
-The notebook has a checkerboard lying on the road, and moving the pitch slider shows the horizon
-and every range moving with it.
+The figure is a calibration run in the notebook code, on synthetic photos. One board is seen in
+four poses, by a camera with a barrel-distorting lens. The corners are found with a quarter of a
+pixel of noise. The dots are the corners found. The black crosses are where the fitted camera
+model puts them. Zoomed in on the right is one corner: the dot and the cross sit a third of a
+pixel apart. That is the least-squares problem behind Zhang's method and OpenCV's
+calibrateCamera. The focal length, the principal point, the distortion coefficients and every
+board pose are chosen together, so that the known corners land back on what was seen.
+
+This run also shows a trap. With only four photos, the leftover error is small, a third of a
+pixel. But the focal length comes out at one thousand eighty-nine instead of one thousand one
+hundred, one percent off. When the boards are not tilted enough, the fit can trade focal length
+against the board's distance. That is why the recipe says ten to twenty photos, tilted and turned.
+Once calibrated, the lens distortion is removed from every image before anything else runs. That is
+the lens-correction box in the chains that follow.
+
+What one pixel of row error costs in meters is the next slide.
 -->
 
 ---
@@ -198,16 +335,22 @@ Twice the distance, four times the error: the camera's range is good near and po
 </div>
 
 <!--
-The error of the flat-ground range, drawn for the Dyad camera: 1100 pixels, 1.22 meters.
+The error of the flat-ground range, drawn for the Dyad camera: one thousand one hundred pixels of
+focal length, one point two two meters high.
 
-The derivation: the range is d = f h over delta v. Differentiate with respect to delta v: the
-derivative is minus f h over delta v squared, and replacing delta v by f h over d gives minus d
-squared over f h. So a row error of sigma_v pixels becomes a range error of d squared over f h
-times sigma_v. Seven centimeters at 10 meters, 1.2 meters at 40, almost 5 meters at 80.
+The formula on the right, and where it comes from. The range is d equals f h over delta v. Take
+the derivative with respect to delta v. It is minus f h over delta v squared. Replace delta v by f
+h over d, and you get minus d squared over f h. So a row error of sigma v pixels becomes a range
+error of d squared over f h, times sigma v.
 
-Two ways out: more pixels, a longer focal length, or a camera mounted higher; or a second sensor
-for range, which is the fusion in the tracking section. The Dyad camera block adds exactly this
-error, one pixel of noise on the row, and step 2 of the build plots it against the radar's.
+The curve on the left: seven centimeters at ten meters, one point two meters at forty, almost five
+meters at eighty. Twice the distance, four times the error. The camera's range is good near and
+poor far.
+
+There are two ways out. One is a better camera: more pixels, a longer focal length, or a camera
+mounted higher. The other is a second sensor for range, which is the fusion in the tracking
+section. The Dyad camera block adds exactly this error, one pixel of noise on the row. Build two
+plots it against the radar's.
 -->
 
 ---
@@ -238,19 +381,21 @@ frame, with a **class** and a **score**: what the camera hands the tracker. YOLO
 </div>
 
 <!--
-The camera's chain to objects. The raw data is the image, 8 megapixels, 30 times a second. Lens
-correction removes the distortion of the lens, using the calibration of that camera. Then a
-detector, a neural network, finds the objects: for each one a box in the image, a class such as
-car, cyclist or pedestrian, and a score, how confident the network is. The box's bottom edge on the
-road gives the distance through the flat-ground formula of the last slide, or a stereo camera gives
-it from the shift between its two images. What leaves is an object list: class, distance and
-direction.
+The camera's chain to objects. The raw data is the image: eight megapixels, thirty times a second.
+Lens correction removes the lens distortion, using the calibration of that camera.
 
-We use YOLOX in the course, a small open detector that runs about 16 milliseconds a frame on a
-laptop processor. On the right is its output on a real dashcam still, from the detection
-notebook: the trailer in the right lane is a truck, but only at 0.24, and the parked cars on the
-far left are not found at all. The next two slides say where such a detector comes from and what
-exactly it hands on.
+Then comes a detector, a neural network that finds the objects. The left text says what it gives
+for each object. A box in the image. A class, such as car, cyclist or pedestrian. And a score: how
+confident the network is. The box's bottom edge on the road gives the distance, through the
+flat-ground formula from the first camera slide. Or a stereo camera gives it from the shift
+between its two images. What leaves the chain is an object list: class, distance and direction.
+
+In the course we use YOLOX, a small open detector. It takes about sixteen milliseconds a frame on a
+laptop processor. On the right is its output on a real dashcam still, from the detection notebook.
+The trailer in the right lane is found as a truck, but only with a score of zero point two four. The
+parked cars on the far left are not found at all.
+
+The next two slides say where such a detector comes from, and exactly what it hands on.
 -->
 
 ---
@@ -287,25 +432,30 @@ Both end the same way: many overlapping candidates per object, and **non-maximum
 keeps the best of each.
 
 <!--
-How do you find a car in an image? Until about 2012, by hand-made features. Slide a window over the
-image, at every position and at every scale, and ask for each window: is this a car? To answer, a
-person designed a feature. Viola and Jones in 2001 found faces with simple light-dark edge
-patterns. Dalal and Triggs in 2005 found pedestrians with histograms of gradient directions, HOG.
-A linear classifier, trained on examples, then decides. This was the era of the first driver
-assistance cameras. It works, but only for what the designer foresaw: an unusual pose, low sun or
-a trailer seen from behind, and the feature no longer fits.
+How do you find a car in an image?
 
-Since 2012 the features are learned. A convolutional network is trained on hundreds of thousands
-of labeled images and finds its own features, layer by layer. One-stage detectors like YOLO, "you
-only look once", from 2016, and YOLOX from 2021, which we use, do not slide a window at all. They
-lay grids over the image, 52 by 52, 26 by 26 and 13 by 13 cells for YOLOX-nano, 3549 cells in all.
-Every cell predicts 85 numbers: four for a box, one for how likely it holds an object, and 80 class
-probabilities. The score is objectness times class probability. One pass of the network gives all
-of them at once.
+Left, the old way, until about twenty twelve: hand-made features. Slide a window over the image,
+at every position and every scale. For each window, ask: is this a car? To answer, a person
+designed a feature. Viola and Jones, in two thousand one, found faces with simple light-and-dark
+edge patterns, called Haar features. Dalal and Triggs, in two thousand five, found pedestrians with
+histograms of gradient directions, called HOG. A linear classifier, trained on examples, then
+decides: object or not. This was the time of the first driver-assistance cameras. It works, but
+only for what the designer foresaw. An unusual pose, low sun, or a trailer seen from behind, and
+the feature no longer fits.
 
-Both approaches produce many overlapping candidates around every object. Non-maximum suppression
-keeps the highest-scoring box and drops every box of the same class that overlaps it by more than
-about half. Ten lines of code, in the notebook's detector.
+Right, since twenty twelve: the features are learned. A convolutional network, a CNN, is trained
+on hundreds of thousands of labeled images. It finds its own features, layer by layer. One-stage
+detectors do not slide a window at all. YOLO, which stands for "you only look once", came in twenty
+sixteen. YOLOX, which we use, came in twenty twenty-one. They lay grids over the image. For
+YOLOX-nano the grids are fifty-two by fifty-two, twenty-six by twenty-six, and thirteen by
+thirteen cells: three thousand five hundred forty-nine cells in all. Every cell predicts
+eighty-five numbers. Four are for a box. One is how likely the cell holds an object, the
+objectness. And eighty are class probabilities. The score is the objectness times the class
+probability. One pass of the network gives all of them at once.
+
+The line at the bottom. Both ways produce many overlapping candidates around every object.
+Non-maximum suppression keeps the box with the highest score. It drops every box of the same class
+that overlaps it by more than about half. It takes ten lines of code, in the notebook's detector.
 -->
 
 ---
@@ -341,20 +491,22 @@ YOLOX-nano on the still on the last slides, at a threshold of 0.1.
 </div>
 
 <!--
-This is everything a detector delivers, every frame: a list of rows, each a class, a score and a
-box in pixels. Here are the three rows YOLOX-nano gives for our still.
+This is everything a detector delivers, every frame. The table on the left is a list of rows, each
+a class, a score and a box in pixels. These are the three rows YOLOX-nano gives for our dashcam
+still, at a threshold of zero point one. A new list comes thirty times a second.
 
-Look at what is missing. There is no distance; the camera chain adds it from the box's bottom
-edge, with the flat-ground formula from the start of this section. There is no identity: the
-detector forgets everything between frames, so the truck in this frame and the truck in the next
-are two rows that nobody has linked. The scores are low and they jump: a truck at 0.24 disappears
-if you set the threshold at 0.25, and in a video the same truck goes above and below such a line
-from frame to frame. And objects are simply missed: the parked cars on the left.
+The right column: look at what is missing. There is no distance. The camera chain adds it from the
+box's bottom edge, with the flat-ground formula from the start of this section. There is no
+identity. The detector forgets everything between frames. So the truck in this frame and the truck
+in the next are two rows that nobody has linked. The scores are low, and they jump. A truck at
+zero point two four disappears if you set the threshold at zero point two five. In a video, the
+same truck goes above and below such a line from frame to frame. And objects are simply missed:
+the parked cars on the left.
 
-So the detector's list is a measurement, not a picture of the world. Linking the rows over time,
-smoothing their positions and riding through the missed frames is the tracker's job, in the
-tracking section. The detection notebook has a frame slider and a per-frame score plot, ready for a
-recorded sequence.
+So the detector's list is a sample, one noisy reading per frame, not a picture of the world.
+Linking the rows over time, smoothing their positions and riding through the missed frames is the
+tracker's job, in section seven. The detection notebook has a frame slider and a plot of the score
+per frame, ready for a recorded video.
 -->
 
 ---
@@ -373,12 +525,15 @@ The second job of the front camera: not objects but the **lane**. On flat ground
 warped to a view from above, where lane lines are parallel again and a curve fits them.
 
 <!--
-The front camera's second chain finds the lane. Its raw data is the same image. After lens
-correction the image is warped to a bird's-eye view: on a flat road every pixel below the horizon
-belongs to one point on the road, so the image can be redrawn as seen from above. There the lane
-lines, which converge in the camera image, are parallel again. A curve is fitted through the paint
-of each line. At a chosen look-ahead distance ahead of the car, two numbers are read off: how far
-the car is from the lane center, and at what angle it is heading against the lane.
+The front camera's second chain finds the lane. Its raw data is the same image.
+
+After lens correction, the image is warped to a bird's-eye view. On a flat road, every pixel below
+the horizon belongs to one point on the road. So the image can be redrawn as if seen from above.
+There the lane lines, which meet in the camera image, are parallel again. A curve is fitted
+through the paint of each line.
+
+At a chosen look-ahead distance in front of the car, two numbers are read off. How far is the car
+from the lane center? And at what angle is it heading against the lane?
 -->
 
 ---
@@ -393,27 +548,41 @@ routeAlias: camera-bird-eye
 
 </div>
 
-Each cell of a grid on the road is projected into the image and takes the pixel it lands on: lanes
-come out parallel and **metric**. Only what lies flat, and only with the right pose: half a degree
-of pitch and the lane narrows from 3.3 m at 10 m to 2.9 m at 30 m.
+Each cell of a grid on the road goes through the <Link to="camera-pinhole">projection chain</Link>,
+which on a flat road is one homography, and takes the pixel it lands on: lanes come out parallel
+and **metric**. Only what lies flat: cars and poles are smeared away from the camera. And only with
+the right pose: half a degree of pitch and the lane narrows from 3.3 m at 10 m to 2.9 m at 30 m.
+
+<div class="caption text-left">Learned multi-camera bird's-eye views (Lift-Splat-Shoot, BEVFormer) lift every camera's features into
+one top-view grid, a common frame for fusing cameras with radar and lidar.</div>
 
 <!--
-How the bird's-eye view is made: inverse perspective mapping. Lay a grid on the road, here 4 to 34
-meters ahead, 6 meters to each side, 20 cells per meter. For each cell, take its center, a point on
-the road, and project it into the image with the camera chain of the earlier slides. Read the pixel
-there. Because the road is assumed flat, that is one fixed 3-by-3 matrix, a homography, computed
-once per camera pose.
+How the bird's-eye view is made. It is called inverse perspective mapping.
 
-On the right the lane lines are parallel and 3.5 meters apart, and the checkerboard's squares are
-square: distances can be measured in meters, which is what lets the lane fit report an offset in
-meters.
+Left, the synthetic road through the level front camera. The lane lines meet at the horizon, and
+the checkerboard is in perspective.
 
-Two limits. Only what lies flat on the road maps correctly: a car or a pedestrian is smeared away
-from the camera. And the map is only as good as the pose: if the pitch it assumes is off by half a
-degree, the lane narrows from 3.3 meters at 10 meters to 2.9 at 30. The notebook has a slider for
-exactly that error.
+The method, in the text under the figure. Lay a grid on the road, here from four to thirty-four
+meters ahead and six meters to each side, with twenty cells per meter. For each cell, take its
+center, a point on the road. Project it into the image with the projection chain from earlier; the
+link jumps there. Read the pixel it lands on. The road is assumed flat, so that projection is one
+fixed three-by-three matrix, a homography. It is computed once for each camera pose.
 
-Surround view, in the subtypes, is four of these maps, one per camera, blended into one picture.
+Right, the result. The lane lines are parallel and three and a half meters apart, and the
+checkerboard's squares are square. So distances can be measured in meters. That is what lets the
+lane fit report an offset in meters.
+
+Two limits. First, only what lies flat on the road maps correctly. A car or a pedestrian is smeared
+away from the camera. Second, the map is only as good as the pose. If the pitch it assumes is off
+by half a degree, the lane narrows from three point three meters at ten meters to two point nine at
+thirty. The notebook has a slider for exactly that error.
+
+Surround view, a few slides on, is four of these maps, one per camera, blended into one picture.
+
+The caption shows where research has gone. Networks such as Lift-Splat-Shoot and BEVFormer no
+longer warp pixels with a flat-road homography. They learn to lift each camera's features into one
+top-view grid around the car. Height and depth are estimated rather than assumed. That grid is
+then the common frame where camera, radar and lidar are fused.
 -->
 
 ---
@@ -441,21 +610,29 @@ routeAlias: lane-offset-heading
 </div>
 
 <!--
-The result of lane detection is just two numbers. The lateral offset: how far the car is from the
-center of its lane. And the heading: the angle between the car's direction and the lane's, read at
-the look-ahead distance.
+The result of lane detection is just two numbers.
 
-Lecture 8's lane keeping takes exactly these two numbers and steers to bring both to zero. In that
-lecture we treat them as an ideal sensor, with a one-slide recap of this chain.
+The top band shows how we get there: the camera image with the lines meeting, the same lane from
+above with the lines parallel, and the fitted lines with the car between them.
 
-The figure is the lane-detection notebook. The car sits 0.4 meters left of the lane center and is
-turned 2 degrees to the left. The road image is warped to the bird's-eye view, the paint is picked
-out as cells brighter than the road on both sides, and a curve is fitted through each line; the
-dashed line is the lane center, midway between them. At 15 meters ahead the car's axis, dotted,
-is 0.92 meters left of the lane center: the car's own 0.4 meters plus what 2 degrees of heading
-add over 15 meters. The heading reads 2.0 degrees. Both are positive because the car is to the
-left and points to the left, the ISO sign convention, so lane keeping steers right to bring both
-back to zero. On this road the fit is within about a centimeter and a tenth of a degree.
+Bottom left, the two numbers. The lateral offset is how far the car is from the center of its
+lane, positive to the left. The heading is the angle between the car's direction and the lane's,
+read at the look-ahead distance, positive when the car is turned left.
+
+Lecture eight's lane keeping takes exactly these two numbers and steers to bring both to zero. In
+that lecture we treat them as an ideal sensor, with a one-slide recap of this chain.
+
+Bottom right, the figure from the lane-detection notebook. The car sits zero point four meters
+left of the lane center and is turned two degrees to the left. The road image is warped to the
+bird's-eye view. The paint is picked out as cells brighter than the road on both sides. A curve is
+fitted through each line. The dashed line is the lane center, midway between them. At fifteen
+meters ahead, the car's axis, dotted, is zero point nine two meters left of the lane center. That
+is the car's own zero point four meters, plus what two degrees of heading add over fifteen meters.
+The heading reads two point zero degrees.
+
+Both numbers are positive because the car is to the left and points to the left. That is the ISO
+sign convention. So lane keeping steers right to bring both back to zero. On this road, the fit is
+within about a centimeter and a tenth of a degree.
 -->
 
 ---
@@ -493,19 +670,22 @@ The driver's face, lit by near-IR LEDs: eyes on the road, drowsiness.
 <!--
 Four kinds of camera on a car.
 
-The mono front camera: one camera behind the windshield. Distance comes from assumptions, the flat
-road from the last slide, or the known size of a car, or nowadays from a neural network that has
-learned depth. Most cars use this, much of it from Mobileye.
+Top left, the mono front camera: one camera behind the windshield. Distance comes from
+assumptions: the flat road from the first camera slide, or the known size of a car. Today it also
+comes from a neural network that has learned depth. Most cars use this, much of it from Mobileye.
 
-The stereo camera: two cameras side by side, like two eyes. The same point appears shifted between
-the two images, and the shift gives the distance by triangulation. Mercedes uses a 22 centimeter
-baseline, measuring 2 to 50 meters. Subaru's EyeSight measures distance with stereo cameras only.
-Its error also grows with the square of distance.
+Below it, the stereo camera: two cameras side by side, like two eyes. The same point appears
+shifted between the two images, and the shift gives the distance, as on the stereo slide.
+Mercedes uses a baseline of twenty-two centimeters, and measures from two to fifty meters.
+Subaru's EyeSight measures distance with stereo cameras only. Its error also grows with the square
+of distance.
 
-Surround cameras: four to six fisheye cameras, at the front, the rear and under the mirrors. Their
-images are undistorted and stitched into the bird's-eye view you see on the screen when parking.
+Top right, surround cameras: four to six wide-angle fisheye cameras, at the front, the rear and
+under the mirrors. Their images are undistorted and stitched into the top view you see on the
+screen when parking. That is the next slide.
 
-In-cabin: a camera that watches the driver, lit by near-infrared LEDs, from the infrared section.
+Below it, in-cabin: a camera that watches the driver's eyes for attention and drowsiness. It is
+lit by near-infrared LEDs, as in the infrared section.
 -->
 
 ---
@@ -526,24 +706,26 @@ Real surround cameras are fisheyes: their distortion is corrected first.
 
 <!--
 The top view on the parking screen is not taken from above. Four wide-angle cameras take it: in
-the grille, on the tailgate, under each mirror. Each image goes through the bird's-eye map from
-earlier, but all four onto one grid of the road around the car. Where two cameras see the same
-patch of road, at the corners of the car, their maps are blended, each weighted by how far that
-patch is from the edge of its image.
+the grille, on the tailgate, and under each mirror. Each image goes through the bird's-eye mapping
+from earlier, but all four go onto one grid of the road around the car. At the corners of the car,
+two cameras see the same patch of road. There their maps are blended. Each is weighted by how far
+that patch is from the edge of its own image.
 
-On the left the four images of a synthetic road, with a calibration mat at each corner, exactly
-where the views overlap. In the middle the stitch: the mats are square, the lane lines run
-straight past the car, and the seam error, how much two cameras disagree over the road they both
-see, is 0.04 on a brightness scale of 0 to 1, only blur.
+Left, the four images of a synthetic road, with a calibration mat at each corner of the car,
+exactly where the views overlap.
 
-On the right the left mirror camera is pitched 2 degrees down, a knocked mirror. The stitch still
-assumes the calibrated pose, so the left camera's road lands in the wrong place: both left mats are
-torn, and the seam error is five times larger. That is why the factory calibrates the rig on mats
-like these, and why a replaced mirror needs recalibration.
+Middle, the stitch. The mats are square, and the lane lines run straight past the car. The seam
+error measures how much two cameras disagree over the road they both see. Here it is zero point
+zero four, on a brightness scale from zero to one: only blur.
 
-Real surround cameras are fisheyes of about 190 degrees. Their images are first undistorted to this
-pinhole model, and then everything here applies unchanged. The notebook has a pitch slider per
-camera.
+Right, the left mirror camera is pitched two degrees down, like a knocked mirror. The stitch still
+assumes the calibrated pose, so the left camera's road lands in the wrong place. Both left mats are
+torn, and the seam error is five times larger. That is why the factory calibrates the cameras on
+mats like these. It is also why a replaced mirror needs a new calibration.
+
+The last line under the figure. Real surround cameras are fisheyes of about one hundred ninety
+degrees. Their images are first undistorted to this pinhole model, and then everything here
+applies unchanged. The notebook has a pitch slider for each camera.
 -->
 
 ---
@@ -577,14 +759,15 @@ routeAlias: camera-pros-cons
 </div>
 
 <!--
-Good at: meaning. The camera is the only sensor that reads lane paint, signs, traffic lights and
-brake lights, and that can say what an object is. It has the finest angular resolution on the car.
-It sees color. And it is cheap.
+Left, good at. Meaning: the camera is the only sensor that reads lane paint, signs, traffic lights
+and brake lights, and that can say what an object is. It has the finest angular resolution on the
+car, zero point zero five degrees per pixel. It sees color, which nothing else does. And it is
+cheap, small and mature.
 
-Bad at: distance, inferred and worse with the square of the distance. Speed, which has to be
-derived from changing distances. Light: at night, into low sun, out of a tunnel. Weather and a
-dirty windshield. And detections flicker: a detector can find a car in one frame and miss it in the
-next, which is one more reason for tracking.
+Right, bad at. Distance: inferred, not measured, and the error grows with the square of the
+distance. Speed: it has to come from how the inferred distance changes. Light: at night, into low
+sun, out of a tunnel. Weather, and a dirty windshield. And detections flicker. A detector can find
+a car in one frame and miss it in the next. That is one more reason for tracking.
 -->
 
 ---
@@ -603,20 +786,20 @@ routeAlias: camera-use
 | Tesla Autopilot / FSD | cameras only: no radar since 2021, no ultrasonic since 2022 |
 
 <!--
-Where cameras are used. Lane departure warning and lane keeping: lane detection, the offset and
-heading from two slides ago.
-Traffic sign recognition reads speed limits for the speed assistant.
+Where cameras are used, row by row. Lane departure warning and lane keeping use lane detection: the
+offset and heading from the lane slides. Traffic sign recognition reads speed limits for the speed
+assistant.
 
-Emergency braking: the detector's object list, from the chain earlier, confirms that what the radar
-sees is a car or a pedestrian, so the car does not brake for a manhole cover.
+Emergency braking uses the detector's object list, from the chain earlier. It confirms that what
+the radar sees is a car or a pedestrian. So the car does not brake for a manhole cover.
 
 Adaptive high beam: at night the camera finds the headlamps of oncoming cars and the tail lamps of
-cars ahead, and a matrix LED headlamp switches off only the segments aimed at them, keeping high
-beam everywhere else. The US allowed it only from 2022. The source deck showed
-Mercedes' 2009 version that only shortened the beam's range.
+cars ahead. A matrix LED headlamp then switches off only the segments aimed at them, and keeps the
+high beam everywhere else. The US allowed it only from twenty twenty-two. Mercedes' first version,
+in two thousand nine, only shortened the beam's range.
 
 Surround view stitches the fisheye cameras into one top view.
 
-And Tesla: cameras only. Radar was removed in 2021, ultrasonic sensors in 2022. Lecture 9 measures
-what that trade costs.
+And Tesla: cameras only. Radar was removed in twenty twenty-one, ultrasonic sensors in twenty
+twenty-two. Lecture nine measures what that trade costs.
 -->

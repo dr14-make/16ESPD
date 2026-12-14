@@ -68,6 +68,10 @@ features:
   - title: "Lecture 7 build guide: track the car in front with radar and camera"
     details: "Alongside the lecture<br>A lead car brakes and pulls away in front of a 20 Hz radar and a 30 Hz camera with seeded noise. Plot the radar against the true gap, write the camera's projection and its inverse, then wire both into a given tracker and watch the gain move between them with range, with Doppler, and through a camera dropout."
     link: /lecture/lecture-07/
+  - title: "Driver assistance: ACC, emergency braking and lane keeping"
+    details: "Built along in Dyad Studio<br>The car acts on Lecture 7's belief. Cruise control grown into ACC with a constant time gap, string stability, emergency braking with the Euro NCAP rear tests, brake or steer, pre-crash and active suspension, lane keeping, passive safety when it all fails, and intelligent speed assistance. In the practical you design the controllers against requirements and tests."
+    link: /lecture-08/index.html
+    target: _self
 ---
 
 ## Lecture 1, in two sessions
@@ -207,6 +211,23 @@ measure what the bus costs the ABS in a hard stop. They follow the
 The students build along with section 7: the radar against the true gap, the camera's projection,
 then the camera, the radar's Doppler and a camera dropout wired into a given tracker. They follow
 the [build guide](./lecture/lecture-07/).
+
+## Lecture 8: driver assistance
+
+1. [**What perception hands to control**](./lecture-08/index.html#/recap){target="_self"} — the signals the controllers read; ideal sensors
+2. [**The function map**](./lecture-08/index.html#/function-map){target="_self"} — which function does what; what EU law makes mandatory
+3. [**From cruise control to ACC**](./lecture-08/index.html#/acc){target="_self"} — two control levels, the constant time gap, ISO 15622
+4. [**String stability**](./lecture-08/index.html#/string-stability){target="_self"} — why the gap grows with speed: five cars in a row
+5. [**Emergency braking**](./lecture-08/index.html#/aeb){target="_self"} — time to collision, staging, the Euro NCAP rear tests
+6. [**Brake or steer**](./lecture-08/index.html#/brake-or-steer){target="_self"} — stopping distance against swerve distance
+7. [**Pre-crash**](./lecture-08/index.html#/pre-crash){target="_self"} — the reversible belt pretensioner
+8. [**Active suspension**](./lecture-08/index.html#/active-suspension){target="_self"} — skyhook, anti-dive, preview
+9. [**Lane departure and lane keeping**](./lecture-08/index.html#/lane-keeping){target="_self"} — warning, then steering: the look-ahead law
+10. [**When it all fails**](./lecture-08/index.html#/crash){target="_self"} — belts, airbags, eCall and the event data recorder
+11. [**Speed limits and wrap-up**](./lecture-08/index.html#/wrap-up){target="_self"} — intelligent speed assistance; how the practical is scored
+
+In the practical the students get requirements and tests instead of a given law, and design an
+ACC, then an emergency brake, that pass them.
 
 ## For the lecturer
 

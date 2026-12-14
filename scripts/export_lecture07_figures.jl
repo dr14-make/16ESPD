@@ -7,8 +7,11 @@ Each figure runs a `HandsOn07` reference analysis, so the deck shows what the ha
 
 - `07-radar-samples`: `RadarSceneTransient`, the 20 Hz radar range against the true gap over the
   whole run, a zoom on four seconds of it, and the range rate against the true gap rate;
-- `07-tracker`: `RadarTrackingTransient`, the tracker's gap against the radar samples and the
-  truth over two seconds, and the filter's own standard deviation √p11 as a sawtooth;
+- `07-raw-vs-belief`: `RadarTrackingTransient` while the lead car brakes, the radar samples, a
+  10-sample moving average and the updated belief with its ±σ band against the true gap, and the
+  gap rate from two differenced samples against the belief's;
+- `07-tracker`: `RadarTrackingTransient`, the updated belief with its ±σ band against the radar
+  samples and the truth over two seconds, and the belief's standard deviation √p11 as a sawtooth;
 - `07-gain-settles`: `RadarTrackingTransient`, the radar update's gap gain k1 at each radar
   sample, settling to the fixed gain of an alpha-beta filter;
 - `07-camera-error-vs-gap`: `CameraSceneTransient`, the camera's and the radar's range errors
@@ -21,7 +24,7 @@ Each figure runs a `HandsOn07` reference analysis, so the deck shows what the ha
 
 The last three fill the right half of a slide, so they are drawn narrower with larger text.
 
-With no arguments it writes all six.
+With no arguments it writes all seven.
 """
 module Lecture07Figures
 
@@ -102,19 +105,66 @@ function tracker()
     tc = t0:0.002:t1
 
     a = plot(; xlims = (t0, t1), xlabel = "time [s]", ylabel = "gap [m]",
-        title = "$TRUTH, $RADAR, " * colored("Kalman estimate at 100 Hz", BLUE))
+        title = "$TRUTH, $RADAR, " * colored("belief ± σ at 100 Hz", BLUE))
     plot!(a, tc, at(run, m.scene.gap, tc); color = GRAY, lw = 3)
     scatter!(a, taken, at(run, m.radar.range, held); color = VERMILLION, markersize = 7,
         markerstrokewidth = 0)
-    plot!(a, tc, at(run, m.tracker.gap, tc); color = BLUE, lw = 2.5, linetype = :steppost)
+    belief_band!(a, run, m, ticks)
 
     b = plot(; xlims = (t0, t1), ylims = (0, 0.45), xlabel = "time [s]", ylabel = "σ [m]",
-        title = colored("the filter's own σ of the gap, √p11", BLUE) * ", against " *
+        title = colored("the belief's σ of the gap, √p11", BLUE) * ", against " *
             colored("one radar sample's σ<sub>r</sub>", VERMILLION))
     plot!(b, ticks, sqrt.(at(run, m.tracker.p11, ticks .+ FILTER_PERIOD / 2)); color = BLUE,
         lw = 2.5, linetype = :steppost)
     hline!(b, [0.4]; color = VERMILLION, ls = :dash, lw = 2)
     return plot(a, b; layout = grid(2, 1; heights = [0.62, 0.38]), size = (1280, 760), STYLE...)
+end
+
+"The updated belief at the filter ticks `t`: the gap, and the gap ± one σ (√p11) as a band."
+function belief_band!(p, run, m, t)
+    held = t .+ FILTER_PERIOD / 2
+    gap = at(run, m.tracker.gap, held)
+    σ = sqrt.(at(run, m.tracker.p11, held))
+    plot!(p, t, gap .- σ; fillrange = gap .+ σ, color = BLUE, alpha = 0.25, lw = 0,
+        linetype = :steppost)
+    plot!(p, t, gap; color = BLUE, lw = 2.5, linetype = :steppost)
+    return p
+end
+
+const MOVING_AVERAGE = 10
+
+function raw_vs_belief()
+    run = H07.RadarTrackingTransient()
+    m = symbolic_container(run)
+    t0, t1 = 6.0, 7.0
+    taken, held = radar_ticks(t0 - MOVING_AVERAGE * RADAR_PERIOD, t1)
+    z = at(run, m.radar.range, held)
+    shown = taken .>= t0
+    tc = t0:0.005:t1
+    ticks = collect(t0:FILTER_PERIOD:t1)
+
+    average = [sum(z[(k - MOVING_AVERAGE + 1):k]) / MOVING_AVERAGE for k in MOVING_AVERAGE:length(z)]
+    average_t = taken[MOVING_AVERAGE:end]
+    a = plot(; xlims = (t0, t1), xlabel = "time [s]", ylabel = "gap [m]",
+        title = "Lead car braking: $TRUTH, $RADAR, " *
+            colored("10-sample average", GREEN) * ", " * colored("belief ± σ", BLUE))
+    plot!(a, tc, at(run, m.scene.gap, tc); color = GRAY, lw = 3)
+    scatter!(a, taken[shown], z[shown]; color = VERMILLION, markersize = 6,
+        markerstrokewidth = 0)
+    keep = average_t .>= t0
+    plot!(a, average_t[keep], average[keep]; color = GREEN, lw = 2.5, linetype = :steppost)
+    belief_band!(a, run, m, ticks)
+
+    differenced = diff(z) ./ RADAR_PERIOD
+    b = plot(; xlims = (t0, t1), ylims = (-35, 25), xlabel = "time [s]", ylabel = "gap rate [m/s]",
+        title = colored("true", GRAY) * ", " * colored("two samples differenced", VERMILLION) *
+            ", " * colored("belief", BLUE))
+    plot!(b, tc, at(run, m.scene.gap_rate, tc); color = GRAY, lw = 3)
+    scatter!(b, taken[2:end][shown[2:end]], differenced[shown[2:end]]; color = VERMILLION,
+        markersize = 6, markerstrokewidth = 0)
+    plot!(b, ticks, at(run, m.tracker.gap_rate, ticks .+ FILTER_PERIOD / 2); color = BLUE,
+        lw = 2.5, linetype = :steppost)
+    return plot(a, b; layout = grid(2, 1; heights = [0.58, 0.42]), size = (1280, 780), STYLE...)
 end
 
 function gain_settles()
@@ -197,7 +247,7 @@ function dropout_sigma()
     held = t .+ FILTER_PERIOD / 2
     dropout = colored("camera dropout", GRAY)
     a = plot(; xlims = (10, 18), ylims = (0, 0.25), ylabel = "σ of the gap [m]",
-        title = colored("√p11", BLUE) * " around the " * dropout)
+        title = colored("the belief's σ, √p11", BLUE) * ", around the " * dropout)
     dropout_band!(a, 0.25)
     plot!(a, t, sqrt.(at(run, m.tracker.p11, held)); color = BLUE, lw = 3,
         linetype = :steppost)
@@ -211,6 +261,7 @@ function dropout_sigma()
 end
 
 const FIGURES = Dict("07-radar-samples" => radar_samples, "07-tracker" => tracker,
+    "07-raw-vs-belief" => raw_vs_belief,
     "07-gain-settles" => gain_settles, "07-camera-error-vs-gap" => camera_error_vs_gap,
     "07-camera-gain-doppler" => camera_gain_doppler, "07-dropout-sigma" => dropout_sigma)
 

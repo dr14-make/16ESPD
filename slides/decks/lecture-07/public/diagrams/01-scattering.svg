@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 34 1180 408" width="1180" height="408">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .axis { stroke: #16202c; stroke-width: 2; fill: none; }
+    .tick { stroke: #16202c; stroke-width: 1.5; }
+    .lead { stroke: #16202c; stroke-width: 1.5; fill: none; }
+    .edge { stroke: #16202c; stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; opacity: 0.6; }
+    .t { font-size: 17px; font-weight: 600; }
+    .band { font-size: 15px; font-weight: 600; }
+    .lbl { font-size: 14px; fill: #4a5a6b; }
+    .ray { fill: #dff0e5; }
+    .mie { fill: #f3b27a; }
+    .geo { fill: #8e98a4; }
+  </style>
+
+  <!-- x = 120 + 188 · log10(size / 100 nm) -->
+  <text x="-92" y="140" class="lbl">sensors</text>
+  <rect x="233" y="122" width="46" height="28" fill="#2b8a3e"/>
+  <path class="lead" d="M256 122 V100 H246"/>
+  <text x="240" y="105" text-anchor="end" class="t" style="fill:#2b8a3e">camera, 0.4–0.7 µm</text>
+  <rect x="299" y="116" width="3" height="40" fill="#16202c"/>
+  <rect x="343" y="116" width="3" height="40" fill="#16202c"/>
+  <path class="lead" d="M300 116 V72 H345 V116 M322 72 V66"/>
+  <text x="322" y="58" text-anchor="middle" class="t">lidar, 905 / 1550 nm</text>
+  <rect x="478" y="122" width="45" height="28" fill="#d55e00" opacity="0.85"/>
+  <path class="lead" d="M500 122 V100"/>
+  <text x="500" y="92" text-anchor="middle" class="t" style="fill:#d55e00">thermal, 8–14 µm</text>
+  <rect x="981" y="116" width="4" height="40" fill="#1f5fa8"/>
+  <path class="lead" d="M983 116 V66"/>
+  <text x="1070" y="58" text-anchor="end" class="t" style="fill:#1f5fa8">radar, 77 GHz: λ ≈ 3.9 mm</text>
+
+  <path class="axis" d="M120 166 H1060"/>
+  <g class="tick">
+    <line x1="120" y1="166" x2="120" y2="174"/><line x1="308" y1="166" x2="308" y2="174"/>
+    <line x1="496" y1="166" x2="496" y2="174"/><line x1="684" y1="166" x2="684" y2="174"/>
+    <line x1="872" y1="166" x2="872" y2="174"/><line x1="1060" y1="166" x2="1060" y2="174"/>
+  </g>
+  <g class="lbl" text-anchor="middle">
+    <text x="120" y="192">100 nm</text><text x="308" y="192">1 µm</text><text x="496" y="192">10 µm</text>
+    <text x="684" y="192">100 µm</text><text x="872" y="192">1 mm</text><text x="1060" y="192">1 cm</text>
+  </g>
+  <text x="-92" y="192" class="lbl">wavelength λ</text>
+  <text x="-92" y="210" class="lbl">or size d</text>
+
+  <text x="-92" y="232" class="lbl">particles</text>
+  <rect x="120" y="212" width="188" height="30" fill="#c9cfd6"/>
+  <text x="214" y="233" text-anchor="middle" class="band">haze, smoke &lt; 1 µm</text>
+  <rect x="308" y="212" width="245" height="30" fill="#a9bdd1"/>
+  <text x="430" y="233" text-anchor="middle" class="band">fog, 1–20 µm</text>
+  <rect x="815" y="212" width="188" height="30" fill="#56b4e9"/>
+  <text x="909" y="233" text-anchor="middle" class="band">rain, 0.5–5 mm</text>
+  <rect x="872" y="244" width="188" height="22" fill="#dbe9f6" stroke="#56b4e9" stroke-width="1.5"/>
+  <text x="966" y="261" text-anchor="middle" class="band">snow, 1–10 mm +</text>
+
+  <text x="-92" y="314" class="lbl">seen by</text>
+  <text x="-92" y="332" class="band">camera, lidar</text>
+  <rect class="mie" x="120" y="302" width="376" height="34"/>
+  <rect class="geo" x="496" y="302" width="564" height="34"/>
+  <text x="-92" y="368" class="band">thermal</text>
+  <rect class="ray" x="120" y="340" width="188" height="34"/>
+  <rect class="mie" x="308" y="340" width="376" height="34"/>
+  <rect class="geo" x="684" y="340" width="376" height="34"/>
+  <text x="-92" y="406" class="band">radar</text>
+  <rect class="ray" x="120" y="378" width="675" height="34"/>
+  <rect class="mie" x="795" y="378" width="265" height="34"/>
+
+  <g class="lbl" style="fill:#16202c">
+    <text x="214" y="324" text-anchor="middle">Mie: strongest</text>
+    <text x="700" y="324" text-anchor="middle" style="fill:#fff">geometric: blocks</text>
+    <text x="214" y="362" text-anchor="middle">Rayleigh: passes</text>
+    <text x="496" y="362" text-anchor="middle">Mie</text>
+    <text x="872" y="362" text-anchor="middle" style="fill:#fff">geometric</text>
+    <text x="430" y="400" text-anchor="middle">Rayleigh: passes, ∝ λ⁻⁴</text>
+    <text x="937" y="400" text-anchor="middle">Mie</text>
+  </g>
+
+  <path class="edge" d="M308 212 V412 M553 212 V412 M815 212 V412"/>
+  <text x="590" y="432" text-anchor="middle" class="lbl">Logarithmic axis. Each row compares d with that sensor's λ: Rayleigh d ≪ λ, Mie d ≈ λ, geometric d ≫ λ.</text>
+</svg>

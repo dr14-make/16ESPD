@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .ray { stroke: #d55e00; stroke-width: 2; fill: none; }
+    .front { stroke: #d55e00; stroke-width: 3; fill: none; stroke-dasharray: 10 6; }
+    .extra { stroke: #009e73; stroke-width: 5; fill: none; }
+    .ant { fill: #16202c; }
+    .dim { stroke: #16202c; stroke-width: 1.5; fill: none; }
+    .guide { stroke: #4a5a6b; stroke-width: 1.5; stroke-dasharray: 3 4; }
+    .t { font-size: 20px; font-weight: 600; }
+    .f { font-size: 24px; font-weight: 600; }
+    .lbl { font-size: 18px; fill: #4a5a6b; }
+  </style>
+  <defs>
+    <marker id="an-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#d55e00"/></marker>
+    <marker id="an-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+  </defs>
+  <text x="30" y="32" class="lbl">echo arriving from angle θ</text>
+  <text x="440" y="122" class="lbl" style="fill:#d55e00">wavefronts, λ apart</text>
+  <path class="ray" d="M75.0 113.5 L195.5 322.2" marker-end="url(#an-ink)"/>
+  <path class="ray" d="M175.0 113.5 L295.5 322.2" marker-end="url(#an-ink)"/>
+  <path class="ray" d="M275.0 113.5 L395.5 322.2" marker-end="url(#an-ink)"/>
+  <path class="ray" d="M375.0 113.5 L495.5 322.2" marker-end="url(#an-ink)"/>
+  <path class="front" d="M200.0 330.0 L529.1 140.0"/>
+  <path class="front" d="M48.0 186.8 L301.8 40.3"/>
+  <path class="extra" d="M275.0 286.7 L300.0 330.0"/>
+  <path class="dim" d="M282.8 282.2 L287.3 290.0 L279.5 294.5"/>
+  <path class="extra" d="M350.0 243.4 L400.0 330.0"/>
+  <path class="dim" d="M357.8 238.9 L362.3 246.7 L354.5 251.2"/>
+  <path class="extra" d="M425.0 200.1 L500.0 330.0"/>
+  <path class="dim" d="M432.8 195.6 L437.3 203.4 L429.5 207.9"/>
+  <rect x="186" y="330" width="28" height="10" class="ant"/>
+  <text x="200" y="362" text-anchor="middle" class="lbl">RX1</text>
+  <rect x="286" y="330" width="28" height="10" class="ant"/>
+  <text x="300" y="362" text-anchor="middle" class="lbl">RX2</text>
+  <rect x="386" y="330" width="28" height="10" class="ant"/>
+  <text x="400" y="362" text-anchor="middle" class="lbl">RX3</text>
+  <rect x="486" y="330" width="28" height="10" class="ant"/>
+  <text x="500" y="362" text-anchor="middle" class="lbl">RX4</text>
+  <line class="guide" x1="500" y1="330" x2="500" y2="170"/>
+  <path class="dim" d="M500.0 250.0 A80 80 0 0 0 460.0 260.7"/>
+  <text x="474.1" y="237.4" text-anchor="middle" class="t">θ</text>
+  <text x="295.0" y="300.7" class="t" style="fill:#009e73">d·sinθ</text>
+  <path class="dim" d="M200 382 H300" marker-start="url(#an-dim)" marker-end="url(#an-dim)"/>
+  <text x="250.0" y="408" text-anchor="middle" class="t">d = λ/2</text>
+  <text x="600" y="210" class="f">Δφ = 2π · d · sinθ / λ</text>
+  <text x="600" y="244" class="lbl">the phase step from one antenna</text>
+  <text x="600" y="268" class="lbl">to the next gives the angle</text>
+  <text x="600" y="306" class="lbl">θ = 30°, d = λ/2 → Δφ = 90°</text>
+</svg>

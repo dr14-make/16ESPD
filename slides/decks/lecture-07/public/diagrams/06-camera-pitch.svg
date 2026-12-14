@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .t { font-size: 20px; font-weight: 600; }
+    .lbl { font-size: 18px; fill: #4a5a6b; }
+    .f { font-size: 19px; font-family: serif; font-style: italic; }
+    .ink { stroke: #16202c; stroke-width: 2; fill: none; }
+    .dim { stroke: #16202c; stroke-width: 1.5; fill: none; }
+    .axis { stroke: #4a5a6b; stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; }
+    .ray { stroke: #d55e00; stroke-width: 2.5; fill: none; }
+    .ray2 { stroke: #1f5fa8; stroke-width: 2.5; fill: none; }
+    .plane { stroke: #16202c; stroke-width: 4; }
+    
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+  </defs>
+  <line x1="20" y1="290" x2="740" y2="290" stroke="#16202c" stroke-width="3"/>
+  <path d="M30 290 V170 Q34 140 70 136 L110 134 Q124 136 128 160 L136 290" fill="#eef3f8" stroke="#16202c" stroke-width="2"/>
+  <circle cx="80" cy="150" r="7" fill="#16202c"/>
+  <path class="axis" d="M80 150 H740"/>
+  <text x="736.0" y="138.0" class="lbl" text-anchor="end">horizon, at camera height</text>
+  <path d="M80 150 L598.0 195.3" stroke="#1f5fa8" stroke-width="2.5" fill="none"/>
+  <text x="608.0" y="197.3" class="lbl" text-anchor="start" style="fill:#1f5fa8">optical axis,</text>
+  <text x="608.0" y="217.3" class="lbl" text-anchor="start" style="fill:#1f5fa8">pitched down</text>
+  <path d="M80 150 L599.3 177.2" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+  <path d="M80 150 L596.1 213.4" stroke="#1f5fa8" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+  <text x="736.0" y="112.0" class="lbl" text-anchor="end" style="fill:#1f5fa8">dashed: ±1° of pitch (angles drawn larger)</text>
+  <path class="dim" d="M180 150 L180 290" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="190.0" y="226.0" class="f" text-anchor="start">h</text>
+  <path d="M470 290 V262 Q474 248 498 246 L558 244 Q572 246 574 262 V290" fill="#fff" stroke="#16202c" stroke-width="2"/>
+  <path class="ray" d="M80 150 L470 290"/>
+  <text x="522.0" y="314.0" class="lbl" text-anchor="middle">car, 40 m</text>
+  <text x="380.0" y="340.0" class="lbl" text-anchor="middle">1° of pitch moves the horizon 19 px: the 40 m car reads 25 m or 94 m</text>
+</svg>
