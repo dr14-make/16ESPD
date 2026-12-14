@@ -2,6 +2,8 @@
 
 Open `VehicleSystemsComponents.HandsOn08`. The planar battery-electric car starts at 20 m/s on a straight road. A scripted lead starts at the same speed, with 42 m between bumpers. The ideal sensor reports that gap and its rate (lead speed minus ego speed), with zero range variance. A negative rate means the cars are closing.
 
+**After each edit:** Save, then press ▷ on any of your diagrams (or F1 › Dyad: Compile, then restart the REPL). Only then will the REPL see your changes. Run snippets from the project root and repeat the helper include after a restart.
+
 ## Scoring
 
 Open `notebooks/lecture08/08-scoring.pluto.jl` in Pluto with the Dyad Julia kernel. After compiling your controller, choose Student or Reference and press **Run all**. The table compares true gaps, settled following error, overspeed, acceleration, and normal-follow AEB interventions with their limits. Enable the tracker to change longitudinal sensing or lane keeping to score steering and lateral comfort. Failed scenarios with traces have diagnostic plots; the notebook reports elapsed scenario and scoring time.
@@ -12,14 +14,16 @@ Starter: `StarterFollow`, analysis `StarterFollowTransient`. Edit **only `Starte
 
 Keep the ports: `gap` in meters, `gap_rate`, `v` and `v_set` in m/s, and `a_req` in m/s². Try a speed request proportional to `v_set − v`. For the gap request, combine the error from `2 + 1.8 v` meters with the signed gap rate. Choose the smaller request and limit it to −3.5 through +2 m/s². Tune your gains; keep the car and the lead unchanged.
 
-After compiling, run from the project root in Julia:
+Save, then press ▷ on any of your diagrams (or F1 › Dyad: Compile, then restart the REPL). Then run from the project root in Julia:
 
 ```julia
 include("scripts/handson08.jl")
-x = acc_trace(acc_run(:follow; student = true))
+x = acc_trace(acc_run(:follow; student = true));
 acc_follow_plot(x)
 acc_checkpoint(x, :follow)
 ```
+
+Use `acc_mode_plot(x)` to compare the two requests. Name the intermediate variables `a_speed` and `a_gap` so the helper can find them.
 
 Repeat with `:constant` and `:switch`. Omit `student = true` to run `ReferenceACC` (`References.dyad`). The set speed is 24 m/s. The constant lead stays at 20 m/s. The follow lead slows to 16 and recovers to 20; the switch lead accelerates to 26. In the switch run, look for the speed request to take over and the gap to open, rather than expecting continued time-gap tracking.
 
@@ -35,11 +39,13 @@ These gaps are reference measurements; the avoidance tests require no collision,
 Score the last five seconds of the constant run, the last five seconds of the slow and recovered plateaus, and the five seconds before the switch lead accelerates. Each must stay within 2 m of desired gap. Speed and comfort checks use all saved solver samples. The switch gap opens by 10.00 m over the final five seconds.
 ## 2: brake for a rear-end hazard without interrupting normal following
 
-Starter: `StarterAEBRun`, analysis `AEBTransient` with `student = true` in the helper below.
+Starter: `StarterAEBRun`, analysis `StarterAEBTransient`. ▷ on `AEBTransient` runs the reference. Use `student = true` in the helper below.
 Edit `StarterAEB` in `StarterAEB.dyad`. Read `gap` (m), `gap_rate` and own speed `v` (m/s).
 Return a negative `a_req` (m/s²) to brake, zero for no request, and a Boolean `warning`.
 First warn when projected contact is less than 2.6 s away. Try −4 m/s² below 1.6 s and
 −9 m/s² below 0.9 s. What should happen when the gap stops shrinking?
+
+Save, then press ▷ on any of your diagrams (or F1 › Dyad: Compile, then restart the REPL).
 
 Replace the ACC pass-through in `StarterAEBRun` (`AEB.dyad`): select the harder active request, not the minimum of
 ACC and an inactive zero. Raise `pedals.emergency` only when AEB wins so it gets the faster downward pedal-command ramp.
@@ -47,9 +53,11 @@ The follow bench uses your `StarterACC` or the reference `ReferenceACC`.
 In all three CCR scenarios only the speed loop runs, set to ego start speed. Setting the speed alone would
 leave gap regulation active and let ACC avoid the hazard before AEB is tested.
 
+Save, then press ▷ on any of your diagrams (or F1 › Dyad: Compile, then restart the REPL).
+
 ```julia
 include("scripts/handson08.jl")
-x = aeb_trace(aeb_run(:ccrs50; student = true))
+x = aeb_trace(aeb_run(:ccrs50; student = true));
 aeb_checkpoint(x)
 ```
 
@@ -57,6 +65,8 @@ Repeat for `AEB_CASES` and `:follow`; omit `student = true` for the reference. S
 samples of **true bumper gap**, not the ideal or estimated range. A minimum ≤ 0 means contact.
 Stationary and moving target tests start at TTC 4 s; braking-lead tests start at equal speed and the lead brakes from
 1 s until stopped. Trials last 20 s; follow uses the original 62 s slowdown and recovery.
+For a first-order memory starting at zero, use `der(m) = ifelse(cond, (1 - m)/τ_rise, -m/τ_decay)` and compare `m` with 0.632 to detect one rise time constant.
+
 After either braking trigger, a memory state (0.1 s rise, 2 s decay) freezes below 0.5 m/s ego speed.
 If memory exceeds 0.01, the reference requests at least 2 m/s² of braking there. The pedal
 command remains rate-limited. Hold releases at 0.5 m/s or when disabled (driver takeover);
@@ -95,9 +105,7 @@ Lecture 7 step 4 uses `RadarCameraRangeRateTracker` because radar Doppler measur
 No AEB setting changes. The helper makes the same structural swap with `aeb_run(case; tracked=true)`.
 Do not change the controller gains, tracker prior, or sensor noise seeds.
 
-Compile and rerun the reference scenarios. To compare without editing the ideal benches, run
-`julia +dyad-3.5.0 --project=. test/runtests.jl handson08_tracked` from the repository root.
-The group substitutes the same sensor before simulation and prints estimate-minus-truth errors.
+Save, then press ▷ on any of your diagrams (or F1 › Dyad: Compile, then restart the REPL). Rerun the reference scenarios. To test the same substitution without editing the ideal benches, run `x = aeb_trace(aeb_run(:ccrs50; tracked=true));` in the REPL. For the full comparison, use ``run(`julia +dyad-3.5.0 --project=. test/runtests.jl handson08_tracked`)`` in Julia. The group prints estimate-minus-truth errors.
 
 Swapping the sensor alone keeps confirmation enabled. The tracked AEB column below shows what
 happens if you then disable it (`confirm_track=false`). Compare with `aeb_run(case; tracked=true)`:
@@ -155,7 +163,7 @@ neither a warning nor a brake request occurs.
 ## Extra step 2: lane keeping
 
 Start with `StarterLaneKeeper` in `LaneKeeping.dyad`: it commands zero steering-wheel angle
-(radians, before the car's actuator). Replace that equation and run `StarterLaneTransient()`.
+(radians, before the car's actuator). Replace that equation. Save, then press ▷ on any of your diagrams (or F1 › Dyad: Compile, then restart the REPL). Run `HandsOn08.StarterLaneTransient()` as shown below.
 The lead integrates a constant 80 km/h along the route, initially 42 m bumper to bumper.
 ACC compares its station with the ego's projected station, not its world x position.
 
@@ -192,11 +200,26 @@ At 4 m, the chassis crosses both edges of the band. Even on the exit straight, i
 0.18 m to alternating sides of center nine times. The wheel reverses 32 times over the full road.
 At 30 m, it cuts inside the right bend. Only the 12 m preview meets all five limits.
 
-After editing, recompile with `npx -y @juliacomputing/dyad-cli@3.5.0 compile .`. Then run
-`julia +dyad-3.5.0 --project=. scripts/handson08_lane.jl` to score your scene against all five
-limits. The `handson08_lane` regression group also checks the starter and preview comparison.
+If the solve reports `Success`, the automatic plot error `lane normal projection did not converge` is harmless. Score the saved solution instead:
+
+```julia
+include("scripts/handson08_lane.jl")
+import .VehicleSystemsComponents: HandsOn08
+result = HandsOn08.StarterLaneTransient();
+score_lane(result)
+```
+
+The `handson08_lane` regression group also checks the starter and preview comparison.
 
 ## Passive half car and belt
+
+Demonstration only: **no edits here**. Press ▷ on `HalfCarStopTransient` and `HalfCarRoadTransient`. Compare stop pitch and belt tension with seat acceleration on the road. In the REPL:
+
+```julia
+isdefined(Main, :VehicleSystemsComponents) || @eval using VehicleSystemsComponents
+stop_run = VehicleSystemsComponents.HandsOn08.HalfCarStopTransient();
+road_run = VehicleSystemsComponents.HandsOn08.HalfCarRoadTransient();
+```
 
 The half car reads the CCRs 50 km/h reference stop. Positive pitch raises the nose; braking gives
 negative pitch. The half car does not send suspension forces or belt tension to the planar car.
@@ -233,7 +256,7 @@ and compares settled RMS gains to the nominal ISO values, independently of the s
 
 The pretensioner follows `aeb.full_active`. The braking moment uses the full 1500 kg;
 subtracting the two axles and occupied seat leaves 1280 kg for the sprung body.
-The passive scenarios bind both axle forces to zero; replace those bindings with controller outputs. Equal and opposite actuator forces act on body and axle.
+The passive scenarios bind both axle forces to zero; the active benches connect actuator outputs instead. Equal and opposite actuator forces act on body and axle.
 
 The rough road sums 32 log-spaced spatial bands from 0.02 to 4 cycles/m, with fixed phases
 (seed 320). Each cosine has amplitude √(2 Gd Δn), with ISO 8608 slope 2 and class B/C reference
@@ -241,6 +264,8 @@ PSD 64/256 × 10⁻⁶ m³ at 0.1 cycles/m. Both axles see the same surface at d
 Over 12 s from rest at 50 km/h, Wk RMS is 0.480/0.959 m/s² (B/C). On a separate 0.5 m long cosine bump the unsprung displacement peaks are 0.194 s apart.
 The bump height is limited to 20 mm to keep both tires loaded at 50 km/h.
 ### Active suspension
+
+Teaching demonstration: **no edits here**. Press ▷ on the `RoadTransient` and `StopTransient` analyses for each prefix: `Passive`, `Skyhook`, `AntiDive`, `Preview`. Compare pitch and seat acceleration. For example, in the same REPL run `preview = VehicleSystemsComponents.HandsOn08.PreviewRoadTransient();`.
 
 Each axle uses the same `AxleControl` interface (body velocity at the axle, braking request,
 arrival-aligned road height → commanded force). The actuator tracks `4000 tanh(command/4000)` N
@@ -262,4 +287,4 @@ predictor. At 50 km/h the camera sees 1 m (72 ms) ahead; the rear follows the fr
 From 5 s onward both anti-dive forces are below 0.001 N, and final pitch is within 0.001° of level.
 Forces are absolute maxima across both scenarios. During rear-wheel passage over the bump,
 preview lowers peak body acceleration above the rear axle from 4.88 to 3.30 m/s².
-Run `notebooks/lecture08/active_suspension_figures.jl` for the event traces.
+For event traces, run `include("notebooks/lecture08/active_suspension_figures.jl")` then `ActiveSuspensionFigures.main()` in the REPL. Figures go to `figures-lecture08` unless `WRITE_DECK=1` is set before loading the script.
