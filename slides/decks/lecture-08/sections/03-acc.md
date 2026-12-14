@@ -628,33 +628,59 @@ The practical still says it plainly: only the tests count.
 -->
 
 ---
-routeAlias: acc-follow
+routeAlias: acc-modes
 class: big-figure
 ---
 
-## ACC following a lead that slows and speeds up
+## The reference ACC in both modes
 
-<img src="/figures/03-acc-follow.svg" alt="The reference ACC on the planar car behind a scripted lead that slows from 20 to 16 m/s and returns to 20, over 62 s. Top: gap and desired gap, the desired gap shrinking from 38 to 30.8 m and growing back. Middle: lead and ego speeds. Bottom: requested and measured acceleration, braking at most 0.63 m/s², well inside the marked comfort limits of +2 and −3.5 m/s².">
+<div class="grid grid-cols-2 gap-4 items-start">
 
-<!--
-Start at 20 meters per second. When the lead slows to 16, the gap closes and the car asks for up to
-0.63 meters per second squared of braking. At 16 the target gap is 30.8 meters. As the lead returns
-to 20, the target grows back to 38 meters; the final five seconds stay within two centimeters of it.
--->
+<img src="/figures/03-acc-follow.svg" alt="Gap mode. The reference ACC on the planar car behind a scripted lead that slows from 20 to 16 m/s and returns to 20, over 62 s. Top: gap and desired gap, the desired gap shrinking from 38 to 30.8 m and growing back. Middle: lead, ego and set speeds. Bottom: requested and measured acceleration, braking at most 0.63 m/s², well inside the dashed comfort limits of +2 and −3.5 m/s².">
 
----
-routeAlias: acc-mode-switch
-class: big-figure
----
+<img src="/figures/03-acc-mode-switch.svg" alt="Gap mode to speed mode. A lead at 20 m/s accelerates to 26 m/s, above the 24 m/s set speed. Top: the gap leaves the desired gap and opens. Middle: the ego speed rises to the 24 m/s set speed and stays there while the lead goes on to 26. Bottom: speed request, gap request and their limited minimum; the gap request is the smaller until 19.4 s, marked by a dashed line on all three panels, then the speed request takes over and the gap request runs off the top of the panel.">
 
-## Gap mode to speed mode
+</div>
 
-<img src="/figures/03-acc-mode-switch.svg" alt="A lead at 20 m/s accelerates to 26 m/s, above the 24 m/s set speed. Top: the gap request and the speed request against time; the gap request is the smaller until about 19.4 s, then the speed request takes over and the gap request climbs off the top of the panel as the lead pulls away. Bottom: the ego speed rising to the 24 m/s set speed from below while the lead pulls away.">
+<div class="question">On the right, the gap opens by ten meters in the last five seconds. Is
+that a following error?</div>
 
 <!--
-We start in gap mode. At about 19.4 seconds the speed request becomes the smaller one. The lead goes
-on to 26 meters per second, but our set speed is 24. Watch the gap open by ten meters in the final
-five seconds: that is the intended behavior, not a following error.
+Two runs of the reference controller from the practical, on the planar car. Same rows on both
+sides: gap on top, speeds in the middle, acceleration at the bottom. Read the left one first.
+
+Left, gap mode. Both cars start at 20 meters per second, 42 meters apart. The desired gap at 20 is
+2 plus 1.8 times 20, 38 meters, so the car first closes four meters: that is the small bump at the
+start, a request of 0.89 meters per second squared and a top speed of 20.6. At 16 seconds the lead
+slows to 16. The desired gap shrinks with our own speed, to 30.8 meters, so the car does not have to
+brake hard: the most it asks for is 0.63 meters per second squared, and the measured deceleration
+follows it. Point at the dashed lines in the bottom panel: plus 2 and minus 3.5 are the comfort
+limits from ISO 15622, and we use a fraction of them. When the lead returns to 20, the target grows
+back to 38 meters. The scoring window is the last five seconds of each plateau; the worst settled
+error is 22 centimeters, at the end of the slow plateau, and the final five seconds stay within two
+centimeters.
+
+Right, the hand-over. Same start, but now the lead accelerates from 20 to 26 meters per second,
+and our set speed is 24. Look at the bottom panel. The controller computes two requests, one from
+the speed loop and one from the gap law, and uses the smaller, limited to the comfort band. While
+the lead is close, the gap request is smaller: gap mode. As the lead pulls away, the gap error turns
+positive and the gap request grows; at 19.4 seconds, the dashed line, it passes the speed request,
+and from there the speed loop drives. The gap request keeps growing without bound, which is why it
+runs off the top of the panel; that is expected, and the minimum ignores it. The middle panel shows
+the result: the ego speed settles on 24 and never exceeds it, while the lead goes on to 26.
+
+The question on the slide, answer: no. Above the set speed the driver's choice wins; the car must
+not follow a lead that drives faster than the driver asked for. That is why the practical scores
+the gap only on the following plateaus and the five seconds before the lead pulls away, and scores
+the set speed over the whole run.
+
+If someone asks why the left side never reaches the comfort limits: a 1.8 second time gap is
+generous, and the lead changes speed gently, over six seconds. The emergency case, a lead that
+brakes hard, is the AEB section, and there ACC is deliberately not enough.
+
+If someone asks what a real car does at the hand-over: the same minimum, usually with a
+hysteresis or a blend so the request does not chatter when the two are close. Ours does not
+chatter because the two requests cross cleanly.
 -->
 
 ---

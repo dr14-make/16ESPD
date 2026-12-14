@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The gap law as a spring and a damper between two cars: the follower is pulled toward the rest
 // length d_des by k1 (the spring) and toward the lead's speed by k2 (the damper). The lead drives
-// the acc-follow figure's profile; the run is precomputed when a control changes and play moves
+// the acc-modes gap-mode figure's profile; the run is precomputed when a control changes and play moves
 // a time cursor through it.
 import { useNav, useSlideContext } from "@slidev/client"
 import { computed, onMounted, onUnmounted, ref, watch } from "vue"
