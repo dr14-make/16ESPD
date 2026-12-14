@@ -68,6 +68,13 @@ features:
   - title: "Lecture 7 build guide: track the car in front with radar and camera"
     details: "Alongside the lecture<br>A lead car brakes and pulls away in front of a 20 Hz radar and a 30 Hz camera with seeded noise. Plot the radar against the true gap, write the camera's projection and its inverse, then wire both into a given tracker and watch the gain move between them with range, with Doppler, and through a camera dropout."
     link: /lecture/lecture-07/
+  - title: "Driver assistance: ACC, emergency braking and lane keeping"
+    details: "Built along in Dyad Studio<br>The car acts on Lecture 7's belief. Adaptive cruise control with two control levels and a time gap, string stability, emergency braking from time to collision to the Euro NCAP rear-end tests, brake or steer, the pretensioner and active suspension on a half car, lane keeping with a look-ahead, and intelligent speed assistance."
+    link: /lecture-08/index.html
+    target: _self
+  - title: "Lecture 8 build guide: design ACC and AEB from requirements"
+    details: "Alongside the lecture<br>Write an adaptive cruise control that follows a lead without exceeding the set speed, then an emergency brake that stages, holds and hands over with it in the Euro NCAP CCRs, CCRm and CCRb tests, and score both in one notebook. Extensions swap in the Lecture 7 tracker and steer around a curved road."
+    link: /lecture/lecture-08/
 ---
 
 ## Lecture 1, in two sessions
@@ -207,6 +214,24 @@ measure what the bus costs the ABS in a hard stop. They follow the
 The students build along with section 7: the radar against the true gap, the camera's projection,
 then the camera, the radar's Doppler and a camera dropout wired into a given tracker. They follow
 the [build guide](./lecture/lecture-07/).
+
+## Lecture 8: driver assistance
+
+1. [**What perception hands to control**](./lecture-08/index.html#/recap){target="_self"} — what Lecture 7's tracker hands to the controllers
+2. [**The function map**](./lecture-08/index.html#/function-map){target="_self"} — what each assistance function does, and which ones the EU requires
+3. [**From cruise control to ACC**](./lecture-08/index.html#/acc){target="_self"} — two control levels, a gap that grows with speed, and the limits of ISO 15622
+4. [**String stability**](./lecture-08/index.html#/string-stability){target="_self"} — five cars in a row, and one brake tap at the front
+5. [**Emergency braking**](./lecture-08/index.html#/aeb){target="_self"} — time to collision, staging, and the Euro NCAP rear-end tests
+6. [**Brake or steer**](./lecture-08/index.html#/brake-or-steer){target="_self"} — where swerving clears the obstacle sooner than braking stops the car
+7. [**Pre-crash**](./lecture-08/index.html#/pre-crash){target="_self"} — the reversible pretensioner while AEB brakes
+8. [**Active suspension**](./lecture-08/index.html#/active-suspension){target="_self"} — skyhook, anti-dive and preview on the half car
+9. [**Lane departure and lane keeping**](./lecture-08/index.html#/lane-keeping){target="_self"} — first warn, then steer, with a law that looks ahead
+10. [**When it all fails**](./lecture-08/index.html#/crash){target="_self"} — the next tenth of a second, and the call for help
+11. [**Speed limits and wrap-up**](./lecture-08/index.html#/wrap-up){target="_self"} — intelligent speed assistance, and how the practical is scored
+
+The students design an ACC and then an AEB from requirements, against the lecture's scenarios and
+the Euro NCAP rear-end tests, and score both in one notebook. They follow the
+[build guide](./lecture/lecture-08/).
 
 ## For the lecturer
 
