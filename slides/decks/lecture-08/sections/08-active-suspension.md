@@ -214,20 +214,63 @@ class: big-figure
 
 ## Comfort on a rough road: passive, ideal skyhook, preview
 
-<img src="/figures/08-comfort.svg" alt="Body heave over 3.5 seconds shows how skyhook damps bounce. On class B plus bump, seat Wk RMS is 0.479 m/s² passive, 0.462 skyhook and 0.239 preview. Rear body acceleration peaks at 4.88 versus 3.30 m/s² with preview during the encounter." />
+<div class="grid grid-cols-[1.75fr_1fr] gap-5 items-start">
+
+<img src="/figures/08-comfort.svg" alt="Three panels, passive in blue, ideal skyhook in orange, preview in green, for the half car at 50 km/h on a class B road with one 20 mm bump. Top, body heave from 0.5 to 4 s: skyhook visibly shrinks the slow bounce. Middle, raw seat acceleration around the bump, with each strategy's ISO 2631 Wk RMS over 12 s in the legend: 0.479 passive, 0.462 skyhook, 0.239 preview m/s². Bottom, rear body acceleration around the bump; the dashed lines mark the rear wheel crossing it, where preview cuts the peak from 4.88 to 3.30 m/s²." />
+
+<div class="text-sm">
+
+**The run:** 50 km/h, ISO 8608 class B road plus one bump, 20 mm high and 0.5 m long. The front
+wheel hits it at 1.0 s, the rear 0.19 s later.
+
+1. **Body heave** (0.5–4 s): skyhook damps the slow bounce, near 1.4 Hz.
+2. **Seat**, around the bump. The legend gives the comfort score $a_w$ over 12 s:
+   **0.479 → 0.462** with skyhook, **0.239** with preview.
+3. **Rear body**: dashed lines, rear wheel on the bump. Peak **4.88 → 3.30 m/s²** with preview.
+
+<div class="question">Skyhook clearly calms the body in panel 1. Why does its comfort score barely
+move?</div>
+
+</div>
+</div>
 
 <!--
-The scenario: the half car at 50 km/h over an ISO 8608 class B road with one bump, passive against
-two fully active strategies, ideal skyhook and preview. What the figure shows: body heave over
-time, then the rear body acceleration around the moment the bump reaches the rear axle.
+One scenario, three strategies. The half car drives at 50 kilometers per hour over an ISO 8608
+class B road, a good ordinary road, with one bump on it: 20 millimeters high, half a meter long.
+The front wheel reaches the bump at one second; the rear wheel follows the wheelbase later, 194
+milliseconds after. Passive is blue, ideal skyhook orange, preview green. Both active strategies
+drive the same actuator at each axle: a 6 millisecond lag and a 4 kilonewton cap.
 
-Seat Wk RMS, the ISO 2631 comfort score with the vertical Wk weighting, over 12 s falls from 0.479
-m/s² to 0.462 with skyhook and 0.239 with preview. Skyhook damps the slow body bounce near 1.4 Hz,
-but Wk emphasizes 4–8 Hz, so seat Wk RMS changes little. The dashed lines mark the rear encounter,
-194 ms after the front. Preview cuts the rear body peak from 4.88 to 3.30 m/s² there. Peak forces
-across both runs (front/rear) are 1.380/1.523 kN for skyhook and 2.400/2.322 kN for preview.
+Read the panels top to bottom; they answer three different questions.
 
-On rough road alone at 50 km/h, passive Wk RMS is 0.480 m/s² (class B) or 0.959 m/s² (class C).
+Panel 1, body heave over three and a half seconds, is about the slow motion. The body bounces on
+its springs at about 1.4 hertz. Skyhook pushes against the body's vertical velocity, as if a damper
+were hung from the sky, and you can see the bounce shrink: orange stays well inside blue.
+
+Panel 2 zooms in on the bump: raw seat acceleration, what the occupant feels, for about half a
+second. The numbers in the legend are the comfort score from the previous slide, the ISO 2631 Wk
+weighted RMS, over the whole 12 second run. Passive 0.479, skyhook 0.462: almost nothing. Preview
+0.239: half. On the ISO 2631 table, passive and skyhook sit in "a little uncomfortable", preview
+in "not uncomfortable".
+
+Ask the question on the slide here, and let them think about panel 1 against panel 2. The answer:
+the Wk weighting cares most about 4 to 8 hertz, where the human body is most sensitive. Skyhook
+removes motion near 1.4 hertz, which Wk weights lightly, so the score hardly moves even though the
+body is visibly calmer. Preview attacks the sharp, higher-frequency kick from the bump and the road
+texture, exactly the band Wk counts.
+
+Panel 3 shows why preview works. A camera, here one meter ahead, sees the bump before the wheel
+reaches it, so the actuator can start lifting the wheel in time instead of reacting after the hit.
+The dashed lines mark the rear wheel crossing the bump. For the rear wheel the preview is even
+better: the front wheel has already measured the bump, one wheelbase earlier. The rear body peak
+falls from 4.88 to 3.30 meters per second squared.
+
+The price is force. Peak actuator forces across the runs, front and rear: skyhook 1.380 and 1.523
+kilonewtons, preview 2.400 and 2.322 kilonewtons. The last slide of this section comes back to what
+that costs.
+
+For reference, on the rough road alone at 50 kilometers per hour, without the bump, passive Wk RMS
+is 0.480 m/s² on class B and 0.959 on class C.
 
 Live: run the notebook and change the road class or the speed.
 -->
