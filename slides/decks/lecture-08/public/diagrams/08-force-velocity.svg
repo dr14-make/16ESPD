@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .active { fill: #2e8b57; fill-opacity: 0.10; }
+    .semi { fill: #1f5fa8; fill-opacity: 0.28; stroke: #1f5fa8; stroke-width: 1.5; }
+    .passive { stroke: #16202c; stroke-width: 3; }
+    .axis { stroke: #16202c; stroke-width: 1.5; }
+    .b { font-size: 15px; font-weight: 600; }
+    .lbl { font-size: 13px; fill: #4a5a6b; }
+  </style>
+  <defs>
+    <marker id="ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#16202c"/>
+    </marker>
+  </defs>
+  <!-- plot area 40..440 x 20..320, origin at (240,170) -->
+  <rect class="active" x="40" y="20" width="400" height="300"/>
+  <!-- semi-active wedge: slopes c_min (0.25) and c_max (1.4) in quadrants I and III -->
+  <path class="semi" d="M240 170 L440 120 L347 20 Z"/>
+  <path class="semi" d="M240 170 L40 220 L133 320 Z"/>
+  <!-- passive: one fixed slope -->
+  <path class="passive" d="M110 300 L370 40"/>
+  <path class="axis" d="M40 170 H445" marker-end="url(#ax)"/>
+  <path class="axis" d="M240 320 V15" marker-end="url(#ax)"/>
+  <text x="445" y="192" text-anchor="end" class="lbl">relative velocity</text>
+  <text x="248" y="30" class="lbl">damper force</text>
+  <text x="380" y="58" class="b" fill="#16202c">passive</text>
+  <text x="292" y="131" class="b" style="fill:#1f5fa8">semi-active</text>
+  <text x="56" y="44" class="b" style="fill:#2e8b57">fully active:</text>
+  <text x="56" y="62" class="lbl">the whole plane</text>
+  <text x="56" y="140" class="lbl">force pushes</text>
+  <text x="56" y="156" class="lbl">with the motion</text>
+  <text x="300" y="300" class="lbl">force pushes</text>
+  <text x="300" y="316" class="lbl">with the motion</text>
+  <text x="252" y="345" class="lbl" text-anchor="middle">shaded blue: force always opposes the motion (dissipative)</text>
+</svg>

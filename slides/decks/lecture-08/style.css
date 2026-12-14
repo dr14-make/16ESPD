@@ -120,3 +120,17 @@ html.dark .slidev-layout img[src^="data:image/svg+xml"] {
 .slidev-layout.big-figure div.todo {
   min-height: 26rem;
 }
+
+/* A question for the class; its answer sits in the notes or behind a v-click. */
+.slidev-layout .question {
+  font-size: 0.8rem;
+  line-height: 1.2rem;
+  margin-top: 0.5rem;
+  padding: 0.2rem 0.6rem;
+  border-left: 4px solid #b45309;
+  background: rgba(180, 83, 9, 0.08);
+}
+.slidev-layout .question::before {
+  content: "Question: ";
+  font-weight: 700;
+}

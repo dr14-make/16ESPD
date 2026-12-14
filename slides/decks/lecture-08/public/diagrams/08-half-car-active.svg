@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" width="860" height="400">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .ink { stroke: #16202c; stroke-width: 2; fill: none; }
+    .spring { stroke: #16202c; stroke-width: 2; fill: none; }
+    .body { fill: #eaf1fa; stroke: #1f5fa8; stroke-width: 2; }
+    .mass { fill: #dfe4ea; stroke: #16202c; stroke-width: 2; }
+    .road { stroke: #16202c; stroke-width: 2.5; fill: none; }
+    .dim { stroke: #4a5a6b; stroke-width: 1.3; fill: none; }
+    .force { stroke: #a75d00; stroke-width: 3; fill: none; }
+    .act { fill: #e6f4ec; stroke: #2e8b57; stroke-width: 2; stroke-dasharray: 5 3; }
+    .actline { stroke: #2e8b57; stroke-width: 2; }
+    .act-t { font-size: 14px; fill: #2e8b57; font-weight: 600; }
+    .sky { stroke: #7a4fb0; stroke-width: 2; fill: none; }
+    .cone { fill: #7a4fb0; fill-opacity: 0.10; stroke: #7a4fb0; stroke-width: 1.2; stroke-dasharray: 4 3; }
+    .b { font-size: 15px; font-weight: 600; }
+    .s { font-size: 14px; }
+    .lbl { font-size: 13px; fill: #4a5a6b; }
+  </style>
+  <defs>
+    <marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4a5a6b"/></marker>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#a75d00"/></marker>
+    <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2e8b57"/></marker>
+  </defs>
+<rect class="body" x="110" y="100" width="540" height="50" rx="10"/>
+<text x="128" y="130" class="b">body: m, I<tspan baseline-shift="sub" font-size="10">y</tspan></text>
+<circle cx="400" cy="125" r="9" fill="#fff" stroke="#16202c" stroke-width="2"/><path d="M400 116 A9 9 0 0 1 409 125 L400 125 Z M400 134 A9 9 0 0 1 391 125 L400 125 Z" fill="#16202c"/>
+<text x="386" y="122" text-anchor="end" class="s">CG</text>
+<path class="ink" d="M400 98 V58" marker-end="url(#k)"/>
+<text x="408" y="66" class="s" font-style="italic">z</text>
+<path class="ink" d="M366 104 A36 36 0 0 1 430 102" marker-end="url(#k)"/>
+<text x="360" y="88" text-anchor="end" class="s"><tspan font-style="italic">θ</tspan>, nose down negative</text>
+<path class="spring" d="M487 64 L487 70 L493 73.0 L481 79.0 L493 85.0 L481 91.0 L487 94 L487 100"/>
+<rect class="mass" x="467" y="38" width="40" height="26" rx="4"/>
+<text x="513" y="56" class="lbl">seat + driver: a<tspan baseline-shift="sub" font-size="10">w</tspan> measured here</text>
+<path class="spring" d="M184 150 L184 156 L193 160.4 L175 169.2 L193 178.1 L175 186.9 L193 195.8 L175 204.6 L184 209 L184 215"/>
+<path class="ink" d="M214 150 V178.5 M206 178.5 H222 M214 215 V190.5"/><path class="ink" fill="none" d="M204 168.5 V190.5 H224 V168.5"/>
+<rect class="mass" x="172" y="215" width="56" height="30" rx="4"/>
+<text x="200" y="235" text-anchor="middle" class="s">m<tspan baseline-shift="sub" font-size="10">w</tspan></text>
+<path class="spring" d="M200 245 L200 251 L207 255.5 L193 264.5 L207 273.5 L193 282.5 L200 287 L200 293"/>
+<circle cx="200" cy="299" r="6" class="mass"/>
+<text x="166" y="187.5" text-anchor="end" class="lbl">k<tspan baseline-shift="sub" font-size="10">s</tspan>, c<tspan baseline-shift="sub" font-size="10">s</tspan></text>
+<text x="212" y="281.0" class="lbl">k<tspan baseline-shift="sub" font-size="10">t</tspan></text>
+<rect class="act" x="230" y="164" width="20" height="37" rx="3"/>
+<path class="actline" d="M240 150 V164 M240 201 V215"/>
+<text x="232" y="235" class="act-t">F<tspan baseline-shift="sub" font-size="10">act</tspan></text>
+<path class="force" d="M200 317 H154" marker-end="url(#f)"/>
+<path class="spring" d="M544 150 L544 156 L553 160.4 L535 169.2 L553 178.1 L535 186.9 L553 195.8 L535 204.6 L544 209 L544 215"/>
+<path class="ink" d="M574 150 V178.5 M566 178.5 H582 M574 215 V190.5"/><path class="ink" fill="none" d="M564 168.5 V190.5 H584 V168.5"/>
+<rect class="mass" x="532" y="215" width="56" height="30" rx="4"/>
+<text x="560" y="235" text-anchor="middle" class="s">m<tspan baseline-shift="sub" font-size="10">w</tspan></text>
+<path class="spring" d="M560 245 L560 251 L567 255.5 L553 264.5 L567 273.5 L553 282.5 L560 287 L560 293"/>
+<circle cx="560" cy="299" r="6" class="mass"/>
+<text x="526" y="187.5" text-anchor="end" class="lbl">k<tspan baseline-shift="sub" font-size="10">s</tspan>, c<tspan baseline-shift="sub" font-size="10">s</tspan></text>
+<text x="572" y="281.0" class="lbl">k<tspan baseline-shift="sub" font-size="10">t</tspan></text>
+<rect class="act" x="590" y="164" width="20" height="37" rx="3"/>
+<path class="actline" d="M600 150 V164 M600 201 V215"/>
+<text x="592" y="235" class="act-t">F<tspan baseline-shift="sub" font-size="10">act</tspan></text>
+<path class="force" d="M560 317 H514" marker-end="url(#f)"/>
+<text x="162" y="325" text-anchor="end" class="lbl" style="fill:#a75d00">F<tspan baseline-shift="sub" font-size="10">x</tspan></text>
+<text x="405" y="335" text-anchor="middle" class="lbl" style="fill:#a75d00">braking: pitch moment m a<tspan baseline-shift="sub" font-size="9">x</tspan> h<tspan baseline-shift="sub" font-size="9">cg</tspan>, nose down</text>
+<path class="road" d="M60 305 H770 Q792 283 814 305 H850"/>
+<text x="792" y="327" text-anchor="middle" class="lbl">bump</text>
+<path class="dim" d="M422 305 V134" marker-start="url(#d)" marker-end="url(#d)"/>
+<text x="428" y="243" class="s">h<tspan baseline-shift="sub" font-size="10">cg</tspan></text>
+<path class="dim" d="M200 363 H400" marker-start="url(#d)" marker-end="url(#d)"/>
+<path class="dim" d="M400 363 H560" marker-start="url(#d)" marker-end="url(#d)"/>
+<path class="dim" d="M200 355 V371 M400 355 V371 M560 355 V371"/>
+<text x="300.0" y="357" text-anchor="middle" class="s" font-style="italic">b</text>
+<text x="480.0" y="357" text-anchor="middle" class="s" font-style="italic">a</text>
+<text x="380.0" y="385" text-anchor="middle" class="lbl">wheelbase ℓ = a + b; the road reaches the rear axle ℓ/v later (0.12 s at 80 km/h)</text>
+<text x="208" y="335" class="lbl">rear</text><text x="568" y="335" class="lbl">front</text>
+<path class="sky" d="M244 22 H296"/>
+<path class="sky" d="M246 22 l-7 -8"/>
+<path class="sky" d="M255 22 l-7 -8"/>
+<path class="sky" d="M264 22 l-7 -8"/>
+<path class="sky" d="M273 22 l-7 -8"/>
+<path class="sky" d="M282 22 l-7 -8"/>
+<path class="sky" d="M291 22 l-7 -8"/>
+<path class="sky" d="M270 22 V57.0 M262 57.0 H278 M270 100 V69.0"/><path class="sky" fill="none" d="M260 47.0 V69.0 H280 V47.0"/>
+<text x="238" y="56" text-anchor="end" class="lbl" style="fill:#7a4fb0">skyhook</text>
+<path d="M622 213 V156" stroke="#2e8b57" stroke-width="3" marker-end="url(#g)"/>
+<text x="630" y="209" class="act-t">anti-dive</text>
+<rect x="618" y="88" width="16" height="12" rx="2" fill="#7a4fb0"/>
+<path class="cone" d="M630 94 L820 283 L780 303 Z"/>
+<text x="656" y="84" class="lbl" style="fill:#7a4fb0">preview camera</text>
+</svg>

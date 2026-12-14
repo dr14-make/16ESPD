@@ -11,8 +11,8 @@ At low speed braking stops the car sooner; at high speed swerving clears the obs
 Where is the crossover?
 
 <!--
-Section 06, seven minutes, one calculation. AEB brakes. But a driver might steer around the
-obstacle instead. Which needs less distance?
+Section 06, seven minutes, one calculation. Autonomous emergency braking (AEB) brakes. But a
+driver might steer around the obstacle instead. Which needs less distance?
 -->
 
 ---
@@ -41,12 +41,22 @@ $$
 t = \sqrt{\frac{2\,w}{a_y}}, \qquad s_\text{steer} = v\,\sqrt{\frac{2\,w}{a_y}}
 $$
 
-grows with $v$
+grows with $v$; $w$: how far the car must move sideways to clear the obstacle, here one lane
+width, 3.5 m
 
 </div>
 </div>
 
-Both decelerations are limited by the same tire grip: $a_x,\ a_y \le \mu\,g$ (Lecture 3's friction
+<div class="diagram-band">
+
+<img src="/diagrams/06-two-distances.svg" alt="Top view of a two-lane road. The car in its own lane
+faces an obstacle ahead. Braking runs straight and stops just before the obstacle, distance
+s_brake. Swerving curves into the free next lane, a sideways offset w, and passes the obstacle
+after s_steer.">
+
+</div>
+
+Both accelerations are limited by the same tire grip: $a_x,\ a_y \le \mu\,g$ (Lecture 3's friction
 circle).
 
 <!--
@@ -54,15 +64,21 @@ Two ways to avoid a standing obstacle.
 
 Braking: the distance to stop is v squared over twice the deceleration. Quadratic in speed.
 
-Swerving: the car must move sideways by about a lane width. With a constant lateral acceleration,
-that takes the square root of two w over a_y seconds, independent of speed. In that time the car
-travels v times that. Linear in speed.
+Swerving: the car must move sideways by w. With a constant lateral acceleration from rest
+sideways, w = a_y t²/2, so it takes the square root of two w over a_y seconds, independent of
+speed. In that time the car travels v times that. Linear in speed.
+
+The sketch shows both: braking stops in the own lane, swerving needs the next lane. We take w as a
+full lane width, 3.5 m, a full lane change. That is the conservative choice: to miss a car straight
+ahead you strictly need only the overlap plus a margin, often about 2 m, and less if it only
+half-overlaps. A smaller w makes steering win even earlier. The numbers today keep 3.5 m.
 
 Both accelerations come from the same tires, and the friction circle from Lecture 3 caps both at
 mu times g. A wet road shrinks both.
 
-This is a simplification: it ignores the time to build up brake pressure or steering angle, and it
-assumes the lateral acceleration is reached at once. But it shows the shape.
+This is a simplification on both sides: braking assumes full deceleration from the first instant,
+with no brake-pressure build-up, and swerving assumes full lateral acceleration at once, with no
+time to build up a steering angle. But it shows the shape.
 -->
 
 ---

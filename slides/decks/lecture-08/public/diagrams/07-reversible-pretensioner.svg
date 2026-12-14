@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 150" width="560" height="150">
+  <style>
+    text { font-family: sans-serif; fill: #16202c; }
+    .sig { fill: #fdf3e6; stroke: #a75d00; stroke-width: 2; }
+    .box { fill: #eaf1fa; stroke: #1f5fa8; stroke-width: 2; }
+    .web { fill: #e6f4ec; stroke: #2e8b57; stroke-width: 2; }
+    .ink { stroke: #16202c; stroke-width: 2.5; fill: none; }
+    .rel { stroke: #4a5a6b; stroke-width: 1.8; fill: none; stroke-dasharray: 6 4; }
+    .b { font-size: 14px; font-weight: 600; }
+    .lbl { font-size: 12px; fill: #4a5a6b; }
+  </style>
+  <defs>
+    <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#16202c"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#4a5a6b"/></marker>
+  </defs>
+  <rect class="sig" x="10" y="20" width="130" height="56" rx="6"/>
+  <text x="75" y="44" text-anchor="middle" class="b">AEB full braking</text>
+  <text x="75" y="63" text-anchor="middle" class="b">or ESC skid</text>
+  <path class="ink" d="M140 48 H170" marker-end="url(#k)"/>
+  <rect class="box" x="172" y="20" width="100" height="56" rx="6"/>
+  <text x="222" y="44" text-anchor="middle" class="b">electric</text>
+  <text x="222" y="63" text-anchor="middle" class="b">motor</text>
+  <path class="ink" d="M272 48 H302" marker-end="url(#k)"/>
+  <rect class="box" x="304" y="20" width="100" height="56" rx="6"/>
+  <text x="354" y="44" text-anchor="middle" class="b">gear,</text>
+  <text x="354" y="63" text-anchor="middle" class="b">belt spool</text>
+  <path class="ink" d="M404 48 H434" marker-end="url(#k)"/>
+  <rect class="web" x="436" y="20" width="114" height="56" rx="6"/>
+  <text x="493" y="44" text-anchor="middle" class="b">slack out,</text>
+  <text x="493" y="63" text-anchor="middle" class="b">occupant held</text>
+  <path class="rel" d="M493 76 V112 H222 V80" marker-end="url(#g)"/>
+  <text x="358" y="132" text-anchor="middle" class="lbl">no crash: the motor releases the belt, ready again at once</text>
+</svg>

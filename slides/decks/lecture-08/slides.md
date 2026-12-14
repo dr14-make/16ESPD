@@ -45,5 +45,9 @@ src: ./sections/09-lane-keeping.md
 ---
 
 ---
-src: ./sections/10-isa-and-wrap-up.md
+src: ./sections/10-crash.md
+---
+
+---
+src: ./sections/11-isa-and-wrap-up.md
 ---
