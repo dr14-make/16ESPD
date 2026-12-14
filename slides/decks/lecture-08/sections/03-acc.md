@@ -419,8 +419,10 @@ error on a hill. Why doesn't it here?</div>
 ### Gap mode: following
 
 $$
-a_\text{gap} = f(d,\ \dot d,\ v)
+a_\text{gap} = k_1\,\big(d - d_\text{des}\big) + k_2\,\dot d, \qquad d_\text{des} = d_0 + h\,v
 $$
+
+<div class="question">Does this law remind you of anything?</div>
 
 </div>
 <div>
@@ -443,7 +445,8 @@ never closer than the gap allows.
 An ACC has two jobs, and they are easy to combine.
 
 Speed mode: the old cruise control, a request proportional to the speed error. Gap mode: a request
-that holds the desired gap, which is the law on the next slide.
+that holds the desired gap: k_1 on the gap error, k_2 on the gap rate, with the desired gap d_0 plus
+the time gap h times our speed. The next slide takes it apart term by term.
 
 Both are computed all the time, and the car gets the smaller one. If nobody is ahead, or the car in
 front is far away, the speed request is smaller and the car cruises. As we close in on a
@@ -463,6 +466,9 @@ long stretches; it would then need anti-windup and overshoot when control switch
 
 Follow-up if there is time: when would a small error remain? When the drive saturates on a steep
 hill, or when the lower level is too slow to deliver the request.
+
+The second question, on the gap law: let them guess, do not answer yet. It is a mass on a spring
+(k_1) and a damper (k_2), with the spring's rest length d_des; the slide after next shows it moving.
 -->
 
 ---
@@ -522,7 +528,7 @@ are free to use a different law; only the tests count.
 routeAlias: gap-law-spring
 ---
 
-## The gap law is a spring and a damper
+## Why the gap law settles
 
 <div class="grid grid-cols-[1.75fr_1fr] gap-5 items-start">
 <div>
