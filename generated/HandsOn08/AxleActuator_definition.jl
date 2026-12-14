@@ -17,6 +17,7 @@
 ## Connectors
 
  * `command` - This connector represents a real signal as an input to a component ([`RealInput`](@ref))
+ * `force` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
 
 ## Variables
 
@@ -70,6 +71,7 @@
 
   ### Final Path Parameters
   append!(__vars, @variables (command(t)::Real), [input = true])
+  append!(__vars, @variables (force(t)::Real), [output = true])
 
   ### Variables (declarations)
   append!(__vars, @variables (applied(t)::Real))
@@ -97,6 +99,7 @@
   __assertions = []
 
   ### Equations
+  push!(__eqs, force ~ applied)
   push!(__eqs, ModelingToolkit.D_nounits(applied) ~ (limit * tanh(command / limit) - applied) / tau)
 
   # Return completely constructed System

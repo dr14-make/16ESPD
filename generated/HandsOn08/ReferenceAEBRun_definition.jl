@@ -23,6 +23,12 @@
 | `confirm_track`         |                          | --  |   true |
 | `cruise_only`         |                          | --  |   false |
 
+## Connectors
+
+ * `acceleration` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `full_stage` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+ * `suspension_request` - This connector represents a real signal as an output from a component ([`RealOutput`](@ref))
+
 ## Variables
 
 | Name         | Description                         | Units  | 
@@ -110,6 +116,9 @@
   ### Final Parameters (assignments)
 
   ### Final Path Parameters
+  append!(__vars, @variables (acceleration(t)::Real), [output = true])
+  append!(__vars, @variables (full_stage(t)::Real), [output = true])
+  append!(__vars, @variables (suspension_request(t)::Real), [output = true])
 
   ### Variables (declarations)
   append!(__vars, @variables (normal_request(t)::Real))
@@ -157,24 +166,27 @@
   __assertions = []
 
   ### Equations
-  push!(__eqs, lead.x_ego ~ ego.motion.x)
-  push!(__eqs, lead.v_ego ~ ego.motion.vx)
-  push!(__eqs, pedals.v ~ ego.motion.vx)
   push!(__eqs, ego.steer ~ 0.0)
-  push!(__eqs, acc.v ~ ego.motion.vx)
+  push!(__eqs, full_stage ~ ifelse(aeb.full_active, 1.0, 0.0))
+  push!(__eqs, suspension_request ~ aeb.a_req * max(0.0, min(1.0, ego.out_vx / 1.0)))
   push!(__eqs, acc.v_set ~ v_set)
   push!(__eqs, normal_request ~ ifelse(cruise_only, max(acc.a_min, min(acc.a_max, acc.a_speed)), acc.a_req))
-  push!(__eqs, aeb.v ~ ego.motion.vx)
   push!(__eqs, pedals.emergency ~ ifelse((aeb.a_req < 0.0) & (aeb.a_req < normal_request), 1.0, 0.0))
   push!(__eqs, pedals.a_req ~ ifelse(aeb.a_req < 0.0, min(aeb.a_req, normal_request), normal_request))
   push!(__eqs, connect(lead.gap, sensor.gap_in))
   push!(__eqs, connect(lead.gap_rate, sensor.rate_in))
+  push!(__eqs, connect(ego.out_x, lead.x_ego))
+  push!(__eqs, connect(ego.out_vx, lead.v_ego))
+  push!(__eqs, connect(ego.out_vx, pedals.v))
   push!(__eqs, connect(pedals.throttle, ego.throttle))
   push!(__eqs, connect(pedals.brake, ego.brake))
   push!(__eqs, connect(sensor.gap, acc.gap))
   push!(__eqs, connect(sensor.gap_rate, acc.gap_rate))
+  push!(__eqs, connect(ego.out_vx, acc.v))
+  push!(__eqs, connect(ego.out_ax, acceleration))
   push!(__eqs, connect(sensor.gap, aeb.gap))
   push!(__eqs, connect(sensor.gap_rate, aeb.gap_rate))
+  push!(__eqs, connect(ego.out_vx, aeb.v))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

@@ -19,6 +19,9 @@ relations
   a_speed = k_speed * (v_set - v)
   a_gap = k_gap * (gap - desired_gap) + k_rate * gap_rate
   a_req = max(a_min, min(a_max, min(a_speed, a_gap)))
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/ReferenceACC.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 
 
@@ -71,25 +74,51 @@ relations
   full_active = full_trigger or full_memory > 0.01 and clear_latch == false
   warning = full_active or gap < 2.6 * max(0.0, -gap_rate) and gap_rate < 0.0
   staged = ifelse(full_active, -9.0, ifelse(gap_rate < 0.0 and gap < -1.6 * gap_rate, -4.0, 0.0))
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/ReferenceAEB.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 
 component ReferenceAEBRun
   extends AEBScene()
-  acc = ReferenceACC()
+  acceleration = RealOutput() {^acceleration}
+  full_stage = RealOutput() {^full_stage}
+  suspension_request = RealOutput() {^suspension_request}
+  acc = ReferenceACC() {^acc}
   variable normal_request::Acceleration
-  aeb = ReferenceAEB(confirm_track = confirm_track)
+  aeb = ReferenceAEB(confirm_track = confirm_track) {^aeb}
 relations
-  connect(sensor.gap, acc.gap)
-  connect(sensor.gap_rate, acc.gap_rate)
-  acc.v = ego.motion.vx
+  connect(sensor.gap, acc.gap) {^wire_ReferenceAEBRun_1}
+  connect(sensor.gap_rate, acc.gap_rate) {^wire_ReferenceAEBRun_2}
+  connect(ego.out_vx, acc.v) {^wire_ReferenceAEBRun_3}
+  connect(ego.out_ax, acceleration) {^wire_ReferenceAEBRun_4}
+  full_stage = ifelse(aeb.full_active, 1.0, 0.0)
+  suspension_request = aeb.a_req * max(0.0, min(1.0, ego.out_vx / 1.0))
   acc.v_set = v_set
   normal_request = ifelse(cruise_only, max(acc.a_min, min(acc.a_max, acc.a_speed)), acc.a_req)
 
-  connect(sensor.gap, aeb.gap)
-  connect(sensor.gap_rate, aeb.gap_rate)
-  aeb.v = ego.motion.vx
+  connect(sensor.gap, aeb.gap) {^wire_ReferenceAEBRun_5}
+  connect(sensor.gap_rate, aeb.gap_rate) {^wire_ReferenceAEBRun_6}
+  connect(ego.out_vx, aeb.v) {^wire_ReferenceAEBRun_7}
   pedals.emergency = ifelse(aeb.a_req < 0.0 and aeb.a_req < normal_request, 1.0, 0.0)
   pedals.a_req = ifelse(aeb.a_req < 0.0, min(aeb.a_req, normal_request), normal_request)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/ReferenceAEBRun.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "acceleration": {"Dyad": {"placement":{"icon":{"x1":950,"y1":200,"x2":1050,"y2":300},"diagram":{"x1":950,"y1":200,"x2":1050,"y2":300}}}},
+    "full_stage": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}},
+    "suspension_request": {"Dyad": {"placement":{"icon":{"x1":950,"y1":700,"x2":1050,"y2":800},"diagram":{"x1":950,"y1":700,"x2":1050,"y2":800}}}},
+    "acc": {"Dyad": {"placement":{"diagram":{"x1":520,"y1":270,"x2":670,"y2":420}}}},
+    "aeb": {"Dyad": {"placement":{"diagram":{"x1":520,"y1":500,"x2":670,"y2":650}}}},
+    "wire_ReferenceAEBRun_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceAEBRun_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceAEBRun_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceAEBRun_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceAEBRun_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceAEBRun_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceAEBRun_7": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component ReferenceLaneKeeper
@@ -97,15 +126,27 @@ component ReferenceLaneKeeper
   parameter K::Real = 0.65
 relations
   steer = -K * lane_offset
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/ReferenceLaneKeeper.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 
 component ReferenceLaneScene
   extends LaneScene()
-  keeper = ReferenceLaneKeeper()
+  keeper = ReferenceLaneKeeper() {^keeper}
 relations
-  connect(lane.lane_offset, keeper.lane_offset)
-  connect(lane.heading_error, keeper.heading_error)
-  connect(keeper.steer, ego.steer)
+  connect(lane.lane_offset, keeper.lane_offset) {^wire_ReferenceLaneScene_1}
+  connect(lane.heading_error, keeper.heading_error) {^wire_ReferenceLaneScene_2}
+  connect(keeper.steer, ego.steer) {^wire_ReferenceLaneScene_3}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/ReferenceLaneScene.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "keeper": {"Dyad": {"placement":{"diagram":{"x1":350,"y1":670,"x2":500,"y2":820}}}},
+    "wire_ReferenceLaneScene_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceLaneScene_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ReferenceLaneScene_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 analysis ReferenceLaneTransient

@@ -47,6 +47,7 @@ relations
   connect(vsensor.v, tokmh.u) {^id21}
   connect(tokmh.y, v_kmh) {^id22}
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Planar/PlanarCar.svg"}},
   "_links": {
     "tau_cmd": {
       "Dyad": {"placement": {"diagram": {"x1": -60, "x2": 40, "y1": 800, "y2": 900}}}

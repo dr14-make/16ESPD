@@ -66,6 +66,7 @@ relations
   connect(demand.y, latch.u) {^signal14}
   connect(command.y, bleed) {^signal15}
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "enabled": {"Dyad": {"placement": {"diagram": {"x1": 400, "y1": 110, "x2": 460, "y2": 170}}}},
     "delta": {"Dyad": {"placement": {"diagram": {"x1": 240, "y1": 230, "x2": 300, "y2": 290}}}},

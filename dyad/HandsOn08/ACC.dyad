@@ -6,12 +6,12 @@ component ScriptedLead
   parameter duration::Time = 6.0
   parameter recovery::Velocity = 0.0
   parameter t_recover::Time = 34.0
-  x_ego = RealInput()
-  v_ego = RealInput()
+  x_ego = RealInput() {^x_ego}
+  v_ego = RealInput() {^v_ego}
   parameter car_length::Length = 4.5
-  gap = RealOutput()
-  gap_rate = RealOutput()
-  v = RealOutput()
+  gap = RealOutput() {^gap}
+  gap_rate = RealOutput() {^gap_rate}
+  v = RealOutput() {^v}
   variable position::Length
 relations
   initial position = x0
@@ -19,49 +19,94 @@ relations
   der(position) = v
   gap = position - x_ego - car_length
   gap_rate = v - v_ego
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/ScriptedLead.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "x_ego": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":283,"x2":50,"y2":383},"diagram":{"x1":-50,"y1":283,"x2":50,"y2":383}}}},
+    "v_ego": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":617,"x2":50,"y2":717},"diagram":{"x1":-50,"y1":617,"x2":50,"y2":717}}}},
+    "gap": {"Dyad": {"placement":{"icon":{"x1":950,"y1":200,"x2":1050,"y2":300},"diagram":{"x1":950,"y1":200,"x2":1050,"y2":300}}}},
+    "gap_rate": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}},
+    "v": {"Dyad": {"placement":{"icon":{"x1":950,"y1":700,"x2":1050,"y2":800},"diagram":{"x1":950,"y1":700,"x2":1050,"y2":800}}}}
+  }
+}
 end
 
 component IdealGapSensor
-  gap_in = RealInput()
-  rate_in = RealInput()
-  gap = RealOutput()
-  gap_rate = RealOutput()
-  p11 = RealOutput()
+  gap_in = RealInput() {^gap_in}
+  rate_in = RealInput() {^rate_in}
+  gap = RealOutput() {^gap}
+  gap_rate = RealOutput() {^gap_rate}
+  p11 = RealOutput() {^p11}
 relations
   gap = gap_in
   gap_rate = rate_in
   p11 = 0.0
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/IdealGapSensor.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "gap_in": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":283,"x2":50,"y2":383},"diagram":{"x1":-50,"y1":283,"x2":50,"y2":383}}}},
+    "rate_in": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":617,"x2":50,"y2":717},"diagram":{"x1":-50,"y1":617,"x2":50,"y2":717}}}},
+    "gap": {"Dyad": {"placement":{"icon":{"x1":950,"y1":200,"x2":1050,"y2":300},"diagram":{"x1":950,"y1":200,"x2":1050,"y2":300}}}},
+    "gap_rate": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}},
+    "p11": {"Dyad": {"placement":{"icon":{"x1":950,"y1":700,"x2":1050,"y2":800},"diagram":{"x1":950,"y1":700,"x2":1050,"y2":800}}}}
+  }
+}
 end
 
 component TrackedGapSensor
-  gap_in = RealInput()
-  rate_in = RealInput()
-  gap = RealOutput()
-  gap_rate = RealOutput()
-  p11 = RealOutput()
-  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor()
-  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor()
-  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraRangeRateTracker()
+  gap_in = RealInput() {^gap_in}
+  rate_in = RealInput() {^rate_in}
+  gap = RealOutput() {^gap}
+  gap_rate = RealOutput() {^gap_rate}
+  p11 = RealOutput() {^p11}
+  radar = VehicleSystemsComponents.Vehicle.Perception.RadarSensor() {^radar}
+  camera = VehicleSystemsComponents.Vehicle.Perception.CameraSensor() {^camera}
+  tracker = VehicleSystemsComponents.Vehicle.Perception.RadarCameraRangeRateTracker() {^tracker}
 relations
-  connect(gap_in, radar.target_range, camera.target_range)
-  connect(rate_in, radar.target_range_rate)
-  connect(radar.range, tracker.range)
-  connect(radar.range_rate, tracker.range_rate)
-  connect(radar.sample_time, tracker.sample_time)
-  connect(radar.valid, tracker.valid, tracker.rate_valid)
-  connect(camera.pixel_row, tracker.pixel_row)
-  connect(camera.sample_time, tracker.camera_sample_time)
-  connect(camera.valid, tracker.camera_valid)
-  gap = tracker.gap
-  gap_rate = tracker.gap_rate
-  p11 = tracker.p11
+  connect(gap_in, radar.target_range, camera.target_range) {^wire_TrackedGapSensor_1}
+  connect(rate_in, radar.target_range_rate) {^wire_TrackedGapSensor_2}
+  connect(radar.range, tracker.range) {^wire_TrackedGapSensor_3}
+  connect(radar.range_rate, tracker.range_rate) {^wire_TrackedGapSensor_4}
+  connect(radar.sample_time, tracker.sample_time) {^wire_TrackedGapSensor_5}
+  connect(radar.valid, tracker.valid, tracker.rate_valid) {^wire_TrackedGapSensor_6}
+  connect(camera.pixel_row, tracker.pixel_row) {^wire_TrackedGapSensor_7}
+  connect(camera.sample_time, tracker.camera_sample_time) {^wire_TrackedGapSensor_8}
+  connect(camera.valid, tracker.camera_valid) {^wire_TrackedGapSensor_9}
+  connect(tracker.gap, gap) {^wire_TrackedGapSensor_10}
+  connect(tracker.gap_rate, gap_rate) {^wire_TrackedGapSensor_11}
+  connect(tracker.p11, p11) {^wire_TrackedGapSensor_12}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/TrackedGapSensor.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "gap_in": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":283,"x2":50,"y2":383},"diagram":{"x1":-50,"y1":283,"x2":50,"y2":383}}}},
+    "rate_in": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":617,"x2":50,"y2":717},"diagram":{"x1":-50,"y1":617,"x2":50,"y2":717}}}},
+    "gap": {"Dyad": {"placement":{"icon":{"x1":950,"y1":200,"x2":1050,"y2":300},"diagram":{"x1":950,"y1":200,"x2":1050,"y2":300}}}},
+    "gap_rate": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}},
+    "p11": {"Dyad": {"placement":{"icon":{"x1":950,"y1":700,"x2":1050,"y2":800},"diagram":{"x1":950,"y1":700,"x2":1050,"y2":800}}}},
+    "radar": {"Dyad": {"placement":{"diagram":{"x1":200,"y1":180,"x2":350,"y2":330}}}},
+    "camera": {"Dyad": {"placement":{"diagram":{"x1":200,"y1":660,"x2":350,"y2":810}}}},
+    "tracker": {"Dyad": {"placement":{"diagram":{"x1":630,"y1":390,"x2":780,"y2":540}}}},
+    "wire_TrackedGapSensor_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2},{"S":1,"M":[],"E":3}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2},{"S":1,"M":[],"E":3}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_7": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_8": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_9": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_10": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_11": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_TrackedGapSensor_12": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component AccelerationPedals
-  a_req = RealInput()
-  v = RealInput()
-  throttle = RealOutput()
-  brake = RealOutput()
+  a_req = RealInput() {^a_req}
+  v = RealInput() {^v}
+  throttle = RealOutput() {^throttle}
+  brake = RealOutput() {^brake}
   parameter v0::Velocity = 12.0
   parameter m::Mass = 1500.0
   parameter radius::Length = 0.31
@@ -92,4 +137,13 @@ relations
   delivered_force = min(ratio * tau_max / radius, max(-4.0 * T_full / radius, force_cmd))
   throttle = min(1.0, max(0.0, force_cmd * radius / (ratio * tau_max)))
   brake = min(1.0, max(0.0, -force_cmd * radius / (4.0 * T_full)))
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/AccelerationPedals.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "a_req": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":283,"x2":50,"y2":383},"diagram":{"x1":-50,"y1":283,"x2":50,"y2":383}}}},
+    "v": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":617,"x2":50,"y2":717},"diagram":{"x1":-50,"y1":617,"x2":50,"y2":717}}}},
+    "throttle": {"Dyad": {"placement":{"icon":{"x1":950,"y1":283,"x2":1050,"y2":383},"diagram":{"x1":950,"y1":283,"x2":1050,"y2":383}}}},
+    "brake": {"Dyad": {"placement":{"icon":{"x1":950,"y1":617,"x2":1050,"y2":717},"diagram":{"x1":950,"y1":617,"x2":1050,"y2":717}}}}
+  }
+}
 end

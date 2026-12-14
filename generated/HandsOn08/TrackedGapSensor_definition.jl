@@ -85,9 +85,6 @@
   __assertions = []
 
   ### Equations
-  push!(__eqs, gap ~ tracker.gap)
-  push!(__eqs, gap_rate ~ tracker.gap_rate)
-  push!(__eqs, p11 ~ tracker.p11)
   push!(__eqs, connect(gap_in, radar.target_range, camera.target_range))
   push!(__eqs, connect(rate_in, radar.target_range_rate))
   push!(__eqs, connect(radar.range, tracker.range))
@@ -97,6 +94,9 @@
   push!(__eqs, connect(camera.pixel_row, tracker.pixel_row))
   push!(__eqs, connect(camera.sample_time, tracker.camera_sample_time))
   push!(__eqs, connect(camera.valid, tracker.camera_valid))
+  push!(__eqs, connect(tracker.gap, gap))
+  push!(__eqs, connect(tracker.gap_rate, gap_rate))
+  push!(__eqs, connect(tracker.p11, p11))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

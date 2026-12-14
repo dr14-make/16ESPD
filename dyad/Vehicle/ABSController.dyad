@@ -13,6 +13,7 @@ relations
   der(p) = pressure_rate
   cmd = min(max(p, 0.0), max(demand, 0.0))
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "demand": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 200, "y2": 300}}}},
     "requested_rate": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}}}},
@@ -51,6 +52,7 @@ relations
   pressure.active = ifelse(v > v_min, 1.0, 0.0)
   connect(pressure.cmd, tau_cmd) {^id7}
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "kappa": {
       "Dyad": {
@@ -162,6 +164,7 @@ relations
   tau_lock_out = tau_lock
   lambda_dot_out = lambda_dot
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "lambda": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 200, "y2": 300}}}},
     "v_ref": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}}}},
@@ -204,6 +207,7 @@ relations
   v_ref_out = v_ref
   a_w_out = a_w
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "omega": {"Dyad": {"placement": {"icon": {"x1": -50, "x2": 50, "y1": 450, "y2": 550}}}},
     "lambda": {"Dyad": {"placement": {"icon": {"x1": 950, "x2": 1050, "y1": 200, "y2": 300}}}},
@@ -252,6 +256,7 @@ relations
   connect(estimator.v_ref_out, v_ref_out) {^id17}
   connect(estimator.a_w_out, a_w_out) {^id18}
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "omega": {
       "Dyad": {

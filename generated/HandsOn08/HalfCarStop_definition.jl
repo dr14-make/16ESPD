@@ -86,11 +86,11 @@
   ### Equations
   push!(__eqs, body.force_f ~ 0.0)
   push!(__eqs, body.force_r ~ 0.0)
-  push!(__eqs, body.ax ~ scene.ego.motion.ax)
-  push!(__eqs, torso.ax ~ scene.ego.motion.ax)
-  push!(__eqs, torso.full_stage ~ ifelse(scene.aeb.full_active, 1.0, 0.0))
   push!(__eqs, body.road_f ~ 0.0)
   push!(__eqs, body.road_r ~ 0.0)
+  push!(__eqs, connect(scene.acceleration, body.ax))
+  push!(__eqs, connect(scene.acceleration, torso.ax))
+  push!(__eqs, connect(scene.full_stage, torso.full_stage))
 
   # Return completely constructed System
   return System(__eqs, ModelingToolkit.t_nounits, __vars, __params; systems=__systems, initial_conditions=__initial_conditions, guesses=__guesses, name, initialization_eqs=__initialization_eqs, bindings=__bindings, assertions=__assertions)

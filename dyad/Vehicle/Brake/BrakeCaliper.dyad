@@ -47,6 +47,7 @@ relations
   spline_a.tau + spline_b.tau = tau_friction
   initial V = 0.0
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "port": {"Dyad": {"placement": {"icon": {"iconName": "hydraulic_port_a", "x1": 450, "x2": 550, "y1": -50, "y2": 50, "rot": 270}}}}
   }

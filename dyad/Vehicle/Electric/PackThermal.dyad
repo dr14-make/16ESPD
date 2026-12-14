@@ -52,6 +52,7 @@ relations
   connect(coolant_flow.Q_flow, out_sum.u2) {^thermal_wire10}
   connect(out_sum.y, out_energy.u) {^thermal_wire11}
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "input_flow": {"Dyad": {"placement": {"diagram": {"x1": 110, "y1": 370, "x2": 210, "y2": 470}}}},
     "capacity": {"Dyad": {"placement": {"diagram": {"x1": 310, "y1": 230, "x2": 390, "y2": 330}}}},

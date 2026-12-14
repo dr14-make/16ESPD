@@ -57,6 +57,7 @@ relations
   initial p_h = p_init
   initial y = ifelse(p_init > p_on, 1.0, 0.0)
 metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
   "_links": {
     "vacuum": {"Dyad": {"placement": {"icon": {"iconName": "gas_port_a", "x1": -50, "y1": 450, "x2": 50, "y2": 550}}}},
     "p_sense": {"Dyad": {"placement": {"icon": {"x1": 450, "y1": -50, "x2": 550, "y2": 50, "rot": 90}}}},

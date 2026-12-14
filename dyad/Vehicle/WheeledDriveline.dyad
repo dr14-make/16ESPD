@@ -7,13 +7,13 @@ is the intermediate model used to isolate the effect of wheel inertia before int
 """
 component WheeledDriveline
   "Rotational input from the engine"
-  spline = Spline()
+  spline = Spline() {^spline}
   "Rotational support (gearbox housing)"
-  support_r = Spline()
+  support_r = Spline() {^support_r}
   "Translational output to the vehicle body"
-  flange = Flange()
+  flange = Flange() {^flange}
   "Translational support (road reference)"
-  support_t = Flange()
+  support_t = Flange() {^support_t}
   "Gear ratio (engine revolutions per wheel revolution)"
   parameter i::Real = 4.0
   "Wheel rolling radius"
@@ -31,6 +31,15 @@ relations
   connect(gear.support, support_r)
   connect(wheel.support_r, support_r)
   connect(wheel.support_t, support_t)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},
+  "_links": {
+    "spline": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "support_r": {"Dyad": {"placement":{"icon":{"x1":950,"y1":200,"x2":1050,"y2":300},"diagram":{"x1":950,"y1":200,"x2":1050,"y2":300}}}},
+    "flange": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}},
+    "support_t": {"Dyad": {"placement":{"icon":{"x1":950,"y1":700,"x2":1050,"y2":800},"diagram":{"x1":950,"y1":700,"x2":1050,"y2":800}}}}
+  }
+}
 end
 
 test component TestWheeledDriveline

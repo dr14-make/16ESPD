@@ -2,72 +2,128 @@ component IdealLaneSensor
   structural parameter road_file::String = "dyad://VehicleSystemsComponents/roads/curve_mu.crg"
   structural parameter surface::VehicleSystemsComponents.RoadGrip = VehicleSystemsComponents.road_grip(road_file)
   parameter L::Length = 12.0
-  x = RealInput()
-  y = RealInput()
-  psi = RealInput()
-  lane_offset = RealOutput()
-  heading_error = RealOutput()
-  station = RealOutput()
-  car_heading_error = RealOutput()
+  x = RealInput() {^x}
+  y = RealInput() {^y}
+  psi = RealInput() {^psi}
+  lane_offset = RealOutput() {^lane_offset}
+  heading_error = RealOutput() {^heading_error}
+  station = RealOutput() {^station}
+  car_heading_error = RealOutput() {^car_heading_error}
 relations
   lane_offset = VehicleSystemsComponents.lane_offset(surface, x, y, psi, L)
   heading_error = VehicleSystemsComponents.lane_heading(surface, x, y, psi, L)
   car_heading_error = VehicleSystemsComponents.lane_heading(surface, x, y, psi, 0.0)
   station = VehicleSystemsComponents.lane_station(surface, x, y)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/IdealLaneSensor.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "x": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":200,"x2":50,"y2":300},"diagram":{"x1":-50,"y1":200,"x2":50,"y2":300}}}},
+    "y": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "psi": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":700,"x2":50,"y2":800},"diagram":{"x1":-50,"y1":700,"x2":50,"y2":800}}}},
+    "lane_offset": {"Dyad": {"placement":{"icon":{"x1":950,"y1":150,"x2":1050,"y2":250},"diagram":{"x1":950,"y1":150,"x2":1050,"y2":250}}}},
+    "heading_error": {"Dyad": {"placement":{"icon":{"x1":950,"y1":350,"x2":1050,"y2":450},"diagram":{"x1":950,"y1":350,"x2":1050,"y2":450}}}},
+    "station": {"Dyad": {"placement":{"icon":{"x1":950,"y1":550,"x2":1050,"y2":650},"diagram":{"x1":950,"y1":550,"x2":1050,"y2":650}}}},
+    "car_heading_error": {"Dyad": {"placement":{"icon":{"x1":950,"y1":750,"x2":1050,"y2":850},"diagram":{"x1":950,"y1":750,"x2":1050,"y2":850}}}}
+  }
+}
 end
 partial component LaneController
-  lane_offset = RealInput()
-  heading_error = RealInput()
+  lane_offset = RealInput() {^lane_offset}
+  heading_error = RealInput() {^heading_error}
   "Steering-wheel angle in radians, positive left, before the vehicle actuator."
-  steer = RealOutput()
+  steer = RealOutput() {^steer}
+metadata {
+  "_links": {
+    "lane_offset": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":283,"x2":50,"y2":383},"diagram":{"x1":-50,"y1":283,"x2":50,"y2":383}}}},
+    "heading_error": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":617,"x2":50,"y2":717},"diagram":{"x1":-50,"y1":617,"x2":50,"y2":717}}}},
+    "steer": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}}
+  }
+}
 end
 
 component StarterLaneKeeper
   extends LaneController()
 relations
   steer = 0.0
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/StarterLaneKeeper.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 
 
 component CurveBEV
   extends VehicleSystemsComponents.Vehicle.Planar.RoadBEVDrive(road_file = "dyad://VehicleSystemsComponents/roads/curve_mu.crg", height_file = "dyad://VehicleSystemsComponents/roads/curve_z.crg")
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/CurveBEV.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 
 partial component LaneScene
   parameter speed::Velocity = 80.0 / 3.6
   parameter L::Length = 12.0
-  ego = CurveBEV(v0 = speed)
-  lead = ScriptedLead(x0 = 46.5, v0 = speed, dv = 0.0, recovery = 0.0, car_length = 4.5)
-  sensor = IdealGapSensor()
-  lane = IdealLaneSensor(L = L)
-  acc = ReferenceACC()
-  pedals = AccelerationPedals(v0 = speed)
+  ego = CurveBEV(v0 = speed) {^ego}
+  lead = ScriptedLead(x0 = 46.5, v0 = speed, dv = 0.0, recovery = 0.0, car_length = 4.5) {^lead}
+  sensor = IdealGapSensor() {^sensor}
+  lane = IdealLaneSensor(L = L) {^lane}
+  acc = ReferenceACC() {^acc}
+  pedals = AccelerationPedals(v0 = speed) {^pedals}
 relations
-  lane.x = ego.motion.x
-  lane.y = ego.motion.y
+  connect(ego.out_x, lane.x) {^wire_LaneScene_1}
+  connect(ego.out_y, lane.y) {^wire_LaneScene_2}
   lane.psi = ego.car.body.phi
-  lead.x_ego = lane.station
+  connect(lane.station, lead.x_ego) {^wire_LaneScene_3}
   # The lead measures closing speed along the road, not the body axis.
-  lead.v_ego = ego.motion.vx * cos(lane.car_heading_error)
-  connect(lead.gap, sensor.gap_in)
-  connect(lead.gap_rate, sensor.rate_in)
-  connect(sensor.gap, acc.gap)
-  connect(sensor.gap_rate, acc.gap_rate)
+  lead.v_ego = ego.out_vx * cos(lane.car_heading_error)
+  connect(lead.gap, sensor.gap_in) {^wire_LaneScene_4}
+  connect(lead.gap_rate, sensor.rate_in) {^wire_LaneScene_5}
+  connect(sensor.gap, acc.gap) {^wire_LaneScene_6}
+  connect(sensor.gap_rate, acc.gap_rate) {^wire_LaneScene_7}
   acc.v_set = speed
-  acc.v = ego.motion.vx
-  pedals.v = ego.motion.vx
-  connect(acc.a_req, pedals.a_req)
-  connect(pedals.throttle, ego.throttle)
-  connect(pedals.brake, ego.brake)
+  connect(ego.out_vx, acc.v) {^wire_LaneScene_8}
+  connect(ego.out_vx, pedals.v) {^wire_LaneScene_9}
+  connect(acc.a_req, pedals.a_req) {^wire_LaneScene_10}
+  connect(pedals.throttle, ego.throttle) {^wire_LaneScene_11}
+  connect(pedals.brake, ego.brake) {^wire_LaneScene_12}
+metadata {
+  "_links": {
+    "ego": {"Dyad": {"placement":{"diagram":{"x1":770,"y1":670,"x2":920,"y2":820}}}},
+    "lead": {"Dyad": {"placement":{"diagram":{"x1":60,"y1":270,"x2":210,"y2":420}}}},
+    "sensor": {"Dyad": {"placement":{"diagram":{"x1":290,"y1":270,"x2":440,"y2":420}}}},
+    "lane": {"Dyad": {"placement":{"diagram":{"x1":60,"y1":670,"x2":210,"y2":820}}}},
+    "acc": {"Dyad": {"placement":{"diagram":{"x1":520,"y1":270,"x2":670,"y2":420}}}},
+    "pedals": {"Dyad": {"placement":{"diagram":{"x1":770,"y1":270,"x2":920,"y2":420}}}},
+    "wire_LaneScene_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_7": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_8": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_9": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_10": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_11": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_LaneScene_12": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component StarterLaneScene
   extends LaneScene()
-  keeper = StarterLaneKeeper()
+  keeper = StarterLaneKeeper() {^keeper}
 relations
-  connect(lane.lane_offset, keeper.lane_offset)
-  connect(lane.heading_error, keeper.heading_error)
-  connect(keeper.steer, ego.steer)
+  connect(lane.lane_offset, keeper.lane_offset) {^wire_StarterLaneScene_1}
+  connect(lane.heading_error, keeper.heading_error) {^wire_StarterLaneScene_2}
+  connect(keeper.steer, ego.steer) {^wire_StarterLaneScene_3}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/StarterLaneScene.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "keeper": {"Dyad": {"placement":{"diagram":{"x1":350,"y1":670,"x2":500,"y2":820}}}},
+    "wire_StarterLaneScene_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_StarterLaneScene_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_StarterLaneScene_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 analysis StarterLaneTransient

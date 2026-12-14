@@ -1,38 +1,64 @@
 component AxleActuator
   parameter limit::Force = 4000.0
   parameter tau::Time = 0.006
-  command = RealInput()
+  command = RealInput() {^command}
+  force = RealOutput() {^force}
   variable applied::Force = initial 0.0
 relations
+  force = applied
   der(applied) = (limit * tanh(command / limit) - applied) / tau
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/AxleActuator.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "command": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "force": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}}
+  }
+}
 end
 
 partial component AxleControl
-  velocity = RealInput()
-  request = RealInput()
-  arrival_height = RealInput()
-  command = RealOutput()
+  velocity = RealInput() {^velocity}
+  request = RealInput() {^request}
+  arrival_height = RealInput() {^arrival_height}
+  command = RealOutput() {^command}
   parameter moment_gain::Real = 0.0
   parameter mu::Mass = 75.0
   parameter kt::TranslationalSpringConstant = 400000.0
   parameter k::TranslationalSpringConstant = 72000.0
   parameter c::TranslationalDampingConstant = 4500.0
+metadata {
+  "_links": {
+    "velocity": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":200,"x2":50,"y2":300},"diagram":{"x1":-50,"y1":200,"x2":50,"y2":300}}}},
+    "request": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":450,"x2":50,"y2":550},"diagram":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},
+    "arrival_height": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":700,"x2":50,"y2":800},"diagram":{"x1":-50,"y1":700,"x2":50,"y2":800}}}},
+    "command": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}}
+  }
+}
 end
 component PassiveControl
   extends AxleControl
 relations
   command = 0.0
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PassiveControl.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 component SkyhookControl
   extends AxleControl
   parameter gain::TranslationalDampingConstant = 8500.0
 relations
   command = -gain * velocity
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/SkyhookControl.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 component AntiDiveControl
   extends AxleControl
 relations
   command = moment_gain * request
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/AntiDiveControl.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 component PreviewControl
   extends AxleControl
@@ -44,42 +70,62 @@ relations
   der(wheel) = rate
   der(rate) = (kt * (arrival_height - wheel) - (1.0 - fraction) * (k * wheel + c * rate)) / mu
   command = -fraction * (k * wheel + c * rate)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PreviewControl.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 partial component ControlledHalfCar
-  body = HalfCar()
-  front_act = AxleActuator()
-  rear_act = AxleActuator()
+  body = HalfCar() {^body}
+  front_act = AxleActuator() {^front_act}
+  rear_act = AxleActuator() {^rear_act}
   variable request::Acceleration
   variable ahead_f::Length
   variable ahead_r::Length
-  variable rear_accel::Acceleration
+  rear_accel = RealOutput() {^rear_accel}
 relations
-  body.force_f = front_act.applied
-  body.force_r = rear_act.applied
-  rear_accel = der(body.vz) - body.b * der(body.omega)
+  connect(front_act.force, body.force_f) {^wire_ControlledHalfCar_1}
+  connect(rear_act.force, body.force_r) {^wire_ControlledHalfCar_2}
+  connect(body.rear_acceleration, rear_accel) {^wire_ControlledHalfCar_3}
+metadata {
+  "_links": {
+    "rear_accel": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}},
+    "body": {"Dyad": {"placement":{"diagram":{"x1":760,"y1":410,"x2":910,"y2":560}}}},
+    "front_act": {"Dyad": {"placement":{"diagram":{"x1":510,"y1":225,"x2":660,"y2":375}}}},
+    "rear_act": {"Dyad": {"placement":{"diagram":{"x1":510,"y1":605,"x2":660,"y2":755}}}},
+    "wire_ControlledHalfCar_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ControlledHalfCar_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ControlledHalfCar_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 partial component ControlledStop
   extends ControlledHalfCar
   scene = ReferenceAEBRun(ego_v0=50.0/3.6, lead_v0=0.0, v_set=50.0/3.6,
-                          gap0=200.0/3.6, cruise_only=true)
+                          gap0=200.0/3.6, cruise_only=true) {^scene}
 relations
-  body.ax = scene.ego.motion.ax
+  connect(scene.acceleration, body.ax) {^wire_ControlledStop_1}
   # Standstill brake hold does not load the body in pitch.
-  request = scene.aeb.a_req * max(0.0, min(1.0, scene.ego.motion.vx / 1.0))
+  request = scene.suspension_request
   body.road_f = 0.0
   body.road_r = 0.0
   ahead_f = 0.0
   ahead_r = 0.0
+metadata {
+  "_links": {
+    "scene": {"Dyad": {"placement":{"diagram":{"x1":90,"y1":410,"x2":240,"y2":560}}}},
+    "wire_ControlledStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 partial component ControlledRoad
   extends ControlledHalfCar
   parameter speed::Velocity = 50.0/3.6
   parameter amplitude::Real = 1.0
   parameter camera_distance::Length = 1.0
-  front = SpatialRoad(rough=true, amplitude=amplitude)
-  rear = SpatialRoad(rough=true, amplitude=amplitude)
-  camera_track = SpatialRoad(rough=true, amplitude=amplitude)
-  front_track = SpatialRoad(rough=true, amplitude=amplitude)
+  front = SpatialRoad(rough=true, amplitude=amplitude) {^front}
+  rear = SpatialRoad(rough=true, amplitude=amplitude) {^rear}
+  camera_track = SpatialRoad(rough=true, amplitude=amplitude) {^camera_track}
+  front_track = SpatialRoad(rough=true, amplitude=amplitude) {^front_track}
   variable xf::Length
 relations
   body.ax = 0.0
@@ -87,13 +133,23 @@ relations
   xf = speed * (time - 1.0)
   front.x = xf
   rear.x = xf - body.a - body.b
-  body.road_f = front.height
-  body.road_r = rear.height
+  connect(front.height, body.road_f) {^wire_ControlledRoad_1}
+  connect(rear.height, body.road_r) {^wire_ControlledRoad_2}
   # Replay the spatial tracks at acquisition time, leading arrival by one actuator lag.
   camera_track.x = speed * (time - 1.0 - camera_distance/speed + front_act.tau) + camera_distance
   front_track.x = speed * (time - 1.0 - (body.a + body.b)/speed + rear_act.tau)
   ahead_f = camera_track.height
   ahead_r = front_track.height
+metadata {
+  "_links": {
+    "front": {"Dyad": {"placement":{"diagram":{"x1":480,"y1":40,"x2":630,"y2":190}}}},
+    "rear": {"Dyad": {"placement":{"diagram":{"x1":480,"y1":790,"x2":630,"y2":940}}}},
+    "camera_track": {"Dyad": {"placement":{"diagram":{"x1":50,"y1":225,"x2":200,"y2":375}}}},
+    "front_track": {"Dyad": {"placement":{"diagram":{"x1":50,"y1":605,"x2":200,"y2":755}}}},
+    "wire_ControlledRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_ControlledRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component PassiveRoad
@@ -103,14 +159,25 @@ component PassiveRoad
   rear_ctl = PassiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
                       mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
 relations
-  front_ctl.velocity = body.vz + body.a * body.omega
+  connect(body.front_velocity, front_ctl.velocity) {^wire_PassiveRoad_1}
   front_ctl.request = request
-  front_ctl.arrival_height = ahead_f
-  front_act.command = front_ctl.command
-  rear_ctl.velocity = body.vz - body.b * body.omega
+  connect(camera_track.height, front_ctl.arrival_height) {^wire_PassiveRoad_2}
+  connect(front_ctl.command, front_act.command) {^wire_PassiveRoad_3}
+  connect(body.rear_velocity, rear_ctl.velocity) {^wire_PassiveRoad_4}
   rear_ctl.request = request
-  rear_ctl.arrival_height = ahead_r
-  rear_act.command = rear_ctl.command
+  connect(front_track.height, rear_ctl.arrival_height) {^wire_PassiveRoad_5}
+  connect(rear_ctl.command, rear_act.command) {^wire_PassiveRoad_6}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PassiveRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "wire_PassiveRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveRoad_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveRoad_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveRoad_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveRoad_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component SkyhookRoad
@@ -120,14 +187,25 @@ component SkyhookRoad
   rear_ctl = SkyhookControl(moment_gain=body.m_total * body.h / (body.a + body.b),
                       mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
 relations
-  front_ctl.velocity = body.vz + body.a * body.omega
+  connect(body.front_velocity, front_ctl.velocity) {^wire_SkyhookRoad_1}
   front_ctl.request = request
-  front_ctl.arrival_height = ahead_f
-  front_act.command = front_ctl.command
-  rear_ctl.velocity = body.vz - body.b * body.omega
+  connect(camera_track.height, front_ctl.arrival_height) {^wire_SkyhookRoad_2}
+  connect(front_ctl.command, front_act.command) {^wire_SkyhookRoad_3}
+  connect(body.rear_velocity, rear_ctl.velocity) {^wire_SkyhookRoad_4}
   rear_ctl.request = request
-  rear_ctl.arrival_height = ahead_r
-  rear_act.command = rear_ctl.command
+  connect(front_track.height, rear_ctl.arrival_height) {^wire_SkyhookRoad_5}
+  connect(rear_ctl.command, rear_act.command) {^wire_SkyhookRoad_6}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/SkyhookRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "wire_SkyhookRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookRoad_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookRoad_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookRoad_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookRoad_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component AntiDiveRoad
@@ -137,14 +215,25 @@ component AntiDiveRoad
   rear_ctl = AntiDiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
                       mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
 relations
-  front_ctl.velocity = body.vz + body.a * body.omega
+  connect(body.front_velocity, front_ctl.velocity) {^wire_AntiDiveRoad_1}
   front_ctl.request = request
-  front_ctl.arrival_height = ahead_f
-  front_act.command = front_ctl.command
-  rear_ctl.velocity = body.vz - body.b * body.omega
+  connect(camera_track.height, front_ctl.arrival_height) {^wire_AntiDiveRoad_2}
+  connect(front_ctl.command, front_act.command) {^wire_AntiDiveRoad_3}
+  connect(body.rear_velocity, rear_ctl.velocity) {^wire_AntiDiveRoad_4}
   rear_ctl.request = request
-  rear_ctl.arrival_height = ahead_r
-  rear_act.command = rear_ctl.command
+  connect(front_track.height, rear_ctl.arrival_height) {^wire_AntiDiveRoad_5}
+  connect(rear_ctl.command, rear_act.command) {^wire_AntiDiveRoad_6}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/AntiDiveRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "wire_AntiDiveRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveRoad_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveRoad_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveRoad_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveRoad_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component PreviewRoad
@@ -154,14 +243,25 @@ component PreviewRoad
   rear_ctl = PreviewControl(moment_gain=body.m_total * body.h / (body.a + body.b),
                       mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
 relations
-  front_ctl.velocity = body.vz + body.a * body.omega
+  connect(body.front_velocity, front_ctl.velocity) {^wire_PreviewRoad_1}
   front_ctl.request = request
-  front_ctl.arrival_height = ahead_f
-  front_act.command = front_ctl.command
-  rear_ctl.velocity = body.vz - body.b * body.omega
+  connect(camera_track.height, front_ctl.arrival_height) {^wire_PreviewRoad_2}
+  connect(front_ctl.command, front_act.command) {^wire_PreviewRoad_3}
+  connect(body.rear_velocity, rear_ctl.velocity) {^wire_PreviewRoad_4}
   rear_ctl.request = request
-  rear_ctl.arrival_height = ahead_r
-  rear_act.command = rear_ctl.command
+  connect(front_track.height, rear_ctl.arrival_height) {^wire_PreviewRoad_5}
+  connect(rear_ctl.command, rear_act.command) {^wire_PreviewRoad_6}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PreviewRoad.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "wire_PreviewRoad_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewRoad_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewRoad_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewRoad_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewRoad_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewRoad_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component PassiveStop
@@ -171,14 +271,25 @@ component PassiveStop
   rear_ctl = PassiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
                       mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
 relations
-  front_ctl.velocity = body.vz + body.a * body.omega
-  front_ctl.request = request
+  connect(body.front_velocity, front_ctl.velocity) {^wire_PassiveStop_1}
+  connect(scene.suspension_request, front_ctl.request) {^wire_PassiveStop_2}
   front_ctl.arrival_height = ahead_f
-  front_act.command = front_ctl.command
-  rear_ctl.velocity = body.vz - body.b * body.omega
-  rear_ctl.request = request
+  connect(front_ctl.command, front_act.command) {^wire_PassiveStop_3}
+  connect(body.rear_velocity, rear_ctl.velocity) {^wire_PassiveStop_4}
+  connect(scene.suspension_request, rear_ctl.request) {^wire_PassiveStop_5}
   rear_ctl.arrival_height = ahead_r
-  rear_act.command = rear_ctl.command
+  connect(rear_ctl.command, rear_act.command) {^wire_PassiveStop_6}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PassiveStop.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "wire_PassiveStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveStop_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveStop_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveStop_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveStop_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PassiveStop_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component SkyhookStop
@@ -188,14 +299,25 @@ component SkyhookStop
   rear_ctl = SkyhookControl(moment_gain=body.m_total * body.h / (body.a + body.b),
                       mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
 relations
-  front_ctl.velocity = body.vz + body.a * body.omega
-  front_ctl.request = request
+  connect(body.front_velocity, front_ctl.velocity) {^wire_SkyhookStop_1}
+  connect(scene.suspension_request, front_ctl.request) {^wire_SkyhookStop_2}
   front_ctl.arrival_height = ahead_f
-  front_act.command = front_ctl.command
-  rear_ctl.velocity = body.vz - body.b * body.omega
-  rear_ctl.request = request
+  connect(front_ctl.command, front_act.command) {^wire_SkyhookStop_3}
+  connect(body.rear_velocity, rear_ctl.velocity) {^wire_SkyhookStop_4}
+  connect(scene.suspension_request, rear_ctl.request) {^wire_SkyhookStop_5}
   rear_ctl.arrival_height = ahead_r
-  rear_act.command = rear_ctl.command
+  connect(rear_ctl.command, rear_act.command) {^wire_SkyhookStop_6}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/SkyhookStop.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "wire_SkyhookStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookStop_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookStop_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookStop_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookStop_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_SkyhookStop_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component AntiDiveStop
@@ -205,14 +327,25 @@ component AntiDiveStop
   rear_ctl = AntiDiveControl(moment_gain=body.m_total * body.h / (body.a + body.b),
                       mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
 relations
-  front_ctl.velocity = body.vz + body.a * body.omega
-  front_ctl.request = request
+  connect(body.front_velocity, front_ctl.velocity) {^wire_AntiDiveStop_1}
+  connect(scene.suspension_request, front_ctl.request) {^wire_AntiDiveStop_2}
   front_ctl.arrival_height = ahead_f
-  front_act.command = front_ctl.command
-  rear_ctl.velocity = body.vz - body.b * body.omega
-  rear_ctl.request = request
+  connect(front_ctl.command, front_act.command) {^wire_AntiDiveStop_3}
+  connect(body.rear_velocity, rear_ctl.velocity) {^wire_AntiDiveStop_4}
+  connect(scene.suspension_request, rear_ctl.request) {^wire_AntiDiveStop_5}
   rear_ctl.arrival_height = ahead_r
-  rear_act.command = rear_ctl.command
+  connect(rear_ctl.command, rear_act.command) {^wire_AntiDiveStop_6}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/AntiDiveStop.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "wire_AntiDiveStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveStop_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveStop_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveStop_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveStop_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_AntiDiveStop_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 component PreviewStop
@@ -222,14 +355,25 @@ component PreviewStop
   rear_ctl = PreviewControl(moment_gain=body.m_total * body.h / (body.a + body.b),
                       mu=body.mr, kt=body.ktr, k=body.kr, c=body.cr)
 relations
-  front_ctl.velocity = body.vz + body.a * body.omega
-  front_ctl.request = request
+  connect(body.front_velocity, front_ctl.velocity) {^wire_PreviewStop_1}
+  connect(scene.suspension_request, front_ctl.request) {^wire_PreviewStop_2}
   front_ctl.arrival_height = ahead_f
-  front_act.command = front_ctl.command
-  rear_ctl.velocity = body.vz - body.b * body.omega
-  rear_ctl.request = request
+  connect(front_ctl.command, front_act.command) {^wire_PreviewStop_3}
+  connect(body.rear_velocity, rear_ctl.velocity) {^wire_PreviewStop_4}
+  connect(scene.suspension_request, rear_ctl.request) {^wire_PreviewStop_5}
   rear_ctl.arrival_height = ahead_r
-  rear_act.command = rear_ctl.command
+  connect(rear_ctl.command, rear_act.command) {^wire_PreviewStop_6}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/PreviewStop.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]},
+  "_links": {
+    "wire_PreviewStop_1": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewStop_2": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewStop_3": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewStop_4": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewStop_5": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}},
+    "wire_PreviewStop_6": {"Dyad": {"edges":[{"S":1,"M":[],"E":2}],"renderStyle":"standard"}}
+  }
+}
 end
 
 analysis PassiveRoadTransient

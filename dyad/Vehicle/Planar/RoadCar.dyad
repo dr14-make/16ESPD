@@ -143,4 +143,24 @@ relations
   bus.omega_fr = sensors.omega_fr
   bus.omega_rl = sensors.omega_rl
   bus.omega_rr = sensors.omega_rr
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Planar/PlanarCar.svg"}},
+  "_links": {
+    "steering": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":93,"x2":50,"y2":193},"diagram":{"x1":-50,"y1":93,"x2":50,"y2":193}}}},
+    "chassis": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":236,"x2":50,"y2":336},"diagram":{"x1":-50,"y1":236,"x2":50,"y2":336}}}},
+    "tau_fl": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":379,"x2":50,"y2":479},"diagram":{"x1":-50,"y1":379,"x2":50,"y2":479}}}},
+    "tau_fr": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":521,"x2":50,"y2":621},"diagram":{"x1":-50,"y1":521,"x2":50,"y2":621}}}},
+    "tau_rl": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":664,"x2":50,"y2":764},"diagram":{"x1":-50,"y1":664,"x2":50,"y2":764}}}},
+    "tau_rr": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":807,"x2":50,"y2":907},"diagram":{"x1":-50,"y1":807,"x2":50,"y2":907}}}},
+    "wheel_fl": {"Dyad": {"placement":{"icon":{"x1":950,"y1":50,"x2":1050,"y2":150},"diagram":{"x1":950,"y1":50,"x2":1050,"y2":150}}}},
+    "wheel_fr": {"Dyad": {"placement":{"icon":{"x1":950,"y1":150,"x2":1050,"y2":250},"diagram":{"x1":950,"y1":150,"x2":1050,"y2":250}}}},
+    "wheel_rl": {"Dyad": {"placement":{"icon":{"x1":950,"y1":250,"x2":1050,"y2":350},"diagram":{"x1":950,"y1":250,"x2":1050,"y2":350}}}},
+    "wheel_rr": {"Dyad": {"placement":{"icon":{"x1":950,"y1":350,"x2":1050,"y2":450},"diagram":{"x1":950,"y1":350,"x2":1050,"y2":450}}}},
+    "spin_fl": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}},
+    "spin_fr": {"Dyad": {"placement":{"icon":{"x1":950,"y1":550,"x2":1050,"y2":650},"diagram":{"x1":950,"y1":550,"x2":1050,"y2":650}}}},
+    "spin_rl": {"Dyad": {"placement":{"icon":{"x1":950,"y1":650,"x2":1050,"y2":750},"diagram":{"x1":950,"y1":650,"x2":1050,"y2":750}}}},
+    "spin_rr": {"Dyad": {"placement":{"icon":{"x1":950,"y1":750,"x2":1050,"y2":850},"diagram":{"x1":950,"y1":750,"x2":1050,"y2":850}}}},
+    "bus": {"Dyad": {"placement":{"icon":{"x1":950,"y1":850,"x2":1050,"y2":950},"diagram":{"x1":950,"y1":850,"x2":1050,"y2":950}}}}
+  }
+}
 end

@@ -1,9 +1,18 @@
 partial component ACCInterface
-  gap = RealInput()
-  gap_rate = RealInput()
-  v = RealInput()
-  v_set = RealInput()
-  a_req = RealOutput()
+  gap = RealInput() {^gap}
+  gap_rate = RealInput() {^gap_rate}
+  v = RealInput() {^v}
+  v_set = RealInput() {^v_set}
+  a_req = RealOutput() {^a_req}
+metadata {
+  "_links": {
+    "gap": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":150,"x2":50,"y2":250},"diagram":{"x1":-50,"y1":150,"x2":50,"y2":250}}}},
+    "gap_rate": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":350,"x2":50,"y2":450},"diagram":{"x1":-50,"y1":350,"x2":50,"y2":450}}}},
+    "v": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":550,"x2":50,"y2":650},"diagram":{"x1":-50,"y1":550,"x2":50,"y2":650}}}},
+    "v_set": {"Dyad": {"placement":{"icon":{"x1":-50,"y1":750,"x2":50,"y2":850},"diagram":{"x1":-50,"y1":750,"x2":50,"y2":850}}}},
+    "a_req": {"Dyad": {"placement":{"icon":{"x1":950,"y1":450,"x2":1050,"y2":550},"diagram":{"x1":950,"y1":450,"x2":1050,"y2":550}}}}
+  }
+}
 end
 
 component StarterACC
@@ -11,5 +20,8 @@ component StarterACC
 relations
   # Replace the zero request with your speed and time-gap laws.
   a_req = 0.0
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/HandsOn08/StarterACC.svg"}, "labels": [{"label": "$(instance)", "x": 500, "y": 1120, "rot": 0}]}
+}
 end
 

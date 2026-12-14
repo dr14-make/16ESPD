@@ -15,5 +15,6 @@ relations
     engine_pedal = min(max(u / tau_max, 0.0), 1.0)
     y = engine_pedal
   end
-metadata {"_links":{"u":{"Dyad":{"placement":{"diagram":{"x1":-25,"y1":475,"x2":25,"y2":525},"icon":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},"engine_pedal":{"Dyad":{"placement":{"diagram":{"x1":975,"y1":225,"x2":1025,"y2":275},"icon":{"x1":950,"y1":200,"x2":1050,"y2":300}}}},"y":{"Dyad":{"placement":{"diagram":{"x1":975,"y1":725,"x2":1025,"y2":775},"icon":{"x1":950,"y1":700,"x2":1050,"y2":800}}}}}}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://VehicleSystemsComponents/Vehicle/Blocks/Equation.svg"}},"_links":{"u":{"Dyad":{"placement":{"diagram":{"x1":-25,"y1":475,"x2":25,"y2":525},"icon":{"x1":-50,"y1":450,"x2":50,"y2":550}}}},"engine_pedal":{"Dyad":{"placement":{"diagram":{"x1":975,"y1":225,"x2":1025,"y2":275},"icon":{"x1":950,"y1":200,"x2":1050,"y2":300}}}},"y":{"Dyad":{"placement":{"diagram":{"x1":975,"y1":725,"x2":1025,"y2":775},"icon":{"x1":950,"y1":700,"x2":1050,"y2":800}}}}}}
 end
