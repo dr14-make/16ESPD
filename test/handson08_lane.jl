@@ -78,3 +78,10 @@ end
     z = lane_trace(Lane08.StarterLaneTransient())
     @test maximum(abs, z.w) < 1e-8
 end
+
+@testset "Student keeper substituted into the starter scene" begin
+    student = lane_score(lane_trace(lane_run(; controller = Lane08.ReferenceLaneKeeper)))
+    reference = lane_score(lane_trace(lane_run(lane_previews.reference)))
+    @test student.offset ≈ reference.offset atol = 1e-6
+    @test student.reversals == reference.reversals
+end

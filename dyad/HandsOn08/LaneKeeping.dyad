@@ -126,6 +126,11 @@ metadata {
 }
 end
 
+"Transient settings for a copy of StarterLaneScene: 64 s to the end of the curved road with Rodas5P."
+partial analysis LaneSceneTransient
+  extends TransientAnalysis(stop = 64.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+end
+
 analysis StarterLaneTransient
   extends TransientAnalysis(stop = 64.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
   model = StarterLaneScene()

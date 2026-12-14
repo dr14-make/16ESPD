@@ -94,6 +94,11 @@ metadata {
 }
 end
 
+"Transient settings for a copy of an ACC scene, such as StarterFollow: 62 s with Rodas5P."
+partial analysis ACCSceneTransient
+  extends TransientAnalysis(stop = 62.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+end
+
 analysis ACCConstantTransient
   extends TransientAnalysis(stop = 62.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
   model = ReferenceFollow()

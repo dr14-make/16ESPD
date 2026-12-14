@@ -33,6 +33,13 @@ end
     end
     @test !only(rows).pass && only(rows).measured == "MaxIters"
 end
+@testset "Student ACC and scorecard" begin
+    step = S.score_acc(controller = S.H08.ReferenceACC)
+    @test length(step.rows) == 21 && all(r -> r.pass, step.rows)
+    card = S.scorecard((; rows = step.rows))
+    @test card isa S.Markdown.MD
+    @test length(only(card.content).rows) == 22
+end
 @testset "Reference and poor controllers" begin
     for poor in (false,true)
         result = S.score_all(student=false, acc_transform=poor ? fixed_gap : identity, aeb_transform=poor ? late_brake : identity)

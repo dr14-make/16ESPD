@@ -10,12 +10,22 @@ const ACC_RUNS = (constant = :ACCConstantTransient, follow = :ACCFollowTransient
                   switch = :ACCModeSwitchTransient)
 with_tracker(m) = substitute_component(m, m.sensor => H08.TrackedGapSensor(name = :sensor))
 
-function acc_run(case::Symbol; student = false, tracked = false, transform = identity)
+"Put `controller`, a component from any module such as `MyCar.StarterACC`, in place of `m.acc`."
+with_acc(m, controller) = substitute_component(m, m.acc => controller(name = :acc))
+
+"""
+    acc_run(case; controller = nothing, student = false, tracked = false, transform = identity)
+
+Run one ACC case. `controller = MyCar.StarterACC` runs a student's own block in the starter scene;
+`student = true` runs the library's `StarterACC`; neither runs `ReferenceACC`.
+"""
+function acc_run(case::Symbol; controller = nothing, student = false, tracked = false, transform = identity)
     analysis = getproperty(H08, ACC_RUNS[case])
-    student || tracked || transform !== identity || return analysis()
+    student || tracked || transform !== identity || !isnothing(controller) || return analysis()
     dv, recovery = (; constant = (0., 0.), follow = (-4., 4.), switch = (6., 0.))[case]
-    bench = student ? H08.StarterFollow : H08.ReferenceFollow
+    bench = student || !isnothing(controller) ? H08.StarterFollow : H08.ReferenceFollow
     model = bench(name = :car, lead_dv = dv, recovery = recovery)
+    isnothing(controller) || (model = with_acc(model, controller))
     analysis(model = transform(tracked ? with_tracker(model) : model))
 end
 
@@ -79,28 +89,40 @@ end
 const AEB_CASES = (:ccrs10, :ccrs20, :ccrs30, :ccrs40, :ccrs50, :ccrm50, :ccrm80,
                    :ccrb12_2, :ccrb12_6, :ccrb40_2, :ccrb40_6)
 
-function aeb_run(case::Symbol; student = false, hold_enabled = true, use_required = true, confirm_track = true, tracked = false, start = 0.0, transform = identity)
-    bench = student ? H08.StarterAEBRun : H08.ReferenceAEBRun
-    options = student ? (;) : (; confirm_track, __overrides = Dict("aeb.hold_enabled" => hold_enabled,
-                                                    "aeb.use_required" => use_required))
+"""
+    aeb_run(case; bench = nothing, controller = nothing, student = false, tracked = false, ...)
+
+Run one AEB case. `bench = MyCar.StarterAEBRun` runs a student's own bench, with their arbitration;
+`controller = MyCar.StarterAEB` puts a student's AEB block in place of the bench's `aeb`. Without
+either, `student = true` runs the library's `StarterAEBRun` and the default runs `ReferenceAEBRun`.
+"""
+function aeb_run(case::Symbol; bench = nothing, controller = nothing, student = false, hold_enabled = true, use_required = true, confirm_track = true, tracked = false, start = 0.0, transform = identity)
+    own = student || !isnothing(bench) || !isnothing(controller)
+    scene = something(bench, own ? H08.StarterAEBRun : H08.ReferenceAEBRun)
+    # A student bench has no reference AEB parameters to override.
+    options = own ? (;) : (; confirm_track, __overrides = Dict("aeb.hold_enabled" => hold_enabled,
+                                                "aeb.use_required" => use_required))
+    finish(model) = transform(tracked ? with_tracker(model) : model)
+    swap(model) = isnothing(controller) ? model :
+                  substitute_component(model, model.aeb => controller(name = :aeb))
     if case === :follow
-        model = bench(; options..., name = :car, lead_dv = -4., recovery = 4.)
-        return H08.AEBTransient(; start, confirm_track, stop = 62., model = transform(tracked ? with_tracker(model) : model))
+        model = swap(scene(; options..., name = :car, lead_dv = -4., recovery = 4.))
+        return H08.AEBTransient(; start, confirm_track, stop = 62., model = finish(model))
     end
     case in AEB_CASES || case === :close50 || throw(ArgumentError("unknown AEB case: $case"))
     id = String(case)
     if startswith(id, "ccrb")
         gap, braking = parse.(Int, split(id[5:end], '_'))
         v = 50 / 3.6
-        model = bench(; options..., name = :car, ego_v0 = v, lead_v0 = v, v_set = v, gap0 = gap,
+        model = scene(; options..., name = :car, ego_v0 = v, lead_v0 = v, v_set = v, gap0 = gap,
                       cruise_only = true, t_change = 1., lead_dv = -v, duration = v / braking)
     else
         v = (case === :close50 ? 50 : parse(Int, id[5:end])) / 3.6
         w = case === :close50 || startswith(id, "ccrs") ? 0. : 20 / 3.6
-        model = bench(; options..., name = :car, ego_v0 = v, lead_v0 = w, v_set = v,
+        model = scene(; options..., name = :car, ego_v0 = v, lead_v0 = w, v_set = v,
                       gap0 = case === :close50 ? 17.0 : 4 * (v - w), cruise_only = true)
     end
-    H08.AEBTransient(; start, confirm_track, model = transform(tracked ? with_tracker(model) : model))
+    H08.AEBTransient(; start, confirm_track, model = finish(swap(model)))
 end
 
 function aeb_trace(r)

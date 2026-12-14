@@ -35,6 +35,11 @@ metadata {
   }
 }
 end
+"Transient settings for a copy of StarterAEBRun: one 20 s Euro NCAP trial with Rodas5P."
+partial analysis AEBSceneTransient
+  extends TransientAnalysis(stop = 20.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
+end
+
 analysis AEBTransient
   extends TransientAnalysis(stop = 20.0, dtmax = 0.02, alg = ODEAlg.Rodas5P(), optimize = OptimizationLevel.None())
   parameter confirm_track::Boolean = true

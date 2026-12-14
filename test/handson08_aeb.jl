@@ -121,3 +121,15 @@ end
     @test string(r.sol.retcode) == "Success" && last(r.sol.t) ≈ 20
     @test (c.min_gap <= 0) == (case === :ccrb12_6)
 end
+
+@testset "Student AEB block and bench" begin
+    H = AEBPractical.H08
+    # The library starter's pass-through ignores the substituted block's request.
+    x = AEBPractical.aeb_trace(AEBPractical.aeb_run(:ccrs50; controller = H.ReferenceAEB))
+    @test any(<(0), x.request)
+    @test x.selected == x.normal
+    # A bench with its own arbitration brakes; the reference bench reproduces the reference.
+    c = AEBPractical.aeb_checkpoint(AEBPractical.aeb_trace(
+        AEBPractical.aeb_run(:ccrs50; bench = H.ReferenceAEBRun, controller = H.ReferenceAEB)))
+    @test c.min_gap ≈ AEBPractical.aeb_checkpoint(AEBPractical.aeb_trace(AEBPractical.aeb_run(:ccrs50))).min_gap atol = 1e-4
+end

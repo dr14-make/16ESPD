@@ -72,6 +72,9 @@ features:
     details: "Built along in Dyad Studio<br>The car acts on Lecture 7's belief. Cruise control grown into ACC with a constant time gap, string stability, emergency braking with the Euro NCAP rear tests, brake or steer, pre-crash and active suspension, lane keeping, passive safety when it all fails, and intelligent speed assistance. In the practical you design the controllers against requirements and tests."
     link: /lecture-08/index.html
     target: _self
+  - title: "Lecture 8 build guide: design ACC and AEB from requirements"
+    details: "Alongside the lecture<br>Write an adaptive cruise control that follows a lead without exceeding the set speed, then an emergency brake that stages, holds and hands over with it in the Euro NCAP CCRs, CCRm and CCRb tests, and score both in one notebook. Extensions swap in the Lecture 7 tracker and steer around a curved road."
+    link: /lecture/lecture-08/
 ---
 
 ## Lecture 1, in two sessions
@@ -227,7 +230,8 @@ the [build guide](./lecture/lecture-07/).
 11. [**Speed limits and wrap-up**](./lecture-08/index.html#/wrap-up){target="_self"} — intelligent speed assistance; how the practical is scored
 
 In the practical the students get requirements and tests instead of a given law, and design an
-ACC, then an emergency brake, that pass them.
+ACC, then an emergency brake, that pass them. They follow the
+[build guide](./lecture/lecture-08/).
 
 ## For the lecturer
 
