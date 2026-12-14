@@ -231,3 +231,43 @@ relations
   rear_ctl.arrival_height = ahead_r
   rear_act.command = rear_ctl.command
 end
+
+analysis PassiveRoadTransient
+  extends TransientAnalysis(stop=12.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
+  model = PassiveRoad()
+end
+
+analysis SkyhookRoadTransient
+  extends TransientAnalysis(stop=12.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
+  model = SkyhookRoad()
+end
+
+analysis AntiDiveRoadTransient
+  extends TransientAnalysis(stop=12.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
+  model = AntiDiveRoad()
+end
+
+analysis PreviewRoadTransient
+  extends TransientAnalysis(stop=12.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
+  model = PreviewRoad()
+end
+
+analysis PassiveStopTransient
+  extends TransientAnalysis(stop=20.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
+  model = PassiveStop()
+end
+
+analysis SkyhookStopTransient
+  extends TransientAnalysis(stop=20.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
+  model = SkyhookStop()
+end
+
+analysis AntiDiveStopTransient
+  extends TransientAnalysis(stop=20.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
+  model = AntiDiveStop()
+end
+
+analysis PreviewStopTransient
+  extends TransientAnalysis(stop=20.0, dtmax=0.002, alg=ODEAlg.Rodas5P(), optimize=OptimizationLevel.None())
+  model = PreviewStop()
+end
