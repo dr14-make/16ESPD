@@ -19,6 +19,7 @@ const COPIES = {
   "lecture-04": ["decks/lecture-04/public/img/lecture-04", "site/public/lecture/lecture-04/img"],
   "lecture-05": ["decks/lecture-05/public/img/lecture-05", "site/public/lecture/lecture-05/img"],
   "lecture-07": ["site/public/lecture/lecture-07/img"],
+  "lecture-08": ["site/public/lecture/lecture-08/img"],
   // Slides under shared/ are lecture-neutral and reach a deck through `src:`; their images come along.
   shared: ["decks/lecture-08/public/img/shared"],
 }
