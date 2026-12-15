@@ -39,12 +39,16 @@ own(name) = !isnothing(student_module) && isdefined(student_module, name) ?
             getproperty(student_module, name) : nothing
 
 # ╔═╡ 0c748057-be5b-416e-8b0e-ea75fb64cdbf
-md"""
-# Lecture 8 — Score the practical
-Choose a target and extras, then press **Run all**. Collision uses true bumper gap, even with the tracker. Compile your copies before running.
+let
+    # md"" reads the backticks of a nested string literal as inline code, so build the list outside it.
+    found = join([isnothing(own(n)) ? "the library's $n" : "$(project_name).$n" for n in (:StarterACC, :StarterAEBRun, :StarterLaneKeeper)], ", ", " and ")
+    md"""
+    # Lecture 8 — Score the practical
+    Choose a target and extras, then press **Run all**. Collision uses true bumper gap, even with the tracker. Compile your copies before running.
 
-Project: **$(project_name)**. Student scores $(join([isnothing(own(n)) ? "the library's `$n`" : "`$(project_name).$n`" for n in (:StarterACC, :StarterAEBRun, :StarterLaneKeeper)], ", ", " and ")).
-"""
+    Project: **$(project_name)**. Student scores $(found).
+    """
+end
 
 # ╔═╡ 9a21b330-92e4-434f-bf18-c0f151474212
 @bind options PlutoUI.confirm(PlutoUI.combine() do Child
