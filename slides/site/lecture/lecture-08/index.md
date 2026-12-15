@@ -54,7 +54,8 @@ road.
 
 **Working in Studio.**
 
-- Open a model: in COMPONENTS, double-click it (or click it once and press Enter).
+- Open a model: in COMPONENTS, double-click it (or click it once and press Enter). If nothing
+  opens, click another component first, then this one again.
 - Open what is inside a block on the canvas: right-click it › **Go to definition**. Double-click
   only selects it. The definition replaces the diagram in its preview tab; open your copy from
   COMPONENTS again to go back.
@@ -71,6 +72,8 @@ road.
   restart.
 - End every REPL line that assigns a large value with `;`, as the snippets do, or the REPL prints
   the whole solution.
+- If the Julia REPL tab disappears without a message, it ran out of memory. Close the Julia Plots
+  tabs, press F1 › **Dyad: Open Julia REPL**, and repeat the helper `include`.
 
 **Reading results in the REPL.** Every run, plot and checkpoint number in this guide is one
 function call from the course library's
@@ -92,8 +95,11 @@ Start this before the talk ends: adding the library, the first compile and the f
 take several minutes. You work in your own `MyCar`, with the course library as a dependency at the
 tag `lecture-08-dyad-3.5-r1`: the Lecture 8 version for Dyad 3.5.
 
-1. Open your `MyCar` folder in Studio. No `MyCar` of your own, or yours does not compile? Fork
-   the course's as in [Lecture 3's setup](../lecture-03/#step-00), then come back here.
+1. In Studio, open the `MyCar` folder you finished Lecture 7 with. Today needs nothing of your
+   own car: every block and scene comes from the course library. No `MyCar` of your own, or yours
+   does not compile? Fork the course's as in [Lecture 3's setup](../lecture-03/#step-00), but in
+   its step 3 branch from `origin/lecture-07-rehearsal`, the course's car at the end of Lecture 7,
+   instead of the tag `lecture-03-start`; then come back here.
 2. Press F1 › **Dyad: Open Julia REPL** and point `MyCar` at this lecture's library:
 
    ```julia
@@ -105,7 +111,8 @@ tag `lecture-08-dyad-3.5-r1`: the Lecture 8 version for Dyad 3.5.
    press F1 › **Dyad: Open Julia REPL** again: the open REPL still has the old library loaded and
    hangs on `using VehicleSystemsComponents`.
 3. Press F1 › **Dyad: Compile** and wait until it finishes. A diagram you open before then stays
-   blank until the compile ends.
+   blank until the compile ends. A "Compilation issues" notice from before the add is stale: close
+   it.
 4. Open the Dyad sidebar (its icon in the left activity bar) and check COMPONENTS (checkpoint
    below). Then load the guide's functions into the REPL with the two lines under **Reading
    results in the REPL**.
@@ -115,8 +122,8 @@ starters table:
 
 1. In COMPONENTS, open `VehicleSystemsComponents › HandsOn08`, right-click the block, such as
    `StarterACC`, › **Duplicate**. A name box at the top holds the block's name: press Enter. Studio
-   writes your copy, `MyCar.StarterACC`. Duplicate the scene, such as `StarterFollow`, the same
-   way.
+   writes your copy, `MyCar.StarterACC`, and opens its diagram. Duplicate the scene, such as
+   `StarterFollow`, the same way.
 2. Duplicate copies only the component you pick, so your scene still uses the library's block.
    Open your scene copy in code view (⇄). In the block's line, such as the one that starts
    `acc =`, change `VehicleSystemsComponents.HandsOn08.StarterACC(` to `StarterACC(` and leave the
@@ -167,7 +174,7 @@ regenerative and friction brake blend.
 `StarterACC` keeps the ports: `gap` in meters, `gap_rate`, `v` and `v_set` in m/s, and `a_req` in
 m/s². As shipped, its one equation is `a_req = 0.0`.
 
-<div class="todo">TODO: Studio screenshot of the StarterFollow diagram as it opens: lead, sensor, acc, pedals and ego, with the gap, gap-rate and speed wires into acc.</div>
+[![Your StarterFollow copy as it opens: lead, sensor, acc, pedals and ego in a row; the sensor's gap and gap-rate wires and the ego speed wire run into acc, whose a_req output feeds the pedals, which drive ego.](/lecture/lecture-08/img/step01-follow-canvas.png)](/lecture/lecture-08/img/step01-follow-canvas.png)
 
 #### Do this
 
@@ -194,7 +201,7 @@ Duplicate `StarterACC` and `StarterFollow` into your `MyCar`, point your `Starte
 5. Repeat with `:constant` and `:switch`. Leave out `controller = MyCar.StarterACC` to run
    `ReferenceACC`.
 
-<div class="todo">TODO: Studio screenshot of StarterACC in code view with a speed request, a gap request and the limited minimum written in.</div>
+[![StarterACC in code view with the gains and the a_speed, a_gap and desired_gap variables declared above relations, and the speed request, the gap request and the limited minimum written in.](/lecture/lecture-08/img/step01-acc-code.png)](/lecture/lecture-08/img/step01-acc-code.png)
 
 The set speed is 24 m/s. The constant lead stays at 20 m/s. The follow lead slows to 16 and
 recovers to 20; the switch lead accelerates to 26. In the switch run, look for the speed request to
@@ -257,7 +264,7 @@ The follow bench uses your `StarterACC`, once your scene copy points at it. In a
 scenarios only the speed loop runs, set to ego start speed. Setting the speed alone would leave gap
 regulation active and let ACC avoid the hazard before AEB is tested.
 
-<div class="todo">TODO: Studio screenshot of the StarterAEBRun diagram as it opens: the ACC scene with acc and aeb both wired to the sensor.</div>
+[![Your StarterAEBRun copy as it opens: the ACC scene with acc and, below it, aeb, both fed by the sensor's gap and gap-rate wires and the ego speed wire; acc's request reaches the pedals in code, not by a wire.](/lecture/lecture-08/img/step02-aebrun-canvas.png)](/lecture/lecture-08/img/step02-aebrun-canvas.png)
 
 #### Do this
 
@@ -313,7 +320,7 @@ inferred lead braking is below 1 m/s²; otherwise full braking continues to stan
 same way. Compare with the reference's TTC stages alone,
 `aeb_checkpoint(aeb_trace(aeb_run(:ccrb12_6; use_required = false)))`: TTC alone reaches −1.937 m.
 
-<div class="todo">TODO: Studio screenshot of StarterAEBRun in code view with the two arbitration lines replaced.</div>
+[![StarterAEBRun in code view: acc and aeb point at your StarterACC and StarterAEB, and the last two relations raise pedals.emergency only when AEB wins and pass the harder active request to pedals.a_req.](/lecture/lecture-08/img/step02-aebrun-code.png)](/lecture/lecture-08/img/step02-aebrun-code.png)
 
 ::: tip Checkpoint 2
 
@@ -377,13 +384,24 @@ into your `MyCar` folder once, from the REPL:
 write("08-scoring.pluto.jl", read(joinpath(pkgdir(VehicleSystemsComponents), "notebooks", "lecture08", "08-scoring.pluto.jl")))
 ```
 
-Open that copy in Pluto with the Dyad Julia kernel. It runs in the project that holds it, your
-`MyCar`, and scores your `StarterACC`, `StarterAEBRun` and `StarterLaneKeeper` by those names; its
-first line says which it found. Choose Student or Reference and press **Run all**. Enable the
-tracker to change longitudinal sensing or lane keeping to score steering and lateral comfort. Failed
-scenarios with traces have diagnostic plots; the notebook reports elapsed scenario and scoring time.
-Pluto starts a second Julia process beside Studio's REPL: close the REPL first on a laptop with
-little memory.
+Studio 3.5.1 does not open Pluto notebooks itself: its NOTEBOOKS list shows Jupyter notebooks
+only. Start Pluto from Studio's REPL instead, so the notebook runs on the Dyad Julia. Close the REPL
+tab, press F1 › **Dyad: Open Julia REPL** for a fresh one, and run:
+
+```julia
+using Pkg; Pkg.activate(temp = true); Pkg.add("Pluto")
+import Pluto; Pluto.run(notebook = "08-scoring.pluto.jl")
+```
+
+Pluto opens the notebook in your web browser; if it does not, open the `localhost:1234` link it
+prints. The notebook runs in the project that holds it, your `MyCar`, and scores your `StarterACC`,
+`StarterAEBRun` and `StarterLaneKeeper` by those names; the line under its title says which it
+found. Opening it runs every cell once, scoring Student without extras, which takes several minutes.
+To change that, choose Student or Reference and press **Run all**. Enable the tracker to change
+longitudinal sensing or lane keeping to score steering and lateral comfort. Failed scenarios with
+traces have diagnostic plots; the notebook reports elapsed scenario and scoring time. The notebook
+runs in a second Julia process beside the REPL. When you are done, press Ctrl+C in the REPL to stop
+Pluto, then close that REPL tab and open a fresh one for the steps that follow.
 
 ::: tip Checkpoint 3
 
@@ -503,7 +521,7 @@ Station is distance along the lane center. From the entry straight, curvature ra
 ideal centerline demands about 2 m/s² laterally (v²/R); score the actual car, not this geometric
 estimate.
 
-<div class="todo">TODO: Studio screenshot of the StarterLaneScene diagram as it opens: ego, lead, the gap and lane sensors, acc, pedals and keeper.</div>
+[![Your StarterLaneScene copy as it opens: lead, the gap sensor, acc and pedals along the top as in the ACC scene; below them the lane sensor feeds the look-ahead offset and heading error into keeper, whose steer output runs to ego.](/lecture/lecture-08/img/step05-lane-canvas.png)](/lecture/lecture-08/img/step05-lane-canvas.png)
 
 #### Do this
 
