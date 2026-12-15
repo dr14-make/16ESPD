@@ -80,7 +80,7 @@ road.
 
 **Reading results in the REPL.** Every run, plot and checkpoint number in this guide is one
 function call from the course library's
-[`scripts/handson08.jl`](https://github.com/dr14-make/16ESPD/blob/lecture-08-dyad-3.5-r1/scripts/handson08.jl). Load it once per REPL:
+[`scripts/handson08.jl`](https://github.com/dr14-make/16ESPD/blob/lecture-08-dyad-3.5-r2/scripts/handson08.jl). Load it once per REPL:
 
 ```julia
 using VehicleSystemsComponents, MyCar
@@ -120,7 +120,7 @@ with your work. The same checks, with the same limits, score your submission.
 
 Start this before the talk ends: adding the library, the first compile and the first REPL start
 take several minutes. You work in your own `MyCar`, with the course library as a dependency at the
-tag `lecture-08-dyad-3.5-r1`: the Lecture 8 version for Dyad 3.5.
+tag `lecture-08-dyad-3.5-r2`: the Lecture 8 version for Dyad 3.5.
 
 1. In Studio, open the `MyCar` folder you finished Lecture 7 with. Today needs nothing of your
    own car: every block and scene comes from the course library. No `MyCar` of your own, or yours
@@ -131,7 +131,7 @@ tag `lecture-08-dyad-3.5-r1`: the Lecture 8 version for Dyad 3.5.
 
    ```julia
    using Pkg
-   Pkg.add(url = "https://github.com/dr14-make/16ESPD", rev = "lecture-08-dyad-3.5-r1")
+   Pkg.add(url = "https://github.com/dr14-make/16ESPD", rev = "lecture-08-dyad-3.5-r2")
    ```
 
    Wait until it stops printing; the download takes a few minutes. Then close the REPL tab and
