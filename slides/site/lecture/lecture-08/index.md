@@ -8,23 +8,24 @@ title: Lecture 8 — adaptive cruise control and emergency braking
 
 Written for Dyad Studio 3.5.1.
 
-**What you do.** You design two controllers from requirements, as a supplier does, and a scoring
-notebook tells you whether they pass. First adaptive cruise control (ACC): hold the set speed on an
-empty road, and a time gap behind a slower car, without ever going faster than the driver asked or
-braking harder than is comfortable. Then autonomous emergency braking (AEB): warn, brake in stages
-and hold the car at a standstill in the three Euro NCAP car-to-car rear tests, without touching the
-brakes while ACC follows normally. If you finish early, swap the ideal sensor for the Lecture 7
-tracker and see which tests still pass, or steer the car around a curved road. The half car and
-the active suspension at the end are demonstrations: you run them, you do not edit them.
+**What you do.** You design two controllers from requirements, as a supplier does, and the course's
+checks tell you, requirement by requirement, whether they pass. First adaptive cruise control
+(ACC): hold the set speed on an empty road, and a time gap behind a slower car, without ever going
+faster than the driver asked or braking harder than is comfortable. Then autonomous emergency
+braking (AEB): warn, brake in stages and hold the car at a standstill in the three Euro NCAP
+car-to-car rear tests, without touching the brakes while ACC follows normally. If you finish early,
+swap the ideal sensor for the Lecture 7 tracker and see which tests still pass, or steer the car
+around a curved road. The half car and the active suspension at the end are demonstrations: you run
+them, you do not edit them.
 
 | Step | What you do | Time |
 | --- | --- | --- |
 | [0 · Setup](#step-0) | add the course library to your `MyCar` at its tag, compile, start the Julia REPL | 10 min |
-| [1 · ACC](#step-1) | write the speed and gap requests; run the constant, slow-and-recover and mode-switch leads | 30 min |
-| [2 · AEB](#step-2) | write the staged TTC braking and its hand-over with ACC; run CCRs, CCRm, CCRb and follow | 35 min |
-| [3 · Score](#step-3) | score both controllers against every limit | 15 min |
+| [1 · ACC](#step-1) | write the speed and gap requests; check ACC-1 to ACC-5 on the constant, slow-and-recover and mode-switch leads | 30 min |
+| [2 · AEB](#step-2) | write the staged TTC braking and its hand-over with ACC; check AEB-1 to AEB-6 on CCRs, CCRm, CCRb and follow | 35 min |
+| [3 · Score](#step-3) | run the validation script on every copy and commit it with your work | 15 min |
 | [4 · Tracker swap](#step-4) (extension) | rerun the tests with the Lecture 7 tracker instead of the ideal sensor | 10 min |
-| [5 · Lane keeping](#step-5) (extension) | write the look-ahead steering law; score it on the curved road | 25 min |
+| [5 · Lane keeping](#step-5) (extension) | write the look-ahead steering law; check LK-1 to LK-5 on the curved road | 25 min |
 | [6 · Half car and belt](#step-6) (demonstration) | run the stop and the rough road; no edits | 5 min |
 | [7 · Active suspension](#step-7) (demonstration) | run the four controllers; no edits | 5 min |
 
@@ -40,7 +41,9 @@ an acceleration request into throttle and brake.
 
 **Starters.** Each step starts from starters in the course library's `HandsOn08`: the block you
 write, and the scene that runs it. You duplicate both into your own `MyCar`, point your scene at
-your block, give the scene an analysis, and work on the copies (step 0 shows how):
+your block, give the scene an analysis, and work on the copies (step 0 shows how). Your copy of the
+block is your template: it ships bare, and the parameters, variables and law in it are yours to
+write.
 
 | Step | Block you write | Scene that runs it | Analysis type | Reference |
 | --- | --- | --- | --- | --- |
@@ -89,6 +92,30 @@ Each run function takes your own block and runs it in the lecture's scenarios, s
 the reference. Open the file to see how a plot or a number is computed: each function is a few
 lines of plain Julia.
 
+## How the practical is checked {#checks}
+
+Steps 1, 2 and 5 each list their requirements in a table: an ID such as ACC-2, the requirement in
+words, its limit, and the scenarios that test it. A check runs your copy in each of those
+scenarios, measures one number per requirement from the saved solution, such as the smallest true
+gap or the worst settled gap error, and compares it with the limit:
+
+requirement → scenarios → measured value against the limit → pass (✓) or fail (✗)
+
+It prints one row per requirement and scenario: the run, the metric, the measured value, the limit
+and ✓ or ✗. Some limits come from a standard or a test protocol: ISO 15622 for ACC comfort, the
+Euro NCAP car-to-car rear tests for AEB, UN R79 for lateral comfort. The rest are exercise limits,
+chosen for this practical. Each table says which.
+
+Load the checks once per REPL, after the two lines above:
+
+```julia
+include(joinpath(pkgdir(VehicleSystemsComponents), "scripts", "handson08_student.jl"))
+```
+
+Each step ends with its own check: `check_acc`, `check_aeb` or `check_lane`. Step 3 writes a
+validation script into your `MyCar` that runs every check on every copy you have, and you commit it
+with your work. The same checks, with the same limits, score your submission.
+
 ## 0 · Setup — 10 min {#step-0}
 
 Start this before the talk ends: adding the library, the first compile and the first REPL start
@@ -115,7 +142,8 @@ tag `lecture-08-dyad-3.5-r1`: the Lecture 8 version for Dyad 3.5.
    it.
 4. Open the Dyad sidebar (its icon in the left activity bar) and check COMPONENTS (checkpoint
    below). Then load the guide's functions into the REPL with the two lines under **Reading
-   results in the REPL**.
+   results in the REPL**, and the checks with the line under
+   [How the practical is checked](#checks).
 
 **Starting a step.** Steps 1, 2 and 5 start this way, with the block and the scene from the
 starters table:
@@ -159,53 +187,121 @@ the blocks `StarterACC`, `StarterAEB` and `StarterLaneKeeper`, the scenes `Start
 Lecture deck: [the gap law](../../lecture-08/index.html#/gap-law){target="_self"}
 · [practical, step 1: your ACC](../../lecture-08/index.html#/acc-requirements){target="_self"}
 
-#### Goal
+#### Task
 
-Follow the lead without exceeding the set speed: a speed request on an empty road, a time-gap
-request behind a slower car, and whichever is smaller wins.
+Write an ACC that follows the lead without exceeding the set speed: a speed request on an empty
+road, a time-gap request behind a slower car, and whichever is smaller wins.
 
-#### Given
-
-`HandsOn08 › StarterFollow`: the scene with `acc`, a `StarterACC`, between the sensor and the
-lower level. Its zero acceleration request is not zero throttle: the given lower level compensates
-for drag and rolling resistance. It maps positive force to throttle and negative force to the car's
-regenerative and friction brake blend.
-
-`StarterACC` keeps the ports: `gap` in meters, `gap_rate`, `v` and `v_set` in m/s, and `a_req` in
-m/s². As shipped, its one equation is `a_req = 0.0`.
+You write it in your copy of `StarterACC`, which `HandsOn08 › StarterFollow` places as `acc`
+between the sensor and the lower level. `StarterACC` keeps the ports: `gap` in meters, `gap_rate`,
+`v` and `v_set` in m/s, and `a_req` in m/s². As shipped, its one equation is `a_req = 0.0`. That
+zero request is not zero throttle: the given lower level compensates for drag and rolling
+resistance. It maps positive force to throttle and negative force to the car's regenerative and
+friction brake blend.
 
 [![Your StarterFollow copy as it opens: lead, sensor, acc, pedals and ego in a row; the sensor's gap and gap-rate wires and the ego speed wire run into acc, whose a_req output feeds the pedals, which drive ego.](/lecture/lecture-08/img/step01-follow-canvas.png)](/lecture/lecture-08/img/step01-follow-canvas.png)
-
-#### Do this
-
-Duplicate `StarterACC` and `StarterFollow` into your `MyCar`, point your `StarterFollow` at your
-`StarterACC`, and create its analysis, `StarterFollowTransient`, with **ACCSceneTransient**
-(step 0).
-
-1. Open your `StarterACC` in code view and replace `a_req = 0.0` with your law. Try a speed
-   request proportional to `v_set − v`. For the gap request, combine the error from `2 + 1.8 v`
-   meters with the signed gap rate. Choose the smaller request and limit it to −3.5 through +2
-   m/s². Name the intermediate variables `a_speed` and `a_gap` so the helper can find them: declare
-   them, and your gains, above `relations`. Tune your gains; keep the car and the lead unchanged.
-2. Save, then press ▷ on your `StarterFollow` › `StarterFollowTransient`. It runs the constant
-   lead.
-3. Run the slow-and-recover lead, plot it and read its checkpoint:
-
-   ```julia
-   x = acc_trace(acc_run(:follow; controller = MyCar.StarterACC));
-   acc_follow_plot(x)
-   acc_checkpoint(x, :follow)
-   ```
-
-4. Use `acc_mode_plot(x)` to compare the two requests.
-5. Repeat with `:constant` and `:switch`. Leave out `controller = MyCar.StarterACC` to run
-   `ReferenceACC`.
-
-[![StarterACC in code view with the gains and the a_speed, a_gap and desired_gap variables declared above relations, and the speed request, the gap request and the limited minimum written in.](/lecture/lecture-08/img/step01-acc-code.png)](/lecture/lecture-08/img/step01-acc-code.png)
 
 The set speed is 24 m/s. The constant lead stays at 20 m/s. The follow lead slows to 16 and
 recovers to 20; the switch lead accelerates to 26. In the switch run, look for the speed request to
 take over and the gap to open, rather than expecting continued time-gap tracking.
+
+#### Requirements
+
+| ID | Requirement | Limit | Scenarios | Basis |
+| --- | --- | --- | --- | --- |
+| ACC-1 | The car never touches the lead: smallest true bumper gap over the whole run | > 0 m | constant, follow, switch | exercise |
+| ACC-2 | The gap settles to the desired gap, 2 m + 1.8 s × v: worst gap error in each settling window | ≤ 2 m | constant, follow, switch | exercise |
+| ACC-3 | The car is never faster than the set speed: largest speed minus set speed | ≤ 0 m/s | constant, follow, switch | exercise |
+| ACC-4 | The requested acceleration stays in the comfort band | −3.5 to +2 m/s² | constant, follow, switch | ISO 15622 comfort band |
+| ACC-5 | The measured acceleration stays in the comfort band | −3.5 to +2 m/s² | constant, follow, switch | ISO 15622 comfort band |
+
+The settling windows of ACC-2 are the last five seconds of the constant run, the last five seconds
+of the slow and of the recovered plateaus, and the five seconds before the switch lead accelerates.
+Once the switch lead pulls away, the gap should open, so that phase is not scored. ACC-1, ACC-3,
+ACC-4 and ACC-5 use all saved solver samples. ISO 15622 limits ACC to about +2 and −3.5 m/s² at
+speed; the checks apply that band to every sample.
+
+#### Create your template
+
+1. In COMPONENTS › `VehicleSystemsComponents` › `HandsOn08`, right-click `StarterACC` ›
+   **Duplicate** › Enter, and the same for `StarterFollow`.
+2. Open your `StarterFollow` in code view. In the line that starts `acc =`, change
+   `VehicleSystemsComponents.HandsOn08.StarterACC(` to `StarterACC(`. Save.
+3. With your `StarterFollow` focused, press ▷ › **+ Create New Analysis** › **ACCSceneTransient**,
+   and name it `StarterFollowTransient`.
+4. Run it: ▷ › `StarterFollowTransient`. It runs the constant lead.
+
+Step 0's **Starting a step** has the details of each item.
+
+#### Write the law
+
+Open your `StarterACC` from COMPONENTS › `MyCar` in code view (⇄). What you add goes in two places:
+
+- **Above `relations`**, below the `extends` line: one line per parameter and per variable. A
+  parameter is a constant with a value, such as a gain. A variable is a quantity the solver works
+  out at every instant, and needs exactly one equation. The ports `gap`, `gap_rate`, `v`, `v_set`
+  and `a_req` come from the `extends` line: do not declare them again.
+- **Below `relations`**: the equations, one per variable, and the one for `a_req`. `=` states an
+  equation, not an assignment, so their order does not matter.
+
+The type after `::` gives the unit: `Length` (m), `Time` (s), `Velocity` (m/s), `Acceleration`
+(m/s²), and `Real` for a gain or anything without a named unit. Your copy then has this shape, with
+each `…` yours to fill in and as many gains as your law needs:
+
+```dyad
+component StarterACC
+  extends VehicleSystemsComponents.HandsOn08.ACCInterface()
+  parameter d0::Length = 2.0
+  parameter h::Time = 1.8
+  parameter k_speed::Real = …
+  variable a_speed::Acceleration
+  variable a_gap::Acceleration
+relations
+  a_speed = …
+  a_gap = …
+  a_req = …
+```
+
+1. Try a speed request proportional to `v_set − v`. For the gap request, combine the error from
+   `2 + 1.8 v` meters with the signed gap rate. Choose the smaller request and limit it to −3.5
+   through +2 m/s² with `min` and `max`.
+2. Name the two requests `a_speed` and `a_gap`, as above: the helper finds them by those names.
+3. Tune your gains; keep the car and the lead unchanged.
+4. Save, then press ▷ on your `StarterFollow` › `StarterFollowTransient`.
+
+[![StarterACC in code view with the gains and the a_speed, a_gap and desired_gap variables declared above relations, and the speed request, the gap request and the limited minimum written in.](/lecture/lecture-08/img/step01-acc-code.png)](/lecture/lecture-08/img/step01-acc-code.png)
+
+#### Validate
+
+Save and press ▷ on any of your diagrams so the REPL sees your copy, then check it:
+
+```julia
+result = check_acc(MyCar.StarterACC);
+```
+
+It runs the three leads and prints a row for each requirement in each run, `ACC constant`,
+`ACC follow` and `ACC switch`:
+
+| Requirement | Row it prints |
+| --- | --- |
+| ACC-1 | True gap (m) |
+| ACC-2 | Settled gap error (m) |
+| ACC-3 | Speed minus set (m/s) |
+| ACC-4 | Requested minimum (m/s²), Requested maximum (m/s²) |
+| ACC-5 | Measured minimum (m/s²), Measured maximum (m/s²) |
+
+For each failing run, `result.failures` holds a plot: `last(result.failures[1])()` draws the first.
+
+**Debug one lead.** Run the slow-and-recover lead, plot it and read its checkpoint:
+
+```julia
+x = acc_trace(acc_run(:follow; controller = MyCar.StarterACC));
+acc_follow_plot(x)
+acc_checkpoint(x, :follow)
+```
+
+Use `acc_mode_plot(x)` to compare the two requests. Repeat with `:constant` and `:switch`. Leave
+out `controller = MyCar.StarterACC` to run `ReferenceACC`.
 
 ::: tip Checkpoint 1
 
@@ -219,21 +315,22 @@ stopping distance.
 | Requested acceleration, min / max (m/s²) | −0.094 / +0.891 | −0.629 / +0.891 | −0.094 / +0.891 |
 | Measured acceleration, min / max (m/s²) | −0.204 / +0.696 | −0.629 / +0.696 | −0.204 / +0.877 |
 
-Score the last five seconds of the constant run, the last five seconds of the slow and recovered
-plateaus, and the five seconds before the switch lead accelerates. Each must stay within 2 m of
-desired gap. Speed and comfort checks use all saved solver samples. The switch gap opens by
-10.00 m over the final five seconds.
+The switch gap opens by 10.00 m over the final five seconds.
 
-Your gains need not match the reference's numbers: your ACC passes when every settled gap error is
-within 2 m, the speed never exceeds 24 m/s and both accelerations stay inside −3.5 to +2 m/s².
+Your gains need not match the reference's numbers: your ACC passes when it never touches the lead
+(ACC-1), every settled gap error is within 2 m (ACC-2), the speed never exceeds 24 m/s (ACC-3) and
+both accelerations stay inside −3.5 to +2 m/s² (ACC-4, ACC-5). `check_acc` then shows ✓ on every
+row.
 
 :::
 
 #### Fell behind?
 
 Open `HandsOn08 › ReferenceACC` in code view and copy its parameters, variables and `relations`
-into your `StarterACC`, keeping your block's name and its `extends` line. Save, press ▷, and go on
-from item 3.
+into your `StarterACC`, keeping your block's name and its `extends` line. `ReferenceACC` takes
+`k_speed`, `a_min` and `a_max` from its second `extends` line, `ACCSpeedParameters`, at the top of
+`References.dyad`: declare those three as parameters too, with the values there. Save, press ▷, and
+go on from **Validate**.
 
 ## 2 · AEB — 35 min {#step-2}
 
@@ -243,17 +340,18 @@ Lecture deck: [time to collision](../../lecture-08/index.html#/ttc){target="_sel
 · [hand-over with ACC](../../lecture-08/index.html#/acc-aeb-handover){target="_self"}
 · [practical, step 2](../../lecture-08/index.html#/aeb-requirements){target="_self"}
 
-#### Goal
+#### Task
 
-Brake for a rear-end hazard without interrupting normal following: warn, brake in stages, hold the
-car once it has stopped, and stay silent while ACC follows normally.
+Write an AEB that brakes for a rear-end hazard without interrupting normal following: warn, brake
+in stages, hold the car once it has stopped, and stay silent while ACC follows normally. Then hand
+over between your ACC and your AEB in the bench, so that the harder active request reaches the
+pedals.
 
-#### Given
-
-`HandsOn08 › StarterAEBRun`: the ACC scene with `acc`, a `StarterACC`, and `aeb`, a `StarterAEB`,
-both reading the sensor. `StarterAEB` reads `gap` (m), `gap_rate` and own speed `v` (m/s). It returns
-a negative `a_req` (m/s²) to brake, zero for no request, and a Boolean `warning`. As shipped it
-requests nothing, and `StarterAEBRun` passes the ACC request straight to the pedals:
+You write it in your copies of `StarterAEB` and `HandsOn08 › StarterAEBRun`: the ACC scene with
+`acc`, a `StarterACC`, and `aeb`, a `StarterAEB`, both reading the sensor. `StarterAEB` reads `gap`
+(m), `gap_rate` and own speed `v` (m/s). It returns a negative `a_req` (m/s²) to brake, zero for no
+request, and a Boolean `warning`. As shipped it requests nothing, and `StarterAEBRun` passes the
+ACC request straight to the pedals:
 
 ```dyad
 pedals.emergency = 0.0
@@ -266,35 +364,52 @@ regulation active and let ACC avoid the hazard before AEB is tested.
 
 [![Your StarterAEBRun copy as it opens: the ACC scene with acc and, below it, aeb, both fed by the sensor's gap and gap-rate wires and the ego speed wire; acc's request reaches the pedals in code, not by a wire.](/lecture/lecture-08/img/step02-aebrun-canvas.png)](/lecture/lecture-08/img/step02-aebrun-canvas.png)
 
-#### Do this
+#### Requirements
 
-Duplicate `StarterAEB` and `StarterAEBRun` into your `MyCar`. In your `StarterAEBRun`, change two
-lines, leaving the rest of each as it is: in the line that starts `acc =`, change
-`VehicleSystemsComponents.HandsOn08.StarterACC(` to `StarterACC(`; in the line that starts
-`aeb =`, change `VehicleSystemsComponents.HandsOn08.StarterAEB(` to `StarterAEB(`. Create its
-analysis, `StarterAEBRunTransient`, with **AEBSceneTransient** (step 0).
-
-1. Open your `StarterAEB` in code view and write the staged braking. First warn when projected
-   contact is less than 2.6 s away. Try −4 m/s² below 1.6 s and −9 m/s² below 0.9 s. What should
-   happen when the gap stops shrinking?
-2. In your `StarterAEBRun`, replace the ACC pass-through, the two lines above: select the harder
-   active request, not the minimum of ACC and an inactive zero. Raise `pedals.emergency` only when
-   AEB wins so it gets the faster downward pedal-command ramp.
-3. Save, press ▷ on your `StarterAEBRun` › `StarterAEBRunTransient`, then run CCRs at 50 km/h and
-   read its checkpoint:
-
-   ```julia
-   x = aeb_trace(aeb_run(:ccrs50; bench = MyCar.StarterAEBRun));
-   aeb_checkpoint(x)
-   ```
-
-4. Repeat for every case in `AEB_CASES` and for `:follow`. Leave out
-   `bench = MyCar.StarterAEBRun` to run the reference.
+| ID | Requirement | Limit | Scenarios | Basis |
+| --- | --- | --- | --- | --- |
+| AEB-1 | No contact with a stationary target: smallest true bumper gap in the trial | > 0 m | CCRs, ego 10, 20, 30, 40, 50 km/h | Euro NCAP CCRs scenario; no-contact limit is the exercise's |
+| AEB-2 | No contact with a target moving at 20 km/h: smallest true bumper gap | > 0 m | CCRm, ego 50, 80 km/h | Euro NCAP CCRm scenario; no-contact limit is the exercise's |
+| AEB-3 | No contact with a braking lead: smallest true bumper gap | > 0 m | CCRb, 12 m and 40 m, lead braking at 2 and 6 m/s² | Euro NCAP CCRb scenario; no-contact limit is the exercise's |
+| AEB-4 | No contact in normal following, behind your ACC | > 0 m | follow | exercise |
+| AEB-5 | No braking in normal following: samples with a brake request | = 0 | follow | exercise |
+| AEB-6 | No warning in normal following: samples with the warning on | = 0 | follow | exercise |
 
 Score all saved samples of **true bumper gap**, not the ideal or estimated range. A minimum ≤ 0
 means contact. Stationary and moving target tests start at TTC 4 s; braking-lead tests start at
 equal speed and the lead brakes from 1 s until stopped. Trials last 20 s; follow uses the original
-62 s slowdown and recovery.
+62 s slowdown and recovery. The staging, the hold and the braking-lead trigger below have no rows
+of their own: the checks score only their outcome.
+
+#### Create your template
+
+1. Duplicate `StarterAEB` and `StarterAEBRun` into your `MyCar`, as in step 1.
+2. Open your `StarterAEBRun` in code view and change two lines, leaving the rest of each as it is:
+   in the line that starts `acc =`, change `VehicleSystemsComponents.HandsOn08.StarterACC(` to
+   `StarterACC(`; in the line that starts `aeb =`, change
+   `VehicleSystemsComponents.HandsOn08.StarterAEB(` to `StarterAEB(`. Save.
+3. Create its analysis, `StarterAEBRunTransient`, with **AEBSceneTransient**, and run it.
+
+#### Write the law
+
+You edit two copies: the braking in `StarterAEB`, the hand-over in `StarterAEBRun`.
+
+**Your `StarterAEB`.** The layout is the one from step 1: parameters and variables above
+`relations`, equations below. The ports `gap`, `gap_rate`, `v`, `a_req` and `warning` come from the
+`extends` line. `warning` is a Boolean, so its equation is a condition. Declare a flag of your own
+with `variable name::Boolean`, and pick between two values with `ifelse(condition, a, b)`. A state,
+such as a memory, needs a start value and a derivative, both below `relations`:
+
+```dyad
+  variable m::Real
+relations
+  initial m = 0.0
+  der(m) = …
+```
+
+1. First warn when projected contact is less than 2.6 s away. Try −4 m/s² below 1.6 s and −9 m/s²
+   below 0.9 s. What should happen when the gap stops shrinking?
+2. Add the hold at a standstill and the braking-lead trigger, below.
 
 **Hold at a standstill.** For a first-order memory starting at zero, use
 `der(m) = ifelse(cond, (1 - m)/τ_rise, -m/τ_decay)` and compare `m` with 0.632 to detect one rise
@@ -320,7 +435,45 @@ inferred lead braking is below 1 m/s²; otherwise full braking continues to stan
 same way. Compare with the reference's TTC stages alone,
 `aeb_checkpoint(aeb_trace(aeb_run(:ccrb12_6; use_required = false)))`: TTC alone reaches −1.937 m.
 
+**Your `StarterAEBRun`.** Replace the ACC pass-through, the two lines under **Task**: select the
+harder active request, not the minimum of ACC and an inactive zero. Raise `pedals.emergency` only
+when AEB wins so it gets the faster downward pedal-command ramp. Save, then press ▷ on your
+`StarterAEBRun` › `StarterAEBRunTransient`.
+
 [![StarterAEBRun in code view: acc and aeb point at your StarterACC and StarterAEB, and the last two relations raise pedals.emergency only when AEB wins and pass the harder active request to pedals.a_req.](/lecture/lecture-08/img/step02-aebrun-code.png)](/lecture/lecture-08/img/step02-aebrun-code.png)
+
+#### Validate
+
+Save and press ▷ on any of your diagrams, then check your bench. It runs your `StarterAEB` with your
+hand-over, and in the follow run your `StarterACC`:
+
+```julia
+result = check_aeb(MyCar.StarterAEBRun);
+```
+
+It prints a row for each requirement in each run, `AEB ccrs10` to `AEB follow`:
+
+| Requirement | Row it prints | In runs |
+| --- | --- | --- |
+| AEB-1 | True gap (m) | `AEB ccrs10`, `ccrs20`, `ccrs30`, `ccrs40`, `ccrs50` |
+| AEB-2 | True gap (m) | `AEB ccrm50`, `ccrm80` |
+| AEB-3 | True gap (m) | `AEB ccrb12_2`, `ccrb12_6`, `ccrb40_2`, `ccrb40_6` |
+| AEB-4 | True gap (m) | `AEB follow` |
+| AEB-5 | Braking samples | `AEB follow` |
+| AEB-6 | Warning samples | `AEB follow` |
+
+For each failing run, `result.failures` holds a plot of the gap, the request and the warning:
+`last(result.failures[1])()` draws the first.
+
+**Debug one case.** Run CCRs at 50 km/h and read its checkpoint:
+
+```julia
+x = aeb_trace(aeb_run(:ccrs50; bench = MyCar.StarterAEBRun));
+aeb_checkpoint(x)
+```
+
+Repeat for any case in `AEB_CASES` and for `:follow`. Leave out `bench = MyCar.StarterAEBRun` to
+run the reference.
 
 ::: tip Checkpoint 2
 
@@ -337,8 +490,8 @@ stopping distance.
 Compare the request, continuous command and measured acceleration. From the first full request to
 95% of 9 m/s², command/measured delays are 0.099/0.161 s in CCRs50 and 0.102/0.352 s in CCRm80.
 
-Your AEB passes when no minimum true gap reaches zero and the follow run has no warning and no
-brake request.
+Your AEB passes when no minimum true gap reaches zero (AEB-1 to AEB-4) and the follow run has no
+brake request and no warning (AEB-5, AEB-6). `check_aeb` then shows ✓ on every row.
 
 :::
 
@@ -347,42 +500,57 @@ brake request.
 Open `HandsOn08 › ReferenceAEB` in code view and copy its parameters, variables and `relations`
 into your `StarterAEB`, keeping your block's name and its `extends` line. From
 `HandsOn08 › ReferenceAEBRun`, copy the two `pedals.emergency` and `pedals.a_req` lines over the
-pass-through in your `StarterAEBRun`. Save, press ▷, and go on from item 3.
+pass-through in your `StarterAEBRun`. Save, press ▷, and go on from **Validate**.
 
 ## 3 · Score — 15 min {#step-3}
 
 Lecture deck: [how it is scored](../../lecture-08/index.html#/scoring){target="_self"}
 
-#### Goal
+#### Task
 
-Run every scenario on your controllers at once and see each requirement as a number against its
-limit, with pass or fail.
+Check every copy you have against every requirement at once, keep that check with your work, and
+see each requirement as a number against its limit, with pass or fail.
 
-#### Do this
+#### Validate everything
 
 1. Save and press ▷ on any of your diagrams, so the REPL has your latest copies.
-2. Load the scoring functions and score your ACC and your AEB bench:
+2. Write the validation script into your `MyCar` folder, once:
 
    ```julia
-   include(joinpath(pkgdir(VehicleSystemsComponents), "scripts", "handson08_score.jl"))
-   result = PracticalScore.score_all(acc = MyCar.StarterACC, aeb_bench = MyCar.StarterAEBRun);
-   PracticalScore.scorecard(result)
+   get_validation_script()
    ```
 
-3. For each failing run, `result.failures` holds a plot: `last(result.failures[1])()` draws the
-   first.
+3. Run it:
 
-The table compares true gaps, settled following error, overspeed, acceleration, and normal-follow
-AEB interventions with their limits. Add `tracked = true` to change longitudinal sensing (step 4),
-or `lane = true, keeper = MyCar.StarterLaneKeeper` to score steering and lateral comfort (step 5).
-`result.seconds` is the elapsed scenario and scoring time.
+   ```julia
+   include("validate_lecture08.jl")
+   ```
+
+   It checks each of your copies, `StarterACC`, `StarterAEBRun` and `StarterLaneKeeper`, prints
+   every requirement row, and ends with a pass or fail summary.
+4. Commit `validate_lecture08.jl` together with your copies, as you commit the rest of your
+   `MyCar`. Anyone who checks out your `MyCar` can rerun the same line.
+
+**One call from the REPL.** `check_all` runs the same checks without the script:
+
+```julia
+result = check_all(acc = MyCar.StarterACC, aeb_bench = MyCar.StarterAEBRun);
+```
+
+Add `keeper = MyCar.StarterLaneKeeper` to check lane keeping (step 5), or `tracked = true` to
+change longitudinal sensing (step 4). For each failing run, `result.failures` holds a plot:
+`last(result.failures[1])()` draws the first. The rows compare true gaps, settled following error,
+overspeed, acceleration, and normal-follow AEB interventions with their limits.
 
 **The scoring notebook** shows the same table with one click and plots every failing run. Copy it
 into your `MyCar` folder once, from the REPL:
 
 ```julia
-write("08-scoring.pluto.jl", read(joinpath(pkgdir(VehicleSystemsComponents), "notebooks", "lecture08", "08-scoring.pluto.jl")))
+get_scoring_notebook()
 ```
+
+It leaves a copy you already have alone; `get_scoring_notebook(force = true)` replaces it. It also
+prints the lines that start Pluto, the ones below.
 
 Studio 3.5.1 does not open Pluto notebooks itself: its NOTEBOOKS list shows Jupyter notebooks
 only. Start Pluto from Studio's REPL instead, so the notebook runs on the Dyad Julia. Close the REPL
@@ -405,8 +573,9 @@ Pluto, then close that REPL tab and open a fresh one for the steps that follow.
 
 ::: tip Checkpoint 3
 
-Every row shows ✓. With the reference controllers, `PracticalScore.score_all(student = false)`
-gives 35 rows, all passing.
+Every row shows ✓, and the validation script's summary says pass. With the reference controllers,
+`PracticalScore.score_all(student = false)` gives 35 rows, all passing, after
+`include(joinpath(pkgdir(VehicleSystemsComponents), "scripts", "handson08_score.jl"))`.
 
 :::
 
@@ -435,6 +604,8 @@ aeb_checkpoint(x)
 ```
 
 Leave out `controller` and `bench` to run the reference with the tracker, as in the tables below.
+To check every requirement of steps 1 and 2 with the tracker, add `tracked = true` to `check_all`
+(step 3).
 The course repository's `handson08_tracked` regression group runs the full comparison and prints
 estimate-minus-truth errors; it takes about 40 minutes, so run single cases here.
 
@@ -496,23 +667,22 @@ neither a warning nor a brake request occurs.
 
 :::
 
+
 ## 5 · Lane keeping (extension) — 25 min {#step-5}
 
 Lecture deck: [the look-ahead law](../../lecture-08/index.html#/look-ahead-law){target="_self"}
 · [lane keeping requirements](../../lecture-08/index.html#/lane-keeping-requirements){target="_self"}
 
-#### Goal
+#### Task
 
-Steer the car around a curved road on the lane offset measured ahead of it, within the band, without
-weaving, and within the comfort limits.
+Write a lane keeper that steers the car around a curved road on the lane offset measured ahead of
+it, within the band, without weaving, and within the comfort limits.
 
-#### Given
-
-`HandsOn08 › StarterLaneScene`: the car on the curved road with the reference ACC holding the gap,
-an ideal lane sensor, and `keeper`, a `StarterLaneKeeper`. It commands zero steering-wheel angle
-(radians, before the car's actuator). The lead integrates a constant 80 km/h along the route,
-initially 42 m bumper to bumper. ACC compares its station with the ego's projected station, not its
-world x position.
+You write it in your copy of `StarterLaneKeeper`, which `HandsOn08 › StarterLaneScene` places as
+`keeper`: the car on the curved road with the reference ACC holding the gap and an ideal lane
+sensor. As shipped it commands zero steering-wheel angle (radians, before the car's actuator). The
+lead integrates a constant 80 km/h along the route, initially 42 m bumper to bumper. ACC compares
+its station with the ego's projected station, not its world x position.
 
 Station is distance along the lane center. From the entry straight, curvature ramps up at
 350–400 m, holds left at 400–470 m, ramps through zero at 470–570 m, and holds right at
@@ -523,28 +693,15 @@ estimate.
 
 [![Your StarterLaneScene copy as it opens: lead, the gap sensor, acc and pedals along the top as in the ACC scene; below them the lane sensor feeds the look-ahead offset and heading error into keeper, whose steer output runs to ego.](/lecture/lecture-08/img/step05-lane-canvas.png)](/lecture/lecture-08/img/step05-lane-canvas.png)
 
-#### Do this
+#### Requirements
 
-Duplicate `StarterLaneKeeper` and `StarterLaneScene` into your `MyCar`, point your
-`StarterLaneScene` at your `StarterLaneKeeper` (the line that starts `keeper =`), and create its
-analysis, `StarterLaneSceneTransient`, with **LaneSceneTransient** (step 0).
-
-1. In your `StarterLaneKeeper`, replace `steer = 0.0`. Steer = −K · y_L, where y_L is the
-   measured look-ahead offset. On a straight lane at small angles, y_L ≈ y + Lψ with both errors at
-   the car. Do not add heading to the sensor offset again. The reference uses K = 0.65 rad/m without
-   curvature feed-forward.
-2. Save, press ▷ on your `StarterLaneScene` › `StarterLaneSceneTransient`. If the solve reports
-   `Success`, the automatic plot error `lane normal projection did not converge` is harmless.
-3. Score the saved solution instead:
-
-   ```julia
-   include(joinpath(pkgdir(VehicleSystemsComponents), "scripts", "handson08_lane.jl"))
-   score_lane(solution)
-   ```
-
-   Or run your keeper from the REPL without ▷:
-   `score_lane(lane_run(; controller = MyCar.StarterLaneKeeper))`. `lane_run(4.0)` runs the
-   reference at another preview.
+| ID | Requirement | Limit | Scenarios | Basis |
+| --- | --- | --- | --- | --- |
+| LK-1 | The chassis center stays in the band: peak offset from the lane center | ≤ 0.5 m | curved road, 80 km/h | exercise |
+| LK-2 | The wheel does not weave: steering-wheel reversals | ≤ 12 | curved road, 80 km/h | exercise |
+| LK-3 | The wheel turns calmly: peak steering-wheel rate | ≤ 90 °/s | curved road, 80 km/h | exercise |
+| LK-4 | Peak lateral acceleration | ≤ 3 m/s² | curved road, 80 km/h | UN R79, ACSF B1 (classroom benchmark) |
+| LK-5 | Lateral jerk, averaged over 0.5 s | ≤ 5 m/s³ | curved road, 80 km/h | UN R79, ACSF B1 (classroom benchmark) |
 
 Grade the chassis center (zero preview), regardless of the controller's look-ahead. Over the full
 road, allow ±0.5 m, at most 12 reversals, and at most 90°/s. These are exercise limits. Count a
@@ -557,6 +714,57 @@ over 0.5 s. We use these as classroom benchmarks, not a type-approval test. Use 
 lateral acceleration. For jerk, take the largest magnitude of the change in lateral acceleration
 across any full 0.5 s window, divided by 0.5 s (not the peak instantaneous jerk).
 
+#### Create your template
+
+1. Duplicate `StarterLaneKeeper` and `StarterLaneScene` into your `MyCar`, as in step 1.
+2. Open your `StarterLaneScene` in code view. In the line that starts `keeper =`, change
+   `VehicleSystemsComponents.HandsOn08.StarterLaneKeeper(` to `StarterLaneKeeper(`. Save.
+3. Create its analysis, `StarterLaneSceneTransient`, with **LaneSceneTransient**, and run it.
+
+#### Write the law
+
+Open your `StarterLaneKeeper` in code view. The ports `lane_offset` (m), `heading_error` and
+`steer` (rad) come from the `extends` line. Declare your gain above `relations`, as
+`parameter K::Real = …`, and replace `steer = 0.0` with your law.
+
+1. Steer = −K · y_L, where y_L is the measured look-ahead offset. On a straight lane at small
+   angles, y_L ≈ y + Lψ with both errors at the car. Do not add heading to the sensor offset again.
+   The reference uses K = 0.65 rad/m without curvature feed-forward.
+2. Save, press ▷ on your `StarterLaneScene` › `StarterLaneSceneTransient`. If the solve reports
+   `Success`, the automatic plot error `lane normal projection did not converge` is harmless.
+
+#### Validate
+
+Save and press ▷ on any of your diagrams, then check your keeper on the curved road:
+
+```julia
+result = check_lane(MyCar.StarterLaneKeeper);
+```
+
+It prints one row per requirement, all in the run `Lane`:
+
+| Requirement | Row it prints |
+| --- | --- |
+| LK-1 | Peak offset (m) |
+| LK-2 | Steering reversals |
+| LK-3 | Peak wheel rate (°/s) |
+| LK-4 | Peak lateral acceleration (m/s²) |
+| LK-5 | Peak lateral jerk (m/s³) |
+
+If it fails, `last(result.failures[1])()` plots the offset, the wheel angle and the lateral
+acceleration along the road.
+
+**Debug one run.** Score the solution ▷ saved, without running it again:
+
+```julia
+include(joinpath(pkgdir(VehicleSystemsComponents), "scripts", "handson08_lane.jl"))
+score_lane(solution)
+```
+
+Or run your keeper from the REPL without ▷:
+`score_lane(lane_run(; controller = MyCar.StarterLaneKeeper))`. `lane_run(4.0)` runs the
+reference at another preview.
+
 ::: tip Checkpoint 5
 
 | Preview | Offset (m) | Reversals | Rate (°/s) | Accel. (m/s²) | Jerk (m/s³) |
@@ -567,14 +775,14 @@ across any full 0.5 s window, divided by 0.5 s (not the peak instantaneous jerk)
 
 At 4 m, the chassis crosses both edges of the band. Even on the exit straight, it swings more than
 0.18 m to alternating sides of center nine times. The wheel reverses 32 times over the full road.
-At 30 m, it cuts inside the right bend. Only the 12 m preview meets all five limits.
+At 30 m, it cuts inside the right bend. Only the 12 m preview meets all five limits, LK-1 to LK-5.
 
 :::
 
 #### Fell behind?
 
 Open `HandsOn08 › ReferenceLaneKeeper` in code view and copy its parameter and equation into your
-`StarterLaneKeeper`. Save, press ▷, and go on from item 3.
+`StarterLaneKeeper`. Save, press ▷, and go on from **Validate**.
 
 ## 6 · Half car and belt (demonstration) — 5 min {#step-6}
 
