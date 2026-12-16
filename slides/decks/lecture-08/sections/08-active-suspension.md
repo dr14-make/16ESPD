@@ -220,17 +220,18 @@ class: big-figure
 
 <div class="grid grid-cols-[1.75fr_1fr] gap-5 items-start">
 
-<img src="/figures/08-comfort.svg" alt="Three panels, passive in blue, ideal skyhook in orange, preview in green, for the half car at 50 km/h on a class B road with one 20 mm bump. Top, body heave from 0.5 to 4 s: skyhook visibly shrinks the slow bounce. Middle, raw seat acceleration around the bump, with each strategy's ISO 2631 Wk RMS over 12 s in the legend: 0.479 passive, 0.462 skyhook, 0.239 preview m/s². Bottom, rear body acceleration around the bump; the dashed lines mark the rear wheel crossing it, where preview cuts the peak from 4.88 to 3.30 m/s²." />
+<img src="/figures/08-comfort.svg" alt="Three panels, passive in blue, ideal skyhook in orange, preview in green, for the half car at 50 km/h on a class B road with one 20 mm bump. Top, body heave from 0.5 to 4 s: skyhook visibly shrinks the slow bounce. Middle, raw seat acceleration around the bump, with each strategy's ISO 2631 Wk RMS over 12 s in the legend: 0.479 passive, 0.462 skyhook, 0.239 preview m/s². Bottom, rear body acceleration around the bump. In every panel a dotted line marks the front wheel reaching the bump and a dashed pair the rear wheel crossing it, where preview cuts the rear peak from 4.88 to 3.30 m/s²." />
 
 <div class="text-sm">
 
 **The run:** 50 km/h, ISO 8608 class B road plus one bump, 20 mm high and 0.5 m long. The front
-wheel hits it at 1.0 s, the rear 0.19 s later.
+wheel hits it at 1.0 s, the rear 0.19 s later. In every panel the dotted line marks the front wheel
+on the bump, the dashed pair the rear.
 
 1. **Body heave** (0.5–4 s): skyhook damps the slow bounce, near 1.4 Hz.
 2. **Seat**, around the bump. The legend gives the comfort score $a_w$ over 12 s:
    **0.479 → 0.462** with skyhook, **0.239** with preview.
-3. **Rear body**: dashed lines, rear wheel on the bump. Peak **4.88 → 3.30 m/s²** with preview.
+3. **Rear body**, around the bump. Peak **4.88 → 3.30 m/s²** with preview.
 
 <div class="question">Skyhook clearly calms the body in panel 1. Why does its comfort score barely
 move?</div>
