@@ -4,80 +4,28 @@ title: Vehicle Systems & Components
 hero:
   name: Vehicle Systems & Components
   tagline: Course materials — slides, notebooks and models
-features:
-  - title: Introduction
-    details: "Week 1 · 20 min<br>Lecturers, how you pass, what the course covers, the Dyad tool, the schedule, what to install, GitHub and Git basics, and the books."
-    link: /intro/index.html
-    target: _self
-  - title: "Hands-on: understand the car, then build it in Dyad Studio"
-    details: "Session 1 · about 210 min<br>Why a controller needs a model, then the car one part at a time: each step opens with its physics — the engine's delay and lag, torque to force, drag and the force balance, top speed on paper, slip and the friction curve — then builds it and checks the predicted number. Ends with a wheel spinning on snow."
-    link: /handson/lecture-01/
-  - title: "Control Systems: Introduction and PID"
-    details: "Session 2 · 180 min<br>The car you built, ten notebooks. The step test, open loop and closed loop, P, PI and PID, integral windup, heuristic tuning, discretization, and what happens to cruise control on ice."
-    link: /lecture-01/index.html
-    target: _self
-  - title: "Lecture 1 build guide: the cruise controller, block by block"
-    details: "Session 2 · alongside the lecture<br>What you build on your own car while the lecture runs: the loop, then P, PI and PID, the limiter and clamping anti-windup, a noisy speedometer, and the loop on ice. Each step lists its blocks, wires and the plot to expect, with two catch-up checkpoints."
-    link: /lecture/lecture-01/
-  - title: "Engine Control Systems: the engine and its control unit"
-    details: "Session 3<br>The theory: where the vehicle's energy goes, the Otto and Diesel cycles and the stoichiometric mixture, the engine control system and its sensors, fuel injection and the pulse-width formula, ignition timing and the coil, and the λ loop around the catalyst. Ends with the mapped engine you build in the hands-on."
-    link: /lecture-02/index.html
-    target: _self
-  - title: "Hands-on: drive a mapped engine"
-    details: "Session 4 · about 90 min<br>Read measured engine maps at speed and manifold pressure, build the manifold and a map engine of your own, put the course engine in your car, and read its fuel in L/100 km and its CO₂ in g/km at 50, 90 and 130 km/h. Ends with fuel cut on a coast-down and the vacuum the brake booster draws on."
-    link: /handson/lecture-02/
-  - title: "Brakes and Stability Control: ABS, TCS and ESP"
-    details: "180 min, built along in Dyad Studio<br>Friction and the tire's slip curve, braking distance, the brake system from pedal to master cylinder, ABS with its sensors, modulator and control cycle, traction control, and ESP and its reference model. Ties to the ABS and brake-hydraulics notebooks."
-    link: /lecture-03/index.html
-    target: _self
-  - title: "Lecture 3 build guide: an ABS of your own"
-    details: "Alongside the lecture<br>What you build on your own car while the lecture runs: a brake system from pedal to wheel that locks the wheel when pressed hard, a slip ABS that leads the brake's 30 ms lag, then an ABS on the wheel speed alone that dumps, holds and builds. Ends with braking distances on dry, wet and snowy roads, the a_ref trap, and traction control as a take-home bonus."
-    link: /lecture/lecture-03/
-  - title: "The Battery-Electric Car: machine, converter, battery, regen"
-    details: "180 min, built along in Dyad Studio<br>Why electric, the DC machine and its losses, PMSM under field-oriented control, induction and SRM, the envelope and the efficiency map, choppers, H-bridge and PWM, batteries simply, regen blended onto the brakes, and the WLTC energy bill against Lecture 2's engine."
-    link: /lecture-04/index.html
-    target: _self
-  - title: "Lecture 4 build guide: a battery-electric car of your own"
-    details: "Alongside the lecture<br>A DC-equivalent machine on a dyno, an average converter whose voltage limit gives field weakening, a V = E − IR battery, the Leaf-class planar car on WLTC, regen blended onto the Lecture 3 brakes, and the energy bill in kWh/100 km."
-    link: /lecture/lecture-04/
-  - title: "Hybrids: engine, clutch, machine, energy manager"
-    details: "180 min, built along in Dyad Studio<br>Why hybridize, series and parallel, the degree of hybridization, P0 to P4 and the decoupling clutch, the best-BSFC line on a CVT and the power split, a rule-based energy manager with hysteresis and ECMS in one slide, and the WLTC for three powertrains against the ICCT studies."
-    link: /lecture-05/index.html
-    target: _self
-  - title: "Lecture 5 build guide: a P2 hybrid of your own"
-    details: "Alongside the lecture<br>The library's P2 powertrain with the K0 clutch, wired into the planar car and driven through the full WLTC three times: engine-only, with the engine held on its best-BSFC line by a speed-commanded CVT, and under a rule-based energy manager, compared at equal charge in L/100 km and MJ/100 km."
-    link: /lecture/lecture-05/
-  - title: "Lecture 5 homework: a series hybrid"
-    details: "After the lecture<br>Wire a series hybrid on prepared ground: the library's engine-generator and traction drive on one battery bus, the engine on its best-BSFC line, and an SoC thermostat of your own. Charge-sustaining on WLTC, against the conventional car in L/100 km."
-    link: /lecture/lecture-05/homework
-  - title: "Extra session: energy on board — batteries in depth, charging and hydrogen"
-    details: "Extra material · 180 min, with a 90-min cut · theory only<br>LFP, NMC and sodium-ion, the Thevenin cell, the BMS with SoC drift and balancing, CC-CV and measured DC curves for the Leaf, a 400 V and an 800 V car, charging losses, ISO 15118 and the Czech and EU networks; the PEM polarization curve and the stack, 700 bar fueling and the station chain, hydrogen prices per 100 km, and the fuel-cell car as a series hybrid against the BEV."
-    link: /extra-session/index.html
-    target: _self
-  - title: "CAN bus: one pair of wires, every ECU"
-    details: "180 min, built along in Dyad Studio<br>A bus trades wires for time. Multiplexing, the OSI layers CAN fills, the networks in a car, the physical layer, the frame and arbitration, signals and the DBC file, errors and bus-off, timing and what it costs the ABS, and diagnostics. Ends with a real Škoda Fabia instrument cluster driven from the simulation."
-    link: /lecture-06/index.html
-    target: _self
-  - title: "Lecture 6 build guide: the electric car on one CAN bus"
-    details: "Alongside the lecture<br>The Lecture 4 car's ECUs moved from wires onto one CAN bus, with the pedal, wheel-speed and caliper loops kept local. Build the regen message by hand, repair two transmitters on one slot, then measure what the message period costs the ABS stopping distance and how full the bus is at two bitrates."
-    link: /lecture/lecture-06/
-  - title: "Sensors and tracking: radar, camera and fusion"
-    details: "Built along in Dyad Studio<br>No sensor sees the world. Where each sensor sits on the spectrum and on the car, then ultrasonic, radar, infrared, lidar and the camera one by one: how each works, its kinds, what it is good and bad at, where it is used. Then the five compared, and tracking as a belief with its uncertainty."
-    link: /lecture-07/index.html
-    target: _self
-  - title: "Lecture 7 build guide: track the car in front with radar and camera"
-    details: "Alongside the lecture<br>A lead car brakes and pulls away in front of a 20 Hz radar and a 30 Hz camera with seeded noise. Plot the radar against the true gap, write the camera's projection and its inverse, then wire both into a given tracker and watch the gain move between them with range, with Doppler, and through a camera dropout."
-    link: /lecture/lecture-07/
-  - title: "Driver assistance: ACC, emergency braking and lane keeping"
-    details: "Built along in Dyad Studio<br>The car acts on Lecture 7's belief. Cruise control grown into ACC with a constant time gap, string stability, emergency braking with the Euro NCAP rear tests, brake or steer, pre-crash and active suspension, lane keeping, passive safety when it all fails, and intelligent speed assistance. In the practical you design the controllers against requirements and tests."
-    link: /lecture-08/index.html
-    target: _self
-  - title: "Lecture 8 build guide: design ACC and AEB from requirements"
-    details: "Alongside the lecture<br>Write an adaptive cruise control that follows a lead without exceeding the set speed, then an emergency brake that stages, holds and hands over with it in the Euro NCAP CCRs, CCRm and CCRb tests, and score both in one notebook. Extensions swap in the Lecture 7 tracker and steer around a curved road."
-    link: /lecture/lecture-08/
 ---
 
-## Lecture 1, in two sessions
+## The course at a glance {#overview}
+
+Theory is the lecture deck; practice is what the students build in Dyad Studio, along with the
+lecture or in its own session. A topic links to its section below, which jumps into the deck.
+
+| Topic | Theory | Practice | Readout |
+| --- | --- | --- | --- |
+| Introduction | [Slides](./intro/index.html){target="_self"} | | |
+| [1 · Control systems: PID](#lecture-01) | [Slides](./lecture-01/index.html){target="_self"} | [Hands-on: build the car](./handson/lecture-01/) ([projector](./handson-01/index.html){target="_self"}, [tutor](./handson/lecture-01/tutor.html))<br>[Build guide: the cruise controller](./lecture/lecture-01/) | |
+| [2 · Engine control](#lecture-02) | [Slides](./lecture-02/index.html){target="_self"} | [Hands-on: drive a mapped engine](./handson/lecture-02/) ([projector](./handson-02/index.html){target="_self"}, [tutor](./handson/lecture-02/tutor.html)) | |
+| [3 · Brakes and stability control](#lecture-03) | [Slides](./lecture-03/index.html){target="_self"} | [Build guide: an ABS of your own](./lecture/lecture-03/) | |
+| [4 · The battery-electric car](#lecture-04) | [Slides](./lecture-04/index.html){target="_self"} | [Build guide: a battery-electric car](./lecture/lecture-04/) | |
+| [5 · Hybrids](#lecture-05) | [Slides](./lecture-05/index.html){target="_self"} | [Build guide: a P2 hybrid](./lecture/lecture-05/)<br>[Homework: a series hybrid](./lecture/lecture-05/homework) | |
+| [Extra · Energy on board](#extra-session) | [Slides](./extra-session/index.html){target="_self"} | — theory only | |
+| [6 · CAN bus](#lecture-06) | [Slides](./lecture-06/index.html){target="_self"} | [Build guide: the electric car on one CAN bus](./lecture/lecture-06/) | |
+| [7 · Sensors and tracking](#lecture-07) | [Slides](./lecture-07/index.html){target="_self"} | [Build guide: track the car in front](./lecture/lecture-07/) | |
+| [8 · Driver assistance](#lecture-08) | [Slides](./lecture-08/index.html){target="_self"} | [Build guide: ACC and AEB from requirements](./lecture/lecture-08/) | |
+
+
+## Lecture 1, in two sessions {#lecture-01}
 
 One car throughout: learned and built first, then controlled. Run them in this order.
 
@@ -106,7 +54,7 @@ beginning.
 9. [**Discretization**](./lecture-01/index.html#/discretization){target="_self"} — the strobe light slows down
 10. [**Wheel and slip**](./lecture-01/index.html#/wheel-and-slip){target="_self"} — cruise control meets black ice
 
-## Lecture 2: engines and their control systems
+## Lecture 2: engines and their control systems {#lecture-02}
 
 The theory deck carries the lecturer's engine slides; the notebooks will regenerate its plots from
 models, one notebook at a time.
@@ -126,7 +74,7 @@ The hands-on that follows the lecture builds that engine into the car. Students 
 goal, the finished model and the checkpoint. The [tutor guide](./handson/lecture-02/tutor.html)
 carries what to say, the time per part, where students get stuck, and the answer models.
 
-## Lecture 3: brakes and stability control
+## Lecture 3: brakes and stability control {#lecture-03}
 
 1. [**Friction and stopping**](./lecture-03/index.html#/friction-and-stopping){target="_self"} — μ, the slip curve and v²/2gμ
 2. [**How the brakes work**](./lecture-03/index.html#/brakes){target="_self"} — lever, booster, master cylinder and two circuits
@@ -139,7 +87,7 @@ a slip ABS of their own, and an ABS on the wheel speed alone, each checked again
 result slides. They
 follow the [build guide](./lecture/lecture-03/); each build slide links to its step.
 
-## Lecture 4: the battery-electric car
+## Lecture 4: the battery-electric car {#lecture-04}
 
 1. [**Why electric**](./lecture-04/index.html#/why-electric){target="_self"} — the energy chain, both ways
 2. [**The DC machine**](./lecture-04/index.html#/dc-machine){target="_self"} — T = KΦI, E = KΦω, the losses
@@ -154,7 +102,7 @@ The students build the chain along with the lecture, one link per step: the mach
 converter, the battery, the car, regen and the bill. They follow the
 [build guide](./lecture/lecture-04/); each build slide links to its step.
 
-## Lecture 5: hybrids
+## Lecture 5: hybrids {#lecture-05}
 
 1. [**Why hybridize**](./lecture-05/index.html#/why-hybridize){target="_self"} — where Lecture 2's engine spends the WLTC
 2. [**Series and parallel**](./lecture-05/index.html#/series-and-parallel){target="_self"} — who drives the wheels, and other kinds of hybrid
@@ -170,7 +118,7 @@ powertrain, the operating line, the energy manager and the charge-sustaining WLT
 [homework](./lecture/lecture-05/homework) is a series hybrid on prepared ground, with the targets
 it has to meet.
 
-## Extra session: energy on board
+## Extra session: energy on board {#extra-session}
 
 Extra material that closes the electric and hybrid block: a theory deck with no build. The
 90-minute version is the same deck with some slides skipped; the handout keeps them all.
@@ -183,7 +131,7 @@ Extra material that closes the electric and hybrid block: a theory deck with no 
 6. [**Hydrogen**](./extra-session/index.html#/hydrogen){target="_self"} — 700 bar fueling, the station chain, counts, price, AFIR
 7. [**The fuel-cell car**](./extra-session/index.html#/fuel-cell-car){target="_self"} — a series hybrid; 69 % vs 26 % to the wheel
 
-## Lecture 6: CAN bus
+## Lecture 6: CAN bus {#lecture-06}
 
 1. [**Multiplexing**](./lecture-06/index.html#/multiplexing){target="_self"} — three ways to share a medium, and what a shared one saves
 2. [**The OSI model**](./lecture-06/index.html#/osi-layers){target="_self"} — seven layers, of which CAN fills three
@@ -200,7 +148,7 @@ The students move the battery-electric car's ECUs onto one CAN bus along with th
 measure what the bus costs the ABS in a hard stop. They follow the
 [build guide](./lecture/lecture-06/).
 
-## Lecture 7: sensors and tracking
+## Lecture 7: sensors and tracking {#lecture-07}
 
 1. [**What the car must know**](./lecture-07/index.html#/what-the-car-must-know){target="_self"} — the spectrum each sensor works in, and where it sits on the car
 2. [**Ultrasonic**](./lecture-07/index.html#/ultrasonic){target="_self"} — sound echoes for the last meters
@@ -215,7 +163,7 @@ The students build along with section 7: the radar against the true gap, the cam
 then the camera, the radar's Doppler and a camera dropout wired into a given tracker. They follow
 the [build guide](./lecture/lecture-07/).
 
-## Lecture 8: driver assistance
+## Lecture 8: driver assistance {#lecture-08}
 
 1. [**What perception hands to control**](./lecture-08/index.html#/recap){target="_self"} — the signals the controllers read; ideal sensors
 2. [**The function map**](./lecture-08/index.html#/function-map){target="_self"} — which function does what; what EU law makes mandatory
