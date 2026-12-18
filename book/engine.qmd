@@ -1,0 +1,5 @@
+# The engine and its control unit
+
+This chapter will follow Lecture 2: the energy a car needs, how an engine works, and how its control
+unit meters fuel, times the spark and keeps the mixture right, ending in the mapped engine built
+into the car.

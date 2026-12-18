@@ -1,0 +1,8 @@
+# Every figure in the book credited to someone other than the author, so that each can be found
+# and replaced quickly if its terms change. One entry per figure:
+#
+#   - figure: img/lecture-03/example.png   # path as the chapter references it
+#     chapter: brakes.qmd
+#     source: "Publisher, title, year, URL"  # as printed in the figure's "Source: …" line
+#     license: "CC BY-SA 4.0"                # or the owner's terms of use
+figures: []

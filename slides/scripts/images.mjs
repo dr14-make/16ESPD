@@ -1,7 +1,8 @@
 // Copies each folder of images/ to every place that publishes it. A deck serves images only from
-// its own public/, and the site only from site/public/, so an image both use is copied into each.
+// its own public/, the site only from site/public/ and the book only from its own folder, so an
+// image several of them use is copied into each.
 // The copies are build output and gitignored: edit the image under images/.
-import { cpSync, existsSync, rmSync } from "node:fs"
+import { cpSync, existsSync, readdirSync, rmSync } from "node:fs"
 import { join } from "node:path"
 import { WORKSPACE } from "./decks.mjs"
 
@@ -22,6 +23,11 @@ const COPIES = {
   "lecture-08": ["site/public/lecture/lecture-08/img"],
   // Slides under shared/ are lecture-neutral and reach a deck through `src:`; their images come along.
   shared: ["decks/lecture-08/public/img/shared"],
+}
+
+// A chapter may reuse any lecture's images, so the book gets every folder, as img/<folder>.
+for (const folder of readdirSync(join(WORKSPACE, "images"))) {
+  COPIES[folder] = [...(COPIES[folder] ?? []), `../book/img/${folder}`]
 }
 
 for (const [folder, targets] of Object.entries(COPIES)) {

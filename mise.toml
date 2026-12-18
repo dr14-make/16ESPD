@@ -1,6 +1,8 @@
-# The slides/ workspace builds on the Node major the Pages workflow uses.
 [tools]
+# The slides/ workspace builds on the Node major the Pages workflow uses.
 node = "22"
+# The book; the Pages workflow installs this version through mise. Quarto bundles Typst for the PDF.
+"aqua:quarto-dev/quarto-cli" = "1.11.9"
 
 [tasks."cards:lecture-02"]
 description = "Export the Lecture 2 notebooks' deck cells into the theory deck's public/cards/"

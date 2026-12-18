@@ -1,0 +1,4 @@
+# Energy on board
+
+This chapter will follow the extra session: battery cells and their models, the battery management
+system, charging, fuel cells, hydrogen and the fuel-cell car.

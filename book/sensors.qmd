@@ -1,0 +1,4 @@
+# Sensors and tracking
+
+This chapter will follow Lecture 7: what ultrasonic sensors, radar, infrared, lidar and cameras each
+see, and how a tracker fuses them into one belief about the car in front.

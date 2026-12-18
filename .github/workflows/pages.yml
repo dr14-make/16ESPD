@@ -3,9 +3,9 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["slides/**", ".github/workflows/pages.yml"]
+    paths: ["slides/**", "book/**", "mise.toml", ".github/workflows/pages.yml"]
   pull_request:
-    paths: ["slides/**", ".github/workflows/pages.yml"]
+    paths: ["slides/**", "book/**", "mise.toml", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions: {}
@@ -27,6 +27,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Quarto, at the version mise.toml pins; `npm run check` renders the book with it. It runs
+      # before setup-node so that the Node setup-node installs comes first on PATH.
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        with:
+          install_args: aqua:quarto-dev/quarto-cli
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22

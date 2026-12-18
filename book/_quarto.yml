@@ -1,0 +1,38 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Introduction to Dyad by building a smart car"
+  author: "Dmitrij Rozdestvensky"
+  output-file: dyad-smart-car
+  downloads: [pdf, epub]
+  page-footer: "© Dmitrij Rozdestvensky · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
+  chapters:
+    - index.qmd
+    - copyright.qmd
+    - build-the-car.qmd
+    - cruise-control.qmd
+    - engine.qmd
+    - brakes.qmd
+    - electric-car.qmd
+    - hybrids.qmd
+    - energy-on-board.qmd
+    - can-bus.qmd
+    - sensors.qmd
+    - driver-assistance.qmd
+  appendices:
+    - dyad-concepts.qmd
+
+lang: en-US
+syntax-definitions:
+  - dyad.xml
+
+format:
+  html:
+    theme: cosmo
+  typst:
+    toc: true
+    papersize: a4
+  epub:
+    toc: true

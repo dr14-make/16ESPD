@@ -1,11 +1,12 @@
 import { spawnSync } from "node:child_process"
-import { existsSync, readdirSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { cpSync, existsSync, readdirSync } from "node:fs"
+import { basename, dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 export const WORKSPACE = dirname(dirname(fileURLToPath(import.meta.url)))
 export const DECKS = join(WORKSPACE, "decks")
 export const DIST = join(WORKSPACE, "dist")
+export const BOOK = join(dirname(WORKSPACE), "book")
 
 /** Every folder in `decks/` holding a `slides.md` is a deck, named after the folder. */
 export function decks() {
@@ -33,8 +34,21 @@ export function buildSite() {
   run("vitepress", ["build", "site"])
 }
 
+/**
+ * The book, rendered by Quarto from `../book/` in all its formats and published at
+ * `/16ESPD/book/`. The site's build empties dist/, so it runs after the site.
+ */
+export function buildBook() {
+  spawn("quarto", ["render", BOOK])
+  cpSync(join(BOOK, "_book"), join(DIST, "book"), { recursive: true })
+}
+
 function run(tool, args) {
-  const bin = join(WORKSPACE, "node_modules", ".bin", tool)
+  spawn(join(WORKSPACE, "node_modules", ".bin", tool), args)
+}
+
+function spawn(bin, args) {
   const result = spawnSync(bin, args, { cwd: WORKSPACE, stdio: "inherit" })
-  if (result.status !== 0) throw new Error(`${tool} ${args.join(" ")} exited with ${result.status}`)
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error(`${basename(bin)} ${args.join(" ")} exited with ${result.status}`)
 }
