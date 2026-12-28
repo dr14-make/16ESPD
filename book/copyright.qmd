@@ -1,0 +1,13 @@
+# Copyright {.unnumbered}
+
+*Introduction to Dyad by building a smart car*
+
+© Dmitrij Rozdestvensky
+
+This book is licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0). You may share and adapt it for any purpose, provided you give appropriate credit,
+link to the license and indicate if changes were made. The full license text is at
+<https://creativecommons.org/licenses/by/4.0/>.
+
+Figures credited to others, marked with a "Source: …" line, are not covered by this license and
+remain under their owners' terms.

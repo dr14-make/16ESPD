@@ -1,0 +1,4 @@
+# Hybrids
+
+This chapter will follow Lecture 5: series and parallel hybrids, the P0 to P4 positions, moving the
+engine's operating point, and the energy manager that splits the power.

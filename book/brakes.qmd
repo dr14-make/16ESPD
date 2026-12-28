@@ -1,0 +1,4 @@
+# Brakes, ABS, TCS and ESP
+
+This chapter will follow Lecture 3: friction and stopping distance, how the brakes work, and the
+anti-lock braking, traction control and stability program built on top of them.

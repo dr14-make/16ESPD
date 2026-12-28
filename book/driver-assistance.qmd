@@ -1,0 +1,4 @@
+# Driver assistance
+
+This chapter will follow Lecture 8: adaptive cruise control, string stability, emergency braking,
+lane keeping and the other functions that act on what the sensors report.

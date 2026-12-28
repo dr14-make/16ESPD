@@ -1,0 +1,5 @@
+/.quarto/
+**/*.quarto_ipynb
+/_book/
+# Copied from slides/images/ by slides/scripts/images.mjs.
+/img/

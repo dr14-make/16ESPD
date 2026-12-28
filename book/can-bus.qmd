@@ -1,0 +1,4 @@
+# CAN bus
+
+This chapter will follow Lecture 6: how the car's control units share one CAN bus, from the physical
+layer and the frame to signals, errors, timing and diagnostics.

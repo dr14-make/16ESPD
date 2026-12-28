@@ -1,0 +1,76 @@
+# Preface {.unnumbered}
+
+This book teaches Dyad, a language and tool for modeling physical systems, by building one car
+and making it smarter chapter by chapter: first the car itself, then its cruise control, engine,
+brakes, electric and hybrid powertrains, its CAN bus, its sensors and its driver assistance. It
+started as the reading for the course Vehicle Systems & Components at CTU in Prague, and is
+written to be read without having attended it.
+
+## This edition
+
+Each edition of the book is pinned to one Dyad version and one version of the course library.
+This one uses:
+
+- **Dyad 3.5** (compiler 3.5.0)
+- **Course library** tag `lecture-08-dyad-3.5-r2` of
+  [github.com/dr14-make/16ESPD](https://github.com/dr14-make/16ESPD)
+
+The models and screenshots in this edition match these versions; a new Dyad release gets a new
+edition.
+
+## Installing Dyad Studio
+
+You need:
+
+| Tool | What it is for | Get it |
+| --- | --- | --- |
+| Visual Studio Code | the editor Dyad Studio runs in | [code.visualstudio.com/download](https://code.visualstudio.com/download) |
+| Dyad Studio extension | models and simulation; installs Julia with it | VS Code → Extensions → search `Dyad`, or the [Marketplace](https://marketplace.visualstudio.com/items?itemName=JuliaComputing.dyad-studio) |
+| JuliaHub account | the sign-in that unlocks Dyad's libraries | [juliahub.com](https://juliahub.com) |
+| Git | version control for your work | [git-scm.com/downloads](https://git-scm.com/downloads) |
+
+After installing the extension, press Ctrl+Shift+P, run **Walkthrough → Installing Dyad** and
+sign in to JuliaHub. The first start downloads and compiles libraries and takes several minutes.
+JuliaHub also ships Dyad Studio as a standalone app with VS Code built in; see
+[the Dyad installation guide](https://help.juliahub.com/dyad/dev/installation.html). Either
+works. Plan for at least 4 CPU cores and 8 GB of RAM.
+
+## Installing the course library
+
+Chapter 1 creates a library of your own, `MyCar`. The later chapters use parts from the course
+library, `VehicleSystemsComponents`. With `MyCar` open in Dyad Studio, press F1 › **Dyad: Open
+Julia REPL** and add the course library at this edition's tag:
+
+```julia
+using Pkg
+Pkg.add(url = "https://github.com/dr14-make/16ESPD", rev = "lecture-08-dyad-3.5-r2")
+```
+
+Wait until it stops printing, then press F1 › **Dyad: Compile**.
+
+## How to read this book
+
+Read the chapters in order: each builds on the car the one before left behind. Chapter 1 spells
+out every step of building the car. Later chapters spell out a step only where it needs a Dyad
+concept you have not met yet, in a "New in Dyad" box, and end with a short "What you built"
+section: the final model, the key plot, the numbers to reach and a link to the build guide.
+Appendix A lists every Dyad concept and the chapter that first explains it.
+
+Dyad code is set like this, from the course library's `Driver.dyad`:
+
+```dyad
+"""Driver socket: implementations produce throttle and brake fractions in [0, 1] and a
+steering-wheel angle in radians. Actuator response belongs to the car, not the driver."""
+partial component Driver
+  "Throttle pedal fraction"
+  throttle_signal = RealOutput()
+  "Brake pedal fraction"
+  brake_signal = RealOutput()
+  "Steering-wheel angle in radians"
+  steer_signal = RealOutput()
+end
+```
+
+::: {.content-visible when-format="html"}
+The book is also available as a [PDF](dyad-smart-car.pdf) and an [EPUB](dyad-smart-car.epub).
+:::

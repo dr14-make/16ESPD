@@ -1,0 +1,4 @@
+# Cruise control and PID
+
+This chapter will follow Lecture 1: it will read the car's response off a step test and control its
+speed with feedforward, then P, PI and PID, through windup, noise, tuning and discretization.

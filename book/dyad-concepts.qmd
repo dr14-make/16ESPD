@@ -1,0 +1,3 @@
+# Dyad concepts
+
+This appendix will list each Dyad concept the book uses and the chapter that first explains it.

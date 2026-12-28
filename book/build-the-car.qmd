@@ -1,0 +1,4 @@
+# Build the car
+
+This chapter will build the car in Dyad Studio step by step, from an empty library to a car that
+spins its wheel on a slippery road, with a screenshot of every step.

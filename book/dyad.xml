@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!-- Keyword sets follow the Dyad Studio extension's TextMate grammar (syntaxes/dyad.tmGrammar.json). -->
+<language name="Dyad" section="Sources" version="1" kateversion="5.0" extensions="*.dyad" mimetype="text/x-dyad">
+  <highlighting>
+    <list name="keywords">
+      <item>if</item>
+      <item>then</item>
+      <item>elseif</item>
+      <item>else</item>
+      <item>for</item>
+      <item>in</item>
+      <item>switch</item>
+      <item>case</item>
+      <item>default</item>
+      <item>end</item>
+      <item>relations</item>
+      <item>metadata</item>
+      <item>using</item>
+      <item>extends</item>
+      <item>and</item>
+      <item>or</item>
+    </list>
+    <list name="definitions">
+      <item>component</item>
+      <item>connector</item>
+      <item>analysis</item>
+      <item>type</item>
+      <item>struct</item>
+      <item>enum</item>
+      <item>state</item>
+      <item>func</item>
+    </list>
+    <list name="modifiers">
+      <item>partial</item>
+      <item>final</item>
+      <item>parameter</item>
+      <item>constant</item>
+      <item>variable</item>
+      <item>structural</item>
+      <item>input</item>
+      <item>output</item>
+      <item>potential</item>
+      <item>flow</item>
+      <item>stream</item>
+      <item>path</item>
+      <item>external</item>
+      <item>test</item>
+      <item>example</item>
+      <item>initial</item>
+      <item>guess</item>
+      <item>provides</item>
+      <item>requires</item>
+    </list>
+    <list name="types">
+      <item>Real</item>
+      <item>Integer</item>
+      <item>Boolean</item>
+      <item>String</item>
+      <item>Native</item>
+      <item>Complex</item>
+    </list>
+    <list name="builtins">
+      <item>assert</item>
+      <item>connect</item>
+      <item>transition</item>
+      <item>analysis_point</item>
+      <item>continuity</item>
+      <item>der</item>
+    </list>
+    <list name="constants">
+      <item>true</item>
+      <item>false</item>
+      <item>null</item>
+    </list>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectChar attribute="Comment" context="Comment" char="#"/>
+        <StringDetect attribute="Docstring" context="Docstring" String="&quot;&quot;&quot;"/>
+        <DetectChar attribute="String" context="String" char="&quot;"/>
+        <keyword attribute="Keyword" context="#stay" String="keywords"/>
+        <keyword attribute="Definition" context="#stay" String="definitions"/>
+        <keyword attribute="Modifier" context="#stay" String="modifiers"/>
+        <keyword attribute="Data Type" context="#stay" String="types"/>
+        <keyword attribute="Builtin" context="#stay" String="builtins"/>
+        <keyword attribute="Constant" context="#stay" String="constants"/>
+        <Float attribute="Float" context="#stay"/>
+        <Int attribute="Decimal" context="#stay"/>
+        <AnyChar attribute="Operator" context="#stay" String="=+-*/^&lt;&gt;!:@"/>
+      </context>
+      <context name="Comment" attribute="Comment" lineEndContext="#pop"/>
+      <context name="Docstring" attribute="Docstring" lineEndContext="#stay">
+        <StringDetect attribute="Docstring" context="#pop" String="&quot;&quot;&quot;"/>
+      </context>
+      <context name="String" attribute="String" lineEndContext="#stay">
+        <HlCStringChar attribute="Special Char" context="#stay"/>
+        <DetectChar attribute="String" context="#pop" char="&quot;"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword" defStyleNum="dsControlFlow"/>
+      <itemData name="Definition" defStyleNum="dsKeyword"/>
+      <itemData name="Modifier" defStyleNum="dsAttribute"/>
+      <itemData name="Data Type" defStyleNum="dsDataType"/>
+      <itemData name="Builtin" defStyleNum="dsBuiltIn"/>
+      <itemData name="Constant" defStyleNum="dsConstant"/>
+      <itemData name="Float" defStyleNum="dsFloat"/>
+      <itemData name="Decimal" defStyleNum="dsDecVal"/>
+      <itemData name="Operator" defStyleNum="dsOperator"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Special Char" defStyleNum="dsSpecialChar"/>
+      <itemData name="Docstring" defStyleNum="dsDocumentation"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <comments>
+      <comment name="singleLine" start="#"/>
+    </comments>
+    <keywords casesensitive="1"/>
+  </general>
+</language>

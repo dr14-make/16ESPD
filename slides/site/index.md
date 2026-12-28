@@ -9,20 +9,22 @@ hero:
 ## The course at a glance {#overview}
 
 Theory is the lecture deck; practice is what the students build in Dyad Studio, along with the
-lecture or in its own session. A topic links to its section below, which jumps into the deck.
+lecture or in its own session; the readout is the chapter of the book
+[*Introduction to Dyad by building a smart car*](./book/index.html){target="_self"} to read
+afterwards. A topic links to its section below, which jumps into the deck.
 
 | Topic | Theory | Practice | Readout |
 | --- | --- | --- | --- |
-| Introduction | [Slides](./intro/index.html){target="_self"} | | |
-| [1 · Control systems: PID](#lecture-01) | [Slides](./lecture-01/index.html){target="_self"} | [Hands-on: build the car](./handson/lecture-01/) ([projector](./handson-01/index.html){target="_self"}, [tutor](./handson/lecture-01/tutor.html))<br>[Build guide: the cruise controller](./lecture/lecture-01/) | |
-| [2 · Engine control](#lecture-02) | [Slides](./lecture-02/index.html){target="_self"} | [Hands-on: drive a mapped engine](./handson/lecture-02/) ([projector](./handson-02/index.html){target="_self"}, [tutor](./handson/lecture-02/tutor.html)) | |
-| [3 · Brakes and stability control](#lecture-03) | [Slides](./lecture-03/index.html){target="_self"} | [Build guide: an ABS of your own](./lecture/lecture-03/) | |
-| [4 · The battery-electric car](#lecture-04) | [Slides](./lecture-04/index.html){target="_self"} | [Build guide: a battery-electric car](./lecture/lecture-04/) | |
-| [5 · Hybrids](#lecture-05) | [Slides](./lecture-05/index.html){target="_self"} | [Build guide: a P2 hybrid](./lecture/lecture-05/)<br>[Homework: a series hybrid](./lecture/lecture-05/homework) | |
-| [Extra · Energy on board](#extra-session) | [Slides](./extra-session/index.html){target="_self"} | — theory only | |
-| [6 · CAN bus](#lecture-06) | [Slides](./lecture-06/index.html){target="_self"} | [Build guide: the electric car on one CAN bus](./lecture/lecture-06/) | |
-| [7 · Sensors and tracking](#lecture-07) | [Slides](./lecture-07/index.html){target="_self"} | [Build guide: track the car in front](./lecture/lecture-07/) | |
-| [8 · Driver assistance](#lecture-08) | [Slides](./lecture-08/index.html){target="_self"} | [Build guide: ACC and AEB from requirements](./lecture/lecture-08/) | |
+| Introduction | [Slides](./intro/index.html){target="_self"} | | [Preface](./book/index.html){target="_self"} |
+| [1 · Control systems: PID](#lecture-01) | [Slides](./lecture-01/index.html){target="_self"} | [Hands-on: build the car](./handson/lecture-01/) ([projector](./handson-01/index.html){target="_self"}, [tutor](./handson/lecture-01/tutor.html))<br>[Build guide: the cruise controller](./lecture/lecture-01/) | [Ch. 1: Build the car](./book/build-the-car.html){target="_self"}<br>[Ch. 2: Cruise control and PID](./book/cruise-control.html){target="_self"} |
+| [2 · Engine control](#lecture-02) | [Slides](./lecture-02/index.html){target="_self"} | [Hands-on: drive a mapped engine](./handson/lecture-02/) ([projector](./handson-02/index.html){target="_self"}, [tutor](./handson/lecture-02/tutor.html)) | [Ch. 3: The engine and its control unit](./book/engine.html){target="_self"} |
+| [3 · Brakes and stability control](#lecture-03) | [Slides](./lecture-03/index.html){target="_self"} | [Build guide: an ABS of your own](./lecture/lecture-03/) | [Ch. 4: Brakes, ABS, TCS and ESP](./book/brakes.html){target="_self"} |
+| [4 · The battery-electric car](#lecture-04) | [Slides](./lecture-04/index.html){target="_self"} | [Build guide: a battery-electric car](./lecture/lecture-04/) | [Ch. 5: The battery-electric car](./book/electric-car.html){target="_self"} |
+| [5 · Hybrids](#lecture-05) | [Slides](./lecture-05/index.html){target="_self"} | [Build guide: a P2 hybrid](./lecture/lecture-05/)<br>[Homework: a series hybrid](./lecture/lecture-05/homework) | [Ch. 6: Hybrids](./book/hybrids.html){target="_self"} |
+| [Extra · Energy on board](#extra-session) | [Slides](./extra-session/index.html){target="_self"} | — theory only | [Ch. 7: Energy on board](./book/energy-on-board.html){target="_self"} |
+| [6 · CAN bus](#lecture-06) | [Slides](./lecture-06/index.html){target="_self"} | [Build guide: the electric car on one CAN bus](./lecture/lecture-06/) | [Ch. 8: CAN bus](./book/can-bus.html){target="_self"} |
+| [7 · Sensors and tracking](#lecture-07) | [Slides](./lecture-07/index.html){target="_self"} | [Build guide: track the car in front](./lecture/lecture-07/) | [Ch. 9: Sensors and tracking](./book/sensors.html){target="_self"} |
+| [8 · Driver assistance](#lecture-08) | [Slides](./lecture-08/index.html){target="_self"} | [Build guide: ACC and AEB from requirements](./lecture/lecture-08/) | [Ch. 10: Driver assistance](./book/driver-assistance.html){target="_self"} |
 
 
 ## Lecture 1, in two sessions {#lecture-01}
@@ -206,4 +208,4 @@ references that does not exist.
 ---
 
 The decks are built with [Slidev](https://sli.dev), this page and the hands-on guide with
-[VitePress](https://vitepress.dev).
+[VitePress](https://vitepress.dev), the book with [Quarto](https://quarto.org).

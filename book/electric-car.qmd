@@ -1,0 +1,4 @@
+# The battery-electric car
+
+This chapter will follow Lecture 4: the electric machine, the battery and the power electronics, and
+the energy chain of a battery-electric car on a drive cycle, regenerative braking included.
