@@ -38,7 +38,10 @@ decides what fails, how it fails, and who is liable.**
 **S1 — SAE levels are framed by liability.** Mercedes DRIVE PILOT under UNECE R157 at Level 3
 (approved in Germany up to 95 km/h in December 2024) against Tesla FSD at Level 2, the driver
 liable. The facelifted S-Class press kit of January 2026 lists no lidar and no DRIVE PILOT: the
-Level 3 system was withdrawn, which is itself a data point for the thesis. The Mercedes map shows
+Level 3 system was withdrawn, which is itself a data point for the thesis. By the end of 2026 no
+new car in Europe can be ordered with Level 3: Mercedes paused DRIVE PILOT on the S-Class and EQS
+facelifts, BMW dropped Personal Pilot L3 from the 7 Series facelift, and Stellantis shelved its
+program. China approved its first Level 3 pilots in December 2025 (research note, Part 1). The Mercedes map shows
 the 2021–2025 S-Class and EQS.
 
 **S2 — Tesla's path is the case study.** Radar dropped in 2021, ultrasonics in 2022, then
@@ -72,8 +75,9 @@ crash carry a content warning on the slide before them. Two interactive demos (D
 number matters. The embeds need internet in the room.
 
 **D3 — Cold open on two clips, and the first vote.** A Waymo with nobody in the driver's seat and a
-Tesla on FSD (Supervised) do the same city drive. "Same job. One car has 23 sensors and a map,
-the other has 8 cameras. Who's right?" The room votes by show of hands before any evidence. The
+Tesla on FSD (Supervised) do the same city drive. "Same job. One car has dozens of sensors and a
+map, the other has eight cameras. Who's right?" The Waymo clip available is the 5th-generation
+I-PACE (40 sensors); Waymo has published no rider-only video of the 6th generation (23 sensors). The room votes by show of hands before any evidence. The
 recap of Lectures 7 and 8 is one line: "Lecture 7 gave the car eyes, Lecture 8 a foot on the
 pedals; today it drives alone."
 
@@ -122,8 +126,9 @@ and association, about 7 minutes. It is written last, only if the timed run leav
 placed after section 05.
 
 **D10 — Takeover on real cases, no game.** Uber ATG in Tempe, March 2018: the safety driver
-watching her phone. Then UN R157: the transition demand, the time the driver has before the car
-starts its own minimal-risk maneuver, driver-availability checks. Then the S4 briefing: "now you
+watching her phone. Then UN R157: the transition demand escalates within 4 s, the car starts its
+own minimal-risk maneuver no earlier than 10 s after it, and the driver's availability is checked
+continuously (in the seat, belted, at least two signals within the last 30 s). Then the S4 briefing: "now you
 write the rule that decides when to ask."
 
 **D11 — Proving it is safe, 8 minutes, as stories and numbers.** The miles problem (RAND) as one
@@ -179,6 +184,10 @@ unit-tested there.
    A fan of candidate paths (keep lane and brake, swerve left at several lateral offsets), each
    checked for collision and scored on safety, comfort and progress; the cheapest is drawn bold.
    It must reproduce Lecture 8's brake-or-steer crossover when the next lane is empty.
+   Trap: if the cost only penalizes peak acceleration, braking (v²/2D) and swerving (2wv²/D²)
+   cost the same at D = 4w ≈ 14 m whatever the speed, so the choice flips through feasibility
+   (the friction circle, the next lane free), not through cost. Parameters and the cost in words
+   are in the research note, Part 3.
 
 ## Figures and diagrams
 
