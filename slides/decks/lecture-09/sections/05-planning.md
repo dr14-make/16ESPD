@@ -164,12 +164,11 @@ class: big-figure
 
 ## The planner: drag the car in the next lane
 
-<div class="todo">TODO(#370): planner demo: a straight two-lane road, a stopped car ahead, one draggable car in
-the next lane; the candidate paths drawn, colliding ones colored, the cheapest bold; it flips between
-braking and swerving</div>
+<PlannerDemo />
 
 <!--
-The demo is interactive. Start with the next lane empty at 100 km/h: the planner swerves. Drag the
+The demo is interactive. The orange car starts parked behind the ego, so the next lane ahead is
+empty. Start at 100 km/h: the planner swerves. Drag the
 other car into the swerve window: it falls back to the strongest braking, labeled "mitigation".
 Lower the speed until braking stops the car in time: it brakes even with the lane free. Hover a path to show its
 cost terms.
@@ -180,4 +179,9 @@ watch what happens when I drag this car into the next lane.
 
 Ask: what does the planner need to know about that car to make this choice? Its position, its speed,
 and a guess of where it will be in two seconds. That is the prediction from the cut-in slide.
+
+How it scores: safety grows as the gap to a car falls below 3 m, comfort is the share of the grip
+used, squared, progress is the speed lost in 4 s, and a lane change costs 3, as much as the worst
+stop. So it brakes whenever braking avoids the crash and swerves only when it cannot: the flip
+comes from feasibility. Numbers: `node decks/lecture-09/lib/check-planner.ts` from `slides/`.
 -->
