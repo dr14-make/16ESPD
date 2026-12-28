@@ -60,9 +60,7 @@ class: big-figure
 
 ## The car you built this semester
 
-<div class="todo">TODO(#371): the car in one picture: cruise control (L1), engine (L2), ABS and ESP (L3), electric
-drive (L4), hybrid (L5), CAN (L6), sensors and tracker (L7), ACC and AEB (L8), the takeover rule
-(L9); each block tagged with its lecture</div>
+<CarPicture />
 
 <!--
 **Say:** and this is the car you built. Every block is a lecture: the cruise controller from the
