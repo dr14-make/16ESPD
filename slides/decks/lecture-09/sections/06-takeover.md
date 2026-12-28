@@ -41,10 +41,10 @@ routeAlias: tempe
 <div class="grid grid-cols-[1fr_1fr] gap-8 items-start">
 <div>
 
-<Youtube id="sFrZLVjueXo" width="500" height="281" />
+<Youtube id="ufNNuafuU7M" width="500" height="281" />
 
-<div class="caption">"Police Release Uber Self-Driving SUV Crash Video", Associated Press, 21 Mar 2018 ·
-<a href="https://www.youtube.com/watch?v=sFrZLVjueXo">youtube.com/watch?v=sFrZLVjueXo</a></div>
+<div class="caption">"New video shows moments before fatal self-driving Uber crash", ABC News, 22 Mar 2018 ·
+<a href="https://www.youtube.com/watch?v=ufNNuafuU7M">youtube.com/watch?v=ufNNuafuU7M</a></div>
 
 </div>
 <div>
@@ -58,8 +58,10 @@ routeAlias: tempe
 </div>
 
 <!--
-Play the released footage, about 0:00 to 0:30 (not checked): the forward camera, then the cabin
-camera with the safety driver looking down. Then say the clip is over.
+Play the two police views, the forward camera, then the cabin camera with the safety driver looking
+down; ABC frames them with an anchor, so find the start before class. Then say the clip is over.
+The Associated Press upload (sFrZLVjueXo) has the unedited release but refuses to play embedded;
+open it on YouTube if you prefer it. Another alternate: KPIX, eYUNEgn5KVQ.
 
 **Say:** an Uber test Volvo in autonomous mode, at night, struck and killed Elaine Herzberg, who was
 walking a bicycle across the road outside a crosswalk.
