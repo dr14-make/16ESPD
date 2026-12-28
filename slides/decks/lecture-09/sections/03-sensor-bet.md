@@ -188,8 +188,7 @@ class: big-figure
 
 ## Weather: typical sensors, not any brand
 
-<div class="todo">TODO(#369): weather demo: a generic camera, radar and lidar on a top-down car, coverage drawn
-as fans; drag clear → rain → fog → night and each reach shrinks. Labeled "typical, not any brand"</div>
+<WeatherDemo />
 
 <!--
 The demo is interactive: drag the condition slider slowly and let them call out which sensor
@@ -204,9 +203,10 @@ because its light crosses the fog twice. Night: lidar and radar bring their own 
 nothing; the camera loses half, it sees what the headlights light. Low sun ahead: only the camera
 is blinded.
 
-Every factor is in the research note, Part 3 A4, with what backs it; the glare and the camera rain
-numbers are estimates. These are typical values, not any car's: the sourced per-car numbers stay on
-the maps.
+Every factor is in the research note, Part 3 A4, with what backs it; the glare numbers and the
+camera's rain and fog numbers are estimates, starred on the slide. One lidar stands for both
+905 and 1550 nm: rain and fog attenuation barely depend on the wavelength, so both lose the same.
+These are typical values, not any car's: the sourced per-car numbers stay on the maps.
 
 CARLA cannot show this: its weather changes only the camera image, not the lidar, radar or tire
 grip. That is why it is on a slide.
