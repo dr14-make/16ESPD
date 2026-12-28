@@ -21,9 +21,7 @@ class: big-figure
 
 ## Five cars, top-down, same scale
 
-<div class="todo">TODO(#368): sensor maps of five cars at one scale: Škoda Octavia (Travel Assist), Tesla
-Model 3/Y HW4, Mercedes S-Class with DRIVE PILOT (2021–2025), Waymo 5th generation, Li Auto L9;
-range drawn only where a source gives it</div>
+<SensorMaps />
 
 <!--
 **Say:** five cars, drawn from above at the same scale, every exterior sensor in its place. Left to
@@ -35,6 +33,16 @@ arch. Waymo, Level 4: 29 cameras, 5 lidars, 6 radars on the 5th generation.
 And the odd one out, the Li Auto L9: a Chinese family SUV, Level 2, with a roof lidar.
 
 Ranges are drawn only where a maker publishes one; most do not. Positions and counts are to scale.
+
+Three cars have a published range, on the bars under them: the Octavia's rear radars, Side Assist,
+70 m behind (Škoda press kit, March 2020); Waymo's roof lidar over 300 m and its long-range cameras
+over 500 m (Waymo blog, 4 March 2020); the Li L9's roof lidar 200 m on a 10 % target (Hesai, April
+2022). Tesla publishes no range for HW4 cameras; Mercedes publishes none per sensor.
+
+Markers sit at the mount the maker names; Waymo names only "roof dome and perimeter", so its
+markers are spread evenly there. The Li L9's 11 cameras have no published mounts and are not
+drawn. Body sizes are from the makers, except the S-Class and I-PACE, from secondary listings.
+Every number, with its source, is in the sensor-maps research note; hover a marker for its source.
 -->
 
 ---
@@ -82,8 +90,7 @@ routeAlias: lidar-price
 ## Lidar got cheap
 
 <div class="grid grid-cols-[1.3fr_1fr] gap-8 items-start">
-<div class="todo">TODO(#368): RoboSense average automotive lidar price per unit, 2022 to Q4 2025, from its
-filings</div>
+<LidarPrice />
 <div>
 
 RoboSense's average automotive lidar price, from its filings:
@@ -93,6 +100,7 @@ RoboSense's average automotive lidar price, from its filings:
 | 2022 | about 4,300 |
 | 2023 | about 3,200 |
 | 2024 | about 2,600 |
+| 2025 | about 1,800 |
 | Q4 2025 | about 1,500 |
 
 About 1,500 RMB is roughly $200. The Li L9's roof lidar sees 200 m at 10 % reflectivity.
