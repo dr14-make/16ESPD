@@ -23,6 +23,7 @@ lecture or in its own session. A topic links to its section below, which jumps i
 | [6 · CAN bus](#lecture-06) | [Slides](./lecture-06/index.html){target="_self"} | [Build guide: the electric car on one CAN bus](./lecture/lecture-06/) | |
 | [7 · Sensors and tracking](#lecture-07) | [Slides](./lecture-07/index.html){target="_self"} | [Build guide: track the car in front](./lecture/lecture-07/) | |
 | [8 · Driver assistance](#lecture-08) | [Slides](./lecture-08/index.html){target="_self"} | [Build guide: ACC and AEB from requirements](./lecture/lecture-08/) | |
+| [9 · Autonomy](#lecture-09) | [Slides](./lecture-09/index.html){target="_self"} | | |
 
 
 ## Lecture 1, in two sessions {#lecture-01}
@@ -180,6 +181,17 @@ the [build guide](./lecture/lecture-07/).
 In the practical the students get requirements and tests instead of a given law, and design an
 ACC, then an emergency brake, that pass them. They follow the
 [build guide](./lecture/lecture-08/).
+
+## Lecture 9: autonomy {#lecture-09}
+
+1. [**Levels as a ladder**](./lecture-09/index.html#/levels){target="_self"} — who drives, who watches, who pays; a real car per rung
+2. [**Two stacks**](./lecture-09/index.html#/two-stacks){target="_self"} — modular against end-to-end: no box to open
+3. [**The sensor bet**](./lecture-09/index.html#/sensor-bet){target="_self"} — five cars, cheap lidar, the HD map, weather
+4. [**Tesla**](./lecture-09/index.html#/tesla){target="_self"} — the timeline, the argument, the costs
+5. [**Planning**](./lecture-09/index.html#/planning){target="_self"} — cut-ins, the state machine, brake or swerve
+6. [**Takeover**](./lecture-09/index.html#/takeover){target="_self"} — Uber in Tempe, UN R157, the degradation rule
+7. [**Proving it's safe**](./lecture-09/index.html#/proving-safe){target="_self"} — the miles problem, Waymo against humans, scenarios
+8. [**Close**](./lecture-09/index.html#/close){target="_self"} — the bet answered, the car in one picture, CARLA
 
 ## For the lecturer
 
