@@ -20,9 +20,7 @@ routeAlias: modular-stack
 
 ## The modular stack: the one you built
 
-<div class="todo">TODO(#371): the car in one picture, drawn as the modular stack: sensors → tracker →
-behavior → motion planning → ACC, AEB, lane keeping → engine, brakes, steering; each block tagged
-with its lecture</div>
+<CarPicture />
 
 - each box has an interface you can name: a gap, a closing speed, a desired acceleration
 - each box can be tested on its own, against a requirement
@@ -32,6 +30,10 @@ with its lecture</div>
 **Say:** this is the stack you built. Lecture 7: radar and camera into a tracker that outputs a
 gap and a closing speed with an uncertainty. Lecture 8: ACC and AEB read those numbers and ask for
 an acceleration. Lectures 1 to 3: the engine and the brakes deliver it.
+
+Lecture 1's cruise control is the speed loop under ACC; the engine, electric drive and hybrid
+(Lectures 2, 4, 5) turn its torque into motion. Today's piece is the top box: the planner, and the
+rule that hands back when the tracker's variance grows. The bus underneath is Lecture 6's CAN.
 
 Every arrow is a signal with a name and a unit. Every box has a requirement and a test; in Lecture
 8's practical you were scored on exactly that.
@@ -46,25 +48,25 @@ routeAlias: end-to-end
 
 ## The end-to-end stack: one box
 
-<div class="grid grid-cols-[1fr_1fr] gap-8 items-center mt-4">
-<div class="todo">TODO(#371): cameras → one network → steering and pedals, beside the modular stack at
-the same scale</div>
+<CarPicture end-to-end />
+
+<div class="grid grid-cols-[1fr_1fr] gap-8 items-start mt-2">
 <div>
 
 - cameras in, steering and pedals out
-- learned from millions of human drives
 - Tesla's FSD v12 (2024): one network, reported to replace over 300,000 lines of hand-written C++
 
-<div v-click class="mt-6 text-xl">
+</div>
+<div v-click class="text-xl">
 
 Learning to drive by watching, not by reading the rules.
 
 </div>
 </div>
-</div>
 
 <!--
-**Say:** the other way. One network takes the camera images and outputs steering and pedals. Nobody
+**Say:** the other way. Same columns, same scale: where the modular stack has a box per lecture,
+this one has a single box. One network takes the camera images and outputs steering and pedals. Nobody
 writes a rule for a stop sign: the network has seen hundreds of thousands of human drivers stop at
 one, and it does the same.
 
